@@ -82,6 +82,11 @@ const config: ExpoConfig = {
         android: {
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
+          // A staging APK goes onto real phones only, so it skips the emulator CPUs (x86, x86_64).
+          // Building Skia's native code for all four ran EAS's 16 GB builder out of memory.
+          ...(process.env.EXPO_PUBLIC_APP_ENV === 'staging'
+            ? { buildArchs: ['arm64-v8a', 'armeabi-v7a'] }
+            : {}),
         },
       },
     ],
