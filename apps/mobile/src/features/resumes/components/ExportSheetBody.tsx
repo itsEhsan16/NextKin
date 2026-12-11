@@ -136,7 +136,7 @@ function ExportSheetRow({ row, busy, inert, onPress }: RowProps) {
       onPress={onPress}
       style={[styles.row, dimmed ? { opacity: opacity.disabled } : null]}
     >
-      <View style={[styles.tile, { backgroundColor: colors[look.bg] }]}>
+      <View style={styles.tile}>
         <Icon name={row.icon} size="lg" color={colors[look.fg]} />
       </View>
       <View style={styles.text}>

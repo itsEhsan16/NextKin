@@ -18,5 +18,4 @@ export const RESUME_SECTION_ART: Record<ResumeSectionKey, ListRowArt> = {
   education: PROFILE_ROW_ART.education,
 };
 
-/** Width the section icons are drawn at on the 390 board (owner, 2026-11-09: 30 read too small, §202). */
-export const SECTION_ART_WIDTH = 40;
+// Section icons are drawn in the app-wide `ART_ICON_BOX` (32 at 390) — see `ui/ListRow/ArtIcon`.

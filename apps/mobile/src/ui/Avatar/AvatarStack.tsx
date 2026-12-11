@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
@@ -11,11 +12,15 @@ export type AvatarStackProps = {
 };
 
 /**
- * Three overlapping placeholder avatars (Figma: 24px, 2px white ring, -8 overlap) used as
- * social proof on job cards. Purely decorative until applicant avatars exist in the API.
+ * Three overlapping round avatar photos (Figma: 24px, 2px white ring, -8 overlap) used as social
+ * proof on job cards. Decorative: the API has no applicant photos, so — like the web card and the
+ * board — one stock face is repeated (owner, 2026-12-10: photos, not grey discs). The grey fills
+ * stay underneath as the placeholder while the image decodes.
  */
 /** Artboard size; callers pass device-space values, so the default is scaled to match. */
 const DEFAULT_SIZE = 24;
+
+const APPLICANT_PHOTO = require('../../../assets/avatars/applicant.png');
 
 export function AvatarStack({ caption, size, style }: AvatarStackProps) {
   const { colors, radii, spacing, s } = useTheme();
@@ -41,8 +46,16 @@ export function AvatarStack({ caption, size, style }: AvatarStackProps) {
               borderWidth: s(2),
               borderColor: colors.surfaceCard,
               marginLeft: index === 0 ? 0 : -overlap,
+              overflow: 'hidden',
             }}
-          />
+          >
+            <Image
+              source={APPLICANT_PHOTO}
+              contentFit="cover"
+              accessible={false}
+              style={{ flex: 1, borderRadius: radii.full }}
+            />
+          </View>
         ))}
       </View>
       {caption ? (

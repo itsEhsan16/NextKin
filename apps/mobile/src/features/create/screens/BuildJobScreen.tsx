@@ -101,6 +101,8 @@ export function BuildJobScreen({ resumeId: requested, paste, notice }: BuildJobS
   const busy = useRef(false);
   // A posting that was read but has closed (toreview §206): said here, then Continue goes on.
   const [closedId, setClosedId] = useState<string | undefined>();
+  // A read that landed: the pill finishes its fill before the job opens (owner, 2026-12-10).
+  const [readId, setReadId] = useState<string | undefined>();
 
   useEffect(() => {
     if (requested) pick(requested);
@@ -140,13 +142,13 @@ export function BuildJobScreen({ resumeId: requested, paste, notice }: BuildJobS
     // again, and these callbacks still open the job; awaiting the first refusal lost that run.
     extract.mutate(input, {
       onSuccess: (draft) => {
-        busy.current = false;
         if (jdHasClosed(draft)) {
+          busy.current = false;
           setClosedId(draft.id);
           fail(CLOSED);
           return;
         }
-        actions.openCompare({ jdId: draft.id });
+        setReadId(draft.id);
       },
       onError: (error) => {
         busy.current = false;
@@ -257,7 +259,13 @@ export function BuildJobScreen({ resumeId: requested, paste, notice }: BuildJobS
             {/* The web's staged Continue (toreview §235): the pill fills while the job is read. */}
             <ProgressButton
               label={closedId ? 'Continue anyway' : 'Continue'}
-              working={reading}
+              working={reading || readId !== undefined}
+              done={readId !== undefined}
+              onFinished={() => {
+                busy.current = false;
+                setReadId(undefined);
+                if (readId) actions.openCompare({ jdId: readId });
+              }}
               onPress={() => void readPasted()}
             />
           </Animated.View>

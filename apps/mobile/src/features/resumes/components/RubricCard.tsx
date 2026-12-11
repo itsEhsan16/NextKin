@@ -8,10 +8,10 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { ScoreRubricComponent } from '@/data/models';
-import { Art, ProfileCard } from '@/features/profile/components/cards';
+import { ProfileCard } from '@/features/profile/components/cards';
 import { a11yButton, hitSlopFor, useReducedMotion, withReducedMotion } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
-import type { ListRowArt } from '@/ui/ListRow';
+import { ArtIcon, ART_ICON_BOX, type ListRowArt } from '@/ui/ListRow';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 import { layoutTransition } from '@/ui/motion';
@@ -27,9 +27,8 @@ export type RubricCardProps = {
 // One rubric component at 390 (RESUMES 10 580:614), in artboard units.
 const PAD = 14 / 0.75;
 const GAP = 10 / 0.75;
-const ICON_SLOT_W = 34 / 0.75;
-const ICON_SLOT_H = 30 / 0.75;
-const ART_W = 32;
+const ICON_SLOT_W = ART_ICON_BOX / 0.75;
+const ICON_SLOT_H = ART_ICON_BOX / 0.75;
 const PILL_PAD_LEFT = 9 / 0.75;
 const PILL_PAD_RIGHT = 10 / 0.75;
 const PILL_PAD_Y = 4 / 0.75;
@@ -68,7 +67,7 @@ export function RubricCard({ component, art, expanded, onToggle }: RubricCardPro
           style={styles.row}
         >
           <View style={styles.iconSlot}>
-            <Art art={art} width={ART_W} />
+            <ArtIcon art={art} />
           </View>
           <Text variant="label" style={styles.fill}>
             {component.label}

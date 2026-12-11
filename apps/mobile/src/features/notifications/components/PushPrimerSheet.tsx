@@ -52,7 +52,7 @@ export async function offerPushForRun(): Promise<void> {
  * buttons; the explaining line and the settings footnote are gone.
  */
 export function PushPrimerHost() {
-  const { colors, radii, spacing, s } = useTheme();
+  const { colors, spacing, s } = useTheme();
   const styles = useStyles();
 
   const open = useNotificationsStore((state) => state.primerOpen);
@@ -76,13 +76,11 @@ export function PushPrimerHost() {
             style={{
               width: s(BELL_TILE),
               height: s(BELL_TILE),
-              borderRadius: radii.card,
-              backgroundColor: colors.brandSurface,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon name="Bell01" size="lg" color={colors.brand} />
+            <Icon name="Bell01" size={s(BELL_TILE * 0.72)} color={colors.brand} />
           </View>
           <Text
             {...a11yHeader()}

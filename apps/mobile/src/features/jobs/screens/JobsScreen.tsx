@@ -1,12 +1,6 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  RefreshControl,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { jobClashes, type Application, type Job, type ProfilePreferences } from '@/data/models';
 import { JOB_SORT_LABEL, SAVED_JOBS_SORT_LABEL } from '@/data/models';
@@ -101,32 +95,31 @@ export function JobsScreen() {
 
   const handleToggleSave = useCallback((job: Job) => toggleSaveJob(job), [toggleSaveJob]);
 
-  // Where each segment was left (§191). The three share one list: switching back to one returns
-  // to its own place instead of its top, and a first visit still starts at the top. Recorded when
-  // a scroll settles, so nothing runs while the list is moving.
-  const offsets = useRef<Partial<Record<JobsSegment, number>>>({});
-  const offset = useRef(0);
-  const noteOffset = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    offset.current = event.nativeEvent.contentOffset.y;
+  // Every segment opens at its top (owner, 2026-12-10). §191 returned each segment to where it was
+  // left, but the restore raced the other segment's rows and header and often landed mid-list.
+  // The second jump runs after those rows render, so a taller header cannot push the list down.
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+    requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: 0, animated: false }));
   }, []);
 
   const selectSegment = useCallback(
     (next: JobsSegment) => {
       if (next === segment) return;
-      offsets.current[segment] = offset.current;
       setSegment(next);
-      const back = offsets.current[next] ?? 0;
-      offset.current = back;
-      listRef.current?.scrollToOffset({ offset: 0, animated: false });
-      // The other segment's rows render on the next frame; its place is restored once they have.
-      if (back > 0) {
-        requestAnimationFrame(() =>
-          listRef.current?.scrollToOffset({ offset: back, animated: false }),
-        );
-      }
+      scrollToTop();
     },
-    [segment, setSegment],
+    [scrollToTop, segment, setSegment],
   );
+
+  // Any change to the filters — a chip removed, "Clear all", or the filters sheet applied —
+  // rebuilds the Discover list, so it starts again at the top. Skips the first render.
+  const lastFilters = useRef(filters);
+  useEffect(() => {
+    if (lastFilters.current === filters) return;
+    lastFilters.current = filters;
+    scrollToTop();
+  }, [filters, scrollToTop]);
 
   // Each segment feeds the same list with its own rows.
   const rows = useMemo<JobRow[]>(() => {
@@ -442,8 +435,10 @@ export function JobsScreen() {
         ListEmptyComponent={emptyList}
         ItemSeparatorComponent={RowSeparator}
         onEndReached={loadMore}
-        onScrollEndDrag={noteOffset}
-        onMomentumScrollEnd={noteOffset}
+        // FlashList v2 keeps the visible row in place by default when content above it changes.
+        // Here the header itself changes per segment and per filter, so that anchoring left the
+        // list part-way down after a switch or a "Clear all" (owner, 2026-12-10).
+        maintainVisibleContentPosition={{ disabled: true }}
         onEndReachedThreshold={0.6}
         showsVerticalScrollIndicator={false}
         // The list is the scroller here, so the tab-bar inset belongs on its content. Put it
@@ -554,7 +549,7 @@ function ListPlaceholder({
 type EmptyCopy = {
   title: string;
   message: string;
-  actionLabel: string;
+  actionLabel?: string;
 };
 
 /**
@@ -572,10 +567,10 @@ const EMPTY_COPY: Record<JobsSegment, EmptyCopy> = {
     message: 'Save jobs to compare them side by side.',
     actionLabel: "Browse today's picks",
   },
+  // No button here (owner, 2026-12-10): the Discover tab sits right above, one tap away.
   applied: {
     title: 'No applications yet',
     message: 'Applications you submit appear here, with status updates as employers respond.',
-    actionLabel: 'Find jobs to apply to',
   },
 };
 

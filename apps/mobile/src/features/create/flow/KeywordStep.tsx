@@ -12,7 +12,7 @@ import { ScoreRing } from '@/ui/Progress';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Text } from '@/ui/Text';
 
-import { FlowCard, FlowDivider, IconTile, StatusPill } from './FlowKit';
+import { FlowCard, FlowDivider, StatusPill } from './FlowKit';
 
 /**
  * TAILOR "2 of 3 · Choose Keywords" (owner's mockup, 2026-11-18): the web's "Choose keywords to
@@ -32,36 +32,43 @@ const BAND_TONE = { strong: 'success', good: 'success', fair: 'warning', weak: '
 const outOf10 = (n: number) => n.toFixed(1);
 const points = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
 
-/** "Job & resume": the job, and the resume the run starts from. A tap changes the resume. */
+/**
+ * The job, and the resume the run starts from; a tap changes the resume. Kept on step 2 because
+ * it is the only place to switch resumes and it says which job the keywords come from, but cut to
+ * two short lines and a "Change" link (owner's question, 2026-12-10), so the score and the
+ * keywords sit higher.
+ */
 export function JobResumeRow({
   job,
   resumeTitle,
   onPress,
   label = 'Change the resume',
+  action = 'Change',
 }: {
   job: string;
   resumeTitle: string;
   onPress?: () => void;
   /** What a tap does, for a screen reader. */
   label?: string;
+  /** The link at the end of the row. */
+  action?: string;
 }) {
-  const { colors, u } = useTheme();
   const styles = useStyles();
   const body = (
     <>
-      <IconTile name="File04" size={44} tone="brand" />
       <View style={styles.flex}>
-        <Text variant="footnote" color="textSecondary">
-          Job & resume
-        </Text>
-        <Text variant="bodyLgStrong" color="ink" numberOfLines={2}>
+        <Text variant="bodySemiBold" color="ink" numberOfLines={1}>
           {job}
         </Text>
         <Text variant="footnote" color="textSecondary" numberOfLines={1}>
           {`Using ${resumeTitle}`}
         </Text>
       </View>
-      {onPress ? <Icon name="ChevronRight" size={u(20)} color={colors.textSecondary} /> : null}
+      {onPress ? (
+        <Text variant="bodySemiBold" color="brand">
+          {action}
+        </Text>
+      ) : null}
     </>
   );
   return (
@@ -236,6 +243,9 @@ export function KeywordChooser({
                 style={styles.headLink}
               >
                 <Checkbox checked={allTicked} />
+                <Text variant="bodySemiBold" color="ink">
+                  Select all
+                </Text>
               </Pressable>
             </View>
           ) : null}
@@ -448,14 +458,15 @@ export function KeywordFooter({
 
 const useStyles = scaledSheet((_s, u) => ({
   flex: { flex: 1 },
-  jobCard: { paddingVertical: u(14) },
+  jobCard: { paddingVertical: u(10) },
   row: { flexDirection: 'row', alignItems: 'center', gap: u(14) },
   atsCard: { flexDirection: 'row', alignItems: 'center', gap: u(18) },
   atsText: { gap: u(6) },
   chooser: { gap: u(14) },
   listCard: { paddingVertical: u(4) },
-  listHead: { flexDirection: 'row', justifyContent: 'flex-end', paddingVertical: u(8) },
-  headLink: { padding: u(4) },
+  // On the left, over the rows' own checkboxes (owner, 2026-12-10).
+  listHead: { flexDirection: 'row', justifyContent: 'flex-start', paddingVertical: u(8) },
+  headLink: { flexDirection: 'row', alignItems: 'center', gap: u(14), paddingVertical: u(4) },
   line: { flexDirection: 'row', alignItems: 'center', gap: u(14), paddingVertical: u(12) },
   lineText: { gap: u(6) },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: u(6) },

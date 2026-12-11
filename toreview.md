@@ -19568,3 +19568,160 @@ The owner's upload failed with "Something went wrong reading your resume", then 
 18. Not committed, not deployed. Nothing was run on the demo; the two reads stuck there are expected to be failed by the sweep after a deploy (they are past the timeout), not revived.
 19. The unfinished answer was not seen again in the two check runs after item 6, so the retry is proven by unit test only, not live.
 20. The timeout line was not looked at in a browser.
+
+## §276 — Mobile UI refinements: ten points from a device pass (owner, 2026-12-10)
+
+Branch `claude/mobile-app-ui-refinements-c93f33`. Owner answers: Discover always opens at its top; photo avatars on the Home card; job fit as a word everywhere (ATS scores stay numbers); one 32px icon box.
+
+**Judgement calls**
+1. Location list: `INDIA_CITIES` (packages/shared/src/models/indiaCities.ts), 124 cities: metros, state/UT capitals, tier-2/3 hiring cities, with old spellings as search aliases (Bangalore, Gurgaon, Cochin, Vizag…). The ten metros lead in their old order; the rest are A–Z. Profile's `CITY_SUGGESTIONS` chips are unchanged. "Goa" stands for Panaji/Margao/Vasco; "Delhi NCR" answers to Delhi/New Delhi.
+2. Location rows lost their icon tiles; rows keep the selected wash and check.
+3. Applied empty state lost its button. Saved keeps "Browse today's picks" (not asked about).
+4. Discover scroll: §191's per-segment restore removed; FlashList v2's default `maintainVisibleContentPosition` disabled; any filter change (chip ×, Clear all, sheet Apply) scrolls to top.
+5. Home card avatars: web's stock `applicant.png` repeated three times in round frames (as the web card and the board do). They are decorative, not real applicants.
+6. Job-fit %: Home card shows the `MatchBadge` band pill. Match criteria ring still fills to the score but its centre reads the band word ("Strong" over "MATCH"); its band pill shows only when there is no ring.
+7. Unscored resume: the header shows nothing about a score (no "Not scored yet", no "We don't guess" line).
+8. Icon size: new `ArtIcon` (`ui/ListRow/ArtIcon.tsx`) fits every illustrated icon in a 32×32 box at 390, keeping its shape. Used on Profile/Settings rows, every `SectionCard` header (the per-card `artWidth` prop is gone), resume section cards, Still stuck, rubric, billing and company cards. Not changed: hero illustrations, summary cards, empty states, confirm art, Home shortcut tiles, history rows. Wide icons (36×20) now draw 32 wide; tall ones 32 tall.
+9. AI-added skill pills: the purple wash is now the pill's own fill instead of a wash that bled 6px past both sides; gap 8 at 390 (was 6).
+10. Skills editor (resume): field + Add first, then type-ahead matches, then the count, then the chips. Same order for Certifications (they share the editor), without suggestions.
+11. Type-ahead: `SKILL_CATALOG` / `searchSkills` (packages/shared/src/models/skillCatalog.ts), 390 skills built from the engine taxonomy plus design, product, data, marketing, sales, finance, HR, ops and soft skills. Offline, alias-aware, prefix-first. Also offered on Profile → Skills and "Skills used in this role"; their layout is unchanged.
+
+**Not verified**
+12. Not run on a phone or in Expo Go: scroll behaviour, icon sizes and avatar look are checked by code and tests only.
+13. Not committed.
+
+## §277 — Mobile UI refinements, batch 2: thirteen points from a device pass (owner, 2026-12-11)
+
+Branch `claude/mobile-app-ui-refinements-c93f33`, on top of §276. Points 11 (orb), 12 (Android PDF save) and 13 (cover letter after tailoring) were done in their own sessions and are not in this list.
+
+**Judgement calls**
+1. Generation stepper (`GenerationSteps.tsx`): a fixed 72%-wide column centred under the hero, so it doesn't shift sideways when a hint appears. A thin connector between the glyphs fills top to bottom as each step finishes (`durations.slow`), and the active step's hint fades in. Under reduced motion, no animation.
+2. No icon backgrounds: every `IconTile` tone is now the bare glyph, drawn larger in the same box so rows don't move. Hand-made tinted tiles were removed from the generation hero, NextStepNote, TailorSavedSheet, Sessions, Company website row, the phone-file row, the export sheet, data export, history and the SuccessMark `tile` variant. Kept: company monograms (logos, not icons), letter tiles and the Home create grid art.
+3. Notification icons (`notifications/notificationIcon.ts`): picked on the phone, with no server change. Run notifications are read from the headline's kind label: resume/zero → File, cover letter → Mail, interview → chat, ATS → chart. Failed → warning triangle. matches → Briefcase, closing → Clock (warm), applications → Send, billing → Card. They are brand-coloured with no tile. `VisualTile` now takes the whole notification.
+4. Previous / Next: the two buttons share the row equally. `StickyActionBar`'s secondary button is now `minWidth` 140 instead of a fixed basis, so no bar can break a label mid-word.
+5. Profile ring: the arc and the % badge use the bottom bar's purple gradient. Home shows the same ring round the 56 avatar (`HOME_RING`: 66 ring, 3 stroke), with no badge and a radial-gradient glow (same technique as the FAB, no shadow or filter). It appears once `useProfile` has loaded; until then the avatar shows alone.
+6. Plans: every reader now gets "C · Compare" (`GoProOffer`). A Pro reader or any Android reader gets a `statement` variant: no period switch, no offer card, and a note plus one button.
+   - Pro: "You're on NextKin Pro", the renewal line, then "Manage on the web" (iOS) or "Done" (Android).
+   - Android Free: the reason line, `STORE_FREE_NOTE`, then "Done".
+   - The usage meters (`PlanUsageCard`) and `ProStatusCard`/`UpgradeHero`/`PlanComparison` are no longer on this screen. They are left in the code, unused here. Say if the usage meters should come back.
+7. "Reading the job…": the pill now holds for at least 2.2 s (`MIN_READ_MS`). It shows "Almost there…", fills to 100% over 450 ms, and only then opens the job. A job that was already read plays the same way.
+8. Step 2's job & resume card (owner asked keep or remove): **kept, slimmed**. It is the only place to switch which resume is tailored, and it names the job the keywords come from. It is now two lines (job · "Using …") with a "Change" link, no icon and no "Job & resume" label. On Build the link reads "View".
+9. Select all: on the left, lined up with the rows' checkboxes, with a "Select all" label.
+10. "Add a result to a bullet" is its own section (Target icon), after "Did you use these?" and before "What the AI will change". `AiPlanCard` no longer takes the steps.
+
+**Not verified**
+11. Not run on a phone or in Expo Go: ring glow, stepper motion and reading-pill timing are checked only by typecheck, lint and Jest.
+12. Not committed.
+
+
+## §278 — A cover letter from "Your resume is ready" failed as unbacked (owner, 2026-12-11)
+
+**What the owner saw.** On the phone, after tailoring, "Write a cover letter" from the ready screen
+ended in "Generation failed — We could not write a letter your profile backs". The same letter from
+Home worked.
+
+**Cause.** A letter run snapshotted the *profile* (`loadFacts`), but a tailored resume cites the
+lines of its base document (`factsOfDocument(base)`, prepareTailor), and an uploaded base's ids
+are the file's own (`upload-r{k}`). `factsInResume` then kept no facts, every paragraph failed the
+claim check, and `coverStage` threw `letter_unbacked`. A second gap made it worse: lines the merge
+left untouched (and every line of an upload) are the user's own words with no evidence, so even a
+matching snapshot blanked them.
+
+**Fix (server only).**
+- `services/letterFacts.ts`: a cover letter about a resume reads the facts that resume was made
+  from: the tailor run's own snapshot when a tailored run made it; the document's own lines
+  (`factsOfDocument`, contact-redacted) when the resume is an upload; otherwise the profile, exactly
+  as before (Home's path, resumes built from the profile).
+- `factsInResume`: a resume line with no evidence that says a fact of its role **word for word**
+  (whitespace aside) shows that fact. Nothing looser: a reworded line still needs its citation, and
+  the claim check on every paragraph is unchanged (a paragraph with an unbacked number is still
+  dropped; the test proves it).
+- Interview runs were checked: they read only the snapshot's contact presence, never its facts, so
+  they had no mismatch and are unchanged.
+
+**Verified.** `test/coverFromTailored.test.ts` (unit): a tailored-from-upload resume against the
+profile fails with `letter_unbacked` (the bug), and with the new snapshot keeps the two backed
+paragraphs and drops the unbacked one. Server unit suite 52 files / 498 passed, typecheck and lint
+clean.
+
+**Not verified.** No integration run (owner's database untouched) and no phone pass: the DB lookup
+in `letterFacts` (the latest `kind = 'resume'` run whose `resume_id` is the source, and
+`resumes.source = 'uploaded'`) is exercised only by type-checking. Letters already failed this way
+stay failed; starting a new one picks up the fix.
+
+
+## §273 — "Download PDF" saves to the phone on Android instead of opening the share sheet (owner device pass, point 12, 2026-12-11)
+
+Number provisional: other sessions are writing toreview entries on other branches at the same time.
+
+**What changed**
+1. New `apps/mobile/src/lib/saveToDevice.ts`, the one helper every "Download PDF" now goes through: the tailor/zero/cover ready screens (`useTailorDownload`) and the export sheet's PDF row (`useDocumentExport`, also used by a finished Build run).
+2. Android: the first download opens the Storage Access Framework folder picker (`expo-file-system/legacy`, already installed). The granted folder uri is remembered in the app's kv store (`@/lib/storage`, key `downloads.folderUri`), and every PDF after that is written straight into it (base64 read of the cached file, `createFileAsync` with `application/pdf`, base64 write).
+3. A remembered folder that stops working (revoked, deleted, card removed) is forgotten and the picker opens again on that same download. A cancelled picker, a picker that can't open, or a just-granted folder that still refuses the write falls back to the share sheet, and nothing is remembered.
+4. iOS keeps the share sheet ("Save to Files" is its download).
+5. The export sheet's toast says "Saved to Download" (the folder's own name) after a direct save, and keeps "Saved as PDF" after the share sheet. DOCX and TXT rows keep the share sheet.
+
+**Judgement calls**
+6. The folder name in the toast is read from the tree uri's last path segment (`primary%3ADownload` → "Download", `…%2FResumes` → "Resumes"). The Downloads provider's own tree (`…/tree/downloads`) reads as "downloads". Anything unreadable says "your folder".
+7. The `.pdf` extension is dropped from the name passed to `createFileAsync` and left to Android, so a provider can't produce `name.pdf.pdf`. A second download of the same name gets Android's own "name (1).pdf"; nothing is overwritten.
+8. The kv store's comment says "UI preferences only"; a download folder counts as one.
+9. Scope stayed in the download path because another session is changing the tailor screens: `useTailorDownload` now passes the "Saved to …" line as a third `onSaved` argument, but `TailorRunView` / `ZeroRunView` don't show it yet. TAILOR 06's sheet already says "Saved." with the file name, and the cover letter keeps its own saved toast. Showing the folder there is a one-line follow-up once that UI work lands.
+
+**Not verified**
+10. Not run on a device. The SAF picker, the write into a real folder and the "permission gone" path are covered by Jest with a mocked `expo-file-system/legacy` only. Expo Go on Android is expected to ship the legacy SAF module; if it doesn't, the helper falls back to the share sheet.
+11. Not committed.
+
+
+## §281 — The web's AI orb on the phone's run screens (owner, 2026-12-11)
+
+Owner point 11 of 13: the run progress screen (Tailor, Build, Cover, Zero, ATS all share
+`TailorProgress`) shows the web's orb instead of the `job-match.webp` illustration. The owner chose
+Skia with the web's own engine over an SVG redraw.
+
+- **What was built.** `apps/mobile/src/ui/AiOrb` draws `thinking-orbs@0.3.2` (MIT, the web's
+  dependency) on a `@shopify/react-native-skia@2.14.0` canvas (the SDK 58 version, ships in Expo
+  Go). Same as the web's `SharpOrb`: `resolvePreset(state, 64)`, `MODE_FRAMES[mode]`, the web's
+  clock (`performance.now() × speed`), the 64 design scaled to the box, lines then dots in the
+  engine's order, and the engine's own tinted ink ramp. `TailorProgress` renders
+  `<AiOrb size={u(170)} state="writing" />` in the illustration's box, so the layout is unchanged.
+  The package's `thinking-orbs/engine` entry imports cleanly (no DOM at load), so nothing was
+  vendored.
+- **Judgement call: frames on the JS thread, not `useFrameCallback`.** The engine's functions are
+  plain JS, not worklets (Reanimated only workletizes app code marked for it), so the UI thread
+  can't call them. Each frame is computed on the JS thread in `requestAnimationFrame`, recorded
+  into one Skia picture and handed to the canvas through a shared value: one picture per frame, no
+  per-dot components. Writing's mode (`ribbon`) draws ~566 dots; the frame maths is ~0.3 ms in
+  desktop Node. If the JS thread is busy (a big query result landing), the orb can hitch for that
+  moment. The fix, if it shows, is vendoring the ribbon frame code with `'worklet'` directives.
+- **Judgement call: tint.** The web tints `brand600` (#4f46e5); the phone has no such token, so
+  the orb uses the phone's `colors.brand` (#4733F9), the app's indigo.
+- **Rests and reduced motion.** It stops drawing while its screen is unfocused or the app is in
+  the background (`useScreenVisible`), and holds the web's still frame (0.6 s) under reduced
+  motion. The illustration's fade-in is gone: the orb is drawn on the first frame.
+- **Tests.** `jest.setup.ts` stands Skia in (its own mock needs CanvasKit WASM) and stands
+  `@/ui/AiOrb` in for screen suites, because a loop that redraws every frame never lets "run all
+  timers" finish. `__tests__/ui/AiOrb.test.tsx` runs the real component through some frames.
+- **Not verified.** Not seen on a phone: smoothness, frame time on a low-end Android, sharpness,
+  and whether the picture-per-frame churn (pictures are left to GC, not disposed, since the UI
+  thread may still be drawing the last one) shows in memory over a long run. Owner to look on
+  device in Expo Go.
+
+## §282 — Mobile sweep for the batch-2 issue types (2026-12-11)
+
+Owner asked that the batch-2 problems not exist anywhere else. Whole-app search, then fixes. Uncommitted, not tried on a phone.
+
+**Fixed**
+- Icon on a tinted box, eight more places: empty/error states (`ui/StateView`, icon now 48, compact 30), create-sheet rows (`ui/SheetRow`), `ui/InsightCard`, the notification primer bell, profile entry tiles of kind `glyph` (`EntryTile`; letters and codes keep theirs), the resume page icon in `ReviewParts` and `AtsCheckScreen`, and the talking-point ticks in `ModelAnswer`.
+- Every download now saves like "Download PDF" (Android: straight into the folder picked once): DOCX and text in `useDocumentExport`, and the account data export (`DataExportScreen`, which now says "Saved to <folder>").
+- `FiltersActionBar` Reset uses `minWidth` like `StickyActionBar`, so a longer label cannot be squeezed.
+
+**Checked, nothing to fix**
+- Server: only the cover letter compared profile facts with a resume's own lines; interview, ATS and resume runs do not.
+- Two-button rows elsewhere size to their labels. No other "select all" exists. No run screen still shows a writing illustration.
+
+**Left as they are, on purpose (say if you want them changed)**
+- Things that are buttons or state marks, not decoration: the dark "+" discs (add section/entry/new document), tick discs in pickers and the plans table, the send button, search and edit pills.
+- The assistant's avatar (sparkle on a brand disc): it is the assistant's face, like a logo.
+- Chips and stat cards that hold an icon with text (job facts, Pro pill, ATS stats).
+- `ShareScreen` (a job shared in from another app) still shows a plain spinner with "Reading the job…"; it is a whole page, not the pill.
+- `UploadProgress` steps stay left-aligned inside their card, beside the file name and bar.

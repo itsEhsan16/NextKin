@@ -111,8 +111,6 @@ function HeroBody({
             {
               width: s(TILE),
               height: s(TILE),
-              borderRadius: radii.lg,
-              backgroundColor: colors.brandSurface,
             },
           ]}
         >

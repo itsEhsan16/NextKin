@@ -35,7 +35,7 @@ export function SessionsGroup({ status, onSignOutEverywhere }: SessionsGroupProp
   return (
     <ProfileCard style={{ padding: spacing[5], gap: spacing[4] }}>
       <View style={styles.header}>
-        <View style={[styles.tile, { backgroundColor: colors.tileBrandStrong }]}>
+        <View style={styles.tile}>
           <Icon name="Laptop01" size="sm" color={colors.brand} />
         </View>
         <View style={styles.titles}>

@@ -92,7 +92,9 @@ describe('HomeScreen (DESIGN 2)', () => {
     expect(screen.getByText('Top Job Matches')).toBeOnTheScreen();
 
     expect(screen.getByText('Google')).toBeOnTheScreen();
-    expect(screen.getByText('98%')).toBeOnTheScreen();
+    // Job fit is a word, never a percentage (owner, 2026-12-10).
+    expect(screen.getAllByText('Strong match').length).toBeGreaterThan(0);
+    expect(screen.queryByText('98%')).toBeNull();
     expect(screen.getByText('Lead UX Designer')).toBeOnTheScreen();
     expect(screen.getByText('80+ applied')).toBeOnTheScreen();
 

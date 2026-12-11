@@ -10,7 +10,7 @@ import { GENERATION_TICK_MS, mockStore, repos, resetMockRepos } from '@/data/rep
 import { GenerationScreen } from '@/features/generations';
 import { tailorProgressRows } from '@/features/generations/components/TailorProgress';
 import { siteHost } from '@/features/generations/components/TailorRunView';
-import { openExternalUrl, renderPdf, shareFile } from '@/lib';
+import { openExternalUrl, renderPdf, saveToDevice } from '@/lib';
 import { useAccuracyStore } from '@/features/resumes';
 
 // The accuracy confirmation (V2 §15 risk 2) is answered "yes" here: these tests are about the run
@@ -43,12 +43,12 @@ jest.mock('expo-router', () => ({
 jest.mock('@/lib', () => ({
   ...jest.requireActual('@/lib'),
   renderPdf: jest.fn(),
-  shareFile: jest.fn(),
+  saveToDevice: jest.fn(),
   openExternalUrl: jest.fn(),
 }));
 
 const mockRenderPdf = renderPdf as jest.MockedFunction<typeof renderPdf>;
-const mockShareFile = shareFile as jest.MockedFunction<typeof shareFile>;
+const mockSaveToDevice = saveToDevice as jest.MockedFunction<typeof saveToDevice>;
 const mockOpenUrl = openExternalUrl as jest.MockedFunction<typeof openExternalUrl>;
 
 const metrics: Metrics = {
@@ -106,7 +106,7 @@ describe('GenerationScreen — job-first tailoring run (TAILOR 04–06)', () => 
     mockDismissTo.mockClear();
     mockReplace.mockClear();
     mockRenderPdf.mockReset();
-    mockShareFile.mockReset();
+    mockSaveToDevice.mockReset();
     mockOpenUrl.mockReset();
   });
 
@@ -159,13 +159,13 @@ describe('GenerationScreen — job-first tailoring run (TAILOR 04–06)', () => 
 
     // Download → the file goes to the share sheet → TAILOR 06 names it and links out.
     mockRenderPdf.mockResolvedValue({ uri: 'file:///cache/tailored.pdf', name: 'tailored.pdf' });
-    mockShareFile.mockResolvedValue('done');
+    mockSaveToDevice.mockResolvedValue({ kind: 'shared' });
     mockOpenUrl.mockResolvedValue('done');
     await act(async () => fireEvent.press(screen.getByLabelText('Download PDF')));
     // Refused for confirmation, confirmed, exported again: three simulated calls in a row.
     await settle(NORMAL_MS * 3);
 
-    expect(mockShareFile).toHaveBeenCalledTimes(1);
+    expect(mockSaveToDevice).toHaveBeenCalledTimes(1);
     expect(screen.getByText('tailored.pdf', hidden)).toBeOnTheScreen();
     expect(screen.getByText('Saved. Now apply on Stripe’s site', hidden)).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByLabelText('Apply on stripe.com', hidden)));
@@ -186,7 +186,7 @@ describe('GenerationScreen — job-first tailoring run (TAILOR 04–06)', () => 
       screen.getByText('Verify your email address before your first download.'),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
-    expect(mockShareFile).not.toHaveBeenCalled();
+    expect(mockSaveToDevice).not.toHaveBeenCalled();
   });
 
   it('sends a failed tailoring run back to Customize for the same job and resume', async () => {

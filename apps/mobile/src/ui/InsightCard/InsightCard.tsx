@@ -39,15 +39,13 @@ export function InsightCard({ title, body, icon = 'Stars02', children, style }: 
       <View style={{ flexDirection: 'row', gap: u(12), alignItems: 'center' }}>
         <View
           style={{
-            width: u(40),
-            height: u(40),
-            borderRadius: radii.full,
-            backgroundColor: colors.brandSurface,
+            width: u(32),
+            height: u(32),
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Icon name={icon} size="md" color={colors.brand} />
+          <Icon name={icon} size={u(26)} color={colors.brand} />
         </View>
         <View style={{ flex: 1, gap: u(2) }}>
           <Text variant="title3">{title}</Text>

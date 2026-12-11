@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { scaledSheet, useTheme } from '@/theme';
+import { CompletenessRing, HOME_RING } from '@/features/profile/components/CompletenessRing';
 import { Avatar } from '@/ui/Avatar';
 import { Icon } from '@/ui/Icon';
 import { IconButton } from '@/ui/IconButton';
@@ -11,6 +12,8 @@ import { Text } from '@/ui/Text';
 export type HomeHeaderProps = {
   firstName?: string;
   avatarUrl?: string;
+  /** Profile completeness, 0–1: the ring round the avatar. Absent until the profile loads. */
+  completeness?: number;
   loading?: boolean;
   hasUnread: boolean;
   onPressNotifications: () => void;
@@ -37,6 +40,7 @@ export function greetingFor(now: Date): string {
 export function HomeHeader({
   firstName,
   avatarUrl,
+  completeness,
   loading = false,
   hasUnread,
   onPressNotifications,
@@ -65,8 +69,17 @@ export function HomeHeader({
         >
           {loading ? (
             <Skeleton width={avatarSize} height={avatarSize} radius="full" />
-          ) : (
+          ) : completeness === undefined ? (
             <Avatar source={avatarUrl} name={firstName ?? ''} size={avatarSize} />
+          ) : (
+            <CompletenessRing
+              completeness={completeness}
+              geometry={HOME_RING}
+              showBadge={false}
+              glow
+            >
+              <Avatar source={avatarUrl} name={firstName ?? ''} size={avatarSize} />
+            </CompletenessRing>
           )}
           <View
             accessible

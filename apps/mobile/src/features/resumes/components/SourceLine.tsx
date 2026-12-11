@@ -29,7 +29,15 @@ export function useLineSourceValue(
   }, [open, sources.data]);
 }
 
-export type SourceLineProps = { text: string; children: ReactNode };
+export type SourceLineProps = {
+  text: string;
+  /**
+   * A node for a full-width line, which gets the purple wash around it. A function for an inline
+   * piece such as a skill pill: it is told whether the AI added the line and tints itself, because
+   * the wash's bleed past both edges would run neighbouring pills together (owner, 2026-12-10).
+   */
+  children: ReactNode | ((added: boolean) => ReactNode);
+};
 
 /**
  * A line of the resume page that says where it came from when tapped (owner, toreview §146.4). A
@@ -40,7 +48,7 @@ export type SourceLineProps = { text: string; children: ReactNode };
 export function SourceLine({ text, children }: SourceLineProps) {
   const { colors, radii, s } = useTheme();
   const value = useContext(LineSourceContext);
-  if (!value) return children;
+  if (!value) return typeof children === 'function' ? children(false) : children;
   const origin = value.originOf(text);
   const added = origin === 'generated' || origin === 'assumed';
   return (
@@ -53,7 +61,9 @@ export function SourceLine({ text, children }: SourceLineProps) {
       hitSlop={hitSlop8}
       onPress={() => value.open(text)}
     >
-      {added ? (
+      {typeof children === 'function' ? (
+        <View testID={added ? 'ai-line' : undefined}>{children(added)}</View>
+      ) : added ? (
         <View
           testID="ai-line"
           style={{

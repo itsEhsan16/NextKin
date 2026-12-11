@@ -102,8 +102,8 @@ export function ReviewHero({
       </View>
       <FlowDivider />
       <View style={styles.sourceRow}>
-        <View style={[styles.pageTile, { backgroundColor: colors.surfaceSubtle }]}>
-          <Icon name="File04" size="sm" color={colors.textSecondary} />
+        <View style={styles.pageTile}>
+          <Icon name="File04" size="md" color={colors.textSecondary} />
         </View>
         <View style={styles.flex}>
           <Text variant="footnote" color="textSecondary">
@@ -176,18 +176,13 @@ const FIX_ROWS = [
  */
 export function AiPlanCard({
   company,
-  resumeId,
-  steps,
   choices,
   onChange,
 }: {
   company: string;
-  resumeId: string;
-  steps: readonly PlanStep[];
   choices: CustomizeChoices;
   onChange: (next: CustomizeChoices) => void;
 }) {
-  const numbers = steps.filter((s) => s.kind === 'number' && s.bullet).slice(0, 3);
   return (
     <FlowCard style={{ paddingVertical: 4 }}>
       {FIX_ROWS.map((row, index) => {
@@ -208,9 +203,35 @@ export function AiPlanCard({
           </View>
         );
       })}
-      {numbers.map((step) => (
+    </FlowCard>
+  );
+}
+
+/** The bullets the plan offers a real result for — at most three. */
+export const resultSteps = (steps: readonly PlanStep[]): PlanStep[] =>
+  steps.filter((s) => s.kind === 'number' && s.bullet).slice(0, 3);
+
+/**
+ * "Add a result to a bullet", in its own card after "Did you use these?" (owner, 2026-12-10):
+ * these ask the reader for a real figure, which is theirs to give, not something the AI changes,
+ * so they no longer sit inside "What the AI will change".
+ */
+export function ResultStepsCard({
+  resumeId,
+  steps,
+  choices,
+  onChange,
+}: {
+  resumeId: string;
+  steps: readonly PlanStep[];
+  choices: CustomizeChoices;
+  onChange: (next: CustomizeChoices) => void;
+}) {
+  return (
+    <FlowCard style={{ paddingVertical: 4 }}>
+      {steps.map((step, index) => (
         <View key={step.id}>
-          <FlowDivider />
+          {index > 0 ? <FlowDivider /> : null}
           <NumberStep step={step} resumeId={resumeId} choices={choices} onChange={onChange} />
         </View>
       ))}

@@ -58,29 +58,26 @@ export function IconTile({
   tone?: 'brand' | 'solid' | 'success' | 'neutral' | 'card';
 }) {
   const { colors, u } = useTheme();
-  const looks: Record<typeof tone, readonly [string, string]> = {
-    brand: [colors.brandSurface, colors.brand],
-    solid: [colors.brand, colors.textOnBrand],
-    success: [colors.successSurface, colors.success],
-    neutral: [colors.surfaceSubtle, colors.textSecondary],
-    card: [colors.surfaceCard, colors.ink],
+  // The glyph's colour per tone. Owner, 2026-11-19 (§239) took the brand tile's disc away; since
+  // 2026-12-11 no icon in the app sits on a tinted background, so every tone is the icon alone,
+  // larger, in the same box, so no row moves.
+  const color: Record<typeof tone, string> = {
+    brand: colors.brand,
+    solid: colors.brand,
+    success: colors.success,
+    neutral: colors.textSecondary,
+    card: colors.ink,
   };
-  const look = looks[tone];
-  // Owner, 2026-11-19 (toreview §239): the brand tile is the icon alone, larger, in the same box,
-  // so no row moves; the other tones keep their disc.
-  const bare = tone === 'brand';
   return (
     <View
       style={{
         width: u(size),
         height: u(size),
-        borderRadius: u(size / 2),
-        backgroundColor: bare ? 'transparent' : look[0],
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Icon name={name} size={u(size * (bare ? 0.72 : 0.5))} color={look[1]} />
+      <Icon name={name} size={u(size * 0.72)} color={color[tone]} />
     </View>
   );
 }

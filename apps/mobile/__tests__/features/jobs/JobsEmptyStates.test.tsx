@@ -80,17 +80,13 @@ describe('Jobs empty states (JOBS 06 / 07 / 08)', () => {
     // JOBS 07 — Saved: nothing bookmarked yet.
     fireEvent.press(screen.getByRole('tab', { name: 'Saved' }));
     expect(await screen.findByText('Nothing saved yet')).toBeOnTheScreen();
-    expectMessage(
-      'Save jobs to compare them side by side.',
-    );
+    expectMessage('Save jobs to compare them side by side.');
     expect(screen.getByLabelText("Browse today's picks")).toBeOnTheScreen();
 
-    // JOBS 08 — Applied: nothing submitted yet, so the way out is the Discover list.
+    // JOBS 08 — Applied: nothing submitted yet. No button — the Discover tab is right above.
     fireEvent.press(screen.getByRole('tab', { name: 'Applied' }));
     expect(await screen.findByText('No applications yet')).toBeOnTheScreen();
     expectMessage('Applications you submit appear here, with status updates as employers respond.');
-
-    fireEvent.press(screen.getByLabelText('Find jobs to apply to'));
-    await waitFor(() => expect(useJobsStore.getState().segment).toBe('discover'));
+    expect(screen.queryByLabelText('Find jobs to apply to')).toBeNull();
   });
 });

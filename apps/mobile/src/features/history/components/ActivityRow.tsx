@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ACTIVITY_KIND_LABEL, type ActivityEntry } from '@/data/models';
 import { Art, ProfileCard } from '@/features/profile/components/cards';
 import { formatFeedTime, parseBold, stripBold } from '@/lib';
-import { scaledSheet, useTheme } from '@/theme';
+import { scaledSheet } from '@/theme';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
@@ -25,7 +25,6 @@ const META_GAP = 10 / 0.75;
 
 /** The 40pt leading tile: a whole drawing, or a drawing on the lavender tile (580:3013). */
 function ActivityTile({ entry }: { entry: ActivityEntry }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const look = ACTIVITY_TILE_ART[entry.kind];
 
@@ -37,7 +36,7 @@ function ActivityTile({ entry }: { entry: ActivityEntry }) {
     );
   }
   return (
-    <View style={[styles.tile, styles.framed, { backgroundColor: colors.tileBrandStrong }]}>
+    <View style={[styles.tile, styles.framed]}>
       <Art art={look.art} width={look.width} />
     </View>
   );

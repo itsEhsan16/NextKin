@@ -74,14 +74,14 @@ describe('MatchCriteriaScreen (V2 §7.13 — JOBS 10)', () => {
     expect(screen.getByLabelText('Tailor resume to this job')).toBeDisabled();
   });
 
-  it('shows the percentage, the band and the honesty note §7.13 requires', async () => {
+  it('shows the band as a word (never a percentage) and the honesty note §7.13 requires', async () => {
     await renderCriteria();
     await settle();
 
     expect(screen.getByRole('header', { name: 'Why you match' })).toBeOnTheScreen();
-    // job_stripe scores 0.91; the ring shows 91, converted once in matchCriteria.ts.
-    expect(screen.getByLabelText('Match 91%')).toBeOnTheScreen();
-    expect(screen.getByText('Strong match')).toBeOnTheScreen();
+    // job_stripe scores 0.91: the ring fills to it but reads "Strong" over "MATCH", no number.
+    expect(screen.getByLabelText('Strong match')).toBeOnTheScreen();
+    expect(screen.queryByText(/91/)).toBeNull();
 
     // The one line on this screen that must never be dropped or softened.
     expect(screen.getByText(MATCH_HONESTY_NOTE)).toBeOnTheScreen();

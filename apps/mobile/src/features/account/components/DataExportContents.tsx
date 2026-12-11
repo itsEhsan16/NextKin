@@ -57,13 +57,12 @@ const SECTION_ART: Record<
 };
 
 function SectionRow({ section }: { section: DataExportSection }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const look = SECTION_ART[section.key];
 
   return (
     <View accessible accessibilityLabel={`${section.title}. ${section.body}`} style={styles.row}>
-      <View style={[styles.tile, look.tile ? { backgroundColor: colors.tileBrandStrong } : null]}>
+      <View style={styles.tile}>
         <Art art={look.art} width={look.width / 0.75} />
       </View>
       <View style={styles.text}>

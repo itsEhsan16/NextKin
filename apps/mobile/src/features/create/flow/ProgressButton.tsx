@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -23,24 +23,40 @@ const STAGE_AT = [0, 1500, 5000];
 const CEILING = 0.9;
 /** Under reduced motion the fill steps by stage instead of flowing. */
 const STEPS = [0.3, 0.6, 0.9];
+/**
+ * The shortest read the pill shows (owner, 2026-12-10): a job read before comes back at once, and
+ * the pill still walks its stages and fills before the screen moves on, so it never flashes.
+ */
+export const MIN_READ_MS = 2200;
+/** The fill's last stretch to the end once the work has landed. */
+const FINISH_MS = 450;
 
 /**
  * The job step's Continue while the job is read (owner, 2026-11-18, toreview §235): the web's
  * `ProgressButton` in the app's pill. The pill fills from the left, fast then slower, toward 90%
- * (never claiming done), while the label walks through the stages. When the work ends the screen
- * moves on; a failure leaves the plain button again. Idle, it is the ordinary primary pill.
+ * (never claiming done), while the label walks through the stages. When the work ends the pill
+ * fills to the end and only then does the screen move on, even for a job read before (owner,
+ * 2026-12-10); a failure leaves the plain button again. Idle, it is the ordinary primary pill.
  */
 export function ProgressButton({
   label,
   working,
   stages = READ_STAGES,
   disabled,
+  done = false,
+  onFinished,
   onPress,
 }: {
   label: string;
   working: boolean;
   stages?: readonly string[];
   disabled?: boolean;
+  /**
+   * The work has landed. The pill holds until it has shown for `MIN_READ_MS`, fills to the end,
+   * then calls `onFinished` — the caller moves on from there, not from the work itself.
+   */
+  done?: boolean;
+  onFinished?: () => void;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -50,6 +66,11 @@ export function ProgressButton({
   const ringId = `ring${useId().replace(/:/g, '')}`;
   const fillId = `fill${useId().replace(/:/g, '')}`;
   const [stage, setStage] = useState(0);
+  const startedAt = useRef(0);
+  const finished = useRef(onFinished);
+  useEffect(() => {
+    finished.current = onFinished;
+  }, [onFinished]);
   // A new read starts from the first stage (set while rendering, not after, as the web does).
   const [seen, setSeen] = useState(working);
   if (seen !== working) {
@@ -72,6 +93,7 @@ export function ProgressButton({
       fill.set(0);
       return;
     }
+    startedAt.current = Date.now();
     if (reduced) fill.set(STEPS[0]!);
     else
       fill.set(
@@ -83,8 +105,25 @@ export function ProgressButton({
   }, [working, reduced, fill]);
 
   useEffect(() => {
-    if (working && reduced) fill.set(STEPS[Math.min(stage, STEPS.length - 1)]!);
-  }, [stage, working, reduced, fill]);
+    if (working && reduced && !done) fill.set(STEPS[Math.min(stage, STEPS.length - 1)]!);
+  }, [stage, working, reduced, done, fill]);
+
+  // The landing: wait out the shortest read, show the last stage, fill to the end, then go.
+  useEffect(() => {
+    if (!working || !done) return;
+    let after: ReturnType<typeof setTimeout> | undefined;
+    const wait = Math.max(0, MIN_READ_MS - (Date.now() - startedAt.current));
+    const hold = setTimeout(() => {
+      setStage(stages.length - 1);
+      const finish = reduced ? 0 : FINISH_MS;
+      fill.set(reduced ? 1 : withTiming(1, { duration: finish, easing: Easing.out(Easing.cubic) }));
+      after = setTimeout(() => finished.current?.(), finish + 80);
+    }, wait);
+    return () => {
+      clearTimeout(hold);
+      if (after) clearTimeout(after);
+    };
+  }, [working, done, reduced, stages.length, fill]);
 
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.get() * 100}%` }));
 

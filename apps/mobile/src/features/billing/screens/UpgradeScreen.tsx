@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
 
 import type { PlanId } from '@/data/models';
 import { track, usePlans, useSubscription, useUpgradePlan } from '@/data/queries';
@@ -11,15 +10,10 @@ import { ScreenHeader } from '@/ui/ScreenHeader';
 import { StateView } from '@/ui/StateView';
 import { StickyActionBar } from '@/ui/StickyActionBar';
 import { Toast } from '@/ui/Toast';
-import { useRevealStagger } from '@/ui/motion';
 
 import { CheckoutConfirm } from '../components/CheckoutConfirm';
-import { GoProOffer } from '../components/GoProOffer';
-import { PlanComparison } from '../components/PlanComparison';
+import { GoProOffer, type GoProStatement } from '../components/GoProOffer';
 import type { Period } from '../components/PlanPeriodRow';
-import { PlanUsageCard } from '../components/PlanUsageCard';
-import { ProStatusCard } from '../components/ProStatusCard';
-import { UpgradeHero } from '../components/UpgradeHero';
 import { UpgradeSkeleton } from '../components/UpgradeSkeleton';
 import { useBillingActions } from '../hooks/useBillingActions';
 import { sellsInApp, STORE_DONE_CTA, STORE_FREE_NOTE, STORE_PRO_NOTE } from '../storePolicy';
@@ -31,9 +25,9 @@ import {
   MANAGE_UNAVAILABLE,
   PLANS_ERROR_MESSAGE,
   PLANS_ERROR_TITLE,
-  PRO_HERO_CAPTION,
+  PRO_LEDE,
+  PRO_TITLE,
   REASON_LINE,
-  STORE_FREE_CAPTION,
   renewalLine,
   UPGRADED_TOAST,
 } from '../upgradeCopy';
@@ -49,9 +43,6 @@ const PRO_SKU: Record<Period, PlanId> = { monthly: 'pro_monthly', annual: 'pro_a
 
 // BILLING 01 at 390 (577:9155), in artboard units: the board's spacers between its blocks.
 const HEADER_TO_HERO = 8 / 0.75;
-const GAP_SM = 10 / 0.75;
-const GAP_MD = 12 / 0.75;
-const GAP_LG = 18 / 0.75;
 
 /**
  * The plan screen (V2 §13) — the single destination behind every paywall in the app — drawn as
@@ -146,10 +137,6 @@ export function UpgradeScreen({ reason }: UpgradeScreenProps) {
       .then((result) => setManageNote(result === 'unavailable' ? MANAGE_UNAVAILABLE : undefined));
   }, [actions]);
 
-  // Sections fade up in turn only when loaded data replaces the skeleton; a screen that opens
-  // with its data already here slides in whole with the push.
-  const enter = useRevealStagger(!plans.isPending && !subscription.isPending);
-
   // The board leaves the header's title slot blank: the hero names the page. A failed load has no
   // hero, so its header keeps the name.
   const page = (children: ReactNode, footer?: ReactNode, showTitle = false) => (
@@ -206,62 +193,58 @@ export function UpgradeScreen({ reason }: UpgradeScreenProps) {
 
   if (plans.isError || subscription.isError || !sub) return failed();
 
-  // Already paying: the page stops selling and becomes a statement of where the reader stands.
-  // There is no upgrade CTA to draw and no SKU to price, so the plan list is not consulted.
+  // Every reader gets the owner's "C · Compare" page (442:442; owner, 2026-12-11). Where nothing
+  // is for sale — a Pro reader, or any reader on Android (Play policy, storePolicy.ts) — it drops
+  // the period switch and the offer and ends on a note and one button instead.
+  const statementPage = (statement: GoProStatement, reasonLine?: string) => (
+    <View style={styles.root}>
+      <GoProOffer
+        period={period}
+        onPeriod={setPeriod}
+        reasonLine={reasonLine}
+        onClose={actions.goBack}
+        statement={statement}
+      />
+      {/* Still here after a purchase: the page turns into the Pro statement under the toast. */}
+      <CheckoutConfirm
+        open={confirmOpen}
+        busy={upgrade.isPending}
+        failed={upgrade.isError}
+        onConfirm={confirm}
+        onCancel={() => setConfirmOpen(false)}
+      />
+      <Toast visible={purchased} message={UPGRADED_TOAST} onHide={onToastHidden} />
+    </View>
+  );
+
+  // Already paying: the page stops selling and says where the reader stands.
   if (sub.plan === 'pro') {
-    return page(
-      <>
-        <UpgradeHero title={SCREEN_TITLE} caption={PRO_HERO_CAPTION} />
-        <Animated.View entering={enter(0)} style={styles.gapMd}>
-          <ProStatusCard renewal={renewalLine(sub.renewsAt)} />
-        </Animated.View>
-        <Animated.View entering={enter(1)} style={styles.gapMd}>
-          <PlanUsageCard usage={sub.usage} plan={sub.plan} />
-        </Animated.View>
-        <Animated.View entering={enter(2)} style={styles.gapLg}>
-          <PlanComparison />
-        </Animated.View>
-      </>,
-      sellsInApp() ? (
-        <StickyActionBar
-          floating
-          note={manageNote ?? MANAGE_NOTE}
-          // The browser not opening is a failure, so it reads as one rather than as the hint (§85).
-          noteTone={manageNote ? 'danger' : 'neutral'}
-          primary={{ label: MANAGE_CTA, icon: 'LinkExternal01', onPress: manage }}
-        />
-      ) : (
-        // Android: no way out to a billing page (Play Payments policy, storePolicy.ts).
-        <StickyActionBar
-          floating
-          note={STORE_PRO_NOTE}
-          primary={{ label: STORE_DONE_CTA, onPress: actions.goBack }}
-        />
-      ),
+    return statementPage(
+      sellsInApp()
+        ? {
+            title: PRO_TITLE,
+            lede: PRO_LEDE,
+            note: manageNote ?? MANAGE_NOTE,
+            // The browser not opening is a failure, so it reads as one rather than as the hint (§85).
+            noteTone: manageNote ? 'danger' : 'neutral',
+            cta: { label: MANAGE_CTA, icon: 'LinkExternal01', onPress: manage },
+          }
+        : {
+            title: PRO_TITLE,
+            lede: PRO_LEDE,
+            note: STORE_PRO_NOTE,
+            cta: { label: STORE_DONE_CTA, onPress: actions.goBack },
+          },
+      renewalLine(sub.renewsAt),
     );
   }
 
-  // Android, Free: the plans and the reader's limits, with nothing to buy and nowhere to buy it.
-  // The reason line still names the limit that sent them here (§13.5).
+  // Android, Free: the plans, with nothing to buy and nowhere to buy it. The reason line still
+  // names the limit that sent them here (§13.5).
   if (!sellsInApp()) {
-    return page(
-      <>
-        <UpgradeHero
-          title={SCREEN_TITLE}
-          caption={reason ? REASON_LINE[reason] : STORE_FREE_CAPTION}
-        />
-        <Animated.View entering={enter(0)} style={styles.gapMd}>
-          <PlanUsageCard usage={sub.usage} plan={sub.plan} />
-        </Animated.View>
-        <Animated.View entering={enter(1)} style={styles.gapLg}>
-          <PlanComparison />
-        </Animated.View>
-      </>,
-      <StickyActionBar
-        floating
-        note={STORE_FREE_NOTE}
-        primary={{ label: STORE_DONE_CTA, onPress: actions.goBack }}
-      />,
+    return statementPage(
+      { note: STORE_FREE_NOTE, cta: { label: STORE_DONE_CTA, onPress: actions.goBack } },
+      reason ? REASON_LINE[reason] : undefined,
     );
   }
 
@@ -295,9 +278,6 @@ export function UpgradeScreen({ reason }: UpgradeScreenProps) {
   );
 }
 
-const useStyles = scaledSheet((s) => ({
+const useStyles = scaledSheet(() => ({
   root: { flex: 1 },
-  gapSm: { marginTop: s(GAP_SM) },
-  gapMd: { marginTop: s(GAP_MD) },
-  gapLg: { marginTop: s(GAP_LG) },
 }));

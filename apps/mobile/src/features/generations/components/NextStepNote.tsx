@@ -37,7 +37,7 @@ export function NextStepNote({ text, icon = 'LinkExternal01', style }: NextStepN
         style,
       ]}
     >
-      <View style={[styles.tile, { backgroundColor: colors.tileBrandStrong }]}>
+      <View style={styles.tile}>
         <Icon name={icon} size="sm" color={colors.brand} />
       </View>
       <Text variant="caption" color="textBody" style={styles.text}>

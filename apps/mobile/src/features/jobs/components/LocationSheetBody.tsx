@@ -8,13 +8,8 @@ import { SearchField } from '@/ui/SearchField';
 import { StateView } from '@/ui/StateView';
 import { Text } from '@/ui/Text';
 
-import {
-  ANYWHERE_IN_INDIA,
-  BROAD_LOCATION_OPTIONS,
-  filterCityOptions,
-  type LocationOption,
-} from '../locationOptions';
-import { Icon, type LineIconName } from '@/ui/Icon';
+import { BROAD_LOCATION_OPTIONS, filterCityOptions, type LocationOption } from '../locationOptions';
+import { Icon } from '@/ui/Icon';
 
 export type LocationSheetBodyProps = {
   /** The location currently recorded on the Discover header. */
@@ -37,21 +32,16 @@ const ROW_PAD_LEFT = 12 / 0.75;
 const ROW_PAD_RIGHT = 14 / 0.75;
 const ROW_PAD_Y = 10 / 0.75;
 const ROW_GAP = 12 / 0.75;
-const TILE = 32 / 0.75;
-const TILE_RADIUS = 9 / 0.75;
 const CHECK_DISC = 22 / 0.75;
 const DIVIDER_SPACE = 5 / 0.75;
 const DIVIDER_INSET = 12 / 0.75;
 /** How deep the option list gets before it scrolls, in rows — the sheet must not fill the screen. */
 const VISIBLE_ROWS = 6;
 
-/** Each answer's tile glyph (580:2848 / 580:2853 / 580:2862). */
-const glyphFor = (option: LocationOption): LineIconName =>
-  option.kind === 'city' ? 'MarkerPin01' : option.value === ANYWHERE_IN_INDIA ? 'Globe04' : 'Wifi';
-
 /**
  * The Discover location picker's contents, drawn as JOBS 11 (580:2834): the card look the option
- * sheets share — a tile per answer, the picked row washed lavender with a brand check disc.
+ * sheets share, without the board's icon tiles (owner, 2026-12-10: plain text rows read faster in a
+ * long list) — the picked row washed lavender with a brand check disc.
  * Fully controlled and store-free, exactly like `FiltersSheetBody`, so a test can drive it
  * without the sheet's gestures or animation.
  *
@@ -151,9 +141,6 @@ function LocationRow({
         },
       ]}
     >
-      <View style={[styles.tile, { backgroundColor: colors.tileBrandStrong }]}>
-        <Icon name={glyphFor(option)} size="sm" color={colors.brand} />
-      </View>
       <Text variant={selected ? 'label' : 'menuRow'} numberOfLines={1} style={styles.label}>
         {option.value}
       </Text>
@@ -184,13 +171,6 @@ const useStyles = scaledSheet((s) => ({
     paddingRight: s(ROW_PAD_RIGHT),
     paddingVertical: s(ROW_PAD_Y),
     gap: s(ROW_GAP),
-  },
-  tile: {
-    width: s(TILE),
-    height: s(TILE),
-    borderRadius: s(TILE_RADIUS),
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   label: { flex: 1 },
   checkDisc: {

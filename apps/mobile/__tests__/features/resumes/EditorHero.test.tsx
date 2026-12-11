@@ -28,17 +28,18 @@ async function renderHero(over: Partial<Resume>, content?: DocumentContent) {
   );
 }
 
-// D-15: no total without a job. The page says why, rather than leaving a blank to wonder about.
+// D-15: no total without a job. Since 2026-12-10 an unscored draft shows no score copy at all.
 describe('EditorHero with no score', () => {
   beforeEach(() => resetMockRepos());
   afterEach(async () => {
     await cleanup();
   });
 
-  it('says what a score needs', async () => {
+  it('shows no score copy at all while unscored', async () => {
     await renderHero({ atsScore: undefined });
-    expect(screen.getByText('Not scored yet')).toBeOnTheScreen();
-    expect(screen.getByText(WHY)).toBeOnTheScreen();
+    expect(screen.queryByText('Not scored yet')).toBeNull();
+    expect(screen.queryByText(WHY)).toBeNull();
+    expect(screen.queryByLabelText('What this score measures')).toBeNull();
   });
 
   it('says nothing once there is a score', async () => {

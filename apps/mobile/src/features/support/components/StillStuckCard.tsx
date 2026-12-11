@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 
 import { SUPPORT_REPLY_WINDOW } from '@/data/models';
-import { Art, ProfileCard } from '@/features/profile/components/cards';
+import { ArtIcon, ART_ICON_BOX } from '@/ui/ListRow';
+import { ProfileCard } from '@/features/profile/components/cards';
 import { PROFILE_ROW_ART } from '@/features/profile/profileRowArt';
 import { a11yButton, a11yHeader, hitSlopFor } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
@@ -17,10 +18,9 @@ export type StillStuckCardProps = {
 
 // "Still stuck?" at 390 (SUPPORT 01 577:6271), in artboard units.
 const GAP = 12 / 0.75;
-const ICON_SLOT_W = 36 / 0.75;
-const ICON_SLOT_H = 30 / 0.75;
+const ICON_SLOT_W = ART_ICON_BOX / 0.75;
+const ICON_SLOT_H = ART_ICON_BOX / 0.75;
 /** The Contact us drawing, 34 wide on the board — passed as SectionCard passes its art. */
-const ART_W = 34;
 const TEXT_GAP = 2 / 0.75;
 const BUTTON_H = 36 / 0.75;
 const BUTTON_PAD_X = 12 / 0.75;
@@ -37,7 +37,7 @@ export function StillStuckCard({ label, onPress }: StillStuckCardProps) {
   return (
     <ProfileCard style={[styles.card, { padding: spacing[5] }]}>
       <View style={styles.iconSlot}>
-        <Art art={PROFILE_ROW_ART.contact} width={ART_W} />
+        <ArtIcon art={PROFILE_ROW_ART.contact} />
       </View>
       <View style={styles.text}>
         <Text {...a11yHeader()} variant="title">

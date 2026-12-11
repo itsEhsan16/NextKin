@@ -3,10 +3,10 @@ import { View } from 'react-native';
 
 import CompanyArt from '../../../../assets/icons/jobs/company.svg';
 import { useJob, useJobsByCompany } from '@/data/queries';
-import { Art, ProfileCard, SectionHeading } from '@/features/profile/components/cards';
+import { ProfileCard, SectionHeading } from '@/features/profile/components/cards';
 import { a11yButton, a11yHeader, openExternalUrl } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
-import type { ListRowArt } from '@/ui/ListRow';
+import { ArtIcon, ART_ICON_BOX, type ListRowArt } from '@/ui/ListRow';
 import { Pressable } from '@/ui/Pressable';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
@@ -37,8 +37,8 @@ const ROW_GAP = 12 / 0.75;
 const TILE = 36 / 0.75;
 const TILE_RADIUS = 10 / 0.75;
 const ABOUT_GAP = 10 / 0.75;
-const ART_SLOT_W = 44 / 0.75;
-const ART_SLOT_H = 30 / 0.75;
+const ART_SLOT_W = ART_ICON_BOX / 0.75;
+const ART_SLOT_H = ART_ICON_BOX / 0.75;
 
 /** The About card's drawing (580:1676). */
 const COMPANY_ART: ListRowArt = { Icon: CompanyArt, w: 42, h: 27.5143 };
@@ -136,7 +136,7 @@ export function CompanyScreen({ jobId }: CompanyScreenProps) {
             onPress={() => openWebsite(current.companyWebsite)}
             style={styles.row}
           >
-            <View style={[styles.tile, { backgroundColor: colors.tileBrandStrong }]}>
+            <View style={styles.tile}>
               <Icon name="Globe02" size="sm" color={colors.brand} />
             </View>
             <Text variant="menuRow" numberOfLines={1} style={styles.flex}>
@@ -156,7 +156,7 @@ export function CompanyScreen({ jobId }: CompanyScreenProps) {
         <ProfileCard style={[styles.about, { padding: spacing[5] }]}>
           <View style={styles.aboutHeader}>
             <View style={styles.artSlot}>
-              <Art art={COMPANY_ART} width={COMPANY_ART.w} />
+              <ArtIcon art={COMPANY_ART} />
             </View>
             <Text {...a11yHeader()} variant="title" style={styles.flex}>
               About

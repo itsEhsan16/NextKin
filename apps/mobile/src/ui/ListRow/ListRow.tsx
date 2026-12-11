@@ -9,6 +9,8 @@ import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 import { Icon, type LineIconName } from '@/ui/Icon';
 
+import { ArtIcon } from './ArtIcon';
+
 /**
  * An illustrated row icon (Figma 399:5885 …): the component and its drawn box on the 390 board.
  * Rows that carry one take the wider art column — see `ART_SLOT`.
@@ -94,7 +96,7 @@ export function ListRow({
     >
       <View style={[styles.iconSlot, { width: s(art ? ART_SLOT : ICON_SLOT) }]}>
         {art ? (
-          <art.Icon width={s(art.w / 0.75)} height={s(art.h / 0.75)} />
+          <ArtIcon art={art} />
         ) : (
           <Icon name={icon} size="sm" color={danger ? colors.danger : colors.iconDefault} />
         )}

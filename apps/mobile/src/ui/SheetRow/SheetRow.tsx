@@ -51,13 +51,11 @@ export function SheetRow({
   onPress,
   style,
 }: SheetRowProps) {
-  const { colors, radii, spacing, s } = useTheme();
+  const { colors, spacing, s } = useTheme();
   const styles = useStyles();
 
-  const tile: { bg: string; fg: ColorToken } =
-    tone === 'brand'
-      ? { bg: colors.brandSurface, fg: 'brand' }
-      : { bg: colors.surfaceSubtle, fg: 'textPrimary' };
+  // The glyph stands alone, with no tile behind it (owner, 2026-12-11); the tone colours it.
+  const tile: { fg: ColorToken } = tone === 'brand' ? { fg: 'brand' } : { fg: 'textPrimary' };
 
   // Both badges are hidden from the tree, so the row carries their meaning in its own name and
   // stays one focus stop: "Export as DOCX, Pro feature, button".
@@ -77,13 +75,11 @@ export function SheetRow({
           style={{
             width: s(TILE),
             height: s(TILE),
-            borderRadius: radii.xl,
-            backgroundColor: tile.bg,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          {icon ? <Icon name={icon} size="md" color={colors[tile.fg]} /> : null}
+          {icon ? <Icon name={icon} size={s(TILE * 0.6)} color={colors[tile.fg]} /> : null}
         </View>
       )}
 

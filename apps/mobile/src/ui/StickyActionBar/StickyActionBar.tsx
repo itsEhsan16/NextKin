@@ -119,7 +119,10 @@ export function StickyActionBar({
 const useStyles = scaledSheet((s) => ({
   bar: { borderTopWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center' },
-  /** The Save button's width on Job Detail — fixed, so the primary takes the rest of the row. */
-  secondary: { flexBasis: s(140), flexGrow: 0, flexShrink: 0 },
+  /**
+   * At least the Save button's width on Job Detail, and wider when its label needs it, so a
+   * label never breaks mid-word; the primary takes the rest of the row.
+   */
+  secondary: { minWidth: s(140), flexGrow: 0, flexShrink: 0 },
   primary: { flex: 1 },
 }));

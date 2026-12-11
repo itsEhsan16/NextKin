@@ -35,7 +35,7 @@ import {
   tailorTicks,
 } from '../flow/KeywordStep';
 import { RESUME_STEP_COUNT, StepHelpSheet, stepName } from '../flow/ResumeSteps';
-import { AiPlanCard, MoreOptionsSheet } from '../flow/ReviewParts';
+import { AiPlanCard, MoreOptionsSheet, ResultStepsCard, resultSteps } from '../flow/ReviewParts';
 import { generationsLeftNote, spentNote } from '../generationQuota';
 import { useCreateActions, type CustomizeTarget } from '../hooks/useCreateActions';
 import { useCustomizeData } from '../hooks/useCustomizeData';
@@ -229,6 +229,8 @@ export function TailorCompareScreen(props: TailorCompareScreenProps) {
           ? NOTHING_CHOSEN
           : generationsLeftNote(used, limit);
 
+  const results = resultSteps(result.plan?.steps ?? []);
+
   return page(
     <View style={styles.stack}>
       <Animated.View entering={enter(0)}>
@@ -256,6 +258,24 @@ export function TailorCompareScreen(props: TailorCompareScreenProps) {
           <KeywordAsks questions={asked} choices={choices} onChange={set} />
         </Animated.View>
       ) : null}
+      {results.length > 0 ? (
+        <Animated.View entering={enter(3)}>
+          <FlowSection
+            icon="Target"
+            title="Add a result to a bullet"
+            body="A real number makes a line stronger. Only add one that's true."
+          >
+            <View style={styles.section}>
+              <ResultStepsCard
+                resumeId={result.resumeId}
+                steps={results}
+                choices={choices}
+                onChange={set}
+              />
+            </View>
+          </FlowSection>
+        </Animated.View>
+      ) : null}
       <Animated.View entering={enter(3)}>
         <FlowSection
           icon="AiMagic"
@@ -263,13 +283,7 @@ export function TailorCompareScreen(props: TailorCompareScreenProps) {
           body="Picked for this job. Tap anything to change it."
         >
           <View style={styles.section}>
-            <AiPlanCard
-              company={data.company}
-              resumeId={result.resumeId}
-              steps={result.plan?.steps ?? []}
-              choices={choices}
-              onChange={set}
-            />
+            <AiPlanCard company={data.company} choices={choices} onChange={set} />
             <FlowCard style={styles.optionsCard}>
               <FlowRow
                 icon="Sliders01"

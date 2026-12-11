@@ -1,5 +1,12 @@
+import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import {
   GENERATION_HINTS,
@@ -21,6 +28,12 @@ type StepState = 'done' | 'current' | 'todo';
 const CHECK = 16;
 const RING = 15;
 const SLOT = 20;
+/** The glyph's box: the row's one-line height, so the connector starts under the glyph. */
+const ROW = 28;
+const LINE = 2;
+/** The stepper's width, centred under the hero (owner, 2026-12-10). Fixed, so the column does
+ * not shift sideways when a hint line appears or goes. */
+const COLUMN = '72%';
 
 /** A11y state per row. The percentage belongs to the hero; a row only says where it stands. */
 const STATE_LABEL: Record<StepState, string> = {
@@ -29,12 +42,27 @@ const STATE_LABEL: Record<StepState, string> = {
   todo: 'waiting',
 };
 
-type StepRowProps = { step: GenerationStep; state: StepState; hint: string; index: number };
+type StepRowProps = {
+  step: GenerationStep;
+  state: StepState;
+  hint: string;
+  index: number;
+  last: boolean;
+};
 
-function StepRow({ step, state, hint, index }: StepRowProps) {
-  const { motion, spacing, s } = useTheme();
+function StepRow({ step, state, hint, index, last }: StepRowProps) {
+  const { colors, motion, spacing, s } = useTheme();
   const styles = useStyles();
   const reduced = useReducedMotion();
+
+  // The connector under a finished step fills top to bottom, so the run reads as travelling down
+  // the list rather than ticking boxes in place.
+  const fill = useSharedValue(state === 'done' ? 1 : 0);
+  useEffect(() => {
+    const target = state === 'done' ? 1 : 0;
+    fill.value = reduced ? target : withTiming(target, { duration: motion.durations.slow });
+  }, [fill, motion.durations.slow, reduced, state]);
+  const fillStyle = useAnimatedStyle(() => ({ height: `${fill.value * 100}%` }));
 
   return (
     <Animated.View
@@ -53,23 +81,45 @@ function StepRow({ step, state, hint, index }: StepRowProps) {
               Math.min(index, motion.stagger.maxItems) * motion.stagger.row,
             ).duration(motion.durations.base)
       }
-      style={[styles.row, { gap: spacing[3], minHeight: s(28) }]}
+      style={[styles.row, { gap: spacing[3] }]}
     >
-      <View style={[styles.slot, { width: s(SLOT) }]}>
-        <StepGlyph state={state} size={s(CHECK)} ringSize={s(RING)} />
+      <View style={[styles.rail, { width: s(SLOT) }]}>
+        <View style={[styles.slot, { height: s(ROW) }]}>
+          <StepGlyph state={state} size={s(CHECK)} ringSize={s(RING)} />
+        </View>
+        {last ? null : (
+          <View
+            style={[
+              styles.line,
+              { width: s(LINE), minHeight: spacing[3], backgroundColor: colors.progressTrack },
+            ]}
+          >
+            <Animated.View
+              style={[styles.lineFill, { backgroundColor: colors.brand }, fillStyle]}
+            />
+          </View>
+        )}
       </View>
 
-      <View style={styles.copy}>
-        <Text
-          variant={state === 'current' ? 'bodySemiBold' : 'body'}
-          color={state === 'todo' ? 'textTertiary' : 'textPrimary'}
-        >
-          {step.label}
-        </Text>
-        {state === 'current' && hint ? (
-          <Text variant="caption" color="textSecondary">
-            {hint}
+      <View style={[styles.copy, { paddingBottom: last ? 0 : spacing[3] }]}>
+        <View style={[styles.label, { minHeight: s(ROW) }]}>
+          <Text
+            variant={state === 'current' ? 'bodySemiBold' : 'body'}
+            color={state === 'todo' ? 'textTertiary' : 'textPrimary'}
+          >
+            {step.label}
           </Text>
+        </View>
+        {state === 'current' && hint ? (
+          <Animated.View
+            // The hint arrives with the step, so each stage announces what it is doing.
+            key={step.status}
+            entering={reduced ? undefined : FadeIn.duration(motion.durations.base)}
+          >
+            <Text variant="caption" color="textSecondary">
+              {hint}
+            </Text>
+          </Animated.View>
         ) : null}
       </View>
     </Animated.View>
@@ -82,23 +132,24 @@ function StepRow({ step, state, hint, index }: StepRowProps) {
  * ahead of it — the same `StepGlyph` every checklist in the app uses.
  *
  * No artboard exists for the generation flow (plan §8), so this is built from existing
- * primitives, tokens and motion only. The hero above owns the percentage; this list deliberately
+ * primitives, tokens and motion only. Centred under the hero with a connector between the
+ * glyphs that fills as each step finishes (owner, 2026-12-10). The hero above owns the percentage; this list deliberately
  * never repeats it.
  */
 export function GenerationSteps({ generation }: GenerationStepsProps) {
-  const { spacing } = useTheme();
   const currentIndex = generationStepIndex(generation.status);
   // 'ready' is the last step *and* the end of the run, so it reads as a check like the rest
   // rather than as something still happening.
   const finished = generation.status === 'ready';
 
   return (
-    <View style={{ gap: spacing[3] }}>
+    <View style={{ width: COLUMN, alignSelf: 'center' }}>
       {GENERATION_STEPS.map((step, index) => (
         <StepRow
           key={step.status}
           step={step}
           index={index}
+          last={index === GENERATION_STEPS.length - 1}
           state={
             finished || index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'todo'
           }
@@ -112,7 +163,11 @@ export function GenerationSteps({ generation }: GenerationStepsProps) {
 }
 
 const useStyles = scaledSheet((s) => ({
-  row: { flexDirection: 'row', alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'stretch' },
+  rail: { alignItems: 'center' },
   slot: { alignItems: 'center', justifyContent: 'center' },
+  line: { flex: 1, borderRadius: s(1), overflow: 'hidden' },
+  lineFill: { width: '100%' },
   copy: { flex: 1, gap: s(2) },
+  label: { justifyContent: 'center' },
 }));

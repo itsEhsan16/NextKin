@@ -133,19 +133,23 @@ const coverSchema = z.object({ greeting: z.string().trim().min(1).max(120), para
  * leaves out are gone; a role's description and responsibilities stay only where the resume cites
  * them (blanked in place, so fact ids keep their numbers); skills, schools, certifications and
  * projects only when the resume lists them. A line the user typed has no fact behind it, so a letter
- * cannot cite it either.
+ * cannot cite it either, unless it says a fact of that role word for word: then the resume shows
+ * that fact (an uploaded resume's own lines, a tailored resume's untouched ones; toreview §278).
  */
 export function factsInResume(facts: ProfileFacts, doc: CanonicalResumeJson): ProfileFacts {
   const cited = new Set([...(doc.summary?.evidence ?? []), ...doc.skills.flatMap((s) => s.evidence), ...doc.roles.flatMap((r) => r.bullets.flatMap((b) => b.evidence)), ...doc.projects.flatMap((p) => p.bullets.flatMap((b) => b.evidence))]);
   const shown = new Set(doc.roles.map((r) => r.roleId));
   const listed = new Set([...doc.skills.map((s) => s.name.toLowerCase()), ...doc.roles.flatMap((r) => r.skills.map((s) => s.toLowerCase()))]);
+  const said = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const lines = new Map(doc.roles.map((r) => [r.roleId, new Set(r.bullets.map((b) => said(b.text)))]));
+  const shows = (roleId: string, i: number, text: string) => cited.has(`${roleId}#r${i}`) || Boolean(text && lines.get(roleId)?.has(said(text)));
   return {
     ...(facts.headline ? { headline: facts.headline } : {}),
     ...(facts.summary && cited.has('profile#summary') ? { summary: facts.summary } : {}),
     skills: facts.skills.filter((s) => listed.has(s.toLowerCase())),
     roles: facts.roles
       .filter((r) => shown.has(r.id))
-      .map(({ description, ...r }) => ({ ...r, ...(description && cited.has(`${r.id}#d`) ? { description } : {}), responsibilities: r.responsibilities.map((t, i) => (cited.has(`${r.id}#r${i}`) ? t : '')) })),
+      .map(({ description, ...r }) => ({ ...r, ...(description && cited.has(`${r.id}#d`) ? { description } : {}), responsibilities: r.responsibilities.map((t, i) => (shows(r.id, i, t) ? t : '')) })),
     education: facts.education.filter((e) => doc.education.some((d) => d.factId === e.id)),
     certifications: facts.certifications.filter((c) => doc.certifications.some((d) => d.factId === c.id)),
     projects: facts.projects.filter((p) => doc.projects.some((d) => d.factId === p.id)),

@@ -189,6 +189,8 @@ describe('Build Resume step 1: the job (§172)', () => {
     );
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Continue' })));
     await settle();
+    // The pill plays its read through and fills before the match opens (owner, 2026-12-10).
+    await settle();
     expect(mockPush).toHaveBeenCalledWith(
       expect.objectContaining({
         pathname: '/create/build/compare',

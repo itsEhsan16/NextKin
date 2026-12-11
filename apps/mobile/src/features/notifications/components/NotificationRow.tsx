@@ -128,7 +128,7 @@ export const NotificationRow = memo(function NotificationRow({
           },
         ]}
       >
-        <VisualTile visual={notification.visual} />
+        <VisualTile notification={notification} />
 
         <View style={styles.text}>
           {/* The title with the time at its end, as a modern feed sets it (§198). */}

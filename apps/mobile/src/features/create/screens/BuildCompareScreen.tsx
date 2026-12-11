@@ -170,6 +170,7 @@ export function BuildCompareScreen({ jobId, jdId }: BuildCompareScreenProps) {
           resumeTitle="your profile"
           onPress={() => openJobDetails(jd.id)}
           label="View the job"
+          action="View"
         />
       </Animated.View>
       <Animated.View entering={enter(1)}>

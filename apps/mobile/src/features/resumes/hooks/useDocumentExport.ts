@@ -11,7 +11,7 @@ import {
   useAskAboutApplication,
 } from '@/data/queries';
 import { useApplyAskStore } from '@/features/jobs/applyAskStore';
-import { shareFile } from '@/lib';
+import { saveToDevice, savedToFolder } from '@/lib';
 
 import { useResumesStore, type ResumeSurface } from '../resumesStore';
 import { ExportCancelledError, materialize, useConfirmedExport } from './useConfirmedExport';
@@ -43,11 +43,20 @@ export function withExtension(fileName: string, extension: string): string {
 const savedSentence = (format: ExportFormat): string =>
   format === 'pdf' ? EXPORT_SAVED_PDF : format === 'docx' ? EXPORT_SAVED_DOCX : EXPORT_SAVED_TEXT;
 
-/** What the toast says once a file has gone: saved, and what read back (toreview §146.6). */
-export function savedNotice(format: ExportFormat, receipt: ExportReceipt | undefined) {
-  if (!receipt) return { text: savedSentence(format), tone: 'success' as const };
+/**
+ * What the toast says once a file has gone: saved, and what read back (toreview §146.6). `folder`
+ * is set when the file was written straight into a folder on the phone, and then the toast names
+ * it ("Saved to Download") instead of the format.
+ */
+export function savedNotice(
+  format: ExportFormat,
+  receipt: ExportReceipt | undefined,
+  folder?: string,
+) {
+  const head = folder ? savedToFolder(folder) : savedSentence(format);
+  if (!receipt) return { text: head, tone: 'success' as const };
   return {
-    text: `${savedSentence(format)}. ${receiptSentence(receipt)}`,
+    text: `${head}. ${receiptSentence(receipt)}`,
     tone: receiptClean(receipt) ? ('success' as const) : ('info' as const),
   };
 }
@@ -89,19 +98,22 @@ export function useDocumentExport(id: string, surface: ResumeSurface = 'tabs') {
         return;
       }
 
-      const shared = await shareFile(file.uri, {
-        mimeType: asText ? TEXT_MIME : result.mimeType,
-        dialogTitle: `Save ${file.name}`,
-      });
-      if (shared === 'unavailable') {
+      const mimeType = asText ? TEXT_MIME : result.mimeType;
+      const dialogTitle = `Save ${file.name}`;
+      // Every format saves the way "Download PDF" does (saveToDevice: on Android straight into
+      // the folder picked once), so no download opens the share sheet there (owner, 2026-12-11).
+      const kept = await saveToDevice(file.uri, { name: file.name, mimeType, dialogTitle });
+      if (kept.kind === 'unavailable') {
         showToast(EXPORT_SHARE_UNAVAILABLE, surface, 'error');
         return;
       }
+      const folder = kept.kind === 'saved' ? kept.folder : undefined;
 
       closeExport();
       const saved = savedNotice(
         result.format,
         result.delivery === 'file' ? result.receipt : undefined,
+        folder,
       );
       if (mockDocx) showToast(EXPORT_DOCX_AS_TEXT, surface, 'info');
       else showToast(saved.text, surface, saved.tone);

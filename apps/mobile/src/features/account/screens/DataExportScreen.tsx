@@ -10,7 +10,7 @@ import {
   useResumes,
   useSavedJobs,
 } from '@/data/queries';
-import { shareFile, writeTextFile } from '@/lib';
+import { saveToDevice, savedToFolder, writeTextFile } from '@/lib';
 import type { FlowArt } from '@/features/create/components/FlowHero';
 import { PROFILE_ROW_ART } from '@/features/profile/profileRowArt';
 import { useTheme } from '@/theme';
@@ -101,6 +101,8 @@ export function DataExportScreen(_props: DataExportScreenProps = {}) {
   const activity = useActivity();
 
   const [note, setNote] = useState<string | undefined>(undefined);
+  // True when the note reports a file that got out, so it is not drawn as an error.
+  const [savedOk, setSavedOk] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const fileName = status.data?.fileName;
@@ -109,6 +111,7 @@ export function DataExportScreen(_props: DataExportScreenProps = {}) {
     if (!fileName) return;
     setSaving(true);
     setNote(undefined);
+    setSavedOk(false);
     try {
       const payload = buildDataExportPayload({
         user: user.data,
@@ -123,11 +126,20 @@ export function DataExportScreen(_props: DataExportScreenProps = {}) {
         setNote(DATA_EXPORT_WRITE_FAILED);
         return;
       }
-      const shared = await shareFile(written.uri, {
+      // Saved like every other download: on Android straight into the folder picked once.
+      const kept = await saveToDevice(written.uri, {
+        name: written.name,
         mimeType: EXPORT_MIME,
         dialogTitle: `Save ${written.name}`,
       });
-      setNote(shared === 'unavailable' ? DATA_EXPORT_SHARE_UNAVAILABLE : DATA_EXPORT_SHARED);
+      setSavedOk(kept.kind !== 'unavailable');
+      setNote(
+        kept.kind === 'unavailable'
+          ? DATA_EXPORT_SHARE_UNAVAILABLE
+          : kept.kind === 'saved'
+            ? savedToFolder(kept.folder)
+            : DATA_EXPORT_SHARED,
+      );
     } finally {
       setSaving(false);
     }
@@ -239,7 +251,7 @@ export function DataExportScreen(_props: DataExportScreenProps = {}) {
     </>,
     <StickyActionBar
       note={barNote}
-      noteTone={barNote && barNote !== DATA_EXPORT_SHARED ? 'danger' : 'neutral'}
+      noteTone={barNote && !(savedOk && barNote === note) ? 'danger' : 'neutral'}
       primary={
         ready
           ? {

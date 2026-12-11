@@ -191,10 +191,10 @@ describe('ResumeEditorScreen (V2 §7.11 — no artboard)', () => {
     // §7.10's tone is shown read-only on the strip; the picker belongs to the letter flow.
     expect(screen.getByText('Professional')).toBeOnTheScreen();
 
-    // A letter has no §7.11 sections, and it is never scored — the absence is stated, not drawn.
+    // A letter has no §7.11 sections, and it is never scored — nothing score-shaped is drawn.
     expect(screen.queryByRole('header', { name: 'Work Experience', ...shown })).toBeNull();
     expect(screen.queryByRole('header', { name: 'Skills', ...shown })).toBeNull();
-    expect(screen.getByText('Not scored yet')).toBeOnTheScreen();
+    expect(screen.queryByText('Not scored yet')).toBeNull();
     expect(screen.queryByLabelText('What this score measures')).toBeNull();
   }, 60000);
 

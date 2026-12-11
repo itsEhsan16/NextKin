@@ -2,7 +2,7 @@ import { SectionCard } from '@/features/profile/components/cards';
 import { NoteBar } from '@/ui/NoteBar';
 import { TextField } from '@/ui/TextField';
 
-import { RESUME_SECTION_ART, SECTION_ART_WIDTH } from '../../editorArt';
+import { RESUME_SECTION_ART } from '../../editorArt';
 import { SUMMARY_MAX } from '../../sectionEdits';
 import type { SectionFieldsProps } from './types';
 
@@ -20,7 +20,6 @@ export function SummaryEditor({
   return (
     <SectionCard
       art={RESUME_SECTION_ART.summary}
-      artWidth={SECTION_ART_WIDTH}
       title="Summary"
       subtitle="Two or three lines: what you do, and what it changed."
     >

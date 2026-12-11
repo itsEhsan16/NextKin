@@ -20,13 +20,13 @@ import {
 jest.mock('@/lib', () => ({
   ...jest.requireActual('@/lib'),
   writeTextFile: jest.fn(),
-  shareFile: jest.fn(),
+  saveToDevice: jest.fn(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const lib = require('@/lib') as {
   writeTextFile: jest.Mock;
-  shareFile: jest.Mock;
+  saveToDevice: jest.Mock;
 };
 
 jest.mock('expo-router', () => ({
@@ -50,9 +50,9 @@ describe('DataExportScreen (V2 §8.5 — ACCOUNT 02/03)', () => {
     jest.useFakeTimers();
     resetMockRepos();
     lib.writeTextFile.mockReset();
-    lib.shareFile.mockReset();
+    lib.saveToDevice.mockReset();
     lib.writeTextFile.mockResolvedValue({ uri: 'file:///cache/nextkin-export.json', name: 'x' });
-    lib.shareFile.mockResolvedValue('done');
+    lib.saveToDevice.mockResolvedValue({ kind: 'saved', folder: 'Download' });
   });
 
   afterEach(async () => {
@@ -102,10 +102,11 @@ describe('DataExportScreen (V2 §8.5 — ACCOUNT 02/03)', () => {
     const [fileName, contents] = lib.writeTextFile.mock.calls[0] as [string, string];
     expect(fileName).toMatch(/\.json$/);
     expect(JSON.parse(contents)).toMatchObject({ format: 'nextkin-account-export' });
-    expect(lib.shareFile).toHaveBeenCalledTimes(1);
+    expect(lib.saveToDevice).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Saved to Download')).toBeOnTheScreen();
 
     // — A share the device cannot do says so on the page; there is no toast host above a push —
-    lib.shareFile.mockResolvedValue('unavailable');
+    lib.saveToDevice.mockResolvedValue({ kind: 'unavailable' });
     await press('Download export');
     await settle();
     expect(screen.getByText(DATA_EXPORT_SHARE_UNAVAILABLE)).toBeOnTheScreen();
