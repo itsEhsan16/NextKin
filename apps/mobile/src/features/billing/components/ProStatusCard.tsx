@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 
 import ProPlanArt from '../../../../assets/icons/billing/pro-plan.svg';
-import { Art, ProfileCard } from '@/features/profile/components/cards';
+import { ProfileCard } from '@/features/profile/components/cards';
 import { scaledSheet, useTheme } from '@/theme';
-import type { ListRowArt } from '@/ui/ListRow';
+import { ArtIcon, ART_ICON_BOX, type ListRowArt } from '@/ui/ListRow';
 import { Text } from '@/ui/Text';
 
 import { MANAGE_NOTE, PRO_TITLE } from '../upgradeCopy';
@@ -15,9 +15,8 @@ export type ProStatusCardProps = {
 
 // The plan cards' lead slot (BILLING 01 577:9267), in artboard units.
 const ROW_GAP = 12 / 0.75;
-const ICON_SLOT_W = 44 / 0.75;
-const ICON_SLOT_H = 38 / 0.75;
-const ART_W = 40;
+const ICON_SLOT_W = ART_ICON_BOX / 0.75;
+const ICON_SLOT_H = ART_ICON_BOX / 0.75;
 const TEXT_GAP = 4 / 0.75;
 
 const PRO_ART: ListRowArt = { Icon: ProPlanArt, w: 40, h: 32.4917 };
@@ -45,7 +44,7 @@ export function ProStatusCard({ renewal }: ProStatusCardProps) {
           importantForAccessibility="no-hide-descendants"
           style={styles.iconSlot}
         >
-          <Art art={PRO_ART} width={ART_W} />
+          <ArtIcon art={PRO_ART} />
         </View>
         <View style={styles.text}>
           <Text variant="title">{PRO_TITLE}</Text>

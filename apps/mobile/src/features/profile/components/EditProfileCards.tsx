@@ -109,7 +109,7 @@ export function AccountCard({ email, onPress }: { email: string; onPress: () => 
   const styles = useStyles();
 
   return (
-    <SectionCard art={PROFILE_ROW_ART.emailPassword} artWidth={28} title="Account">
+    <SectionCard art={PROFILE_ROW_ART.emailPassword} title="Account">
       <Pressable
         {...a11yButton(`Email, ${email}`, 'Opens email and password settings')}
         feedback="subtle"

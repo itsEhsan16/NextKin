@@ -1,4 +1,4 @@
-import { CITY_SUGGESTIONS } from '@/data/models';
+import { INDIA_CITIES } from '@/data/models';
 import {
   ANYWHERE_IN_INDIA,
   BROAD_LOCATION_OPTIONS,
@@ -16,13 +16,18 @@ describe('locationOptions (Discover location picker)', () => {
   it('assembles the two broad answers ahead of every city suggestion', () => {
     expect(values(BROAD_LOCATION_OPTIONS)).toEqual([ANYWHERE_IN_INDIA, REMOTE_ONLY]);
 
-    // Every metro in the shared suggestion list is offered, and only the metros: the two
-    // non-city entries are lifted out into the broad group rather than listed twice.
-    const metros = CITY_SUGGESTIONS.filter(
-      (city) => city !== 'Anywhere in India' && city !== 'Remote',
+    // Every Indian city in the shared list is offered, the hiring metros first.
+    expect(values(CITY_LOCATION_OPTIONS)).toEqual(
+      INDIA_CITIES.map((city) => cityLocationLabel(city.name)),
     );
-    expect(values(CITY_LOCATION_OPTIONS)).toEqual(metros.map(cityLocationLabel));
-    expect(values(CITY_LOCATION_OPTIONS)).not.toContain('Remote');
+    expect(values(CITY_LOCATION_OPTIONS).slice(0, 4)).toEqual([
+      'Bengaluru, India',
+      'Hyderabad, India',
+      'Pune, India',
+      'Mumbai, India',
+    ]);
+    expect(CITY_LOCATION_OPTIONS.length).toBeGreaterThan(100);
+    expect(new Set(values(CITY_LOCATION_OPTIONS)).size).toBe(CITY_LOCATION_OPTIONS.length);
 
     expect(values(LOCATION_OPTIONS)).toEqual([
       ...values(BROAD_LOCATION_OPTIONS),
@@ -43,6 +48,20 @@ describe('locationOptions (Discover location picker)', () => {
     expect(values(filterCityOptions('delhi  ncr'))).toEqual(['Delhi NCR, India']);
     // A partial term is enough — the field filters as you type.
     expect(values(filterCityOptions('mum'))).toEqual(['Mumbai, India']);
+  });
+
+  it('finds a city by its old or common spelling', () => {
+    expect(values(filterCityOptions('bangalore'))).toEqual(['Bengaluru, India']);
+    expect(values(filterCityOptions('gurgaon'))).toEqual(['Gurugram, India']);
+    expect(values(filterCityOptions('cochin'))).toEqual(['Kochi, India']);
+    expect(values(filterCityOptions('vizag'))).toEqual(['Visakhapatnam, India']);
+  });
+
+  it('ranks names that start with the query ahead of ones that only contain it', () => {
+    // Patna and Patiala start with "pat"; Visakhapatnam only contains it.
+    const hits = values(filterCityOptions('pat'));
+    expect(hits.slice(0, 2)).toEqual(['Patiala, India', 'Patna, India']);
+    expect(hits).toContain('Visakhapatnam, India');
   });
 
   it('returns every city when nothing is typed, and none when nothing matches', () => {

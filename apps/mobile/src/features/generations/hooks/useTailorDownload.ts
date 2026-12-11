@@ -4,7 +4,7 @@ import type { ExportReceipt } from '@/data/models';
 import { startErrorLine } from '@/data/models/customize';
 import { EXPORT_BLOCK_MESSAGE, ExportBlockedError, type ResumeExport } from '@/data/queries';
 import { ExportCancelledError, materialize, useConfirmedExport } from '@/features/resumes';
-import { shareFile } from '@/lib';
+import { saveToDevice, savedToFolder } from '@/lib';
 
 import { markExported } from './sessionExports';
 
@@ -15,13 +15,16 @@ export const TAILOR_SHARE_UNAVAILABLE = "This device can't share files right now
 
 /**
  * TAILOR 05's one-tap "Download PDF" (toreview §56.2: PDF only; other formats stay in the
- * editor's export). The file is downloaded (backend) or printed (mock) and handed to the OS share
- * sheet, exactly as the editor's export does, after the same accuracy confirmation. `onSaved` gets
- * the written file's name so TAILOR 06 can show it; `onError` gets a sentence to toast.
+ * editor's export). The file is downloaded (backend) or printed (mock) and saved through
+ * `saveToDevice`, exactly as the export sheet's PDF row does, after the same accuracy
+ * confirmation: on Android straight into the folder picked once, elsewhere (or when the picker is
+ * cancelled) through the share sheet. `onSaved` gets the written file's name so TAILOR 06 can show
+ * it and, after a direct save, the line saying where it went ("Saved to Download"); `onError` gets
+ * a sentence to toast.
  */
 export function useTailorDownload(
   resumeId: string,
-  onSaved: (fileName: string, receipt?: ExportReceipt) => void,
+  onSaved: (fileName: string, receipt?: ExportReceipt, savedTo?: string) => void,
   onError: (message: string) => void,
 ) {
   const exportDoc = useConfirmedExport(resumeId);
@@ -60,13 +63,18 @@ export function useTailorDownload(
       try {
         const { file } = await materialize(result, result.fileName);
         if (!file) return onError(TAILOR_BUILD_FAILED);
-        const shared = await shareFile(file.uri, {
+        const saved = await saveToDevice(file.uri, {
+          name: file.name,
           mimeType: result.mimeType,
           dialogTitle: `Save ${file.name}`,
         });
-        if (shared === 'unavailable') return onError(TAILOR_SHARE_UNAVAILABLE);
+        if (saved.kind === 'unavailable') return onError(TAILOR_SHARE_UNAVAILABLE);
         markExported(resumeId, file.name);
-        onSaved(file.name, result.delivery === 'file' ? result.receipt : undefined);
+        onSaved(
+          file.name,
+          result.delivery === 'file' ? result.receipt : undefined,
+          saved.kind === 'saved' ? savedToFolder(saved.folder) : undefined,
+        );
       } catch {
         onError(TAILOR_BUILD_FAILED);
       }

@@ -12,6 +12,7 @@ export * from './pushDevice';
 export * from './incomingShare';
 export * from './reducedMotion';
 export * from './richText';
+export * from './saveToDevice';
 export * from './share';
 export * from './storage';
 export * from './storeReview';

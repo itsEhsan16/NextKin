@@ -50,7 +50,7 @@ export function FiltersActionBar({ count, loading, onReset, onApply }: FiltersAc
         label="Reset"
         onPress={onReset}
         // The secondary width `StickyActionBar` uses, scaled like every other length.
-        style={[styles.reset, { flexBasis: s(RESET_WIDTH) }]}
+        style={[styles.reset, { minWidth: s(RESET_WIDTH) }]}
       />
       <Button
         size="lg"

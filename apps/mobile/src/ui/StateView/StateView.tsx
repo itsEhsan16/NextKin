@@ -91,7 +91,7 @@ export function StateView({
   compact = false,
   style,
 }: StateViewProps) {
-  const { colors, radii, sizes, spacing, s } = useTheme();
+  const { colors, sizes, spacing, s } = useTheme();
   // `sizes.emptyStateTile` arrives scaled, so the compact tile has to be scaled to match.
   const tile = compact ? s(48) : sizes.emptyStateTile;
   const reduced = useReducedMotion();
@@ -134,8 +134,6 @@ export function StateView({
               {
                 width: tile,
                 height: tile,
-                borderRadius: compact ? radii.xl : radii.emptyTile,
-                backgroundColor: tone === 'danger' ? colors.dangerSurface : colors.surfaceSubtle,
                 alignItems: 'center',
                 justifyContent: 'center',
               },
@@ -144,7 +142,7 @@ export function StateView({
           >
             <Icon
               name={icon}
-              size={compact ? 'sm' : s(36)}
+              size={compact ? s(30) : s(48)}
               color={tone === 'danger' ? colors.danger : colors.iconDefault}
             />
           </Animated.View>

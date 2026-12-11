@@ -1,4 +1,4 @@
-import { SKILL_SUGGESTIONS } from '@/data/models';
+import { SKILL_SUGGESTIONS, searchSkills } from '@/data/models';
 import { pluralize } from '@/lib';
 
 import { addRoleSkill, removeRoleSkill } from '../../profileForms';
@@ -35,7 +35,6 @@ export function SkillChipsField({ value, onChange }: SkillChipsFieldProps) {
   return (
     <SectionCard
       art={PROFILE_ROW_ART.skills}
-      artWidth={28}
       title="Skills used in this role"
       trailing={value.length > 0 ? pluralize(value.length, 'skill') : undefined}
     >
@@ -46,6 +45,7 @@ export function SkillChipsField({ value, onChange }: SkillChipsFieldProps) {
         addLabel="Add a skill"
         onAdd={add}
         onRemove={(skill) => onChange(removeRoleSkill(value, skill))}
+        suggest={searchSkills}
       />
       {suggestions.length > 0 ? (
         <>

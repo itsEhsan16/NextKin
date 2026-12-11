@@ -21,4 +21,14 @@ describe('what the toast says after a download (toreview §146.6)', () => {
   it('claims nothing without a read-back', () => {
     expect(savedNotice('pdf', undefined)).toEqual({ text: 'Saved as PDF', tone: 'success' });
   });
+
+  it('names the folder when the file was written straight into one (Android)', () => {
+    expect(savedNotice('pdf', undefined, 'Download')).toEqual({
+      text: 'Saved to Download',
+      tone: 'success',
+    });
+    expect(savedNotice('pdf', clean, 'Resumes').text).toBe(
+      'Saved to Resumes. We read it back: 5 of 5 sections, 23 of 23 bullets.',
+    );
+  });
 });

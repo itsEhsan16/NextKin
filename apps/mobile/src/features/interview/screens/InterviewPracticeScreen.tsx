@@ -36,7 +36,6 @@ const BLOCK_GAP = 14; // 577:3870 / 577:3886
 const CARD_TO_NOTE = 16; // 577:3911
 const PROGRESS_PAD = 15;
 const PROGRESS_GAP = 10;
-const PREVIOUS_W = 110; // 577:3921
 
 /** The repo's not-found, recognised by shape — screens may not import `@/data/repos`. */
 const isMissing = (error: unknown): boolean =>
@@ -264,5 +263,7 @@ const useStyles = scaledSheet((s) => ({
   block: { marginTop: s(BLOCK_GAP / 0.75) },
   blocks: { gap: s(BLOCK_GAP / 0.75) },
   note: { marginTop: s(CARD_TO_NOTE / 0.75) },
-  previous: { flexBasis: s(PREVIOUS_W / 0.75) },
+  // Previous and Next share the row equally (owner, 2026-12-10): the board's 110 left
+  // "Previous" too narrow for its label on a phone.
+  previous: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
 }));

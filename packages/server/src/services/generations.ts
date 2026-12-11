@@ -25,6 +25,7 @@ import { generationGroup, type QueueName } from "../queue/envelope";
 import { reserveRun } from "./quotas";
 import { requireAiConsent } from "./consent";
 import { asOfNow } from "./tailorBase";
+import { letterFacts } from "./letterFacts";
 import { addProfileSkills, prepareTailor } from "./tailorStart";
 
 /**
@@ -137,8 +138,13 @@ export async function startGeneration(
           asOf,
         })
       : null;
+    // A letter cites the ids its source resume cites: a tailored or uploaded resume's come from a
+    // document, not the profile (toreview §278).
     const snapshot =
-      tailored?.snapshot ?? (await loadFacts(tx, identity.userId));
+      tailored?.snapshot ??
+      (input.kind === "cover_letter" && input.sourceResumeId
+        ? await letterFacts(tx, identity.userId, input.sourceResumeId)
+        : await loadFacts(tx, identity.userId));
 
     const inserted = await tx
       .insertInto("generations")

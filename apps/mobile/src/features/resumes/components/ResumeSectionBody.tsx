@@ -12,8 +12,9 @@ export type ResumeSectionBodyProps = {
   section: ResumeSectionKey;
 };
 
-// The skill pills at 390 (RESUMES 06 577:7040), in artboard units.
-const PILL_GAP = 6 / 0.75;
+// The skill pills at 390 (RESUMES 06 577:7040), in artboard units. The gap is the profile chips'
+// 8 rather than the board's 6, which read as touching on a device (owner, 2026-12-10).
+const PILL_GAP = 8 / 0.75;
 const PILL_PAD_X = 10 / 0.75;
 const PILL_PAD_Y = 4 / 0.75;
 
@@ -24,18 +25,21 @@ function ChipWrap({ items }: { items: readonly string[] }) {
     <View style={[styles.wrap, { gap: s(PILL_GAP) }]}>
       {items.map((item) => (
         <SourceLine key={item} text={item}>
-          <View
-            style={{
-              paddingHorizontal: s(PILL_PAD_X),
-              paddingVertical: s(PILL_PAD_Y),
-              borderRadius: radii.full,
-              backgroundColor: colors.surfaceSubtle,
-            }}
-          >
-            <Text variant="micro" color="textBody" numberOfLines={1}>
-              {item}
-            </Text>
-          </View>
+          {/* An AI-added skill wears the purple wash as its own fill, not around it. */}
+          {(added) => (
+            <View
+              style={{
+                paddingHorizontal: s(PILL_PAD_X),
+                paddingVertical: s(PILL_PAD_Y),
+                borderRadius: radii.full,
+                backgroundColor: added ? colors.brandSurface : colors.surfaceSubtle,
+              }}
+            >
+              <Text variant="micro" color="textBody" numberOfLines={1}>
+                {item}
+              </Text>
+            </View>
+          )}
         </SourceLine>
       ))}
     </View>

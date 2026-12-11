@@ -1,11 +1,18 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { EMPLOYMENT_TYPE_LABEL, matchBasisCaption, type Job } from '@/data/models';
-import { a11yButton, formatPercent, formatRelativeTime } from '@/lib';
+import {
+  EMPLOYMENT_TYPE_LABEL,
+  MATCH_BAND_LABEL,
+  matchBandFor,
+  matchBasisCaption,
+  type Job,
+  type MatchBand,
+} from '@/data/models';
+import { MatchBadge } from '@/features/jobs/components/JobPills';
+import { a11yButton, formatRelativeTime } from '@/lib';
 import { useTheme } from '@/theme';
 import { AvatarStack } from '@/ui/Avatar';
-import { StatBadge } from '@/ui/Badge';
 import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
 import { LogoTile } from '@/ui/LogoTile';
@@ -21,13 +28,18 @@ export type JobMatchCardProps = {
 const applicantsCopy = (count: number | undefined) =>
   count == null ? undefined : `${count}+ applied`;
 
+/** Job fit is shown as a word, never a percentage (owner, 2026-12-10) — the same band the Jobs tab wears. */
+const bandOf = (job: Job): MatchBand | undefined =>
+  job.matchBand ?? (job.matchScore != null ? matchBandFor(job.matchScore) : undefined);
+
 /**
  * The card is one tappable element, so everything inside it (match badge, chips, social proof)
  * is collapsed for screen readers — the label has to carry those values itself.
  */
 function jobSummary(job: Job): string {
   const parts = [job.title, `at ${job.company}`];
-  if (job.matchScore != null) parts.push(`${formatPercent(job.matchScore)} match`);
+  const band = bandOf(job);
+  if (band) parts.push(MATCH_BAND_LABEL[band]);
   if (job.matchScore != null && job.matchBasis) parts.push(matchBasisCaption(job.matchBasis));
   parts.push(EMPLOYMENT_TYPE_LABEL[job.employmentType]);
   parts.push(`posted ${formatRelativeTime(job.postedAt)}`);
@@ -36,9 +48,10 @@ function jobSummary(job: Job): string {
   return parts.join(', ');
 }
 
-/** Figma 1:101 — 288px card: logo + match badge, company, role, meta chips, social proof. */
+/** Figma 1:101 — 288px card: logo + match band, company, role, meta chips, social proof. */
 export const JobMatchCard = memo(function JobMatchCard({ job, width, onPress }: JobMatchCardProps) {
   const { spacing, s } = useTheme();
+  const band = bandOf(job);
 
   return (
     <Pressable
@@ -50,9 +63,7 @@ export const JobMatchCard = memo(function JobMatchCard({ job, width, onPress }: 
       <Card padding={spacing[4]} style={{ gap: 0 }}>
         <View style={[styles.topRow, { paddingBottom: spacing[3] }]}>
           <LogoTile name={job.company} logoUrl={job.companyLogoUrl} size={s(44)} />
-          {job.matchScore != null ? (
-            <StatBadge value={formatPercent(job.matchScore)} label="Match" />
-          ) : null}
+          {band ? <MatchBadge band={band} /> : null}
         </View>
         <Text variant="cardTitle" numberOfLines={1}>
           {job.company}

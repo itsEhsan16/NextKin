@@ -2,10 +2,10 @@ import { View } from 'react-native';
 
 import UsageArt from '../../../../assets/icons/billing/usage.svg';
 import type { SubscriptionPlan, SubscriptionUsage } from '@/data/models';
-import { Art, ProfileCard } from '@/features/profile/components/cards';
+import { ProfileCard } from '@/features/profile/components/cards';
 import { a11yHeader } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
-import type { ListRowArt } from '@/ui/ListRow';
+import { ArtIcon, ART_ICON_BOX, type ListRowArt } from '@/ui/ListRow';
 import { ProgressBar } from '@/ui/Progress';
 import { Text } from '@/ui/Text';
 
@@ -29,9 +29,8 @@ export type PlanUsageCardProps = {
 
 // BILLING 01 usage card at 390 (577:9182), in artboard units.
 const HEADER_GAP = 10 / 0.75;
-const ICON_SLOT_W = 34 / 0.75;
-const ICON_SLOT_H = 26 / 0.75;
-const ART_W = 30;
+const ICON_SLOT_W = ART_ICON_BOX / 0.75;
+const ICON_SLOT_H = ART_ICON_BOX / 0.75;
 /** Header → meters → meters → rule → interview line: each about 6 on the board. */
 const STACK_GAP = 6 / 0.75;
 const METER_GAP = 8 / 0.75;
@@ -112,7 +111,7 @@ export function PlanUsageCard({ usage, plan, emphasis }: PlanUsageCardProps) {
     <ProfileCard style={[styles.card, { padding: spacing[5] }]}>
       <View style={styles.header}>
         <View style={styles.iconSlot}>
-          <Art art={USAGE_ART} width={ART_W} />
+          <ArtIcon art={USAGE_ART} />
         </View>
         {/* The assistant's cap is daily, so the heading cannot say "This month" for every row. */}
         <Text {...a11yHeader(USAGE_TITLE)} variant="title" style={styles.grow}>

@@ -1,7 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { formatPercent, useReducedMotion, withReducedMotion } from '@/lib';
 import { useTheme, type ColorToken } from '@/theme';
@@ -52,11 +52,41 @@ export const EDIT_RING: RingGeometry = {
   badge: { width: 34 / 0.75, wide: (34 * (53.28 / 44)) / 0.75, height: 17 / 0.75, drop: 8 / 0.75 },
 };
 
+/**
+ * Home's header avatar (owner, 2026-12-10): the same ring around the 56 photo, thinner, with a
+ * soft brand glow and no percentage — Home shows the progress, Profile says the number.
+ */
+export const HOME_RING: RingGeometry = {
+  ring: 66,
+  stroke: 3,
+  avatar: 56,
+  track: 'surfaceSubtle',
+  badge: { width: 0, wide: 0, height: 0, drop: 0 },
+};
+
+/**
+ * The glow's edge as [distance in ring radii past the rim, alpha]: the FAB's Gaussian falloff
+ * (navigation/Fab.tsx), drawn as a radial gradient rather than a shadow or a filter so Android
+ * renders it the same as iOS.
+ */
+const GLOW_REACH = 0.32;
+const GLOW_STOPS: readonly (readonly [number, number])[] = [
+  [0, 0.34],
+  [0.25, 0.22],
+  [0.5, 0.12],
+  [0.75, 0.04],
+  [1, 0],
+];
+
 export type CompletenessRingProps = {
   completeness: number;
   geometry: RingGeometry;
   /** What sits inside the ring — PROFILE 01's monogram, or PROFILE 03's photo. */
   children: ReactNode;
+  /** The "72%" pill under the ring. Home leaves it off. */
+  showBadge?: boolean;
+  /** A soft brand glow around the ring (Home). */
+  glow?: boolean;
 };
 
 /**
@@ -64,8 +94,16 @@ export type CompletenessRingProps = {
  * the badge's count-up, so they can never drift (the ScoreRing contract, with an avatar where the
  * number would be).
  */
-export function CompletenessRing({ completeness, geometry, children }: CompletenessRingProps) {
+export function CompletenessRing({
+  completeness,
+  geometry,
+  children,
+  showBadge = true,
+  glow = false,
+}: CompletenessRingProps) {
   const { colors, motion, radii, sizes, s } = useTheme();
+  // Gradient ids are document-wide in SVG; two rings on one screen must not share one.
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduced = useReducedMotion();
   const target = Math.max(0, Math.min(1, completeness));
   // The count-up runs on the UI thread, so the badge cannot size itself from what it is drawing.
@@ -89,6 +127,14 @@ export function CompletenessRing({ completeness, geometry, children }: Completen
     strokeDashoffset: circumference * (1 - progress.value),
   }));
   const { badge } = geometry;
+  const reach = (ring / 2) * GLOW_REACH;
+  const glowBox = ring + reach * 2;
+  // The brand purple as a gradient, light to deep — the bottom bar's (owner, 2026-12-10).
+  const brandStops = [
+    <Stop key="0" offset="0" stopColor={colors.navGradientStart} />,
+    <Stop key="1" offset="0.5" stopColor={colors.navGradientMid} />,
+    <Stop key="2" offset="1" stopColor={colors.navGradientEnd} />,
+  ];
 
   return (
     <View
@@ -98,7 +144,34 @@ export function CompletenessRing({ completeness, geometry, children }: Completen
       accessibilityValue={{ min: 0, max: 100, now: Math.round(target * 100) }}
       style={[styles.ring, { width: ring, height: ring }]}
     >
+      {glow ? (
+        <Svg
+          width={glowBox}
+          height={glowBox}
+          style={[styles.glow, { top: -reach, left: -reach }]}
+          pointerEvents="none"
+        >
+          <Defs>
+            <RadialGradient id={`glow${id}`} cx="50%" cy="50%" r="50%">
+              {GLOW_STOPS.map(([d, alpha]) => (
+                <Stop
+                  key={d}
+                  offset={(ring / 2 + d * reach) / (glowBox / 2)}
+                  stopColor={colors.navGlow}
+                  stopOpacity={alpha}
+                />
+              ))}
+            </RadialGradient>
+          </Defs>
+          <Circle cx={glowBox / 2} cy={glowBox / 2} r={glowBox / 2} fill={`url(#glow${id})`} />
+        </Svg>
+      ) : null}
       <Svg width={ring} height={ring} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id={`arc${id}`} x1="0" y1="0" x2="1" y2="1">
+            {brandStops}
+          </LinearGradient>
+        </Defs>
         <Circle
           cx={ring / 2}
           cy={ring / 2}
@@ -111,7 +184,7 @@ export function CompletenessRing({ completeness, geometry, children }: Completen
           cx={ring / 2}
           cy={ring / 2}
           r={radius}
-          stroke={colors.surfaceInverse}
+          stroke={`url(#arc${id})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -135,38 +208,49 @@ export function CompletenessRing({ completeness, geometry, children }: Completen
         {children}
       </View>
 
-      <View
-        style={[
-          styles.badge,
-          {
-            width: s(percent.length > 3 ? badge.wide : badge.width),
-            height: s(badge.height),
-            bottom: -s(badge.drop),
-            borderWidth: sizes.borderThick,
-            borderRadius: radii.full,
-            backgroundColor: colors.surfaceInverse,
-            borderColor: colors.surfacePage,
-          },
-        ]}
-      >
-        {/* The ring's shared value runs 0 → completeness, so ×100 IS the percentage. */}
-        <AnimatedNumber
-          value={100}
-          progress={progress}
-          variant="badgeCount"
-          color="textOnDark"
-          format={(n) => {
-            'worklet';
-            return `${Math.round(n)}%`;
-          }}
-        />
-      </View>
+      {showBadge ? (
+        <View
+          style={[
+            styles.badge,
+            {
+              width: s(percent.length > 3 ? badge.wide : badge.width),
+              height: s(badge.height),
+              bottom: -s(badge.drop),
+              borderWidth: sizes.borderThick,
+              borderRadius: radii.full,
+              borderColor: colors.surfacePage,
+              overflow: 'hidden',
+            },
+          ]}
+        >
+          <Svg style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id={`badge${id}`} x1="0" y1="0" x2="1" y2="0">
+                {brandStops}
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill={`url(#badge${id})`} />
+          </Svg>
+          {/* The ring's shared value runs 0 → completeness, so ×100 IS the percentage. */}
+          <AnimatedNumber
+            value={100}
+            progress={progress}
+            variant="badgeCount"
+            color="textOnDark"
+            format={(n) => {
+              'worklet';
+              return `${Math.round(n)}%`;
+            }}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   ring: { alignItems: 'center', justifyContent: 'center' },
+  glow: { position: 'absolute' },
   badge: {
     position: 'absolute',
     alignSelf: 'center',

@@ -163,3 +163,45 @@ beforeEach(() => {
   navigationGate.windowMs = 0;
   resetNavigationGuard();
 });
+
+// Skia draws through JSI, which Jest has no native side for. The library's own mock needs
+// CanvasKit (WebAssembly) loaded first; the app only records pictures and shows them (AiOrb, §281),
+// so a stand-in that records nothing and renders plain Views is enough, and keeps suites fast.
+jest.mock('@shopify/react-native-skia', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- hoisted factory.
+  const { View } = require('react-native');
+  const paint = () => ({
+    setAntiAlias: jest.fn(),
+    setStyle: jest.fn(),
+    setColor: jest.fn(),
+    setStrokeWidth: jest.fn(),
+  });
+  const recorder = () => ({
+    beginRecording: () => ({ scale: jest.fn(), drawLine: jest.fn(), drawCircle: jest.fn() }),
+    finishRecordingAsPicture: () => ({ dispose: jest.fn() }),
+  });
+  return {
+    Skia: {
+      Paint: paint,
+      PictureRecorder: recorder,
+      XYWHRect: (x: number, y: number, width: number, height: number) => ({ x, y, width, height }),
+    },
+    PaintStyle: { Fill: 0, Stroke: 1 },
+    Canvas: View,
+    Picture: () => null,
+  };
+});
+
+// The orb redraws on every animation frame for as long as it is shown, so under fake timers a
+// suite that runs all timers would never finish. Screens get a still box of the same size; the
+// orb itself is tested with the real component (__tests__/ui/AiOrb.test.tsx).
+jest.mock('@/ui/AiOrb', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- hoisted factory.
+  const { createElement } = require('react');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- hoisted factory.
+  const { View } = require('react-native');
+  return {
+    AiOrb: ({ size, style }: { size: number; style?: unknown }) =>
+      createElement(View, { testID: 'ai-orb', style: [{ width: size, height: size }, style] }),
+  };
+});

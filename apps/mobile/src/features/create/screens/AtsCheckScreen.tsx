@@ -216,7 +216,7 @@ export function AtsCheckScreen({ jobId }: AtsCheckScreenProps) {
           onPress={() => setResumeSheet(true)}
         >
           <FlowCard style={styles.row}>
-            <View style={[styles.pageTile, { backgroundColor: colors.surfaceSubtle }]}>
+            <View style={styles.pageTile}>
               <Icon name="File04" size="md" color={colors.textSecondary} />
             </View>
             <View style={styles.flex}>

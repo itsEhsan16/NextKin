@@ -78,7 +78,7 @@ function FileRow({ file }: { file: TailorSavedFile }) {
         accessibilityLabel={`${file.name}, ${file.meta}`}
         style={[styles.fileRow, styles.fileMain]}
       >
-        <View style={[styles.tile, { backgroundColor: colors.dangerSurface }]}>
+        <View style={styles.tile}>
           <Icon name="File04" size="md" color={colors.glyphDanger} />
         </View>
         <View style={styles.fileText}>

@@ -105,7 +105,7 @@ export function DataExportFileCard({ status }: DataExportFileCardProps) {
 
   return (
     <ProfileCard style={[styles.fileCard, { padding: spacing[5] }]}>
-      <View style={[styles.fileTile, { backgroundColor: colors.tileBrandStrong }]}>
+      <View style={styles.fileTile}>
         <Art art={EXPORT_FILE_ART} width={EXPORT_FILE_ART_W} />
       </View>
       <View style={styles.fileText}>

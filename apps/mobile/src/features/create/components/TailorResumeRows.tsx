@@ -139,9 +139,7 @@ export function PhoneFileRow({
   const refused = state === 'unreadable' || state === 'failed';
 
   const tile = (
-    <View
-      style={[styles.fileTile, { backgroundColor: refused ? colors.surfaceCard : colors[look.bg] }]}
-    >
+    <View style={styles.fileTile}>
       <Icon name={look.icon} size="md" color={refused ? colors.iconMuted : colors[look.fg]} />
     </View>
   );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { SCORE_LABEL, SKILL_SUGGESTIONS } from '@/data/models';
+import { SCORE_LABEL, SKILL_SUGGESTIONS, searchSkills } from '@/data/models';
 import { useConfirmFacts, useProfile, useUpdateSkills } from '@/data/queries';
 
 import { countOf, listsEqual } from '../chipEdits';
@@ -44,6 +44,7 @@ export function SkillsScreen() {
       noun="skill"
       items={items}
       suggestions={SKILL_SUGGESTIONS}
+      suggest={searchSkills}
       suggestionsIn="card"
       placeholder="Type a skill"
       addLabel="Add a skill"

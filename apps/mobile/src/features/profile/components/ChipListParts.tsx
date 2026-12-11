@@ -111,6 +111,8 @@ export type ChipFieldProps = {
   fullNote?: string;
   /** Said in place of the chips while there are none. */
   emptyMessage?: string;
+  /** Matches offered under the field as you type (skills, owner 2026-12-10). */
+  suggest?: (query: string, taken: readonly string[]) => readonly string[];
 };
 
 /**
@@ -126,6 +128,7 @@ export function ChipField({
   onRemove,
   fullNote,
   emptyMessage,
+  suggest,
 }: ChipFieldProps) {
   const { motion, s } = useTheme();
   const styles = useStyles();
@@ -133,6 +136,7 @@ export function ChipField({
   const [entry, setEntry] = useState('');
   const [problem, setProblem] = useState<string | undefined>(undefined);
   const full = fullNote != null;
+  const typed = suggest && !full ? suggest(entry, items) : [];
 
   const add = (value: string) => {
     const refused = onAdd(value);
@@ -199,6 +203,9 @@ export function ChipField({
           style={{ width: s(ADD_WIDTH), paddingHorizontal: 0 }}
         />
       </View>
+      {typed.length > 0 ? (
+        <SuggestionChips noun={noun} items={typed} onAdd={(item) => add(item)} />
+      ) : null}
     </>
   );
 }

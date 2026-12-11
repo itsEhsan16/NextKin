@@ -9,7 +9,7 @@ import { createQueryClient } from '@/data/queries';
 import { GENERATION_TICK_MS, mockStore, repos, resetMockRepos } from '@/data/repos';
 import { GenerationScreen } from '@/features/generations';
 import { buildBandLabel, buildBand } from '@/features/generations/components/buildRun';
-import { openExternalUrl, renderPdf, shareFile } from '@/lib';
+import { openExternalUrl, renderPdf, saveToDevice } from '@/lib';
 import { useAccuracyStore } from '@/features/resumes';
 
 // The accuracy confirmation (V2 §15 risk 2) is answered "yes" here: these tests are about the run
@@ -40,12 +40,12 @@ jest.mock('expo-router', () => ({
 jest.mock('@/lib', () => ({
   ...jest.requireActual('@/lib'),
   renderPdf: jest.fn(),
-  shareFile: jest.fn(),
+  saveToDevice: jest.fn(),
   openExternalUrl: jest.fn(),
 }));
 
 const mockRenderPdf = renderPdf as jest.MockedFunction<typeof renderPdf>;
-const mockShareFile = shareFile as jest.MockedFunction<typeof shareFile>;
+const mockSaveToDevice = saveToDevice as jest.MockedFunction<typeof saveToDevice>;
 const mockOpenUrl = openExternalUrl as jest.MockedFunction<typeof openExternalUrl>;
 
 const metrics: Metrics = {
@@ -106,7 +106,7 @@ describe('GenerationScreen — Build Resume run (BUILD 05–07)', () => {
     mockPush.mockClear();
     mockDismissTo.mockClear();
     mockRenderPdf.mockReset();
-    mockShareFile.mockReset();
+    mockSaveToDevice.mockReset();
     mockOpenUrl.mockReset();
   });
 
@@ -171,7 +171,8 @@ describe('GenerationScreen — Build Resume run (BUILD 05–07)', () => {
 
     // BUILD 07: Download PDF raises the app's download sheet; its PDF row hands the file over.
     mockRenderPdf.mockResolvedValue({ uri: 'file:///cache/built.pdf', name: 'built.pdf' });
-    mockShareFile.mockResolvedValue('done');
+    // On Android the PDF row writes straight into the folder picked once, and the toast names it.
+    mockSaveToDevice.mockResolvedValue({ kind: 'saved', folder: 'Download' });
     await act(async () => fireEvent.press(screen.getByLabelText('Download PDF')));
     await settle(NORMAL_MS);
     expect(screen.getByLabelText('Export as DOCX, Pro feature', hidden)).toBeOnTheScreen();
@@ -179,8 +180,12 @@ describe('GenerationScreen — Build Resume run (BUILD 05–07)', () => {
     // Refused for confirmation, confirmed, exported again: three simulated calls in a row.
     await settle(NORMAL_MS * 3);
 
-    expect(mockShareFile).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Saved as PDF', hidden)).toBeOnTheScreen();
+    expect(mockSaveToDevice).toHaveBeenCalledTimes(1);
+    expect(mockSaveToDevice.mock.calls[0]?.[1]).toMatchObject({
+      name: 'built.pdf',
+      mimeType: 'application/pdf',
+    });
+    expect(screen.getByText('Saved to Download', hidden)).toBeOnTheScreen();
   });
 
   it('keeps what the user answered on BUILD 04c on the run', async () => {

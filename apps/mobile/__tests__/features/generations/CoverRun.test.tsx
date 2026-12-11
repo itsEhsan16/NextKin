@@ -11,7 +11,7 @@ import { GenerationScreen } from '@/features/generations';
 import { COVER_SAVED_NOTICE } from '@/features/generations/components/CoverRunView';
 import { coverProgressRows, otherTones } from '@/features/generations/components/coverRun';
 import { resetSessionExports } from '@/features/generations/hooks/sessionExports';
-import { renderPdf, shareFile } from '@/lib';
+import { renderPdf, saveToDevice } from '@/lib';
 import { useAccuracyStore } from '@/features/resumes';
 
 // The accuracy confirmation (V2 §15 risk 2) is answered "yes" here: these tests are about the run
@@ -44,11 +44,11 @@ jest.mock('expo-router', () => ({
 jest.mock('@/lib', () => ({
   ...jest.requireActual('@/lib'),
   renderPdf: jest.fn(),
-  shareFile: jest.fn(),
+  saveToDevice: jest.fn(),
 }));
 
 const mockRenderPdf = renderPdf as jest.MockedFunction<typeof renderPdf>;
-const mockShareFile = shareFile as jest.MockedFunction<typeof shareFile>;
+const mockSaveToDevice = saveToDevice as jest.MockedFunction<typeof saveToDevice>;
 
 const metrics: Metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -106,7 +106,7 @@ describe('GenerationScreen — cover letter run (COVER 02–03, 644:84 / 644:148
     mockReplace.mockClear();
     mockDismissTo.mockClear();
     mockRenderPdf.mockReset();
-    mockShareFile.mockReset();
+    mockSaveToDevice.mockReset();
   });
 
   afterEach(async () => {
@@ -207,12 +207,12 @@ describe('GenerationScreen — cover letter run (COVER 02–03, 644:84 / 644:148
     await renderReady(id);
 
     mockRenderPdf.mockResolvedValueOnce({ uri: 'file:///cache/letter.pdf', name: 'letter.pdf' });
-    mockShareFile.mockResolvedValue('done');
+    mockSaveToDevice.mockResolvedValue({ kind: 'shared' });
     await act(async () => fireEvent.press(screen.getByLabelText('Download PDF')));
     // Refused for confirmation, confirmed, exported again: three simulated calls in a row.
     await settle(NORMAL_MS * 3);
 
-    expect(mockShareFile).toHaveBeenCalledTimes(1);
+    expect(mockSaveToDevice).toHaveBeenCalledTimes(1);
     expect(screen.getByText(COVER_SAVED_NOTICE)).toBeOnTheScreen();
   });
 });

@@ -3,7 +3,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { a11yHeader } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
-import type { ListRowArt } from '@/ui/ListRow';
+import { ArtIcon, type ListRowArt } from '@/ui/ListRow';
 import { Text } from '@/ui/Text';
 
 /**
@@ -16,8 +16,6 @@ export const CARD_RADIUS = 18 / 0.75;
 export const CARD_GAP = 14 / 0.75;
 
 const HEADER_GAP = 10 / 0.75;
-const ICON_SLOT_W = 34 / 0.75;
-const ICON_SLOT_H = 28 / 0.75;
 const TITLE_GAP = 1 / 0.75;
 
 export function ProfileCard({
@@ -55,8 +53,6 @@ export function Art({ art, width }: { art: ListRowArt; width: number }) {
 export type SectionCardProps = {
   /** The card header's illustrated icon (577:5367); the field cards of the chip screens have none. */
   art?: ListRowArt;
-  /** Width the icon is drawn at on 390 — the boards vary it by icon (30, 28, 26). */
-  artWidth?: number;
   title: string;
   /** One quiet line under the title — "Month and year are enough" (573:216). */
   subtitle?: string;
@@ -67,26 +63,15 @@ export type SectionCardProps = {
 };
 
 /** A titled group of fields (PROFILE 03 "About you", PROFILE 05 "Dates"). */
-export function SectionCard({
-  art,
-  artWidth = 30,
-  title,
-  subtitle,
-  trailing,
-  children,
-  style,
-}: SectionCardProps) {
+export function SectionCard({ art, title, subtitle, trailing, children, style }: SectionCardProps) {
   const { spacing } = useTheme();
   const styles = useStyles();
 
   return (
     <ProfileCard style={[{ padding: spacing[5], gap: spacing[4] }, style]}>
       <View style={styles.header}>
-        {art ? (
-          <View style={styles.iconSlot}>
-            <Art art={art} width={artWidth} />
-          </View>
-        ) : null}
+        {/* One icon size app-wide (`ART_ICON_BOX`), not a width per card. */}
+        {art ? <ArtIcon art={art} /> : null}
         <View style={styles.titles}>
           <Text {...a11yHeader(title)} variant="title">
             {title}
@@ -127,12 +112,6 @@ export function SectionHeading({ title, note }: { title: string; note?: string }
 
 const useStyles = scaledSheet((s) => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: s(HEADER_GAP) },
-  iconSlot: {
-    width: s(ICON_SLOT_W),
-    height: s(ICON_SLOT_H),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   titles: { flex: 1, gap: s(TITLE_GAP) },
   heading: { flexDirection: 'row', alignItems: 'center', gap: s(8 / 0.75) },
 }));

@@ -1,55 +1,37 @@
 import { View } from 'react-native';
 
-import SparkleIcon from '../../../../assets/icons/ai-sparkle-trio.svg';
-import type { NotificationVisual } from '@/data/models';
+import type { Notification } from '@/data/models';
 import { initialOf } from '@/lib';
-import { useTheme, type ColorToken } from '@/theme';
+import { useTheme } from '@/theme';
 import { Text } from '@/ui/Text';
 
+import { notificationIcon } from '../notificationIcon';
 import { companyMark } from './companyMark';
-import { Icon, dataGlyph, lineBox } from '@/ui/Icon';
+import { Icon, lineBox } from '@/ui/Icon';
 
-/** Feed card tile, drawn at 390: 46 square, r12, an 18pt glyph (Figma 619:43 / 619:65). */
+/** Feed card lead, drawn at 390: a 46 box, r12 (Figma 619:43 / 619:65). */
 const TILE_AT390 = 46;
 const RADIUS_AT390 = 12;
-const GLYPH_AT390 = 18;
-/** The sparkle export's own box (619:39). */
-const SPARKLE_W_AT390 = 22;
-const SPARKLE_H_AT390 = 21.5496;
-/** The row menu's header tile keeps its smaller 40pt artboard box (NOTIF 03, 95:2899). */
+/** The bare glyph fills a little over half the box now that it has no tile around it. */
+const GLYPH_SHARE = 0.56;
+/** The row menu's header keeps its smaller 40pt artboard box (NOTIF 03, 95:2899). */
 const COMPACT = 40;
 
-const GLYPH_TONE: Record<
-  Extract<NotificationVisual, { kind: 'glyph' }>['tone'],
-  { bg: ColorToken; fg: ColorToken }
-> = {
-  brand: { bg: 'tileBrand', fg: 'brand' },
-  success: { bg: 'tileSuccess', fg: 'glyphSuccess' },
-  warning: { bg: 'tileWarm', fg: 'glyphWarm' },
-  info: { bg: 'tileInfo', fg: 'glyphInfo' },
-  neutral: { bg: 'surfaceSubtle', fg: 'iconDefault' },
-};
-
 export type VisualTileProps = {
-  visual: NotificationVisual;
-  /** The row menu's smaller header tile. */
+  notification: Notification;
+  /** The row menu's smaller header. */
   compact?: boolean;
 };
 
-/** The leading tile a feed card and the row menu share (NOTIF 01 redesign, Figma 619:2). */
-export function VisualTile({ visual, compact = false }: VisualTileProps) {
+/**
+ * The lead a feed card and the row menu share (NOTIF 01 redesign, Figma 619:2). A company's
+ * monogram keeps its tile — it is a logo. Everything else is an icon for its kind of news, drawn
+ * bare: no icon in the app sits on a tinted background (owner, 2026-12-11).
+ */
+export function VisualTile({ notification, compact = false }: VisualTileProps) {
   const { colors, radii, s } = useTheme();
   const box = compact ? s(COMPACT) : s(TILE_AT390 / 0.75);
-  const glyph = box * (GLYPH_AT390 / TILE_AT390);
-
-  const frame = (bg: ColorToken) => ({
-    width: box,
-    height: box,
-    borderRadius: compact ? radii.md : s(RADIUS_AT390 / 0.75),
-    backgroundColor: colors[bg],
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  });
+  const visual = notification.visual;
 
   if (visual.kind === 'logo') {
     const mark = companyMark(visual.company);
@@ -57,7 +39,14 @@ export function VisualTile({ visual, compact = false }: VisualTileProps) {
       <View
         accessibilityRole="image"
         accessibilityLabel={`${visual.company} logo`}
-        style={frame(mark.bg)}
+        style={{
+          width: box,
+          height: box,
+          borderRadius: compact ? radii.md : s(RADIUS_AT390 / 0.75),
+          backgroundColor: colors[mark.bg],
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <Text variant={compact ? 'logoInitial' : 'notifInitial'} color={mark.fg}>
           {mark.glyph ?? initialOf(visual.company)}
@@ -66,19 +55,10 @@ export function VisualTile({ visual, compact = false }: VisualTileProps) {
     );
   }
 
-  if (visual.kind === 'sparkle') {
-    const ratio = box / TILE_AT390;
-    return (
-      <View style={frame('tileBrand')}>
-        <SparkleIcon width={SPARKLE_W_AT390 * ratio} height={SPARKLE_H_AT390 * ratio} />
-      </View>
-    );
-  }
-
-  const tone = GLYPH_TONE[visual.tone];
+  const { icon, color } = notificationIcon(notification);
   return (
-    <View style={frame(tone.bg)}>
-      <Icon name={dataGlyph(visual.icon)} size={lineBox(glyph)} color={colors[tone.fg]} />
+    <View style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={lineBox(box * GLYPH_SHARE)} color={colors[color]} />
     </View>
   );
 }

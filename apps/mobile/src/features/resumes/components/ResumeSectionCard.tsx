@@ -2,13 +2,14 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { RESUME_SECTION_LABEL, type ResumeContent, type ResumeSectionKey } from '@/data/models';
-import { Art, ProfileCard } from '@/features/profile/components/cards';
+import { ProfileCard } from '@/features/profile/components/cards';
+import { ArtIcon } from '@/ui/ListRow';
 import { useTheme } from '@/theme';
 import { IconButton } from '@/ui/IconButton';
 import { Skeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
 
-import { RESUME_SECTION_ART, SECTION_ART_WIDTH } from '../editorArt';
+import { RESUME_SECTION_ART } from '../editorArt';
 import { resumeSectionIsEmpty } from '../editorSections';
 import { AddSectionTile } from './AddSectionTile';
 import { AiPill } from './AiPill';
@@ -30,9 +31,6 @@ export type ResumeSectionCardProps = {
 // The section card at 390 (RESUMES 06 577:6991), in artboard units.
 const CARD_INNER_GAP = 14 / 0.75;
 const HEADER_GAP = 10 / 0.75;
-// The slot grows with the icon (§202): 40 wide art, up to ~33 tall for the tallest glyph.
-const ICON_SLOT_W = 44 / 0.75;
-const ICON_SLOT_H = 36 / 0.75;
 const ACTIONS_GAP = 8 / 0.75;
 const EDIT = 32 / 0.75;
 
@@ -110,9 +108,7 @@ export function ResumeSectionCard({
     <Animated.View>
       <ProfileCard style={{ padding: spacing[5], gap: s(CARD_INNER_GAP) }}>
         <View style={[styles.header, { gap: s(HEADER_GAP) }]}>
-          <View style={{ width: s(ICON_SLOT_W), height: s(ICON_SLOT_H), ...styles.centre }}>
-            <Art art={RESUME_SECTION_ART[section]} width={SECTION_ART_WIDTH} />
-          </View>
+          <ArtIcon art={RESUME_SECTION_ART[section]} />
           <Text
             variant="title3"
             color="ink"
@@ -155,7 +151,6 @@ export function ResumeSectionCard({
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
-  centre: { alignItems: 'center', justifyContent: 'center' },
   fill: { flex: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
 });

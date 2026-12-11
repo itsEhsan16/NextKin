@@ -9,6 +9,7 @@ import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { layoutTransition } from '@/ui/motion';
+import { SuggestionChips } from '@/features/profile/components/ChipListParts';
 
 import { addEntry, removeEntry } from '../../sectionEdits';
 import type { SectionFieldsProps } from './types';
@@ -68,17 +69,22 @@ export type StringListEditorProps = SectionFieldsProps<string[]> & {
   /** "skill" / "certification" — names the noun in every label and message on the section. */
   noun: string;
   label: string;
+  /** What to offer under the field as you type, given the text so far and the list as it is. */
+  suggest?: (query: string, taken: readonly string[]) => readonly string[];
 };
 
 /**
- * V2 §7.11 — the shape both plain-string sections take: chips you can take out, one field to add
- * with, and a count. An empty list is not an error state: the add row IS the empty state.
+ * V2 §7.11 — the shape both plain-string sections take: one field to add with, matches offered
+ * under it as you type, a count, then the chips you can take out. The field leads (owner,
+ * 2026-12-10) so it stays in reach and on screen above the keyboard however long the list grows.
+ * An empty list is not an error state: the add row IS the empty state.
  */
 export function StringListEditor({
   value,
   onChange,
   noun,
   label,
+  suggest,
   onBlurField,
 }: StringListEditorProps) {
   const { motion, spacing } = useTheme();
@@ -90,8 +96,10 @@ export function StringListEditor({
   // the setting asks us not to make.
   const layout = layoutTransition(reduced);
 
-  const add = () => {
-    const result = addEntry(value, entry, noun);
+  const offered = suggest ? suggest(entry, value) : [];
+
+  const add = (text: string = entry) => {
+    const result = addEntry(value, text, noun);
     if ('refused' in result) {
       setProblem(result.refused);
       return;
@@ -105,6 +113,37 @@ export function StringListEditor({
     <View style={{ gap: spacing[3] }}>
       <Text variant="groupLabel">{label}</Text>
 
+      <Animated.View layout={layout} style={[styles.addRow, { gap: spacing[3] }]}>
+        <TextField
+          value={entry}
+          onChangeText={(text) => {
+            setEntry(text);
+            if (problem) setProblem(undefined);
+          }}
+          onBlur={() => onBlurField?.(noun)}
+          placeholder={`Add a ${noun}`}
+          accessibilityLabel={`Add a ${noun}`}
+          error={problem}
+          autoCapitalize="words"
+          returnKeyType="done"
+          onSubmit={() => add()}
+          style={styles.field}
+        />
+        <Button
+          label="Add"
+          variant="secondary"
+          onPress={() => add()}
+          disabled={entry.trim().length === 0}
+        />
+      </Animated.View>
+
+      {offered.length > 0 ? (
+        <SuggestionChips noun={noun} items={offered} onAdd={(item) => add(item)} />
+      ) : null}
+
+      <Text variant="caption" color="textSecondary">
+        {value.length === 0 ? `No ${noun}s yet` : pluralize(value.length, noun)}
+      </Text>
       {value.length > 0 ? (
         <Animated.View layout={layout} style={[styles.chips, { gap: spacing[2] }]}>
           {value.map((item) => (
@@ -122,34 +161,6 @@ export function StringListEditor({
           ))}
         </Animated.View>
       ) : null}
-
-      <Animated.View layout={layout} style={[styles.addRow, { gap: spacing[3] }]}>
-        <TextField
-          value={entry}
-          onChangeText={(text) => {
-            setEntry(text);
-            if (problem) setProblem(undefined);
-          }}
-          onBlur={() => onBlurField?.(noun)}
-          placeholder={`Add a ${noun}`}
-          accessibilityLabel={`Add a ${noun}`}
-          error={problem}
-          autoCapitalize="words"
-          returnKeyType="done"
-          onSubmit={add}
-          style={styles.field}
-        />
-        <Button
-          label="Add"
-          variant="secondary"
-          onPress={add}
-          disabled={entry.trim().length === 0}
-        />
-      </Animated.View>
-
-      <Text variant="caption" color="textSecondary">
-        {value.length === 0 ? `No ${noun}s yet` : pluralize(value.length, noun)}
-      </Text>
     </View>
   );
 }

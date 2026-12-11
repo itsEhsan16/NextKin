@@ -81,7 +81,7 @@ export function ContactForm({
         />
       </SectionCard>
 
-      <SectionCard art={PROFILE_ROW_ART.emailPassword} artWidth={28} title={CONTACT_EMAIL_GROUP}>
+      <SectionCard art={PROFILE_ROW_ART.emailPassword} title={CONTACT_EMAIL_GROUP}>
         {/* Static, so it is one accessible element rather than a row a reader tries to press. */}
         <View
           accessible

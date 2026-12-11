@@ -68,15 +68,15 @@ describe('StickyActionBar', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
-  it('puts a fixed-width ghost secondary before the primary', async () => {
-    // Save keeps the width it has on Job Detail whatever the primary is doing, so it is
-    // basis-sized with no grow or shrink and the primary flexes into the rest of the row.
+  it('puts a ghost secondary at least Save-wide before the primary', async () => {
+    // Save keeps at least the width it has on Job Detail, growing for a longer label so it never
+    // breaks mid-word (owner, 2026-12-10); the primary flexes into the rest of the row.
     await renderBar({ primary: { label: 'Apply now' }, secondary: { label: 'Save' } });
 
     const buttons = screen.getAllByRole('button');
     expect(buttons.map((button) => button.props.accessibilityLabel)).toEqual(['Save', 'Apply now']);
     expect(flat(buttons[0]?.props.style)).toMatchObject({
-      flexBasis: theme.s(140),
+      minWidth: theme.s(140),
       flexGrow: 0,
       flexShrink: 0,
       backgroundColor: 'transparent',

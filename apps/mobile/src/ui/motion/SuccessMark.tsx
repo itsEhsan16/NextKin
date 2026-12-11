@@ -20,7 +20,7 @@ export type SuccessMarkProps = {
   size: number;
   /**
    * `circle`: a solid green disc with a white tick, the app's `check-circle` drawn live.
-   * `tile`: the soft green rounded tile with a green tick (a run's "ready" card).
+   * `tile`: a green tick in the tile's box, without a fill (a run's "ready" card).
    */
   variant?: 'circle' | 'tile';
   /** Corner radius of the tile variant. */
@@ -88,8 +88,9 @@ export function SuccessMark({
         { width: size, height: size },
         tile
           ? {
+              // No tinted tile behind the tick: no icon in the app sits on a background
+              // (owner, 2026-12-11). The box stays so the hero row does not move.
               borderRadius: radius ?? radii.lg,
-              backgroundColor: colors.successSurface,
               alignItems: 'center',
               justifyContent: 'center',
             }

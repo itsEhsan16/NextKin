@@ -76,7 +76,6 @@ export function ExperienceFields({
 
       <SectionCard
         art={PROFILE_ROW_ART.availability}
-        artWidth={26}
         title="Dates"
         subtitle="Month and year are enough"
       >

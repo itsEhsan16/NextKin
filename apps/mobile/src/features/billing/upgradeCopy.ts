@@ -297,6 +297,8 @@ export const GO_PRO_LEDE = 'More of what gets you hired,\nnone of the waiting.';
 export const GO_PRO_OFFER_TITLE = 'Go Pro now';
 export const GO_PRO_CTA = 'Start Pro';
 export const GO_PRO_STAY_FREE = 'Continue with Free';
+/** The same page for a Pro reader (owner, 2026-12-11): where they stand, not a pitch. */
+export const PRO_LEDE = 'Everything in the Pro column is yours.';
 
 /**
  * The offer card's line for the period picked: a year as its monthly figure (rounded to the whole

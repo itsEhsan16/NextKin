@@ -91,16 +91,7 @@ export function ModelAnswer({ question, revealed, onToggle }: ModelAnswerProps) 
               </Text>
               {question.talkingPoints.map((point, index) => (
                 <View key={index} style={styles.point}>
-                  <View
-                    style={[
-                      styles.tick,
-                      {
-                        backgroundColor: colors.surfaceCard,
-                        borderWidth: sizes.border,
-                        borderColor: colors.brandBorder,
-                      },
-                    ]}
-                  >
+                  <View style={styles.tick}>
                     <Icon name="Check" size="sm" color={colors.brand} />
                   </View>
                   <Text variant="body" color="textBody" style={styles.grow}>

@@ -3,22 +3,19 @@ import { View } from 'react-native';
 
 import { useQueryClient } from '@tanstack/react-query';
 
-import { Image } from 'expo-image';
-
 import { generationStepIndex, type Generation } from '@/data/models';
 import { qk, restartGenerationWatch, useStall } from '@/data/queries';
 import type { FlowArt } from '@/features/create/components/FlowHero';
 import type { LiveMotif } from '@/features/create/components/LiveArt';
 import { FlowCard } from '@/features/create/flow/FlowKit';
 import { formatPercent } from '@/lib';
-import { motion, scaledSheet } from '@/theme';
+import { scaledSheet } from '@/theme';
+import { AiOrb } from '@/ui/AiOrb';
 import { Button } from '@/ui/Button';
 import { AnimatedNumber, ProgressBar } from '@/ui/Progress';
 import { Text } from '@/ui/Text';
 
 import { TailorCheckRow, type TailorCheckState } from './TailorCheckRow';
-
-const ILLUSTRATION = require('../../../../assets/illustrations/redesign/job-match.webp');
 
 export type TailorProgressProps = {
   generation: Generation;
@@ -113,14 +110,8 @@ export function TailorProgress({
 
   return (
     <View style={styles.wrap}>
-      <Image
-        source={ILLUSTRATION}
-        style={styles.art}
-        contentFit="contain"
-        accessible={false}
-        cachePolicy="memory"
-        transition={motion.durations.imageFade}
-      />
+      {/* The web's run-screen orb in place of the illustration (owner 2026-12-11, toreview §281). */}
+      <AiOrb size={styles.art.width} state="writing" style={styles.art} />
       <View style={styles.titleBlock}>
         <Text variant="title1" color="ink" align="center" accessibilityRole="header">
           {title}

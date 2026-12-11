@@ -130,7 +130,7 @@ export function RowMenuSheetBody({
           },
         ]}
       >
-        <VisualTile visual={notification.visual} compact />
+        <VisualTile notification={notification} compact />
         <View style={styles.headerText}>
           {/* A plain headline is bold throughout on the card, so it is semibold here (619:46). */}
           <Text variant={runs.some((run) => run.bold) ? 'body' : 'bodySemiBold'} numberOfLines={2}>

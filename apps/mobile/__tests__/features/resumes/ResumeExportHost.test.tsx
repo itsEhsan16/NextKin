@@ -12,7 +12,7 @@ import {
   useAccuracyStore,
   useResumesStore,
 } from '@/features/resumes';
-import { renderPdf, shareFile, writeTextFile } from '@/lib';
+import { renderPdf, saveToDevice, shareFile, writeTextFile } from '@/lib';
 import { CreateSheetProvider } from '@/navigation';
 
 const mockPush = jest.fn();
@@ -29,12 +29,14 @@ jest.mock('@/lib', () => ({
   ...jest.requireActual('@/lib'),
   renderPdf: jest.fn(),
   writeTextFile: jest.fn(),
+  saveToDevice: jest.fn(),
   shareFile: jest.fn(),
 }));
 
 const mockRenderPdf = renderPdf as jest.MockedFunction<typeof renderPdf>;
 const mockWriteTextFile = writeTextFile as jest.MockedFunction<typeof writeTextFile>;
 const mockShareFile = shareFile as jest.MockedFunction<typeof shareFile>;
+const mockSaveToDevice = saveToDevice as jest.MockedFunction<typeof saveToDevice>;
 
 const metrics: Metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -83,6 +85,7 @@ describe('ResumeExportHost (V2 §7.12 / §13.5 wiring)', () => {
       .mockReset()
       .mockResolvedValue({ uri: 'file:///cache/doc.txt', name: 'doc.txt' });
     mockShareFile.mockReset().mockResolvedValue('done');
+    mockSaveToDevice.mockReset().mockResolvedValue({ kind: 'shared' });
   });
 
   afterEach(async () => {
@@ -116,14 +119,15 @@ describe('ResumeExportHost (V2 §7.12 / §13.5 wiring)', () => {
     expect(mockRenderPdf).not.toHaveBeenCalled();
     expect(useResumesStore.getState().exportOpen).toBe(true);
 
-    // — PDF: confirmed, rendered, then handed to the OS sheet; the sheet closes and confirms —
+    // — PDF: confirmed, rendered, then saved the way every Download PDF is; the sheet closes —
     await press('Export as PDF');
     await waitFor(() => expect(useAccuracyStore.getState().open).toBe(true), { timeout: 10000 });
     await press('Yes, it’s accurate');
     await waitFor(() => expect(mockRenderPdf).toHaveBeenCalledTimes(1), { timeout: 10000 });
     expect(mockRenderPdf.mock.calls[0]?.[1]).toMatch(/\.pdf$/);
-    await waitFor(() => expect(mockShareFile).toHaveBeenCalledTimes(1), { timeout: 10000 });
-    expect(mockShareFile.mock.calls[0]?.[1]).toMatchObject({ mimeType: 'application/pdf' });
+    await waitFor(() => expect(mockSaveToDevice).toHaveBeenCalledTimes(1), { timeout: 10000 });
+    expect(mockSaveToDevice.mock.calls[0]?.[1]).toMatchObject({ mimeType: 'application/pdf' });
+    expect(mockShareFile).not.toHaveBeenCalled();
     await waitFor(() => expect(useResumesStore.getState().exportOpen).toBe(false), {
       timeout: 10000,
     });
@@ -137,6 +141,9 @@ describe('ResumeExportHost (V2 §7.12 / §13.5 wiring)', () => {
     await press('Export as TXT');
     await waitFor(() => expect(mockWriteTextFile).toHaveBeenCalledTimes(1), { timeout: 10000 });
     expect(mockWriteTextFile.mock.calls[0]?.[0]).toMatch(/\.txt$/);
+    // Text saves the same way the PDF row does; nothing opens the share sheet itself.
+    expect(mockShareFile).not.toHaveBeenCalled();
+    expect(mockSaveToDevice).toHaveBeenCalledTimes(2);
     expect(await screen.findByText('Saved as text', hidden, { timeout: 10000 })).toBeOnTheScreen();
     expect(mockRenderPdf).toHaveBeenCalledTimes(1);
     await act(async () => useResumesStore.getState().hideToast());
@@ -169,7 +176,7 @@ describe('ResumeExportHost (V2 §7.12 / §13.5 wiring)', () => {
 
     await waitFor(() => expect(mockWriteTextFile).toHaveBeenCalledTimes(1), { timeout: 10000 });
     expect(mockWriteTextFile.mock.calls[0]?.[0]).toMatch(/\.txt$/);
-    expect(mockShareFile.mock.calls[0]?.[1]).toMatchObject({ mimeType: 'text/plain' });
+    expect(mockSaveToDevice.mock.calls[0]?.[1]).toMatchObject({ mimeType: 'text/plain' });
     expect(
       await screen.findByText("DOCX isn't ready on mobile yet — saved as plain text.", hidden, {
         timeout: 10000,

@@ -12,6 +12,7 @@ import {
   useDashboardStats,
   useHiddenPicks,
   useJobPicks,
+  useProfile,
   useResumes,
   useUnreadCount,
 } from '@/data/queries';
@@ -78,6 +79,7 @@ export function HomeScreen() {
   const reduced = useReducedMotion();
 
   const user = useCurrentUser();
+  const profile = useProfile();
   const picks = useJobPicks();
   const hiddenPicks = useHiddenPicks();
   const resumes = useResumes();
@@ -137,6 +139,7 @@ export function HomeScreen() {
     <HomeHeader
       firstName={user.data?.firstName}
       avatarUrl={user.data?.avatarUrl}
+      completeness={profile.data?.completeness}
       loading={firstPaint}
       hasUnread={(unread.data ?? 0) > 0}
       onPressNotifications={actions.openNotifications}

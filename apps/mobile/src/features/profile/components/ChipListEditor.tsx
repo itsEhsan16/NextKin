@@ -41,6 +41,8 @@ export type ChipListEditorProps = {
   max?: number;
   /** Said in place of the chips while there are none. */
   emptyMessage?: string;
+  /** Matches offered under the field as you type — see `ChipField`. */
+  suggest?: (query: string, taken: readonly string[]) => readonly string[];
   /**
    * Skills and Desired roles give the suggestions a card of their own (577:8048); Locations keeps
    * them under its field with a "Suggested" label (580:1783).
@@ -84,6 +86,7 @@ export function ChipListEditor({
   addLabel,
   max,
   emptyMessage,
+  suggest,
   suggestionsIn,
   onChange,
   below,
@@ -194,6 +197,7 @@ export function ChipListEditor({
           onRemove={(item) => onChange(removeChip(items, item))}
           fullNote={full && max != null ? capNote(max) : undefined}
           emptyMessage={emptyMessage}
+          suggest={suggest}
         />
         {suggestionsIn === 'list' && offered.length > 0 ? (
           <>

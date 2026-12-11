@@ -58,6 +58,16 @@ export function EntryTile({
     );
   }
 
+  // A line icon stands on its own, with no tile behind it (owner, 2026-12-11). Letters and codes
+  // are not icons and keep theirs.
+  if (tile.kind === 'glyph') {
+    return (
+      <View style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={tile.icon} size={lineBox(box * 0.6)} color={colors.brand} />
+      </View>
+    );
+  }
+
   return (
     <View
       style={{
@@ -69,9 +79,7 @@ export function EntryTile({
         justifyContent: 'center',
       }}
     >
-      {tile.kind === 'glyph' ? (
-        <Icon name={tile.icon} size={lineBox(s(metrics.glyph / 0.75))} color={colors.brand} />
-      ) : tile.kind === 'code' ? (
+      {tile.kind === 'code' ? (
         <Text variant="tileCode" color="brand">
           {tile.code}
         </Text>

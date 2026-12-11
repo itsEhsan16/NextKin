@@ -6,7 +6,7 @@ import type { Plan } from '@/data/models';
 import { a11yButton } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { Icon } from '@/ui/Icon';
+import { Icon, type LineIconName } from '@/ui/Icon';
 import { IconButton } from '@/ui/IconButton';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
@@ -26,16 +26,34 @@ import type { Period } from './PlanPeriodRow';
 import { GoProCompare } from './GoProCompare';
 import { PeriodSwitch } from './PeriodSwitch';
 
+/**
+ * What the foot of the page does when nothing is for sale on it: a Pro reader managing their
+ * plan, or Android, where Play policy forbids selling or pointing elsewhere (storePolicy.ts).
+ */
+export type GoProStatement = {
+  /** Replaces the "Go Pro" promise, e.g. "You're on Pro". */
+  title?: string;
+  lede?: string;
+  note: string;
+  noteTone?: 'neutral' | 'danger';
+  cta: { label: string; icon?: LineIconName; onPress: () => void };
+};
+
 export type GoProOfferProps = {
   period: Period;
   onPeriod: (period: Period) => void;
-  /** The SKU for the period picked. */
-  plan: Plan;
+  /** The SKU for the period picked. Absent on a statement page. */
+  plan?: Plan;
   saving?: AnnualSaving;
-  /** Why the reader is here (§13.5), said once under the lede. */
+  /** Why the reader is here (§13.5), or a Pro reader's renewal, said once under the lede. */
   reasonLine?: string;
-  onStart: () => void;
+  onStart?: () => void;
   onClose: () => void;
+  /**
+   * The same page with nothing to buy (owner, 2026-12-11: every reader sees this design): no
+   * period switch and no offer, a note and one button instead.
+   */
+  statement?: GoProStatement;
 };
 
 /** The backdrop: lavender at the top, white through the middle, deeper violet at the foot. */
@@ -72,6 +90,7 @@ export function GoProOffer({
   reasonLine,
   onStart,
   onClose,
+  statement,
 }: GoProOfferProps) {
   const { colors, u } = useTheme();
   const styles = useStyles();
@@ -94,10 +113,10 @@ export function GoProOffer({
             {GO_PRO_EYEBROW}
           </Text>
           <Text variant="largeTitle" color="ink" align="center" accessibilityRole="header">
-            {GO_PRO_TITLE}
+            {statement?.title ?? GO_PRO_TITLE}
           </Text>
           <Text variant="bodyLg" color="textSecondary" align="center" style={styles.lede}>
-            {GO_PRO_LEDE}
+            {statement?.lede ?? GO_PRO_LEDE}
           </Text>
           {reasonLine ? (
             <View style={[styles.reason, { backgroundColor: colors.surfaceCard }]}>
@@ -109,49 +128,70 @@ export function GoProOffer({
           ) : null}
         </View>
 
-        <View style={styles.switchRow}>
-          <PeriodSwitch
-            value={period}
-            onChange={onPeriod}
-            yearlyBadge={saving ? `−${saving.percent}%` : undefined}
-          />
-        </View>
+        {statement ? null : (
+          <View style={styles.switchRow}>
+            <PeriodSwitch
+              value={period}
+              onChange={onPeriod}
+              yearlyBadge={saving ? `−${saving.percent}%` : undefined}
+            />
+          </View>
+        )}
 
         <View style={styles.table}>
           <GoProCompare />
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + u(16) }]}>
-        <View style={styles.offer}>
-          <View style={styles.offerText}>
-            <Text variant="title3" color="ink">
-              {GO_PRO_OFFER_TITLE}
-            </Text>
-            <Text variant="footnote" color="textSecondary">
-              {goProOfferLine(plan)}
-            </Text>
-          </View>
-          {yearly && saving ? (
-            <View style={[styles.save, { backgroundColor: colors.successSurface }]}>
-              <Text variant="footnote" color="success">
-                {goProSaveBadge(saving)}
+      {statement ? (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + u(16) }]}>
+          <Text
+            variant="footnote"
+            color={statement.noteTone === 'danger' ? 'danger' : 'textSecondary'}
+            align="center"
+          >
+            {statement.note}
+          </Text>
+          <Button
+            label={statement.cta.label}
+            icon={statement.cta.icon}
+            size="xl"
+            block
+            onPress={statement.cta.onPress}
+          />
+        </View>
+      ) : (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + u(16) }]}>
+          <View style={styles.offer}>
+            <View style={styles.offerText}>
+              <Text variant="title3" color="ink">
+                {GO_PRO_OFFER_TITLE}
+              </Text>
+              <Text variant="footnote" color="textSecondary">
+                {plan ? goProOfferLine(plan) : null}
               </Text>
             </View>
-          ) : null}
+            {yearly && saving ? (
+              <View style={[styles.save, { backgroundColor: colors.successSurface }]}>
+                <Text variant="footnote" color="success">
+                  {goProSaveBadge(saving)}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <Button label={GO_PRO_CTA} size="xl" block onPress={onStart} />
+          <Pressable
+            {...a11yButton(GO_PRO_STAY_FREE)}
+            feedback="subtle"
+            onPress={onClose}
+            style={styles.stayFree}
+          >
+            <Text variant="bodySemiBold" color="ink">
+              {GO_PRO_STAY_FREE}
+            </Text>
+          </Pressable>
         </View>
-        <Button label={GO_PRO_CTA} size="xl" block onPress={onStart} />
-        <Pressable
-          {...a11yButton(GO_PRO_STAY_FREE)}
-          feedback="subtle"
-          onPress={onClose}
-          style={styles.stayFree}
-        >
-          <Text variant="bodySemiBold" color="ink">
-            {GO_PRO_STAY_FREE}
-          </Text>
-        </Pressable>
-      </View>
+      )}
     </View>
   );
 }

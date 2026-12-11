@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import SparkleIcon from '../../../../assets/icons/ai-sparkle-trio.svg';
-import { matchBandFor, matchBasisCaption } from '@/data/models';
+import { MATCH_BAND_LABEL, matchBandFor, matchBasisCaption } from '@/data/models';
 import { useJob } from '@/data/queries';
 import { formatJobMeta } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
@@ -28,6 +28,11 @@ import {
 import { Icon } from '@/ui/Icon';
 
 export type MatchCriteriaScreenProps = { jobId: string };
+
+/** "Good match" → "Good": the ring's caption already says MATCH. */
+const MATCH_BAND_WORD = Object.fromEntries(
+  Object.entries(MATCH_BAND_LABEL).map(([band, label]) => [band, label.replace(/ match$/, '')]),
+) as Record<keyof typeof MATCH_BAND_LABEL, string>;
 
 // JOBS 10 at 390 (580:2428), in artboard units.
 const HEADER_TO_HERO = 18 / 0.75;
@@ -126,25 +131,30 @@ export function MatchCriteriaScreen({ jobId }: MatchCriteriaScreenProps) {
   return page(
     <>
       <View style={styles.hero}>
+        {/* Job fit is said as a word, never a percentage (owner, 2026-12-10): the ring still fills
+            to the score, but its centre reads "Good" over "MATCH", so the band pill would only
+            repeat it. Without a number there is no ring, and the pill carries the band alone. */}
         {percent !== null ? (
           <ScoreRing
             score={percent}
+            valueText={MATCH_BAND_WORD[band]}
             memoryKey={`match:${jobId}`}
             label={MATCH_RING_LABEL}
             size={s(RING)}
             strokeWidth={s(RING_STROKE)}
             ringColor={MATCH_RING_COLOR[band]}
             trackColor="progressTrack"
-            numberVariant="scoreHero"
+            numberVariant="display"
             numberColor="textPrimary"
             labelVariant="scoreRingLabel"
             labelColor="textSecondary"
-            accessibilityLabel={`Match ${percent}%`}
+            accessibilityLabel={MATCH_BAND_LABEL[band]}
           />
-        ) : null}
-        <View style={styles.pill}>
-          <MatchBadge band={band} />
-        </View>
+        ) : (
+          <View style={styles.pill}>
+            <MatchBadge band={band} />
+          </View>
+        )}
         <Text variant="micro" color="textSecondary" align="center" style={styles.caption}>
           {formatJobMeta([current.title, current.company])}
         </Text>
