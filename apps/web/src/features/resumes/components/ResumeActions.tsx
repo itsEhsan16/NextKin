@@ -43,12 +43,13 @@ export function ResumeActions({ resume, className }: { resume: Resume; className
           <Edit03 aria-hidden className="size-4 shrink-0 max-xl:hidden" />
           {resume.docType === 'cover_letter' ? 'Edit Letter' : 'Edit Resume'}
         </Link>
-        {/* Says it is working while the PDF is made (RS-20). */}
+        {/* Says it is working while the PDF is made (RS-20). The busy line is about as wide as
+            "Download", since the label keeps room for both: a longer one left a gap after the icon. */}
         <Button
           variant="secondary"
           size="lg"
           loading={download.busy}
-          busyLabel="Preparing PDF…"
+          busyLabel="Preparing…"
           onClick={() => download.start()}
           icon={
             <Download01 aria-hidden className="size-4 shrink-0 text-text-secondary max-xl:hidden" />
