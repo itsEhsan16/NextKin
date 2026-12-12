@@ -32,7 +32,7 @@ export function AiPromoCard() {
         >
           <span
             aria-hidden
-            className="gradient-ring animate-ring-flow absolute inset-0 -z-10 rounded-full"
+            className="gradient-ring animate-ring-flow absolute inset-0 z-behind rounded-full"
           />
           {/* One filled button per view (HM-09): the top bar's Build Resume is the filled one. */}
           <span className="flex h-control-lg items-center gap-2 rounded-full bg-surface-card pl-4 pr-5 text-body-l font-semibold text-text-brand transition-colors duration-press ease-standard group-hover:bg-surface-brand">
