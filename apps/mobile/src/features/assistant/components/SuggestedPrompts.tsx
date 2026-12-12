@@ -3,16 +3,16 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { a11yButton, useReducedMotion } from '@/lib';
 import { motion, scaledSheet, useTheme } from '@/theme';
-import { Icon } from '@/ui/Icon';
+import { Illustration } from '@/ui/kit';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
+import SparkleIcon from '../../../../assets/icons/ai-sparkle-trio.svg';
 import type { StarterPrompt } from '../assistantPrompts';
-import { AssistantAvatar } from './MessageBubble';
 
 /**
- * An empty chat (§188, §198): the assistant's mark, a greeting by name, what it helps with, and
- * "Try asking": four questions made from what this person has, as centred chips. One tap asks.
+ * An empty chat (§188, §198): the assistant's robot, a greeting by name, and four questions made
+ * from what this person has, one full-width chip each. One tap asks.
  */
 export function AssistantWelcome({
   firstName,
@@ -32,20 +32,16 @@ export function AssistantWelcome({
   return (
     <View style={styles.root}>
       <View style={styles.head}>
-        <AssistantAvatar size={56} />
+        {/* Web’s welcome robot, so both apps greet with the same art (owner, 2026-12-02). */}
+        <Illustration name="assistantRobot" size={112} />
         <Text variant="title1" color="ink" align="center" accessibilityRole="header">
           {firstName ? `Hi ${firstName}, how can I help?` : 'How can I help?'}
         </Text>
-        <Text variant="callout" color="textSecondary" align="center" style={styles.lede}>
-          Get clear, practical advice on your resume, ATS score, job search, interview prep and
-          more.
-        </Text>
       </View>
-      {/* "Try asking" as centred chips, one tap asks (owner's reference, §198). */}
+      {/* One full-width chip per question, text from the left, so the sparkles line up down the
+          list however long each question runs (owner, 2026-12-02). One tap asks. The lede and the
+          "Try asking" heading are gone: the chips say what the assistant is for (UX audit A1). */}
       <View style={styles.tryBlock}>
-        <Text variant="bodyLgStrong" color="ink" align="center" accessibilityRole="header">
-          Try asking
-        </Text>
         <View style={styles.chips}>
           {prompts.map((item, index) => (
             <Animated.View
@@ -70,7 +66,7 @@ export function AssistantWelcome({
                   { backgroundColor: colors.surfaceCard, borderColor: colors.borderDefault },
                 ]}
               >
-                <Icon name="Stars02" size="xs" color={colors.brand} />
+                <ChipSparkle />
                 <Text variant="callout" color="textBody" style={styles.chipText}>
                   {item.prompt}
                 </Text>
@@ -104,7 +100,7 @@ export function FollowUpChips({
           onPress={() => onAsk(prompt)}
           style={[styles.chip, { borderColor: colors.brandBorder }]}
         >
-          <Icon name="Stars02" size="xs" color={colors.brand} />
+          <ChipSparkle />
           <Text variant="footnote" color="ink" style={styles.grow}>
             {prompt}
           </Text>
@@ -114,23 +110,30 @@ export function FollowUpChips({
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+/** The web chips' three-star sparkle (the owner's ask, 2026-12-02), at the line's height. */
+const SPARKLE_W = 16;
+const SPARKLE_H = SPARKLE_W * (21.5496 / 22);
+
+function ChipSparkle() {
+  const { s } = useTheme();
+  return <SparkleIcon width={s(SPARKLE_W)} height={s(SPARKLE_H)} />;
+}
+
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   root: { gap: u(24), paddingTop: u(16) },
   head: { alignItems: 'center', gap: u(10) },
-  lede: { maxWidth: u(320) },
   tryBlock: { gap: u(12) },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: u(8) },
+  chips: { gap: u(8) },
   tryChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: u(8),
-    paddingHorizontal: u(14),
-    paddingVertical: u(9),
-    borderRadius: u(999),
+    paddingHorizontal: u(16),
+    paddingVertical: u(12),
+    borderRadius: r.full,
     borderWidth: 1,
-    maxWidth: '100%',
   },
-  chipWrap: { maxWidth: '100%' },
+  chipWrap: { alignSelf: 'stretch' },
   chipText: { flexShrink: 1 },
   grow: { flexShrink: 1 },
   follow: { gap: u(8), paddingLeft: u(42), alignItems: 'flex-start' },
@@ -140,7 +143,7 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(8),
     paddingHorizontal: u(12),
     paddingVertical: u(8),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
     maxWidth: '100%',
   },

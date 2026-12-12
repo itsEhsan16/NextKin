@@ -152,8 +152,8 @@ describe('LegalScreen (V2 §8.5 — the documents, readable in-product)', () => 
   it('renders a dead end rather than a document for a key that is not published', async () => {
     await renderLegal(undefined);
 
-    expect(screen.getByText("That document doesn't exist")).toBeOnTheScreen();
-    await act(async () => fireEvent.press(screen.getByLabelText('Go back')));
+    expect(screen.getByText('This document isn’t available')).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getAllByLabelText('Back').at(-1)!));
     expect(mockBack).toHaveBeenCalled();
   }, 60000);
 });

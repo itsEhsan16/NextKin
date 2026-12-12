@@ -30,7 +30,6 @@ describe('NotFoundScreen (SYSTEM 01)', () => {
     );
 
     expect(screen.getByRole('header', { name: 'Page not found' })).toBeOnTheScreen();
-    expect(screen.getByText('The link you followed does not match any screen.')).toBeOnTheScreen();
     fireEvent.press(screen.getByLabelText('Go to Home'));
     // A replace, so Back from Home never lands on the dead link again.
     expect(mockReplace).toHaveBeenCalledWith('/');

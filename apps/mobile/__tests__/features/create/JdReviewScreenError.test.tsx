@@ -51,7 +51,7 @@ describe('JdReviewScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load this job description", {}, { timeout: 20000 }),
+      await screen.findByText('Couldn’t load this job description', {}, { timeout: 20000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
     // The form's action bar is gone with it: there is nothing to confirm.

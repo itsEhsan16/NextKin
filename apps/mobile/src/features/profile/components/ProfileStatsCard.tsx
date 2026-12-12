@@ -59,7 +59,7 @@ export function ProfileStatsCard({ stats }: ProfileStatsCardProps) {
                 color="textPrimary"
               />
             )}
-            <Text variant="captionSm" color="textSecondary">
+            <Text variant="footnote" color="textSecondary">
               {cell.label}
             </Text>
           </View>

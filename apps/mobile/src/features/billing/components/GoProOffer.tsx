@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { Plan } from '@/data/models';
-import { a11yButton } from '@/lib';
+import { a11yButton, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
@@ -48,7 +48,7 @@ function Backdrop() {
           <LinearGradient id="goProWash" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={colors.brandSurface} />
             <Stop offset="0.55" stopColor={colors.surfacePage} />
-            <Stop offset="1" stopColor="#C9C2FF" />
+            <Stop offset="1" stopColor={colors.proWashFoot} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#goProWash)" />
@@ -123,7 +123,12 @@ export function GoProOffer({
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + u(16) }]}>
-        <View style={styles.offer}>
+        <View
+          style={[
+            styles.offer,
+            { borderColor: colors.offerBorder, backgroundColor: colors.offerSurface },
+          ]}
+        >
           <View style={styles.offerText}>
             <Text variant="title3" color="ink">
               {GO_PRO_OFFER_TITLE}
@@ -145,9 +150,10 @@ export function GoProOffer({
           {...a11yButton(GO_PRO_STAY_FREE)}
           feedback="subtle"
           onPress={onClose}
+          hitSlop={hitSlopLink}
           style={styles.stayFree}
         >
-          <Text variant="bodySemiBold" color="ink">
+          <Text variant="calloutStrong" color="ink">
             {GO_PRO_STAY_FREE}
           </Text>
         </Pressable>
@@ -156,7 +162,7 @@ export function GoProOffer({
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   root: { flex: 1 },
   content: { paddingHorizontal: u(24), paddingBottom: u(24) },
   closeRow: { flexDirection: 'row', justifyContent: 'flex-end' },
@@ -184,10 +190,8 @@ const useStyles = scaledSheet((_s, u) => ({
     paddingRight: u(14),
     borderRadius: u(22),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.9)',
-    backgroundColor: 'rgba(255,255,255,0.75)',
   },
   offerText: { flex: 1, gap: u(2) },
-  save: { paddingHorizontal: u(10), paddingVertical: u(5), borderRadius: u(999) },
+  save: { paddingHorizontal: u(10), paddingVertical: u(5), borderRadius: r.full },
   stayFree: { alignSelf: 'center', paddingVertical: u(4) },
 }));

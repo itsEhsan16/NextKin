@@ -103,7 +103,7 @@ export function DateRow({
       </View>
       {error ? (
         <Text
-          variant="caption"
+          variant="footnote"
           color="danger"
           accessibilityLiveRegion="polite"
           style={styles.error}

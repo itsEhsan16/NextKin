@@ -96,7 +96,7 @@ export function MonthYearSheetBody({
   return (
     <View style={{ paddingHorizontal: spacing.gutter, paddingBottom: spacing[4], gap: spacing[4] }}>
       <View style={[styles.header, { paddingVertical: spacing[3] }]}>
-        <Text {...a11yHeader(title)} variant="headline">
+        <Text {...a11yHeader(title)} variant="title3">
           {title}
         </Text>
         <IconButton icon="XClose" label={`Close ${title.toLowerCase()}`} onPress={onClose} />
@@ -104,7 +104,7 @@ export function MonthYearSheetBody({
 
       {allowPresent ? (
         <View style={[styles.presentRow, { minHeight: sizes.listRow, gap: spacing[3] }]}>
-          <Text variant="rowTitle" style={styles.presentLabel}>
+          <Text variant="bodyLgMedium" style={styles.presentLabel}>
             {presentLabel}
           </Text>
           <Toggle
@@ -167,7 +167,7 @@ export function MonthYearSheetBody({
 
       <Button
         label="Done"
-        size="lg"
+        size="xl"
         block
         onPress={() => onSelect(resolveSelection(sel, allowPresent))}
       />

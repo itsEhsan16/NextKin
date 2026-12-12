@@ -45,11 +45,7 @@ export function ExperienceFields({
 
   return (
     <>
-      <SectionCard
-        art={PROFILE_ROW_ART.experience}
-        title="Role"
-        subtitle="Where you worked and what you were called"
-      >
+      <SectionCard art={PROFILE_ROW_ART.experience} title="Role">
         <TextField
           {...link(0)}
           label="Company"

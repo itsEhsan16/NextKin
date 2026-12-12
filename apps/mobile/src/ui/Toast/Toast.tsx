@@ -4,7 +4,7 @@ import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller
 import Animated, { FadeInUp, FadeOutDown, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useReducedMotion } from '@/lib';
+import { useAnnounce, useReducedMotion } from '@/lib';
 import { useTheme, type ColorToken } from '@/theme';
 import { Icon, type LineIconName } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
@@ -50,7 +50,7 @@ export function Toast({
   durationMs = 3000,
   onHide,
 }: ToastProps) {
-  const { colors, motion, shadows, sizes, zIndex, u } = useTheme();
+  const { colors, motion, radii, shadows, sizes, zIndex, u } = useTheme();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   // With the keyboard up the toast rides above it, frame by frame on the UI thread, instead of
@@ -58,6 +58,8 @@ export function Toast({
   const keyboard = useReanimatedKeyboardAnimation();
   const restingBottom = insets.bottom + u(BOTTOM_LIFT);
   const gap = u(16);
+  // VoiceOver ignores the live region below; Android reads it (UX audit A2).
+  useAnnounce(visible ? message : null);
   const liftStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: Math.min(0, keyboard.height.value + restingBottom - gap) }],
   }));
@@ -106,7 +108,7 @@ export function Toast({
               maxWidth: u(300),
               minHeight: u(40),
               gap: u(8),
-              borderRadius: u(999),
+              borderRadius: radii.full,
               borderWidth: sizes.border,
               borderColor: colors.borderSoft,
               backgroundColor: colors.surfaceCard,

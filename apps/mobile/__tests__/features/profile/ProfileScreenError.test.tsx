@@ -48,7 +48,7 @@ describe('ProfileScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load your profile", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load your profile', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
   }, 30000);

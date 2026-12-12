@@ -23,8 +23,8 @@ export function GapInterviewCard({ onOpen, style }: GapInterviewCardProps) {
   return (
     <ProfileCard style={[{ gap: spacing[3], padding: spacing[5] }, style]}>
       <View style={{ gap: spacing[1] }}>
-        <Text variant="title">{`${pluralize(count, 'quick question')} for you`}</Text>
-        <Text variant="caption" color="textSecondary">
+        <Text variant="title3">{`${pluralize(count, 'quick question')} for you`}</Text>
+        <Text variant="footnote" color="textSecondary">
           Short answers make your next resume stronger.
         </Text>
       </View>

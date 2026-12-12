@@ -45,6 +45,19 @@ export const durations = {
    * transition, so a double tap never stacks the same screen twice.
    */
   navGuard: 450,
+  /** A one-tap answer (Zero's intake) holds its tick this long before the next question. */
+  advance: 280,
+  /** The welcome screen's logo holds this long before onboarding (§186). */
+  welcomeHold: 1600,
+} as const;
+
+/**
+ * Staged progress for work with no percentage (reading a job, the web's DEFAULT_STAGE_AT): when
+ * each stage starts, and how long the fill creeps toward its ceiling after the first stage.
+ */
+export const stages = {
+  at: [0, 1500, 5000],
+  creep: 8000,
 } as const;
 
 /**
@@ -173,4 +186,5 @@ export const motion = {
   loops,
   shake,
   shimmer,
+  stages,
 } as const;

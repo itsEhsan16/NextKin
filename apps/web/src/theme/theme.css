@@ -169,7 +169,7 @@
   /* Type — Plus Jakarta Sans throughout, wired up in layout.tsx via next/font */
 
   /* Redesign R2 (2026-11-12, doc/redesign/02-tokens.md §2–3) ─ foundations: the ramp
-     steps the semantic tier points at, plus the fuchsia `paid-*` ramp (Pro and upgrade
+     steps the semantic tier points at, plus the purple `paid-*` ramp (Pro and upgrade
      surfaces only). No existing step changes value here: see the sequencing rule. */
   --color-brand-25: #fbfaff;
   --color-brand-75: #ede9fe;
@@ -206,15 +206,15 @@
   --color-info-400: #38bdf8;
   --color-info-700: #0369a1;
   --color-info-950: #082f49;
-  --color-paid-50: #fdf4ff;
-  --color-paid-100: #fae8ff;
-  --color-paid-200: #f5d0fe;
-  --color-paid-300: #f0abfc;
-  --color-paid-500: #d946ef;
-  --color-paid-600: #c026d3;
-  --color-paid-700: #a21caf;
-  --color-paid-800: #86198f;
-  --color-paid-950: #4a044e;
+  --color-paid-50: #faf5ff;
+  --color-paid-100: #f3e8ff;
+  --color-paid-200: #e9d5ff;
+  --color-paid-300: #d8b4fe;
+  --color-paid-500: #a855f7;
+  --color-paid-600: #9333ea;
+  --color-paid-700: #7e22ce;
+  --color-paid-800: #6b21a8;
+  --color-paid-950: #3b0764;
 
   /* R2 semantic tier: a purpose, pointing at a foundation. Screens use these, never a
      ramp step, once their component exists. Dark overrides only this tier. */

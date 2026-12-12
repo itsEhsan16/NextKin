@@ -8,6 +8,7 @@ import { ChipListEditor } from '../components/ChipListEditor';
 import { FactSource } from '../components/FactSource';
 import { useProfileActions } from '../hooks/useProfileActions';
 import { PROFILE_ROW_ART } from '../profileRowArt';
+import { showActionFailed } from '@/ui/Toast';
 
 /** A claim about our own rubric — never about any employer's software. */
 const NOTE = `Skills are what the ${SCORE_LABEL} counts when it reads a resume.`;
@@ -55,7 +56,8 @@ export function SkillsScreen() {
             provenance="parsed_confirmed"
             label={`${countOf(toConfirm, 'skill')} from your resume`}
             what="the skills from your resume"
-            onConfirm={() => confirm.mutate({ kind: 'skills' })}
+            busy={confirm.isPending}
+            onConfirm={() => confirm.mutate({ kind: 'skills' }, { onError: showActionFailed })}
           />
         ) : undefined
       }

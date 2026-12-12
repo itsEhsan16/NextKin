@@ -21,7 +21,7 @@ import {
   removeChip,
 } from '../chipEdits';
 import { DISCARD_MESSAGE, SAVE_FAILED } from '../profileForms';
-import { CARD_GAP, SectionCard, SummaryCard } from './cards';
+import { SectionCard, SummaryCard } from './cards';
 import { ChipField, ChipListSkeleton, SuggestedLabel, SuggestionChips } from './ChipListParts';
 
 export type ChipListEditorProps = {
@@ -122,7 +122,7 @@ export function ChipListEditor({
         edges={['top', 'bottom']}
         header={<ScreenHeader title={title} onBack={requestBack} />}
         headerStyle={{ paddingBottom: spacing[6] }}
-        contentContainerStyle={{ paddingBottom: spacing[8], gap: s(CARD_GAP) }}
+        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.stack }}
         footer={footer}
       >
         {children}
@@ -148,7 +148,7 @@ export function ChipListEditor({
   if (loading) {
     return page(
       <>
-        <Skeleton height={s(SKELETON_HEAD)} radius="cardLg" />
+        <Skeleton height={s(SKELETON_HEAD)} radius="card" />
         <ChipListSkeleton />
       </>,
       <StickyActionBar floating primary={{ label: 'Save changes', disabled: true }} />,
@@ -160,7 +160,7 @@ export function ChipListEditor({
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your profile"
+        title="Couldn’t load your profile"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={onRetry}

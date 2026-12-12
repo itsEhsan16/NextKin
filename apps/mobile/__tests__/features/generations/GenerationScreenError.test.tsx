@@ -50,12 +50,12 @@ describe('GenerationScreen — the run we could not load', () => {
     await renderGeneration('gen_active', 'error');
 
     expect(
-      await screen.findByText("Couldn't load this generation", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load this generation', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     // The message itself is hidden from the a11y tree; StateView's title is the one summary that
     // carries it, so that is where the copy is asserted.
     expect(
-      screen.getByLabelText("Couldn't load this generation. Check your connection and try again."),
+      screen.getByLabelText('Couldn’t load this generation. Check your connection and try again.'),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
     // The failure copy belongs to a run that ran and failed; this one never loaded.

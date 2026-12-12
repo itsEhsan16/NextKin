@@ -4,9 +4,9 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme, type radii, type shadows } from '@/theme';
 
 export type CardProps = {
-  /** Corner radius token. Defaults to `cardLg` (24) — the Home card style. */
+  /** Corner radius token. Defaults to `card`, the one card radius (UX audit S5). */
   radius?: keyof typeof radii;
-  /** Inner padding in spacing units (px). Defaults to 16. */
+  /** Inner padding. Defaults to `spacing.cardPad`; pass 0 for a card that holds rows. */
   padding?: number;
   /** Figma: 1px #f3f4f6 hairline + a shadow (see `shadow`). */
   elevated?: boolean;
@@ -23,7 +23,7 @@ export type CardProps = {
 
 /** Surface card used by every Home section, job card and resume row. */
 export function Card({
-  radius = 'cardLg',
+  radius = 'card',
   padding,
   elevated = true,
   // The redesign's soft lift (§176); `card` and `jobCard` stay available by name.
@@ -41,7 +41,7 @@ export function Card({
           borderRadius: r[radius],
           borderWidth: s(1),
           borderColor: loading ? 'transparent' : colors.borderSoft,
-          padding: padding ?? spacing[4],
+          padding: padding ?? spacing.cardPad,
         },
         elevated && !loading ? shadowTokens[shadow] : null,
         style,

@@ -191,8 +191,8 @@ describe('themeFor — proportionality', () => {
     // The newer 390 boards (score panel 95:2321, the redrawn job cards) set body at 14 against an
     // 18 gutter, and the app follows them (toreview.md 54). Pin that ratio, and the 520 anchor
     // derived from it, so the day the boards change this fails rather than drifts.
-    expect((theme.typography.body.fontSize ?? 0) / theme.spacing.gutter).toBeCloseTo(14 / 18, 9);
-    expect(themeFor('light', DESIGN).typography.body.fontSize).toBeCloseTo(14 / 0.75, 9);
+    expect((theme.typography.callout.fontSize ?? 0) / theme.spacing.gutter).toBeCloseTo(14 / 18, 9);
+    expect(themeFor('light', DESIGN).typography.callout.fontSize).toBeCloseTo(14 / 0.75, 9);
   });
 });
 
@@ -222,7 +222,7 @@ describe('themeFor — numeric soundness across every device width', () => {
 
   it('shrinks monotonically as the screen narrows, and holds type at the narrow board', () => {
     const widths = [320, 360, IPHONE_14, 430, DESIGN];
-    const bodySizes = widths.map((w) => themeFor('light', w).typography.body.fontSize ?? 0);
+    const bodySizes = widths.map((w) => themeFor('light', w).typography.callout.fontSize ?? 0);
     const gutters = widths.map((w) => themeFor('light', w).spacing.gutter);
 
     for (let i = 1; i < widths.length; i += 1) {

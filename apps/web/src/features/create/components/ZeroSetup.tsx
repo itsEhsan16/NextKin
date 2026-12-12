@@ -10,7 +10,6 @@ import {
 } from '@nextkin/shared/queries';
 import { startErrorLine } from '@nextkin/shared/tailor/customize';
 import type { Route } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
@@ -18,14 +17,16 @@ import {
   backButton,
   finalButton,
   FlowFooter,
+  panel,
   stepCard,
+  stepShell,
   StepHeading,
   upgradeButton,
 } from '@/features/create/jobFlow/FlowChrome';
 import { cn } from '@/lib/cn';
-import { Callout } from '@/ui/Callout';
 import { fieldBox } from '@/ui/fieldBox';
 import { SparkleIllustration } from '@/ui/illustrations';
+import { Lightbulb02, iconSize } from '@/ui/lineIcons';
 import { StableLabel } from '@/ui/StableLabel';
 
 import {
@@ -85,7 +86,9 @@ function TextInput({
 }
 
 /**
- * ZERO 01 (861:2), step 1: tell us the basics — the name, the years, the role you want — then
+ * ZERO 01 (861:2), step 1: tell us the basics. Laid out like the job step every other flow opens
+ * with (owner, 2026-12-01): the heading, then the answers in one bordered panel with the same
+ * "Tip:" line, and no side illustration. The name, the years, the role you want, then
  * "Write my first draft" (V2 §7.9). Opened from a job, the role starts as its title. The cap sits
  * in the bar over the button that spends it (§13.5).
  */
@@ -132,7 +135,7 @@ export function ZeroSetup({
         : // What is true (CR-43): the draft is kept in Resumes; the download waits on the check.
           'Your draft is kept in Resumes. You can download it once every guess is checked.';
   return (
-    <div className="flex flex-col gap-6">
+    <div className={stepShell}>
       <section aria-labelledby="zero-basics" className={stepCard}>
         <div className="px-8 pb-2 pt-8">
           <StepHeading
@@ -141,15 +144,26 @@ export function ZeroSetup({
             lede="Three answers are enough for a first draft. We mark every guess so you can check it before anything is saved."
           />
         </div>
-        <div className="flex items-center gap-10 px-8 pb-8 pt-6">
-          <div className="flex min-w-0 flex-1 flex-col gap-5">
-            <TextInput
-              label="Your name"
-              value={about.fullName}
-              onChange={(v) => setEdits((e) => ({ ...e, fullName: v }))}
-              max={NAME_MAX}
-              {...(errors.fullName ? { error: errors.fullName } : {})}
-            />
+        <div className="px-8 pb-8 pt-4">
+          <div className={cn(panel, 'gap-5')}>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <TextInput
+                label="Your name"
+                value={about.fullName}
+                onChange={(v) => setEdits((e) => ({ ...e, fullName: v }))}
+                max={NAME_MAX}
+                {...(errors.fullName ? { error: errors.fullName } : {})}
+              />
+              <TextInput
+                label="The role you want"
+                {...(job.data?.company ? { hint: `From ${job.data.company}’s job` } : {})}
+                value={about.role}
+                onChange={(v) => setEdits((e) => ({ ...e, role: v }))}
+                placeholder="e.g. Product Designer"
+                max={ROLE_MAX}
+                {...(errors.role ? { error: errors.role } : {})}
+              />
+            </div>
             <div className="flex flex-col gap-2">
               <p id={yearsId} className="text-body-m font-semibold text-text-primary">
                 Years of experience
@@ -185,26 +199,15 @@ export function ZeroSetup({
               </div>
               {errors.years && <p className="text-body-s text-danger-600">{errors.years}</p>}
             </div>
-            <TextInput
-              label="The role you want"
-              {...(job.data?.company ? { hint: `From ${job.data.company}’s job` } : {})}
-              value={about.role}
-              onChange={(v) => setEdits((e) => ({ ...e, role: v }))}
-              placeholder="e.g. Product Designer"
-              max={ROLE_MAX}
-              {...(errors.role ? { error: errors.role } : {})}
-            />
-            <Callout>
-              Anything we can’t know (dates, numbers, names) stays a [blank] for you to fill in.
-            </Callout>
+            {/* The job step's tip line (OtherJobBox), so both flows say a tip the same way. */}
+            <p className="flex items-center gap-x-1.5 text-body-m text-text-tertiary">
+              <Lightbulb02 aria-hidden className={cn(iconSize.sm, 'shrink-0')} />
+              <span>
+                <span className="font-semibold text-text-secondary">Tip:</span> Anything we can’t
+                know (dates, numbers, names) stays a [blank] for you to fill in.
+              </span>
+            </p>
           </div>
-          <Image
-            src="/illustrations/v2/zero.webp"
-            alt=""
-            width={480}
-            height={560}
-            className="hidden h-auto w-96 shrink-0 object-contain lg:block"
-          />
         </div>
       </section>
       <FlowFooter note={note} noteTone={start.isError ? 'danger' : 'neutral'}>

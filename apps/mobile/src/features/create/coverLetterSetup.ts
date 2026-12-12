@@ -29,19 +29,6 @@ export const DEFAULT_COVER_LETTER_TONE: CoverLetterTone = 'professional';
 export const COVER_LETTER_CTA = 'Write my cover letter';
 
 /**
- * COVER 01's title and lede (644:30 / 644:31). A resume tailored for no job (opened from the
- * resume menu) has no job details to promise, so the copy says only what the letter is made from.
- */
-export function coverSetupHero(hasJob: boolean): { title: string; lede: string } {
-  return hasJob
-    ? {
-        title: 'Cover letter for this job',
-        lede: 'We’ll use your resume and the job details to create a tailored cover letter.',
-      }
-    : { title: 'Cover letter', lede: 'We’ll use your resume to create a cover letter.' };
-}
-
-/**
  * "1 of 1 cover letter left this month" (COVER 01 644:80) — the cap on the bar, over the button
  * that spends it, in `UsageBanner`'s wording so it reads the same as every other create screen.
  */
@@ -72,7 +59,7 @@ export function coverResumeMeta(resume: Resume): string {
  * stays live so a second press is the retry.
  */
 export const COVER_LETTER_START_FAILED =
-  "We couldn't start it. Check your connection and try again.";
+  'We couldn’t start it. Check your connection and try again.';
 
 /**
  * What the bar says once the allowance is gone. Free grants exactly one, so the count leads with
@@ -81,7 +68,7 @@ export const COVER_LETTER_START_FAILED =
  */
 export const coverLetterSpentNote = (limit: number): string =>
   limit > 0
-    ? `You've used this month's ${pluralize(limit, 'cover letter')}. Pro raises the monthly cap.`
+    ? `You’ve used this month’s ${pluralize(limit, 'cover letter')}. Pro raises the monthly cap.`
     : 'Your plan has no cover letters this month. Pro raises the monthly cap.';
 
 /**

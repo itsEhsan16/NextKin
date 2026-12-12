@@ -90,7 +90,7 @@ export function ContactForm({
         >
           <Avatar source={avatarUrl} name={name} size={s(AVATAR)} />
           <View style={styles.addressText}>
-            <Text variant="menuRow" numberOfLines={1}>
+            <Text variant="bodyLgMedium" numberOfLines={1}>
               {email}
             </Text>
             <Text variant="micro" color="textSecondary">
@@ -134,7 +134,7 @@ export function ContactFormSkeleton() {
   return (
     <View accessible accessibilityLabel="Loading the contact form" style={styles.cards}>
       {CARD_HEIGHTS.map((height) => (
-        <Skeleton key={height} height={s(height)} radius="cardLg" />
+        <Skeleton key={height} height={s(height)} radius="card" />
       ))}
     </View>
   );

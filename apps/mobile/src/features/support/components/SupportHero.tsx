@@ -30,7 +30,7 @@ export function SupportHero({ art, artWidth, artGap, title, children }: SupportH
   return (
     <View style={{ alignItems: 'center' }}>
       <Art art={art} width={artWidth} />
-      <Text {...a11yHeader()} variant="headlineLg" align="center" style={{ marginTop: s(artGap) }}>
+      <Text {...a11yHeader()} variant="title1" align="center" style={{ marginTop: s(artGap) }}>
         {title}
       </Text>
       {children}

@@ -38,7 +38,7 @@ export function ToggleFieldRow({ label, value, onChange }: ToggleFieldRowProps) 
         },
       ]}
     >
-      <Text variant="menuRow" style={styles.label}>
+      <Text variant="bodyLgMedium" style={styles.label}>
         {label}
       </Text>
       <Toggle value={value} onChange={onChange} label={label} />

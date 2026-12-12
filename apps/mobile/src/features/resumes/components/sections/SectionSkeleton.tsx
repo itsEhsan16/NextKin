@@ -33,7 +33,7 @@ export function SectionSkeleton({ section }: { section: EditableSectionKey }) {
         <Skeleton width="30%" height={s(LABEL)} />
         {/* One strip for the chips (§191). */}
         <Skeleton height={s(CHIP) * 2 + spacing[2]} radius="lg" />
-        {/* The real field's height, so nothing jumps on load. */}
+        {/* The real field’s height, so nothing jumps on load. */}
         <Skeleton height={sizes.searchField} radius="xl" />
       </View>
     );

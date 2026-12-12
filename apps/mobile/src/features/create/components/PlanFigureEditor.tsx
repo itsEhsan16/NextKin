@@ -213,6 +213,7 @@ export function PlanFigureEditor({
                       onChangeText={setTyped}
                       placeholder={chosen.amounts[0] ?? ''}
                       maxLength={FIGURE_TYPED_MAX}
+                      returnKeyType="done"
                       autoFocus
                       accessibilityLabel={`The amount: ${chosen.what}`}
                     />
@@ -227,6 +228,7 @@ export function PlanFigureEditor({
               onChangeText={setTyped}
               placeholder={draft.suggestion ?? draft.hint}
               maxLength={FIGURE_TYPED_MAX}
+              returnKeyType="done"
               autoFocus
               accessibilityLabel={`The result: ${draft.hint}`}
             />

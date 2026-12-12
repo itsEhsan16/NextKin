@@ -91,7 +91,7 @@ export function ResumeOptionRow({
         <ResumeThumbnail style={styles.fill} />
       </View>
       <View style={styles.text}>
-        <Text variant={selected ? 'label' : 'menuRow'} numberOfLines={1}>
+        <Text variant={selected ? 'bodyLgStrong' : 'bodyLgMedium'} numberOfLines={1}>
           {resume.title}
         </Text>
         <Text variant="micro" color="textSecondary" numberOfLines={1}>
@@ -148,7 +148,7 @@ export function PhoneFileRow({
 
   if (refused) {
     const reason =
-      state === 'unreadable' ? "We couldn't read this file" : "We couldn't upload this file";
+      state === 'unreadable' ? 'We couldn’t read this file' : 'We couldn’t upload this file';
     return (
       <View
         accessible={false}
@@ -164,7 +164,7 @@ export function PhoneFileRow({
       >
         {tile}
         <View style={styles.text}>
-          <Text variant="menuRow" numberOfLines={1}>
+          <Text variant="bodyLgMedium" numberOfLines={1}>
             {fileName}
           </Text>
           <View style={[styles.errorLine, { gap: s(ERROR_GAP) }]}>
@@ -194,7 +194,7 @@ export function PhoneFileRow({
             },
           ]}
         >
-          <Text variant="microBadge">Try another</Text>
+          <Text variant="microStrong">Try another</Text>
         </Pressable>
       </View>
     );
@@ -215,7 +215,7 @@ export function PhoneFileRow({
     >
       {tile}
       <View style={styles.text}>
-        <Text variant={selected ? 'label' : 'menuRow'} numberOfLines={1}>
+        <Text variant={selected ? 'bodyLgStrong' : 'bodyLgMedium'} numberOfLines={1}>
           {fileName}
         </Text>
         <Text variant="micro" color="textSecondary" numberOfLines={1}>
@@ -253,7 +253,7 @@ export function UploadPromptRow({ onPress }: { onPress: () => void }) {
     >
       <UploadIcon width={s(UPLOAD_ICON_W)} height={s(UPLOAD_ICON_H)} />
       <View style={[styles.text, { gap: s(UPLOAD_LINE_GAP) }]}>
-        <Text variant="menuRow" numberOfLines={1}>
+        <Text variant="bodyLgMedium" numberOfLines={1}>
           Upload a resume
         </Text>
         <Text variant="micro" color="textSecondary" numberOfLines={1}>
@@ -278,7 +278,7 @@ export function UploadDifferentLink({ onPress }: { onPress: () => void }) {
       style={styles.link}
     >
       <Icon name="UploadCloud02" size="xs" color={colors.brand} />
-      <Text variant="microBadge" color="brand">
+      <Text variant="microStrong" color="brand">
         Upload a different file
       </Text>
     </Pressable>

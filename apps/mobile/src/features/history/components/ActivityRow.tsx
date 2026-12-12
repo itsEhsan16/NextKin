@@ -63,10 +63,10 @@ export const ActivityRow = memo(function ActivityRow({ entry, onOpen }: Activity
     <ProfileCard style={styles.card}>
       <ActivityTile entry={entry} />
       <View style={styles.text}>
-        <Text variant="menuRow" color="textBody">
+        <Text variant="bodyLgMedium" color="textBody">
           {runs.map((run, index) =>
             run.bold ? (
-              <Text key={index} variant="label" color="textPrimary">
+              <Text key={index} variant="bodyLgStrong" color="textPrimary">
                 {run.text}
               </Text>
             ) : (

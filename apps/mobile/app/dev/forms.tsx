@@ -112,7 +112,7 @@ export default function DevFormsRoute() {
 
         <DevSection
           title="Screen header"
-          description="'title' centres the name between two back-button-wide slots; 'page' leaves the row to the chevron and sets the name large underneath. A trailing action drops into the slot that otherwise only balances the back button, so the centred title stays on the screen's centre line."
+          description="'title' centres the name between two back-button-wide slots; 'page' leaves the row to the chevron and sets the name large underneath. A trailing action drops into the slot that otherwise only balances the back button, so the centred title stays on the screen’s centre line."
         >
           <View style={box}>
             <ScreenHeader
@@ -129,7 +129,7 @@ export default function DevFormsRoute() {
             />
           </View>
           <View style={box}>
-            <ScreenHeader title="Notification preferences" variant="page" onBack={() => {}} />
+            <ScreenHeader title="Notification preferences" onBack={() => {}} />
           </View>
         </DevSection>
 
@@ -142,7 +142,7 @@ export default function DevFormsRoute() {
             expanded={aboutRole}
             onToggle={() => setAboutRole((current) => !current)}
           >
-            <Text variant="prose" color="textSecondary">
+            <Text variant="bodyLg" color="textSecondary">
               You will own a service end to end, from the schema to the dashboards that watch it,
               and sit with the two designers who draw the screens it feeds.
             </Text>
@@ -153,7 +153,7 @@ export default function DevFormsRoute() {
             expanded={rubric}
             onToggle={() => setRubric((current) => !current)}
           >
-            <Text variant="prose" color="textSecondary">
+            <Text variant="bodyLg" color="textSecondary">
               How well this resume answers this posting: the skills it names, the wording it shares
               with the description, and how readable its layout is to a parser.
             </Text>
@@ -162,7 +162,7 @@ export default function DevFormsRoute() {
 
         <DevSection
           title="Sheet row"
-          description="`locked` adds the Pro badge and the trailing lock, and folds 'Pro feature' into the row's own name so it stays one focus stop rather than three. The gate is shown, not enforced: the row still opens, and the caller routes it to upgrade."
+          description="`locked` adds the Pro badge and the trailing lock, and folds 'Pro feature' into the row’s own name so it stays one focus stop rather than three. The gate is shown, not enforced: the row still opens, and the caller routes it to upgrade."
         >
           <SheetRow
             icon="File04"

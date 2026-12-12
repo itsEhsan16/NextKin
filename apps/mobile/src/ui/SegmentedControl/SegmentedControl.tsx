@@ -158,7 +158,7 @@ function SegmentLabel({
     <View style={styles.labelStack}>
       <Animated.View style={offStyle} {...a11yHiddenWhen(selected)}>
         <Text
-          variant={compact ? 'caption' : 'segment'}
+          variant={compact ? 'footnote' : 'calloutMedium'}
           color="textSecondary"
           align="center"
           numberOfLines={1}
@@ -172,7 +172,7 @@ function SegmentLabel({
         {...a11yHiddenWhen(!selected)}
       >
         <Text
-          variant={compact ? 'captionSemiBold' : 'segmentActive'}
+          variant={compact ? 'footnoteStrong' : 'calloutStrong'}
           color="textPrimary"
           align="center"
           numberOfLines={1}

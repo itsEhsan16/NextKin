@@ -125,7 +125,7 @@ describe('GenerationScreen — Build Resume run (BUILD 05–07)', () => {
 
     expect(screen.getByLabelText('Step 3 of 3')).toBeOnTheScreen();
     expect(screen.getByText('Building for CRED')).toBeOnTheScreen();
-    expect(screen.getByText('Matching your experience to the job.')).toBeOnTheScreen();
+    expect(screen.queryByText('Matching your experience to the job.')).toBeNull();
     expect(
       screen.getByText('Nothing is invented — only your profile and answers.'),
     ).toBeOnTheScreen();
@@ -157,7 +157,7 @@ describe('GenerationScreen — Build Resume run (BUILD 05–07)', () => {
     expect(screen.getByText('Your resume for CRED is ready')).toBeOnTheScreen();
     expect(screen.getByText(buildBandLabel(buildBand(score)))).toBeOnTheScreen();
     expect(screen.queryByText(/^Up from/)).toBeNull();
-    expect(screen.getByText('SAVED TO RESUMES')).toBeOnTheScreen();
+    expect(screen.getByText('Saved to Resumes')).toBeOnTheScreen();
 
     await act(async () => fireEvent.press(screen.getByLabelText('Make a cover letter')));
     expect(mockPush).toHaveBeenCalledWith({

@@ -99,7 +99,7 @@ describe('AssistantScreen (V2 §7.16, redesigned §188)', () => {
 
     await settle(NORMAL_MS);
 
-    expect(screen.getByRole('header', { name: 'AI Assistant' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'AI assistant' })).toBeOnTheScreen();
     // No meter before the cap (owner, §189): the count is said only once it is spent.
     expect(screen.queryByText(/left today|this month/, shown)).toBeNull();
     expect(screen.getByText(ASSISTANT_LABEL, shown)).toBeOnTheScreen();
@@ -172,7 +172,7 @@ describe('AssistantScreen (V2 §7.16, redesigned §188)', () => {
     await renderAssistant();
     await settle(NORMAL_MS);
 
-    await send("What's the weather like in Chennai today?");
+    await send('What’s the weather like in Chennai today?');
     await settle(NORMAL_MS);
 
     const reply = lastMessage();
@@ -251,7 +251,7 @@ describe('AssistantScreen (V2 §7.16, redesigned §188)', () => {
 
     await act(async () => fireEvent.press(screen.getByLabelText('Chats', shown)));
     await settle(NORMAL_MS);
-    expect(screen.getByText('Pick up where you left off.', shown)).toBeOnTheScreen();
+    expect(screen.queryByText('Pick up where you left off.', shown)).toBeNull();
   });
 
   it('replaces the composer with the upsell at zero, and keeps the label', async () => {

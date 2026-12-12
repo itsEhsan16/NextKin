@@ -8,10 +8,11 @@ import { Text } from '@/ui/Text';
 
 /**
  * The card every redesigned profile editor is built from (PROFILE 03–16, Figma 577:5365): white,
- * an r18 corner at 390, a hairline border and the job cards' one-pixel shadow. Lengths below are
+ * an r18 corner at 390, a hairline border and the cards' one soft shadow. Lengths below are
  * the 390 board's over 0.75, the artboard units `s()` projects from.
  */
-export const CARD_RADIUS = 18 / 0.75;
+/** The one card radius (UX audit S5): `radii.card`, 16 at 390. */
+export const CARD_RADIUS = 16 / 0.75;
 /** Card → card down the page (577:5364). */
 export const CARD_GAP = 14 / 0.75;
 
@@ -37,7 +38,7 @@ export function ProfileCard({
           borderColor: colors.borderHairline,
           borderRadius: s(CARD_RADIUS),
         },
-        shadows.jobCard,
+        shadows.soft,
         style,
       ]}
     >
@@ -88,7 +89,7 @@ export function SectionCard({
           </View>
         ) : null}
         <View style={styles.titles}>
-          <Text {...a11yHeader(title)} variant="title">
+          <Text {...a11yHeader(title)} variant="title3">
             {title}
           </Text>
           {subtitle ? (
@@ -98,7 +99,7 @@ export function SectionCard({
           ) : null}
         </View>
         {trailing ? (
-          <Text variant="caption" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             {trailing}
           </Text>
         ) : null}
@@ -113,11 +114,11 @@ export function SectionHeading({ title, note }: { title: string; note?: string }
   const styles = useStyles();
   return (
     <View style={styles.heading}>
-      <Text {...a11yHeader(title)} variant="title" style={styles.titles}>
+      <Text {...a11yHeader(title)} variant="title3" style={styles.titles}>
         {title}
       </Text>
       {note ? (
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {note}
         </Text>
       ) : null}

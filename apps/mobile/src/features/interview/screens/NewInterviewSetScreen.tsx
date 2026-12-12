@@ -18,6 +18,8 @@ import { FLOW_ART, FlowHero } from '@/features/create/components/FlowHero';
 import { AiPill } from '@/features/resumes/components/AiPill';
 import { ResumeThumbnail } from '@/features/resumes/components/ResumeThumbnail';
 import { docSubtitle } from '@/features/resumes/docMeta';
+import { useUnsavedGuard } from '@/navigation';
+import { DiscardSheet } from '@/ui/ConfirmSheet';
 import { scaledSheet, useTheme } from '@/theme';
 import { OptionSheet, type SheetOption } from '@/ui/OptionSheet';
 import { Screen } from '@/ui/Screen';
@@ -46,7 +48,7 @@ export type NewInterviewSetScreenProps = {
 };
 
 const TITLE = 'New question set';
-const LEDE = 'Written from a resume and the job it was tailored to, or from a role title alone.';
+
 const CTA = 'Write questions';
 const ROLE_MIN = 3;
 
@@ -166,6 +168,11 @@ export function NewInterviewSetScreen({
     </View>
   );
 
+  // A typed role is never dropped by Back without a question (UX audit F3).
+  const typed = roleTitle.trim() !== (givenRole ?? '').trim();
+  const guard = useUnsavedGuard(typed && !start.isPending);
+  const back = () => (typed ? guard.ask(actions.goBack) : actions.goBack());
+
   const page = (children: ReactNode, footer?: ReactNode) => (
     <>
       <Screen
@@ -173,12 +180,7 @@ export function NewInterviewSetScreen({
         scroll
         edges={['top', 'bottom']}
         header={
-          <ScreenHeader
-            title={TITLE}
-            showTitle={false}
-            onBack={actions.goBack}
-            trailing={<AiPill />}
-          />
+          <ScreenHeader title={TITLE} showTitle={false} onBack={back} trailing={<AiPill />} />
         }
         headerStyle={styles.header}
         footer={footer}
@@ -204,12 +206,13 @@ export function NewInterviewSetScreen({
         }}
         onClose={() => setSheetOpen(false)}
       />
+      <DiscardSheet open={guard.open} onConfirm={guard.confirm} onCancel={guard.cancel} />
     </>
   );
 
   const hero = (
     <Animated.View entering={enter(0)}>
-      <FlowHero title={TITLE} lede={LEDE} art={FLOW_ART.interviewNew} />
+      <FlowHero title={TITLE} art={FLOW_ART.interviewNew} />
     </Animated.View>
   );
 
@@ -225,7 +228,7 @@ export function NewInterviewSetScreen({
           accessibilityState={{ busy: true }}
         >
           <Skeleton height={sizes.segmentedControl} radius="lg" />
-          <Skeleton height={s(190 / 0.75)} radius="cardLg" />
+          <Skeleton height={s(190 / 0.75)} radius="card" />
         </View>
       </>,
       <StickyActionBar
@@ -241,7 +244,7 @@ export function NewInterviewSetScreen({
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your resumes"
+        title="Couldn’t load your resumes"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => {
@@ -258,7 +261,7 @@ export function NewInterviewSetScreen({
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your plan"
+        title="Couldn’t load your plan"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void subscription.refetch()}

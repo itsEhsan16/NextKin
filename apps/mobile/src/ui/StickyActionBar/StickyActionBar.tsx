@@ -90,7 +90,7 @@ export function StickyActionBar({
         >
           <Animated.View style={danger ? nudge : null}>
             <Text
-              variant="caption"
+              variant="footnote"
               color={danger ? 'danger' : 'textSecondary'}
               align="center"
               accessibilityLiveRegion="polite"
@@ -104,13 +104,13 @@ export function StickyActionBar({
       <View style={[styles.row, { gap: spacing[4] }]}>
         {secondary ? (
           <Button
-            size="lg"
+            size="xl"
             variant="ghost"
             {...secondary}
             style={[styles.secondary, secondary.style]}
           />
         ) : null}
-        <Button size="lg" block {...primary} style={[styles.primary, primary.style]} />
+        <Button size="xl" block {...primary} style={[styles.primary, primary.style]} />
       </View>
     </View>
   );

@@ -22,7 +22,6 @@ import {
 } from '../authForms';
 import { board } from '../board';
 import { AuthDivider } from '../components/AuthDivider';
-import { AuthCta } from '../components/AuthCta';
 import { AuthField } from '../components/AuthField';
 import { AuthFooterLink } from '../components/AuthFooterLink';
 import { AuthLockup } from '../components/AuthLockup';
@@ -35,12 +34,13 @@ import { SIGN_IN, signInDividerMargin } from '../signInLayout';
 import { a11yHeader, hitSlopFor, openExternalUrl, WEB_URL } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { ConfirmSheet } from '@/ui/ConfirmSheet';
+import { Button } from '@/ui/Button';
 import { IconButton } from '@/ui/IconButton';
 import { Pressable } from '@/ui/Pressable';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { Reveal } from '@/ui/motion';
-import { glyphSpan } from '@/ui/Icon';
+import { showActionFailed } from '@/ui/Toast';
 
 /**
  * What the reset link would say, said instead. V2 §7.1 puts the whole flow behind Cognito — a
@@ -165,7 +165,7 @@ export function SignInScreen() {
     const message = signInErrorMessage(error);
     if (message === CONFIRM_FIRST) {
       // Send a fresh code and ask for it right here, instead of a dead end.
-      resendCode.mutate(draft.email.trim());
+      resendCode.mutate(draft.email.trim(), { onError: showActionFailed });
       setCodeStep(true);
       return;
     }
@@ -216,7 +216,8 @@ export function SignInScreen() {
         <View
           style={{
             position: 'absolute',
-            left: s(board(SIGN_IN.backX)) - backInset,
+            // The outline back sits on the page gutter, as every pushed page's does (UX audit N3).
+            left: s(board(SIGN_IN.gutter)),
             // Below the status bar on a phone whose bar is taller than the board's.
             top: Math.max(s(board(SIGN_IN.backY)) - backInset, insets.top),
             zIndex: 1,
@@ -224,9 +225,8 @@ export function SignInScreen() {
         >
           <IconButton
             icon="ArrowLeft"
-            label="Go back"
-            variant="ghost"
-            iconSize={backGlyph / glyphSpan.chevron}
+            label="Back"
+            variant="outline"
             onPress={() => router.back()}
           />
         </View>
@@ -310,13 +310,12 @@ export function SignInScreen() {
               </Text>
             </Pressable>
 
-            <AuthCta
-              label="Sign In"
+            <Button
+              label="Sign in"
+              size="xl"
+              block
               onPress={submit}
               loading={signInRequest.isPending}
-              height={s(board(SIGN_IN.ctaHeight))}
-              arrow={s(board(SIGN_IN.ctaArrow))}
-              arrowRight={s(board(SIGN_IN.ctaArrowRight))}
               style={{ marginTop: s(board(SIGN_IN.ctaTop)) }}
             />
 
@@ -361,7 +360,7 @@ export function SignInScreen() {
         )}
       </Screen>
 
-      {/* A sibling of the page, never a child of its scroller: the sheet's root is an absolute fill. */}
+      {/* A sibling of the page, never a child of its scroller: the sheet’s root is an absolute fill. */}
       <ConfirmSheet
         open={resetOpen}
         tone="neutral"

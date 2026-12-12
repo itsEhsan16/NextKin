@@ -23,9 +23,7 @@ const { ELEVATION_SHADOWS, shadowSpecs } = require('@/theme/tokens');
 
 describe('Android shadows never draw a grey frame behind a fading card', () => {
   it('keeps elevation only for the named floating chrome', () => {
-    expect([...ELEVATION_SHADOWS].sort()).toEqual(
-      ['dialog', 'fab', 'sheet', 'stickyBarUp', 'toast'].sort(),
-    );
+    expect([...ELEVATION_SHADOWS].sort()).toEqual(['dialog', 'fab', 'sheet', 'stickyBarUp'].sort());
   });
 
   it('draws every other shadow token as CSS, with no elevation', () => {

@@ -9,6 +9,8 @@ import { resetMockRepos } from '@/data/repos';
 import { NewInterviewSetScreen } from '@/features/interview';
 
 jest.mock('expo-router', () => ({
+  // The unsaved-text guard (UX audit F3): back is driven by the chevron in these tests.
+  usePreventRemove: () => () => undefined,
   useRouter: () => ({ push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn() }),
   Link: ({ children }: PropsWithChildren) => children,
 }));

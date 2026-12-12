@@ -26,6 +26,7 @@
     "./interview/*": "./src/interview/*.ts",
     "./assistant/*": "./src/assistant/*.ts",
     "./privacy/*": "./src/privacy/*.ts",
+    "./mail": "./src/mail/index.ts",
     "./tailor/*": "./src/tailor/*.ts"
   },
   "scripts": {

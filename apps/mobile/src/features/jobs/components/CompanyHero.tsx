@@ -46,7 +46,7 @@ export function CompanyHero({ job }: CompanyHeroProps) {
       )}
 
       <View style={styles.nameRow}>
-        <Text {...a11yHeader()} variant="screenTitle" numberOfLines={1} style={styles.shrink}>
+        <Text {...a11yHeader()} variant="title1" numberOfLines={1} style={styles.shrink}>
           {job.company}
         </Text>
         {job.companyVerified ? (

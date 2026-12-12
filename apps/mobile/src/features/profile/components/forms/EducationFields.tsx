@@ -11,7 +11,7 @@ import { DATE_PAIR_GAP, datePair } from './ExperienceFields';
 import { ToggleFieldRow } from './ToggleFieldRow';
 
 /** The switch that stands in for the end date. */
-export const STILL_STUDYING = "I'm still studying here";
+export const STILL_STUDYING = 'I’m still studying here';
 
 export type EducationDateField = 'startDate' | 'endDate';
 

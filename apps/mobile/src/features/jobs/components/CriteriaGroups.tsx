@@ -44,9 +44,9 @@ function CriterionRow({ criterion, order }: CriterionRowProps) {
         <Icon name={icon.name} size="md" color={colors[icon.color]} />
       </View>
       <View style={styles.text}>
-        <Text variant="prose">{criterion.label}</Text>
+        <Text variant="bodyLg">{criterion.label}</Text>
         {criterion.detail ? (
-          <Text variant="rowDescription" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             {criterion.detail}
           </Text>
         ) : null}
@@ -85,7 +85,7 @@ export function CriteriaGroups({ groups }: CriteriaGroupsProps) {
         return (
           <ProfileCard key={group.state} style={{ padding: spacing[5] }}>
             <View style={styles.heading}>
-              <Text {...a11yHeader(group.title)} variant="title" style={styles.text}>
+              <Text {...a11yHeader(group.title)} variant="title3" style={styles.text}>
                 {group.title}
               </Text>
               <Text variant="micro" color="textSecondary">

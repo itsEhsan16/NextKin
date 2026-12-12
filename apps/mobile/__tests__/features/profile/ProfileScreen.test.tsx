@@ -70,21 +70,16 @@ describe('ProfileScreen (PROFILE 01/02)', () => {
       screen.getByLabelText(`${mockStore.state.profile.stats.avgAtsScore} avg ats score`),
     ).toBeOnTheScreen();
 
-    // — Completeness card (1:2217) —
-    expect(screen.getByRole('header', { name: 'Profile 72% complete' })).toBeOnTheScreen();
+    // — Next-step chips only: the ring above carries the percentage (UX audit P1) —
+    expect(screen.queryByRole('header', { name: 'Profile 72% complete' })).toBeNull();
     expect(
-      screen.getByText('Complete profiles get better matches and faster tailoring.'),
-    ).toBeOnTheScreen();
+      screen.queryByText('Complete profiles get better matches and faster tailoring.'),
+    ).toBeNull();
     expect(screen.getByLabelText('Add skills')).toBeOnTheScreen();
     expect(screen.getByLabelText('Set salary range')).toBeOnTheScreen();
 
-    // — Plan row (1:2229) —
-    expect(await screen.findByText('NextKin Free', {}, { timeout: 5000 })).toBeOnTheScreen();
-    expect(screen.getByText('2 of 2 resumes · 5 AI credits left')).toBeOnTheScreen();
-    expect(screen.getByText('Upgrade')).toBeOnTheScreen();
-
     // — Groups: icon and title only; the board hides the row values (toreview.md 38.2) —
-    for (const title of ['CAREER PROFILE', 'JOB PREFERENCES', 'SETTINGS', 'SUPPORT', 'ACCOUNT']) {
+    for (const title of ['Career profile', 'Job preferences']) {
       expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
     }
     expect(screen.getByLabelText('Work experience')).toBeOnTheScreen();
@@ -99,33 +94,15 @@ describe('ProfileScreen (PROFILE 01/02)', () => {
     expect(
       screen.getByText('Only used for matching — never shown on your resume.'),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Notifications')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Appearance')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Language')).toBeOnTheScreen();
-    for (const label of [
-      'Help & FAQ',
-      'Contact us',
-      'Rate NextKin',
-      'Terms of service',
-      'Privacy policy',
-      'Email & password',
-      'Export my data',
-      'Delete account',
-      'Sign out',
-    ]) {
-      expect(screen.getByLabelText(label)).toBeOnTheScreen();
+    // Settings, Support and Account left for their own page (UX audit Phase 4, N5).
+    for (const label of ['Appearance', 'Help & FAQ', 'Sign out', 'Delete account']) {
+      expect(screen.queryByLabelText(label)).toBeNull();
     }
-    expect(screen.getByText('NextKin 1.0.0 (build 128)')).toBeOnTheScreen();
+    expect(screen.queryByText(/^NextKin Free/)).toBeNull();
 
     // — Pickers and confirms are sheets, not routes —
-    fireEvent.press(screen.getByLabelText('Appearance'));
-    expect(useProfileStore.getState()).toMatchObject({ sheet: 'appearance', sheetOpen: true });
     fireEvent.press(screen.getByLabelText('Minimum salary'));
-    expect(useProfileStore.getState().sheet).toBe('min-salary');
-    fireEvent.press(screen.getByLabelText('Sign out'));
-    expect(useProfileStore.getState().sheet).toBe('sign-out');
-    fireEvent.press(screen.getByLabelText('Delete account'));
-    expect(useProfileStore.getState().sheet).toBe('delete-account');
+    expect(useProfileStore.getState()).toMatchObject({ sheet: 'min-salary', sheetOpen: true });
     expect(mockPush).not.toHaveBeenCalled();
 
     // — Phase 9F made every career-profile row a screen of its own —
@@ -133,16 +110,9 @@ describe('ProfileScreen (PROFILE 01/02)', () => {
     expect(mockPush).toHaveBeenCalledWith('/profile/experience');
     fireEvent.press(screen.getByLabelText('Edit profile'));
     expect(mockPush).toHaveBeenCalledWith('/profile/edit');
-    // Phase 6 made the preferences screen real.
-    fireEvent.press(screen.getByLabelText('Notifications'));
-    expect(mockPush).toHaveBeenCalledWith('/notifications/preferences');
-
-    // — The plan card opens the plans page with no reason (§85). A real press hands its event
-    //   to `onPress`; it used to ride through to `openUpgrade(reason?)` and arrive as the reason. —
-    mockPush.mockClear();
-    fireEvent.press(screen.getByLabelText(/^NextKin Free, /), { nativeEvent: {} });
-    expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenCalledWith('/upgrade');
+    // The gear in the header opens Settings (N5).
+    fireEvent.press(screen.getByLabelText('Settings'));
+    expect(mockPush).toHaveBeenCalledWith('/settings');
 
     // — A next-step chip opens the editor that answers it; the tap alone does not tick it off
     //   (§85). The step leaves once its data is saved — see ProfileSheetsHost.test. —
@@ -164,6 +134,6 @@ describe('ProfileScreen (PROFILE 01/02)', () => {
     ]);
     expect(screen.getByLabelText('Add skills')).toBeOnTheScreen();
     expect(screen.getByLabelText('Set salary range')).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Profile 72% complete' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Profile 72% complete')).toBeOnTheScreen();
   }, 60000);
 });

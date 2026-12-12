@@ -26,7 +26,6 @@ export type InterviewSetCardProps = {
 };
 
 // INTERVIEW 01 at 390 (577:965), in artboard units.
-const PAD = 15 / 0.75;
 const GAP = 10 / 0.75;
 const HEADER_GAP = 12 / 0.75;
 const TILE = 40 / 0.75;
@@ -39,6 +38,8 @@ const LINE_GAP = 2 / 0.75;
  * among them — the acceptance criterion is that it is *visibly* labelled. Long press opens the
  * delete confirm; there is no swipe, because the card is the only row shape here.
  */
+const DELETE_ACTION = [{ name: 'delete', label: 'Delete' }];
+
 export const InterviewSetCard = memo(function InterviewSetCard({
   set,
   superseded,
@@ -60,11 +61,16 @@ export const InterviewSetCard = memo(function InterviewSetCard({
         [set.title, generic ? 'generic set' : undefined, summary, when].filter(Boolean).join(', '),
         'Opens practice. Long press to delete.',
       )}
+      // Screen readers reach Delete from the actions rotor instead of a long press (UX audit A6).
+      accessibilityActions={DELETE_ACTION}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'delete') onLongPress(set);
+      }}
       feedback="scale"
       onPress={() => onOpen(set)}
       onLongPress={() => onLongPress(set)}
     >
-      <Card radius="cardLg" shadow="jobCard" padding={s(PAD)} style={{ gap: s(GAP) }}>
+      <Card radius="card" style={{ gap: s(GAP) }}>
         <View style={styles.header}>
           <View style={[styles.tile, { backgroundColor: colors[mark.bg] }]}>
             <Text variant="entryInitial" color={mark.fg}>
@@ -72,14 +78,14 @@ export const InterviewSetCard = memo(function InterviewSetCard({
             </Text>
           </View>
           <View style={styles.text}>
-            <Text variant="title" numberOfLines={2}>
+            <Text variant="title3" numberOfLines={2}>
               {set.title}
             </Text>
-            <Text variant="caption" color="textBody" numberOfLines={1}>
+            <Text variant="footnote" color="textBody" numberOfLines={1}>
               {`${counts.total} questions · ${when}${superseded ? ' · Earlier set' : ''}`}
             </Text>
             {interviewDay ? (
-              <Text variant="captionSemiBold" color="brand" numberOfLines={1}>
+              <Text variant="footnoteStrong" color="brand" numberOfLines={1}>
                 {`Interview ${interviewDay}`}
               </Text>
             ) : null}

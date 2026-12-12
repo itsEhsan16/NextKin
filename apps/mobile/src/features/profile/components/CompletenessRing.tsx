@@ -149,7 +149,7 @@ export function CompletenessRing({ completeness, geometry, children }: Completen
           },
         ]}
       >
-        {/* The ring's shared value runs 0 → completeness, so ×100 IS the percentage. */}
+        {/* The ring’s shared value runs 0 → completeness, so ×100 IS the percentage. */}
         <AnimatedNumber
           value={100}
           progress={progress}

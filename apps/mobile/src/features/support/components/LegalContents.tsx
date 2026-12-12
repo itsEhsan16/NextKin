@@ -41,7 +41,7 @@ export function LegalContents({ sections, onJump }: LegalContentsProps) {
   return (
     <ProfileCard style={styles.card}>
       <View style={styles.header}>
-        <Text {...a11yHeader()} variant="title" style={styles.fill}>
+        <Text {...a11yHeader()} variant="title3" style={styles.fill}>
           Contents
         </Text>
         <Text variant="micro" color="textSecondary">
@@ -64,7 +64,7 @@ export function LegalContents({ sections, onJump }: LegalContentsProps) {
             style={styles.row}
           >
             <SectionNumber value={index + 1} />
-            <Text variant="menuRow" style={styles.fill}>
+            <Text variant="bodyLgMedium" style={styles.fill}>
               {section.heading}
             </Text>
             <Icon name="ChevronRight" size="sm" color={colors.iconChevron} />

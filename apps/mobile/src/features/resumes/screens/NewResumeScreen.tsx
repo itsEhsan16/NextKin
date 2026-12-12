@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { useCreateResume } from '@/data/queries';
 // Deep, not through '@/features/create': the create barrel pulls in every create screen, and
 // TailorScreen already reaches into '@/features/resumes/docMeta' the same way for the same reason.
 import { CREATE_RESUME_FOOTNOTE } from '@/features/create/createSteps';
+import { useUnsavedGuard } from '@/navigation';
+import { DiscardSheet } from '@/ui/ConfirmSheet';
 import { useTheme } from '@/theme';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
@@ -19,7 +22,7 @@ import { useResumesActions } from '../hooks/useResumesActions';
 const TITLE_MAX = 80;
 const NAME_REQUIRED = 'Give it a name.';
 /** V2 §7.6 forbids a silent failure; the reason goes on the bar that started the work. */
-const CREATE_FAILED = "We couldn't create it. Check your connection and try again.";
+const CREATE_FAILED = 'We couldn’t create it. Check your connection and try again.';
 
 /**
  * "Start from scratch" (V2 §7.11, CREATE 02 row 4): name the document, then edit it.
@@ -59,45 +62,56 @@ export function NewResumeScreen() {
     );
   };
 
+  // Typed text is never dropped by Back without a question (UX audit F3).
+  const guard = useUnsavedGuard(draft.trim().length > 0 && !createResume.isPending);
+  const back = () => (draft.trim().length > 0 ? guard.ask(goBack) : goBack());
+
   return (
-    <Screen
-      keyboard
-      scroll
-      edges={['top', 'bottom']}
-      header={<ScreenHeader title="New resume" onBack={goBack} />}
-      headerStyle={{ paddingBottom: spacing[4] }}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[6] }}
-      footer={
-        <StickyActionBar
-          note={createResume.isError ? CREATE_FAILED : undefined}
-          primary={{
-            label: 'Create',
-            loading: createResume.isPending,
-            // Deliberately never `disabled`. A blank name keeps Create pressable so the press is
-            // what says why nothing happened, rather than leaving an inert button under the
-            // finger — the rename pane refuses out loud in exactly the same way.
-            onPress: submit,
+    <View style={styles.root}>
+      <Screen
+        keyboard
+        scroll
+        edges={['top', 'bottom']}
+        header={<ScreenHeader title="New resume" onBack={back} />}
+        headerStyle={{ paddingBottom: spacing[4] }}
+        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
+        footer={
+          <StickyActionBar
+            note={createResume.isError ? CREATE_FAILED : undefined}
+            primary={{
+              label: 'Create',
+              loading: createResume.isPending,
+              // Deliberately never `disabled`. A blank name keeps Create pressable so the press is
+              // what says why nothing happened, rather than leaving an inert button under the
+              // finger — the rename pane refuses out loud in exactly the same way.
+              onPress: submit,
+            }}
+          />
+        }
+      >
+        <TextField
+          label="Resume name"
+          value={draft}
+          onChangeText={(value) => {
+            setDraft(value);
+            setRefused(false);
           }}
+          placeholder="Product Designer — 2026"
+          error={refused && title == null ? NAME_REQUIRED : undefined}
+          maxLength={TITLE_MAX}
+          autoFocus
+          returnKeyType="done"
+          onSubmit={submit}
         />
-      }
-    >
-      <TextField
-        label="Resume name"
-        value={draft}
-        onChangeText={(value) => {
-          setDraft(value);
-          setRefused(false);
-        }}
-        placeholder="Product Designer — 2026"
-        error={refused && title == null ? NAME_REQUIRED : undefined}
-        maxLength={TITLE_MAX}
-        autoFocus
-        returnKeyType="done"
-        onSubmit={submit}
-      />
-      <Text variant="caption" color="textSecondary">
-        {CREATE_RESUME_FOOTNOTE}
-      </Text>
-    </Screen>
+        <Text variant="footnote" color="textSecondary">
+          {CREATE_RESUME_FOOTNOTE}
+        </Text>
+      </Screen>
+      <DiscardSheet open={guard.open} onConfirm={guard.confirm} onCancel={guard.cancel} />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

@@ -46,7 +46,7 @@ describe('InterviewListScreen error state', () => {
     );
 
     const retry = await screen.findByText('Try again', {}, { timeout: 15000 });
-    expect(screen.getByText("Couldn't load your practice sets")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your practice sets')).toBeOnTheScreen();
     // No primary while the list is unknown: nothing to write a set against.
     expect(screen.queryByLabelText('New question set')).toBeNull();
 
@@ -56,7 +56,7 @@ describe('InterviewListScreen error state', () => {
     await waitFor(
       () => {
         expect(screen.getByLabelText('New question set')).toBeOnTheScreen();
-        expect(screen.queryByText("Couldn't load your practice sets")).toBeNull();
+        expect(screen.queryByText('Couldn’t load your practice sets')).toBeNull();
       },
       { timeout: 15000 },
     );

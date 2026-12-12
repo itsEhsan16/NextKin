@@ -38,7 +38,6 @@ export type InterviewSourcePickerProps = {
 
 // INTERVIEW 02 at 390 (577:1893 control, 577:1898 step card), in artboard units.
 const CONTROL_TO_CARD = 14;
-const CARD_PAD = 15;
 const CARD_GAP = 12;
 const STEP_GAP = 10;
 const STEP_DISC = 24;
@@ -68,18 +67,18 @@ export function InterviewSourcePicker({
   roleError,
   libraryEmpty,
 }: InterviewSourcePickerProps) {
-  const { colors, s } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const fromResume = mode === 'resume' && resume != null;
 
   const step = (title: string) => (
     <View style={styles.step}>
       <View style={[styles.disc, { backgroundColor: colors.surfaceInverse }]}>
-        <Text variant="microBadge" color="textOnDark">
+        <Text variant="microStrong" color="textOnDark">
           1
         </Text>
       </View>
-      <Text variant="title" style={styles.grow} {...a11yHeader(title)}>
+      <Text variant="title3" style={styles.grow} {...a11yHeader(title)}>
         {title}
       </Text>
     </View>
@@ -90,12 +89,12 @@ export function InterviewSourcePicker({
       {!libraryEmpty ? (
         <SegmentedControl segments={MODES} value={mode} onChange={onChangeMode} />
       ) : (
-        <Text variant="caption" color="textSecondary" align="center">
+        <Text variant="footnote" color="textSecondary" align="center">
           No resume in your library yet.
         </Text>
       )}
 
-      <Card radius="cardLg" shadow="jobCard" padding={s(CARD_PAD / 0.75)} style={styles.card}>
+      <Card radius="card" style={styles.card}>
         {fromResume ? (
           <>
             {step('Choose a resume')}
@@ -109,7 +108,7 @@ export function InterviewSourcePicker({
                 <ResumeThumbnail style={styles.fill} />
               </View>
               <View style={styles.text}>
-                <Text variant="label" numberOfLines={1}>
+                <Text variant="bodyLgStrong" numberOfLines={1}>
                   {resume.title}
                 </Text>
                 <Text variant="micro" color="textSecondary" numberOfLines={2}>

@@ -1,4 +1,11 @@
-import type { ContentEducation, ContentRole, ResumeContent, ZeroSeed, ZeroYears } from '../models';
+import type {
+  ContentEducation,
+  ContentProject,
+  ContentRole,
+  ResumeContent,
+  ZeroSeed,
+  ZeroYears,
+} from '../models';
 import { formatZeroPeriod, ZERO_YEARS_LABEL } from '../models';
 
 import { COMPANY_PLACEHOLDER } from './documentCopy';
@@ -8,7 +15,8 @@ import { COMPANY_PLACEHOLDER } from './documentCopy';
  * band and the role you want. A real backend replaces this file; screens read only the
  * `ResumeContent` it returns and its `review` checklist.
  *
- * What it may guess, it flags: each role with its dates, each skill claim, the education entry.
+ * What it may guess, it flags: each role with its dates, a project for someone starting out,
+ * each skill claim, the education entry.
  * What it cannot know stays a bracketed blank — the company and the school (§7.9's placeholder
  * policy). The summary says only what the user told us, so it needs no check of its own.
  */
@@ -59,7 +67,13 @@ function ladder(role: string, band: ZeroYears): string[] {
   }
 }
 
-type Family = { match: RegExp; bullet: string; skills: [string, string] };
+type Family = {
+  match: RegExp;
+  bullet: string;
+  skills: [string, string];
+  /** A typical project for someone starting out in the role: its name and one line. */
+  project: [string, string];
+};
 
 /**
  * What a role of each kind usually does and uses. One generic line per role, flagged with the
@@ -70,31 +84,37 @@ const FAMILIES: readonly Family[] = [
     match: /design/i,
     bullet: 'Designed product flows with engineering and product teams',
     skills: ['Figma', 'Prototyping'],
+    project: ['Portfolio case study', 'Redesigned an everyday app flow from research to prototype'],
   },
   {
     match: /engineer|developer|programmer/i,
     bullet: 'Built and shipped features with product and design teams',
     skills: ['JavaScript', 'Git'],
+    project: ['Full stack web app', 'A web app with a front end, an API and a database'],
   },
   {
     match: /product manager|product owner/i,
     bullet: 'Planned the roadmap and worked with design and engineering to ship it',
     skills: ['Roadmapping', 'User research'],
+    project: ['Product teardown', 'A written teardown of a product with a proposed roadmap'],
   },
   {
     match: /analyst|data/i,
     bullet: 'Turned data into reports the team used to decide',
     skills: ['SQL', 'Excel'],
+    project: ['Data analysis project', 'Cleaned a public dataset and reported what it showed'],
   },
   {
     match: /market/i,
     bullet: 'Planned and ran campaigns across channels',
     skills: ['Content marketing', 'Analytics'],
+    project: ['Campaign plan', 'A campaign plan for a small brand across two channels'],
   },
   {
     match: /sales|account/i,
     bullet: 'Looked after a pipeline of customer accounts',
     skills: ['CRM', 'Negotiation'],
+    project: ['Outreach plan', 'A prospecting plan and scripts for a sample market'],
   },
 ];
 
@@ -102,6 +122,7 @@ const FALLBACK: Family = {
   match: /.*/,
   bullet: 'Did the day-to-day work of the role with the team',
   skills: ['Communication', 'Teamwork'],
+  project: ['Practice project', 'A project that shows the work of the role'],
 };
 
 const familyOf = (role: string): Family => FAMILIES.find((f) => f.match.test(role)) ?? FALLBACK;
@@ -159,6 +180,20 @@ export function buildZeroDraft(opts: {
     },
   ];
 
+  // Someone with little or no experience shows what they built instead (2026-11-30).
+  const projects: ContentProject[] =
+    band === 'none' || band === '1-2'
+      ? [
+          {
+            id: `${resumeId}_proj_1`,
+            name: family.project[0],
+            description: family.project[1],
+            bullets: [],
+            needsReview: true,
+          },
+        ]
+      : [];
+
   const skills = [...family.skills];
   const summary =
     band === 'none'
@@ -174,13 +209,14 @@ export function buildZeroDraft(opts: {
     summary,
     skills,
     experience,
-    projects: [],
+    projects,
     certifications: [],
     education,
     review: {
       // A role is two checks — its title and dates, and its blank company.
-      total: experience.length * 2 + skills.length + education.length,
+      total: experience.length * 2 + projects.length + skills.length + education.length,
       roles: experience.length,
+      projects: projects.length,
       skills: [...skills],
       pendingSkills: [...skills],
       removedSkills: [],

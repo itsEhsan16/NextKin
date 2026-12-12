@@ -54,7 +54,7 @@ describe('Notifications feed (NOTIF 01/02/03/05)', () => {
     );
 
     // — Chrome and the artboard copy —
-    expect(await screen.findByText('Show all', {}, { timeout: 10000 })).toBeOnTheScreen();
+    expect(await screen.findByText('View all', {}, { timeout: 10000 })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Notifications' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Back')).toBeOnTheScreen();
     expect(screen.getByLabelText('Notification preferences')).toBeOnTheScreen();
@@ -143,12 +143,15 @@ describe('Notifications feed (NOTIF 01/02/03/05)', () => {
     fireEvent.press(await screen.findByLabelText('Delete'));
 
     expect(
-      await screen.findByText("You're all caught up", {}, { timeout: 10000 }),
+      await screen.findByText('You’re all caught up', {}, { timeout: 10000 }),
     ).toBeOnTheScreen();
     expect(
-      screen.getByText('New matches, application updates and AI results will land here.'),
+      // StateView reads its title and message as one line (UX audit F5).
+      screen.getByLabelText(
+        'You’re all caught up. New matches, application updates and AI results will land here.',
+      ),
     ).toBeOnTheScreen();
-    fireEvent.press(screen.getByLabelText("Explore today's matches"));
+    fireEvent.press(screen.getByLabelText('Explore today’s matches'));
     expect(mockNavigate).toHaveBeenCalledWith('/jobs');
 
     // — Chrome buttons route —

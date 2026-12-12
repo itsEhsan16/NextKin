@@ -39,7 +39,7 @@ export function DevButton({ label, onPress, active = false, grow = false }: DevB
         grow && styles.grow,
       ]}
     >
-      <Text variant="bodySemiBold" color={active ? 'textOnBrand' : 'textPrimary'}>
+      <Text variant="calloutStrong" color={active ? 'textOnBrand' : 'textPrimary'}>
         {label}
       </Text>
     </Pressable>

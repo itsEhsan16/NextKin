@@ -64,7 +64,7 @@ export function FiltersSheetBody({
   onSalary,
   onSort,
 }: FiltersSheetBodyProps) {
-  const { colors, spacing, s } = useTheme();
+  const { colors, spacing } = useTheme();
   const { filters } = draft;
 
   // An absent bound means the thumb sits on that end stop of the scale.
@@ -78,19 +78,12 @@ export function FiltersSheetBody({
       <View
         style={[styles.header, { paddingHorizontal: spacing.gutter, paddingVertical: spacing[4] }]}
       >
-        <IconButton
-          icon="XClose"
-          iconColor="textPrimary"
-          size={s(40)}
-          variant="filled"
-          label="Close filters"
-          onPress={onClose}
-        />
+        <IconButton icon="XClose" label="Close filters" onPress={onClose} variant="outline" />
         {/* Centred across the whole sheet per the artboard, so it is laid over the row rather
             than flowed after the close button. `pointerEvents` keeps it clear of the ✕'s hit area;
             the gutters are symmetric, so centring within them centres it on the sheet. */}
         <View pointerEvents="none" style={styles.title}>
-          <Text variant="headline" align="center" accessibilityRole="header">
+          <Text variant="title3" align="center" accessibilityRole="header">
             Filters
           </Text>
         </View>
@@ -102,7 +95,7 @@ export function FiltersSheetBody({
         contentContainerStyle={{
           paddingHorizontal: spacing.gutter,
           paddingVertical: spacing[5],
-          gap: spacing[6],
+          gap: spacing.section,
         }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -139,7 +132,7 @@ export function FiltersSheetBody({
         />
 
         <View style={{ gap: spacing[2] }}>
-          <Text variant="groupLabel" accessibilityRole="header">
+          <Text variant="calloutStrong" accessibilityRole="header">
             Sort by
           </Text>
           <SegmentedControl

@@ -16,4 +16,5 @@ export { LocationsScreen } from './screens/LocationsScreen';
 export { ProfileScreen } from './screens/ProfileScreen';
 export { GapInterviewCard } from './components/GapInterviewCard';
 export { GapInterviewScreen } from './screens/GapInterviewScreen';
+export { SettingsScreen } from './screens/SettingsScreen';
 export { SkillsScreen } from './screens/SkillsScreen';

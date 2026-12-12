@@ -94,7 +94,7 @@ export function toResumeContent(json: CanonicalResumeJson, ids: { resumeId: stri
       bullets: r.bullets.map((b) => b.text),
       ...(r.assumed || assumed(r.bullets) ? { needsReview: true } : {}),
     })),
-    projects: json.projects.map((p) => ({ id: p.factId, name: p.name, description: p.description ?? '', bullets: p.bullets.map((b) => b.text), ...(assumed(p.bullets) ? { needsReview: true } : {}) })),
+    projects: json.projects.map((p) => ({ id: p.factId, name: p.name, description: p.description ?? '', ...(p.tech ? { tech: p.tech } : {}), bullets: p.bullets.map((b) => b.text), ...(p.assumed || assumed(p.bullets) ? { needsReview: true } : {}) })),
     certifications: json.certifications.map((c) => c.name),
     education: json.education.map((e) => ({ id: e.factId, institution: e.institution, degree: [e.degree, e.field].filter(Boolean).join(' '), period: printPeriod(e.start, e.end), ...(e.assumed ? { needsReview: true } : {}) })),
     ...(json.review
@@ -103,6 +103,7 @@ export function toResumeContent(json: CanonicalResumeJson, ids: { resumeId: stri
             total: json.review.total,
             roles: json.review.roles,
             education: json.review.education,
+            ...(json.review.projects ? { projects: json.review.projects } : {}),
             skills: [...json.review.skills],
             pendingSkills: json.skills.filter((s) => s.origin === 'assumed').map((s) => s.name),
             removedSkills: [...json.review.removedSkills],

@@ -21,6 +21,7 @@ import { Text } from '@/ui/Text';
 import { Toggle } from '@/ui/Toggle';
 
 import { useNotificationsActions } from '../hooks/useNotificationsActions';
+import { showActionFailed } from '@/ui/Toast';
 
 /** Each category's line icon, so a row reads at a glance (§198). */
 const CATEGORY_ICON: Record<NotificationCategory, LineIconName> = {
@@ -76,7 +77,7 @@ const PERMISSION = {
   },
   undetermined: {
     title: 'Get alerts on your phone',
-    body: "You haven't allowed notifications yet.",
+    body: 'You haven’t allowed notifications yet.',
     icon: 'Bell01',
   },
 } as const;
@@ -96,7 +97,7 @@ export function NotificationPreferencesScreen() {
   const setPrefs = useSetNotificationPrefs();
 
   const patch = (partial: Partial<NotificationPrefs>) => {
-    if (prefs.data) setPrefs.mutate({ ...prefs.data, ...partial });
+    if (prefs.data) setPrefs.mutate({ ...prefs.data, ...partial }, { onError: showActionFailed });
   };
   const setCategory = (category: NotificationCategory, value: boolean) => {
     if (prefs.data) patch({ categories: { ...prefs.data.categories, [category]: value } });
@@ -164,7 +165,7 @@ export function NotificationPreferencesScreen() {
         <StateView
           tone="danger"
           icon="AlertTriangle"
-          title="Couldn't load your preferences"
+          title="Couldn’t load your preferences"
           message="Check your connection and try again."
           actionLabel="Try again"
           onAction={() => void prefs.refetch()}
@@ -187,9 +188,6 @@ export function NotificationPreferencesScreen() {
                 </View>
               ))}
             </FlowCard>
-            <Text variant="footnote" color="textTertiary">
-              Five categories, deliberately. Nothing else can be turned into a push.
-            </Text>
           </KitSection>
 
           <KitSection title="Delivery">
@@ -217,10 +215,10 @@ export function NotificationPreferencesScreen() {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
-  content: { paddingTop: u(4), paddingBottom: u(32), gap: u(20) },
+const useStyles = scaledSheet((_s, u, space) => ({
+  content: { paddingTop: u(4), paddingBottom: u(32), gap: space.section },
   permission: { gap: u(14) },
-  sections: { gap: u(24) },
+  sections: { gap: space.section },
   card: { paddingVertical: u(4) },
   row: { flexDirection: 'row', alignItems: 'center', gap: u(12), paddingVertical: u(12) },
   text: { flex: 1, gap: u(2) },

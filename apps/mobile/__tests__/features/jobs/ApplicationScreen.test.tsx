@@ -159,7 +159,7 @@ describe('ApplicationScreen (toreview §147.1)', () => {
     await settle();
     // The card fetches the sets once the application has loaded.
     await settle();
-    await press('Keep practising');
+    await press('Keep practicing');
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/interview/[id]', params: { id: 'set_1' } });
   });
 
@@ -167,7 +167,7 @@ describe('ApplicationScreen (toreview §147.1)', () => {
     seed();
     await mount('nope');
     await settle();
-    expect(screen.getByText('This application is gone')).toBeOnTheScreen();
+    expect(screen.getByText('This application isn’t available')).toBeOnTheScreen();
   });
 
   it('offers a retry when it can’t load', async () => {
@@ -175,14 +175,15 @@ describe('ApplicationScreen (toreview §147.1)', () => {
     useMockModeStore.setState({ mode: 'error' });
     await mount();
     await settle(8000);
-    expect(screen.getByText("Couldn't load your application")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your application')).toBeOnTheScreen();
   });
 
-  it('opens the job', async () => {
+  it('opens the job from its card (UX audit AP1)', async () => {
     seed();
     await mount();
     await settle();
-    await press('View the job');
+    const job = mockStore.state.jobs[0];
+    await press(`${job?.title} at ${job?.company}`);
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/jobs/[id]',
       params: { id: mockStore.state.jobs[0]?.id },

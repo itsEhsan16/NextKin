@@ -19,6 +19,11 @@ import { clerkFrontendOrigin } from './clerk';
  *   (challenges.cloudflare.com, the only frame a page shows) and Clerk Protect, the bot check
  *   that refuses sign-up without it: a script from cdn.protect.clerk.com, the `blob:` scripts it
  *   makes, and calls to *.client.protect.clerk.com on several ports.
+ * - **Gmail, when its client id is set** (toreview §275): Google Identity Services' script and its
+ *   frame from accounts.google.com, and the browser's own calls to the Gmail API and Google's
+ *   token endpoint. Its consent window is a popup that reports back to this page, which
+ *   `same-origin` opener isolation would cut off, so the opener policy relaxes to
+ *   `same-origin-allow-popups` then (popups this page opens may keep their link back to it).
  */
 export interface SecurityHeaderOptions {
   dev: boolean;
@@ -32,11 +37,19 @@ export interface SecurityHeaderOptions {
   apiBaseUrl?: string | undefined;
   /** NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, when sign-in goes through Clerk. */
   clerkPublishableKey?: string | undefined;
+  /** NEXT_PUBLIC_GOOGLE_GMAIL_CLIENT_ID is set: Gmail updates are on. */
+  gmail?: boolean;
 }
 
 const TURNSTILE = 'https://challenges.cloudflare.com';
 const PROTECT_SCRIPT = 'https://cdn.protect.clerk.com';
 const PROTECT_CONNECT = ['https://*.protect.clerk.com', 'https://*.protect.clerk.com:*'];
+const GOOGLE_ACCOUNTS = 'https://accounts.google.com';
+const GMAIL_CONNECT = [
+  GOOGLE_ACCOUNTS,
+  'https://gmail.googleapis.com',
+  'https://oauth2.googleapis.com',
+];
 
 const originOf = (url: string | undefined): string | null => {
   if (!url) return null;
@@ -62,6 +75,8 @@ export function contentSecurityPolicy(options: SecurityHeaderOptions): string {
   const api = originOf(options.apiBaseUrl);
   const clerk = clerkFrontendOrigin(options.clerkPublishableKey);
   const clerkScript = clerk ? ` ${clerk} ${TURNSTILE} ${PROTECT_SCRIPT} blob:` : '';
+  const gmailScript = options.gmail ? ` ${GOOGLE_ACCOUNTS}` : '';
+  const frames = [...(clerk ? [TURNSTILE] : []), ...(options.gmail ? [GOOGLE_ACCOUNTS] : [])];
   // blob: because the browser uploader reads the picked file back from its blob: URL with fetch.
   const connect = [
     "'self'",
@@ -69,17 +84,18 @@ export function contentSecurityPolicy(options: SecurityHeaderOptions): string {
     ...storage,
     ...(api ? [api] : []),
     ...(clerk ? [clerk, ...PROTECT_CONNECT, 'https://clerk-telemetry.com'] : []),
+    ...(options.gmail ? GMAIL_CONNECT : []),
   ];
   const insecure = [...storage, ...(api ? [api] : [])].some((o) => o.startsWith('http:'));
   const directives = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${options.dev ? " 'unsafe-eval'" : ''}${clerkScript}`,
+    `script-src 'self' 'unsafe-inline'${options.dev ? " 'unsafe-eval'" : ''}${clerkScript}${gmailScript}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${storage.join(' ')}${clerk ? ' https://img.clerk.com' : ''}`,
     "font-src 'self' data:",
     `connect-src ${connect.join(' ')}`,
     "worker-src 'self' blob:",
-    clerk ? `frame-src ${TURNSTILE}` : "frame-src 'none'",
+    frames.length ? `frame-src ${frames.join(' ')}` : "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -97,6 +113,6 @@ export function pageSecurityHeaders(options: SecurityHeaderOptions): Record<stri
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Opener-Policy': options.gmail ? 'same-origin-allow-popups' : 'same-origin',
   };
 }

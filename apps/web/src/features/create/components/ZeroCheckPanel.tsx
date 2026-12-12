@@ -7,6 +7,7 @@ import {
   zeroSummary,
   ZERO_CHECK_GROUP_LABEL,
   type ResumeContent,
+  type ZeroCheckItem,
   type ZeroResolution,
 } from '@nextkin/shared/models';
 import { useResolveZeroCheck } from '@nextkin/shared/queries';
@@ -22,12 +23,26 @@ import { CheckCircle, Download01, Edit03 } from '@/ui/lineIcons';
 import { StableLabel } from '@/ui/StableLabel';
 
 import { EducationCheckForm, RoleCheckForm, SkillCheckForm } from './ZeroCheckForms';
+import { ProjectCheckForm } from './ZeroProjectCheckForm';
 
 const SAVE_FAILED = "We couldn't save that. Check your connection and try again.";
 
+const keyOf = (item: ZeroCheckItem): string => {
+  switch (item.kind) {
+    case 'role':
+      return item.role.id;
+    case 'project':
+      return item.project.id;
+    case 'skill':
+      return `skill:${item.skill}`;
+    case 'education':
+      return item.entry.id;
+  }
+};
+
 type Row = { key: string; label: string; value: string; state: 'done' | 'current' | 'todo' };
 
-/** Every guess in the draft, in the order they are asked (`nextZeroCheck`): roles, skills, education. */
+/** Every guess in the draft, in the order they are asked (`nextZeroCheck`). */
 function rowsOf(content: ResumeContent, currentKey: string | undefined): Row[] {
   const review = content.review;
   const state = (key: string, done: boolean): Row['state'] =>
@@ -39,6 +54,15 @@ function rowsOf(content: ResumeContent, currentKey: string | undefined): Row[] {
       label: r.title || 'A role',
       value: done ? r.company : 'Waiting',
       state: state(r.id, done),
+    };
+  });
+  const projects = content.projects.map((p) => {
+    const done = p.needsReview !== true && !isBlank(p.name);
+    return {
+      key: p.id,
+      label: isBlank(p.name) ? 'A project' : p.name,
+      value: done ? 'Confirmed' : 'Waiting',
+      state: state(p.id, done),
     };
   });
   const skills = (review?.skills ?? []).map((s) => {
@@ -60,7 +84,7 @@ function rowsOf(content: ResumeContent, currentKey: string | undefined): Row[] {
       state: state(e.id, done),
     };
   });
-  return [...roles, ...skills, ...schools];
+  return [...roles, ...projects, ...skills, ...schools];
 }
 
 /**
@@ -82,13 +106,7 @@ export function ZeroCheckPanel({
   const progress = zeroProgress(content);
   const item = nextZeroCheck(content);
   const done = progress.left === 0;
-  const currentKey = item
-    ? item.kind === 'role'
-      ? item.role.id
-      : item.kind === 'skill'
-        ? `skill:${item.skill}`
-        : item.entry.id
-    : undefined;
+  const currentKey = item ? keyOf(item) : undefined;
   const rows = rowsOf(content, currentKey);
 
   const answer = (resolution: ZeroResolution) => {
@@ -146,6 +164,8 @@ export function ZeroCheckPanel({
           </p>
           {item.kind === 'role' ? (
             <RoleCheckForm role={item.role} {...common} />
+          ) : item.kind === 'project' ? (
+            <ProjectCheckForm project={item.project} {...common} />
           ) : item.kind === 'skill' ? (
             <SkillCheckForm skill={item.skill} {...common} />
           ) : (

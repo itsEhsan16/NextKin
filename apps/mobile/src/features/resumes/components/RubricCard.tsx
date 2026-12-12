@@ -70,7 +70,7 @@ export function RubricCard({ component, art, expanded, onToggle }: RubricCardPro
           <View style={styles.iconSlot}>
             <Art art={art} width={ART_W} />
           </View>
-          <Text variant="label" style={styles.fill}>
+          <Text variant="bodyLgStrong" style={styles.fill}>
             {component.label}
           </Text>
           <View
@@ -79,7 +79,7 @@ export function RubricCard({ component, art, expanded, onToggle }: RubricCardPro
               { borderRadius: radii.full, backgroundColor: colors.brandSurface },
             ]}
           >
-            <Text variant="microBadge" color="brand">
+            <Text variant="microStrong" color="brand">
               {`${component.weight}%`}
             </Text>
           </View>
@@ -96,7 +96,7 @@ export function RubricCard({ component, art, expanded, onToggle }: RubricCardPro
 
         {expanded ? (
           <Animated.View entering={reduced ? undefined : FadeIn.duration(motion.durations.fast)}>
-            <Text variant="body" color="textSecondary">
+            <Text variant="callout" color="textSecondary">
               {component.detail}
             </Text>
           </Animated.View>

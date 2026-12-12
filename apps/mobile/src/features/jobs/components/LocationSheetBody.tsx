@@ -154,7 +154,11 @@ function LocationRow({
       <View style={[styles.tile, { backgroundColor: colors.tileBrandStrong }]}>
         <Icon name={glyphFor(option)} size="sm" color={colors.brand} />
       </View>
-      <Text variant={selected ? 'label' : 'menuRow'} numberOfLines={1} style={styles.label}>
+      <Text
+        variant={selected ? 'bodyLgStrong' : 'bodyLgMedium'}
+        numberOfLines={1}
+        style={styles.label}
+      >
         {option.value}
       </Text>
       {selected ? (

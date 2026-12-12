@@ -129,17 +129,15 @@ describe('GenerationScreen — Zero Resume run (ZERO 02–05)', () => {
     await settle(NORMAL_MS);
     expect(screen.getByLabelText('Guess 3 of 9')).toBeOnTheScreen();
 
-    // The other two roles go; each skill is its own question; the school is filled in.
+    // The other two roles go; the skills share one screen (UX audit C3); the school is filled in.
     await press('Delete this role');
     await settle(NORMAL_MS);
     await press('Delete this role');
     await settle(NORMAL_MS);
-    expect(screen.getByText('Do you have this skill?')).toBeOnTheScreen();
-    await press('Save and next');
-    await settle(NORMAL_MS);
-    expect(screen.getByText('Do you have this skill?')).toBeOnTheScreen();
-    await press('Save and next');
-    await settle(NORMAL_MS);
+    expect(screen.getByText('Do you have these skills?')).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(/^Keep /).length).toBeGreaterThan(1);
+    await press('Keep all and next');
+    await settle(NORMAL_MS * 3);
     expect(screen.getByText('Where did you study?')).toBeOnTheScreen();
     await act(async () => fireEvent.changeText(screen.getByLabelText('Degree'), 'B.Des'));
     await act(async () => fireEvent.changeText(screen.getByLabelText('School'), 'NID Ahmedabad'));
@@ -148,7 +146,7 @@ describe('GenerationScreen — Zero Resume run (ZERO 02–05)', () => {
 
     // Ready: every guess checked, next steps as real actions, the download open.
     expect(screen.getByRole('header', { name: 'Your first resume is ready' })).toBeOnTheScreen();
-    expect(screen.getByText('ALL 9 CHECKED')).toBeOnTheScreen();
+    expect(screen.getByText('All 9 checked')).toBeOnTheScreen();
     expect(screen.getByText('Saved to Resumes and your profile.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Tailor it to a job')).toBeOnTheScreen();
     expect(screen.getByLabelText('Download PDF')).toBeEnabled();

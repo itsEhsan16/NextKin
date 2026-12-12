@@ -12,7 +12,7 @@ import { Text } from '@/ui/Text';
 
 export const PRACTICE_TITLE = 'Practice for this interview';
 export const PRACTICE_NEW = 'Write practice questions';
-export const PRACTICE_RESUME = 'Keep practising';
+export const PRACTICE_RESUME = 'Keep practicing';
 const PRACTICE_LEDE = 'Questions written from your resume and this job.';
 
 export type ApplicationPracticeProps = { application: Application; job: Job };
@@ -40,10 +40,10 @@ export function ApplicationPractice({ application, job }: ApplicationPracticePro
   return (
     <Card radius="card">
       <View style={{ gap: spacing[1] }}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title3" accessibilityRole="header">
           {PRACTICE_TITLE}
         </Text>
-        <Text variant="body" color="textBody">
+        <Text variant="callout" color="textBody">
           {set ? marksLine(interviewMarkCounts(set)) : PRACTICE_LEDE}
         </Text>
       </View>

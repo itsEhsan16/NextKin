@@ -48,7 +48,7 @@ export function ProStatusCard({ renewal }: ProStatusCardProps) {
           <Art art={PRO_ART} width={ART_W} />
         </View>
         <View style={styles.text}>
-          <Text variant="title">{PRO_TITLE}</Text>
+          <Text variant="title3">{PRO_TITLE}</Text>
           <Text variant="micro" color="textSecondary">
             {renewal ?? MANAGE_NOTE}
           </Text>

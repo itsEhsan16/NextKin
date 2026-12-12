@@ -97,13 +97,13 @@ function MenuRow({ icon, label, detail, tone = 'default', ai, hint, onPress }: M
       <View style={styles.iconSlot}>
         <icon.Icon width={s(ICON)} height={s(icon.h)} />
       </View>
-      <Text variant="menuRow" color={labelColor} numberOfLines={1}>
+      <Text variant="bodyLgMedium" color={labelColor} numberOfLines={1}>
         {label}
       </Text>
       {ai ? <AiBadge /> : null}
       <View style={styles.spacer} />
       {detail ? (
-        <Text variant="caption" color={tone === 'danger' ? 'textTertiary' : 'textSecondary'}>
+        <Text variant="footnote" color={tone === 'danger' ? 'textTertiary' : 'textSecondary'}>
           {detail}
         </Text>
       ) : null}
@@ -181,10 +181,10 @@ export function ResumeMenuSheetBody({
           <ResumeThumbnail style={StyleSheet.absoluteFill} />
         </View>
         <View style={styles.headerText}>
-          <Text variant="title" numberOfLines={1}>
+          <Text variant="title3" numberOfLines={1}>
             {resume.title}
           </Text>
-          <Text variant="rowDescription" color="textSecondary" numberOfLines={1}>
+          <Text variant="footnote" color="textSecondary" numberOfLines={1}>
             {docSubtitle(resume)}
           </Text>
         </View>

@@ -60,7 +60,7 @@ describe('Create sheet (CREATE 01 / CREATE 02)', () => {
     expect(screen.getByText('Score your resume against a job')).toBeOnTheScreen();
     expect(screen.getByText('New resume')).toBeOnTheScreen();
     expect(screen.getByText('Start fresh or import your existing resume')).toBeOnTheScreen();
-    expect(screen.queryByText('Cover Letter')).toBeNull();
+    expect(screen.queryByText('Cover letter')).toBeNull();
   });
 
   it('marks only the AI action with the AI badge', async () => {
@@ -84,12 +84,8 @@ describe('Create sheet (CREATE 01 / CREATE 02)', () => {
     expect(await screen.findByRole('header', { name: 'New resume' })).toBeOnTheScreen();
     expect(await screen.findByLabelText(/^Start from scratch/)).toBeOnTheScreen();
     expect(screen.getByText('Upload PDF or DOCX')).toBeOnTheScreen();
-    expect(screen.getByText('Import from LinkedIn')).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        'Pick a template once your resume has content.',
-      ),
-    ).toBeOnTheScreen();
+    expect(screen.queryByText('Import from LinkedIn')).toBeNull();
+    expect(screen.queryByText('Pick a template once your resume has content.')).toBeNull();
     // The push is internal to the sheet — it must not fire a navigation action.
     expect(onAction).not.toHaveBeenCalled();
 

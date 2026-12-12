@@ -28,9 +28,9 @@ import { faqHeroLine, filterFaq, supportTopicForFaqTopic } from '../faqSearch';
 import { useSupportActions } from '../hooks/useSupportActions';
 
 const TITLE = 'Help & FAQ';
-const CONTACT_CTA = 'Message support';
+const CONTACT_CTA = 'Contact support';
 /** Distinct from the footer card's button so a state view's two routes are never ambiguous. */
-const CONTACT_SECONDARY = 'Message support instead';
+const CONTACT_SECONDARY = 'Contact support instead';
 /** Stable identity, so the filter memo is not recomputed by `?? []` minting a new array. */
 const NO_ITEMS: readonly FaqItem[] = [];
 
@@ -97,7 +97,7 @@ export function HelpScreen() {
     lede = <Skeleton width={s(LEDE_SKELETON_W)} height={s(LEDE_SKELETON_H)} style={styles.lede} />;
   } else if (all.length > 0) {
     lede = (
-      <Text variant="captionRegular" color="textSecondary" align="center" style={styles.lede}>
+      <Text variant="footnoteRegular" color="textSecondary" align="center" style={styles.lede}>
         {faqHeroLine(all, items.length)}
       </Text>
     );
@@ -133,7 +133,7 @@ export function HelpScreen() {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load help"
+        title="Couldn’t load help"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void faq.refetch()}

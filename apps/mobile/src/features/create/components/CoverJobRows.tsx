@@ -58,7 +58,7 @@ export function CoverJobRow({
     >
       <EntryTile tile={{ kind: 'letter', name: company }} size="sm" />
       <View style={styles.text}>
-        <Text variant={selected ? 'label' : 'menuRow'} numberOfLines={1}>
+        <Text variant={selected ? 'bodyLgStrong' : 'bodyLgMedium'} numberOfLines={1}>
           {title}
         </Text>
         <Text variant="micro" color="textSecondary" numberOfLines={1}>
@@ -86,7 +86,7 @@ export function TailorFirstLink({ onPress }: { onPress: () => void }) {
         onPress={onPress}
         style={styles.link}
       >
-        <Text variant="microBadge" color="brand">
+        <Text variant="microStrong" color="brand">
           Tailor a resume for it first
         </Text>
         <Icon name="ChevronRight" size="sm" color={colors.brand} />

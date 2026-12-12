@@ -1,135 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { atsBandFor, type FigureDraft, type TailorComparison } from '@/data/models';
+import type { FigureDraft } from '@/data/models';
 import {
-  alreadyYoursLine,
   figureKey,
-  keywordGroups,
   setFigure,
   setFix,
-  shownKeywords,
-  tickKeyword,
   type CustomizeChoices,
   type PlanStep,
 } from '@/data/models/customize';
 import { useAiConsent, useDraftFigure } from '@/data/queries';
 import { scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
-import { ChoiceChip } from '@/ui/ChoiceChip';
-import { Icon } from '@/ui/Icon';
 import { OptionSheetHeader } from '@/ui/OptionSheet';
 import { Pressable } from '@/ui/Pressable';
-import { ScoreRing } from '@/ui/Progress';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
 import { Toggle } from '@/ui/Toggle';
 
 import { PlanFigureEditor } from '../components/PlanFigureEditor';
-import { FlowCard, FlowDivider, FlowRow, IconTile, StatusPill } from './FlowKit';
-
-const BAND_LABEL = {
-  strong: 'Strong match',
-  good: 'Good match',
-  fair: 'Fair match',
-  weak: 'Weak match',
-} as const;
-const BAND_TONE = { strong: 'success', good: 'success', fair: 'warning', weak: 'warning' } as const;
-
-/** The score card at the top of Review: ring, band, where the AI's plan takes it, the source. */
-export function ReviewHero({
-  score,
-  scored,
-  projected,
-  sourceTitle,
-  sourceLabel = 'Tailoring from',
-  onChangeSource,
-  onViewJob,
-}: {
-  /** 0–100. */
-  score: number;
-  scored: boolean;
-  /** Out of 10, after the plan; omitted when nothing is projected. */
-  projected?: number;
-  sourceTitle: string;
-  sourceLabel?: string;
-  onChangeSource?: () => void;
-  onViewJob?: () => void;
-}) {
-  const { colors, u } = useTheme();
-  const styles = useStyles();
-  const band = atsBandFor(score);
-  const outOfTen = (Math.round(score) / 10).toFixed(1);
-  return (
-    <FlowCard style={styles.heroCard}>
-      <View style={styles.heroRow}>
-        <ScoreRing
-          score={scored ? score : 0}
-          valueText={scored ? outOfTen : '–'}
-          size={u(76)}
-          strokeWidth={u(7)}
-          numberVariant="title2"
-          ringColor={band === 'strong' || band === 'good' ? 'success' : 'warningAccent'}
-          accessibilityLabel={scored ? `Match ${outOfTen} out of 10` : 'Not enough to score'}
-        />
-        <View style={styles.heroText}>
-          {scored ? <StatusPill label={BAND_LABEL[band]} tone={BAND_TONE[band]} /> : null}
-          <Text variant="title3" color="ink">
-            {projected != null && projected > Math.round(score) / 10
-              ? `AI plan takes it to ${projected.toFixed(1)}`
-              : !scored
-                ? 'We’ll aim it at this job'
-                : band === 'strong'
-                  ? 'Already a strong fit'
-                  : 'The AI will lift it'}
-          </Text>
-          {onViewJob ? (
-            <Pressable
-              feedback="subtle"
-              accessibilityRole="button"
-              accessibilityLabel="View the job"
-              onPress={onViewJob}
-              style={styles.link}
-            >
-              <Text variant="footnote" color="brand">
-                View job
-              </Text>
-              <Icon name="ChevronRight" size={u(14)} color={colors.brand} />
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
-      <FlowDivider />
-      <View style={styles.sourceRow}>
-        <View style={[styles.pageTile, { backgroundColor: colors.surfaceSubtle }]}>
-          <Icon name="File04" size="sm" color={colors.textSecondary} />
-        </View>
-        <View style={styles.flex}>
-          <Text variant="footnote" color="textSecondary">
-            {sourceLabel}
-          </Text>
-          <Text variant="bodyLgStrong" color="ink" numberOfLines={1}>
-            {sourceTitle}
-          </Text>
-        </View>
-        {onChangeSource ? (
-          <Pressable
-            feedback="subtle"
-            accessibilityRole="button"
-            accessibilityLabel="Change resume"
-            onPress={onChangeSource}
-            style={[styles.changePill, { backgroundColor: colors.surfaceSubtle }]}
-          >
-            <Text variant="footnote" color="ink">
-              Change
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-    </FlowCard>
-  );
-}
+import { FlowCard, FlowDivider, FlowRow, IconTile } from './FlowKit';
 
 /** The round tick at the end of an AI-plan row: solid when on, an empty ring when off. */
 function PlanTick({ on }: { on: boolean }) {
@@ -310,79 +201,6 @@ function NumberStep({
   );
 }
 
-const COLLAPSED = 10;
-
-/** "Skills it asks for": the missing ones to tap, then the ones already shown, ticked and locked. */
-export function SkillChips({
-  comparison,
-  choices,
-  onChange,
-}: {
-  comparison: TailorComparison;
-  choices: CustomizeChoices;
-  onChange: (next: CustomizeChoices) => void;
-}) {
-  const styles = useStyles();
-  const [all, setAll] = useState(false);
-  const { missing, have } = useMemo(() => {
-    const g = keywordGroups(comparison);
-    // What the user's own records already show comes first (toreview §206.3).
-    const yours = (k: { elsewhere?: unknown }) => Number(k.elsewhere !== undefined);
-    return {
-      missing: [...g.top, ...g.soft, ...g.more].sort((a, b) => yours(b) - yours(a)),
-      have: shownKeywords(comparison).filter((k) => k.onResume),
-    };
-  }, [comparison]);
-  const chips = [
-    ...missing.map((k) => ({ label: k.label, locked: false })),
-    ...have.map((k) => ({ label: k.label, locked: true })),
-  ];
-  const shown = all ? chips : chips.slice(0, COLLAPSED);
-  const yoursLine = alreadyYoursLine(comparison);
-  return (
-    <View>
-      {yoursLine ? (
-        <Text variant="footnote" color="textSecondary" style={styles.yours}>
-          {yoursLine}
-        </Text>
-      ) : null}
-      <View style={styles.chips}>
-        {shown.map((chip) => (
-          <ChoiceChip
-            key={chip.label}
-            label={chip.label}
-            locked={chip.locked}
-            selected={chip.locked || choices.added.includes(chip.label)}
-            onPress={() =>
-              onChange(
-                tickKeyword(
-                  choices,
-                  chip.label,
-                  !choices.added.includes(chip.label),
-                  comparison.picks,
-                  comparison.backed,
-                ),
-              )
-            }
-          />
-        ))}
-      </View>
-      {chips.length > COLLAPSED ? (
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={{ top: 4, bottom: 4, left: 8, right: 8 }}
-          onPress={() => setAll((v) => !v)}
-          style={styles.more}
-        >
-          <Text variant="footnote" color="brand">
-            {all ? 'Show fewer' : `Show ${chips.length - COLLAPSED} more`}
-          </Text>
-        </Pressable>
-      ) : null}
-    </View>
-  );
-}
-
 /** The rare settings, out of the way: which roles, length and projects. */
 export function MoreOptionsSheet({
   open,
@@ -405,11 +223,7 @@ export function MoreOptionsSheet({
       accessibilityLabel="More options"
       contentStyle={styles.sheetPad}
     >
-      <OptionSheetHeader
-        title="More options"
-        subtitle="Already set for this job."
-        onClose={onClose}
-      />
+      <OptionSheetHeader title="More options" onClose={onClose} />
       <View style={styles.sheetBody}>
         <Text variant="bodyLgStrong" color="ink">
           Experience
@@ -460,28 +274,12 @@ export function MoreOptionsSheet({
 
 const useStyles = scaledSheet((_s, u) => ({
   flex: { flex: 1 },
-  heroCard: { gap: u(14) },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: u(16) },
-  heroText: { flex: 1, gap: u(6) },
-  link: { flexDirection: 'row', alignItems: 'center', gap: u(2), alignSelf: 'flex-start' },
-  sourceRow: { flexDirection: 'row', alignItems: 'center', gap: u(10) },
-  pageTile: {
-    width: u(32),
-    height: u(40),
-    borderRadius: u(6),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  changePill: { paddingHorizontal: u(14), paddingVertical: u(7), borderRadius: u(999) },
   changeResult: {
     alignSelf: 'flex-start',
     marginLeft: u(56),
     marginTop: -u(6),
     paddingBottom: u(12),
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: u(8) },
-  yours: { marginBottom: u(8) },
-  more: { alignSelf: 'flex-start', paddingVertical: u(10) },
   sheetPad: { paddingHorizontal: u(24), paddingBottom: u(12) },
   sheetBody: { paddingTop: u(8), paddingBottom: u(12), gap: u(16) },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: u(12) },

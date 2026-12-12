@@ -1,14 +1,7 @@
 import { View } from 'react-native';
 
 import { registerPushDevice } from '@/data/pushDevice';
-import {
-  a11yButton,
-  a11yHeader,
-  getPushPermission,
-  hitSlop8,
-  requestPushPermission,
-  storage,
-} from '@/lib';
+import { a11yButton, a11yHeader, getPushPermission, requestPushPermission, storage, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Pressable } from '@/ui/Pressable';
@@ -84,19 +77,14 @@ export function PushPrimerHost() {
           >
             <Icon name="Bell01" size="lg" color={colors.brand} />
           </View>
-          <Text
-            {...a11yHeader()}
-            variant="headline"
-            align="center"
-            style={{ marginTop: spacing[5] }}
-          >
+          <Text {...a11yHeader()} variant="title3" align="center" style={{ marginTop: spacing[5] }}>
             {title}
           </Text>
         </View>
 
         <Button
           label="Turn on"
-          size="lg"
+          size="xl"
           block
           onPress={() => {
             // The OS dialog owns the interaction from here; a yes registers the phone.
@@ -110,11 +98,11 @@ export function PushPrimerHost() {
         <Pressable
           {...a11yButton('Not now')}
           feedback="subtle"
-          hitSlop={hitSlop8}
+          hitSlop={hitSlopLink}
           onPress={closePrimer}
           style={[styles.notNow, { marginTop: spacing[5] }]}
         >
-          <Text variant="bodySemiBold" color="textSecondary" align="center">
+          <Text variant="calloutStrong" color="textSecondary" align="center">
             Not now
           </Text>
         </Pressable>

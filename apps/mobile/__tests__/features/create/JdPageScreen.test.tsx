@@ -218,7 +218,7 @@ describe('JdPageScreen (the whole job as read)', () => {
     await renderPage('jd_gone');
     await settle(8000);
 
-    expect(screen.getByText('We lost that job')).toBeOnTheScreen();
+    expect(screen.getByText('This job isn’t available')).toBeOnTheScreen();
     // The header's Back, then the state's own.
     const back = screen.getAllByLabelText('Back').at(-1);
     if (!back) throw new Error('no way back');
@@ -231,7 +231,7 @@ describe('JdPageScreen (the whole job as read)', () => {
     await renderPage('jd_any');
     await settle(8000);
 
-    expect(screen.getByText("Couldn't load the job")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load the job')).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
   });
 });

@@ -48,7 +48,7 @@ export function AvatarStack({ caption, size, style }: AvatarStackProps) {
       {caption ? (
         // "80+ applied" on the Home job card — the one caption this component renders, and one
         // the 390 board took the full 0.75 on. See `homeCardMeta` in src/theme/typography.ts.
-        <Text variant="homeCardMeta" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {caption}
         </Text>
       ) : null}

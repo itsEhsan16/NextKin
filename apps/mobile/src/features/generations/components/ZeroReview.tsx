@@ -6,19 +6,28 @@ import { ProgressBar } from '@/ui/Progress';
 import { Text } from '@/ui/Text';
 import { Reveal } from '@/ui/motion';
 
-import { EducationCheckForm, RoleCheckForm, SkillCheckForm } from './ZeroCheckForms';
+import { EducationCheckForm, RoleCheckForm } from './ZeroCheckForms';
+import { ProjectCheckForm } from './ZeroProjectCheckForm';
+import { SkillsCheckForm } from './ZeroSkillsCheckForm';
 
-const itemKey = (item: ZeroCheckItem): string =>
-  item.kind === 'role'
-    ? `role:${item.role.id}`
-    : item.kind === 'skill'
-      ? `skill:${item.skill}`
-      : `edu:${item.entry.id}`;
+const itemKey = (item: ZeroCheckItem): string => {
+  switch (item.kind) {
+    case 'role':
+      return `role:${item.role.id}`;
+    case 'project':
+      return `project:${item.project.id}`;
+    case 'skill':
+      return 'skills';
+    case 'education':
+      return `edu:${item.entry.id}`;
+  }
+};
 
 /**
  * Zero Resume's check, one guess per screen (owner, 2026-11-07: "one thing at a time", §175):
- * how far along you are, then the single guess being answered — a role, one skill, or a school —
- * with its own Save and Delete. Answering it brings the next one in. Download stays locked until
+ * how far along you are, then the single guess being answered — a role, a project or a school —
+ * with its own Save and Delete. The skills are the exception: all of them on one screen, a switch
+ * each (UX audit C3). Answering it brings the next one in. Download stays locked until
  * every guess is checked (owner, 2026-11-06).
  */
 export function ZeroReview({
@@ -28,6 +37,8 @@ export function ZeroReview({
   busy,
   error,
   onResolve,
+  skills,
+  onResolveAll,
 }: {
   item: ZeroCheckItem | undefined;
   checked: number;
@@ -35,6 +46,9 @@ export function ZeroReview({
   busy: boolean;
   error?: string;
   onResolve: (resolution: ZeroResolution) => void;
+  /** Every skill still waiting, checked together. */
+  skills: readonly string[];
+  onResolveAll: (resolutions: ZeroResolution[]) => void;
 }) {
   const styles = useStyles();
   const form = { subtitle: '', busy, error, onResolve };
@@ -58,8 +72,16 @@ export function ZeroReview({
         <Reveal stateKey={itemKey(item)}>
           {item.kind === 'role' ? (
             <RoleCheckForm role={item.role} {...form} />
+          ) : item.kind === 'project' ? (
+            <ProjectCheckForm project={item.project} {...form} />
           ) : item.kind === 'skill' ? (
-            <SkillCheckForm skill={item.skill} {...form} />
+            <SkillsCheckForm
+              skills={skills}
+              subtitle=""
+              busy={busy}
+              error={error}
+              onResolveAll={onResolveAll}
+            />
           ) : (
             <EducationCheckForm entry={item.entry} {...form} />
           )}

@@ -16,9 +16,10 @@ import { Text } from '@/ui/Text';
 import { Spinner } from '@/ui/motion';
 
 export type ButtonVariant =
-  'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerOutline' | 'brand' | 'outline' | 'soft';
+  'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerOutline' | 'outline' | 'soft';
 /** `xl` is the redesign's full pill (§172): 54 tall at 390, fully rounded, 16pt label. */
-export type ButtonSize = 'md' | 'lg' | 'xl';
+/** `xl` is a page's main action (UX audit K4); `md` an action inside a card or a row. */
+export type ButtonSize = 'md' | 'xl';
 
 export type ButtonProps = {
   label: string;
@@ -76,14 +77,13 @@ export function Button({
     /** The profile editors' Delete: white, a soft red border, red label (Figma 573:285). */
     dangerOutline: { bg: colors.surfaceCard, fg: 'danger', border: colors.dangerBorder },
     /** The AI action on a redesigned screen: brand fill, white label. */
-    brand: { bg: colors.brand, fg: 'textOnBrand' },
     /** White pill with a hairline — social sign-in and quiet secondary actions. */
     outline: { bg: colors.surfaceCard, fg: 'textPrimary', border: colors.borderDefault },
     /** A light brand-tinted action inside a card (§173): Confirm, Add the real number. */
     soft: { bg: colors.brandSurface, fg: 'brand' },
   };
   const pill = size === 'xl';
-  const height = pill ? u(54) : size === 'lg' ? sizes.buttonLg : sizes.buttonMd;
+  const height = pill ? u(54) : sizes.buttonMd;
   const look = palette[variant];
   const isDisabled = disabled || loading;
 
@@ -122,7 +122,7 @@ export function Button({
       >
         {leading ?? (icon ? <Icon name={icon} size="sm" color={colors[look.fg]} /> : null)}
         <Text
-          variant={pill ? 'buttonLabel' : 'bodySemiBold'}
+          variant={pill ? 'buttonLabel' : 'calloutStrong'}
           color={look.fg}
           align="center"
           numberOfLines={2}

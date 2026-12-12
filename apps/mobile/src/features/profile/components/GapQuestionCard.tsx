@@ -94,10 +94,10 @@ export function GapQuestionCard({ question, busy, onAnswer, onPickDate }: GapQue
   return (
     <ProfileCard style={[styles.card, { gap: spacing[3], padding: spacing[5] }]}>
       <View style={{ gap: spacing[1] }}>
-        <Text {...a11yHeader()} variant="title">
+        <Text {...a11yHeader()} variant="title3">
           {question.title}
         </Text>
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {question.detail}
         </Text>
       </View>

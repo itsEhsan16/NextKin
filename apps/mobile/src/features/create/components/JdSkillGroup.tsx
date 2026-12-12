@@ -59,7 +59,7 @@ export function JdSkillGroup({ title, skills, noun, onAdd, onPressSkill }: JdSki
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <Text variant="section" accessibilityRole="header">
+      <Text variant="title3" accessibilityRole="header">
         {title}
       </Text>
 

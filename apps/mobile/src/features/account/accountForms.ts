@@ -42,7 +42,7 @@ export const sameAddress = (a: string, b: string): boolean =>
 export function validateNewEmail(next: string, current: string): Validation {
   const errors: Record<string, string> = {};
   if (next.trim().length === 0) errors.email = 'Add the address you want to use.';
-  else if (!looksLikeEmail(next)) errors.email = "That doesn't look like an email address.";
+  else if (!looksLikeEmail(next)) errors.email = "That doesn’t look like an email address.";
   else if (sameAddress(next, current)) errors.email = 'That is already your address.';
   return verdict(errors);
 }
@@ -70,7 +70,7 @@ export function validatePasswordChange(draft: PasswordDraft): Validation {
   else if (draft.next === draft.current) errors.next = 'That is the password you already use.';
 
   if (draft.confirm.length === 0) errors.confirm = 'Type the new password again.';
-  else if (draft.confirm !== draft.next) errors.confirm = "The two new passwords don't match.";
+  else if (draft.confirm !== draft.next) errors.confirm = "The two new passwords don’t match.";
 
   return verdict(errors);
 }
@@ -78,9 +78,6 @@ export function validatePasswordChange(draft: PasswordDraft): Validation {
 /* -------------------------------------------------------------------------- copy */
 
 export const EMAIL_PASSWORD_TITLE = 'Email & password';
-/** The hero's lede (ACCOUNT 01 577:2485). */
-export const EMAIL_PASSWORD_LEDE =
-  'Change the address and password you sign in with, or sign out everywhere.';
 
 /** What "Sign out everywhere" costs, said under the Sessions title (577:2566). */
 export const SESSIONS_NOTE =
@@ -95,7 +92,7 @@ export const EMAIL_HELPER =
 export const emailSentNote = (address: string): string => `Verification sent to ${address}.`;
 
 export const EMAIL_SEND_FAILED =
-  "We couldn't send that verification email. Check your connection and try again.";
+  "We couldn’t send that verification email. Check your connection and try again.";
 
 /** §8.4, in the reader's words: the app proxies the change, it never verifies the password. */
 export const PASSWORD_NOTE =
@@ -104,7 +101,7 @@ export const PASSWORD_NOTE =
 export const PASSWORD_CHANGED = 'Password changed. Use the new one the next time you sign in.';
 
 export const PASSWORD_CHANGE_FAILED =
-  "We couldn't change your password. Check that the current one is right and try again.";
+  "We couldn’t change your password. Check that the current one is right and try again.";
 
 export const SIGN_OUT_EVERYWHERE_FAILED =
-  "We couldn't sign your devices out. Check your connection and try again.";
+  "We couldn’t sign your devices out. Check your connection and try again.";

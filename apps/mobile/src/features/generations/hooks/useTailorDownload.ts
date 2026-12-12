@@ -10,8 +10,8 @@ import { markExported } from './sessionExports';
 
 /** The same sentences the editor's export says (useDocumentExport), for the same failures. */
 export const TAILOR_DOWNLOAD_FAILED = 'The download failed. Check your connection and try again.';
-export const TAILOR_BUILD_FAILED = "We couldn't build that file. Try again.";
-export const TAILOR_SHARE_UNAVAILABLE = "This device can't share files right now.";
+export const TAILOR_BUILD_FAILED = 'We couldn’t build that file. Try again.';
+export const TAILOR_SHARE_UNAVAILABLE = 'This device can’t share files right now.';
 
 /**
  * TAILOR 05's one-tap "Download PDF" (toreview §56.2: PDF only; other formats stay in the

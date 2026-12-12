@@ -6,12 +6,7 @@ import { useReducedMotion, withReducedMotion } from '@/lib';
 import { useTheme } from '@/theme';
 
 import { CreateSheetStep } from './CreateSheetStep';
-import {
-  CREATE_RESUME_FOOTNOTE,
-  CREATE_RESUME_ROWS,
-  CREATE_ROOT_ROWS,
-  type CreateAction,
-} from './createSteps';
+import { CREATE_RESUME_ROWS, CREATE_ROOT_ROWS, type CreateAction } from './createSteps';
 
 export type CreateStep = 'root' | 'resume';
 
@@ -100,7 +95,6 @@ export function CreateSheetBody({ step, onStepChange, onAction, onClose }: Creat
           onSelect={handleResume}
           onBack={backToRoot}
           onClose={onClose}
-          footnote={CREATE_RESUME_FOOTNOTE}
           visible={step === 'resume'}
         />
       </View>

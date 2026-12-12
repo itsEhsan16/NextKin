@@ -35,6 +35,9 @@ const zeroDraftSchema = z.object({
   skills: z.array(z.string().trim().min(1).max(80)).max(20),
   roles: z.array(z.object({ title: z.string().trim().min(1).max(120), startYearsAgo: z.number().int().min(0).max(50), endYearsAgo: z.number().int().min(0).max(50).nullable(), bullets: z.array(z.string().trim().min(1).max(300)).max(5) })).max(6),
   education: z.array(z.object({ degree: z.string().trim().min(1).max(160) })).max(3),
+  // Side, course or open-source projects (2026-11-30): someone starting out gets these instead of
+  // a made-up "personal projects" job. Absent from an older prompt's answer, so it defaults.
+  projects: z.array(z.object({ name: z.string().trim().min(1).max(160), tech: z.string().trim().max(200).optional(), description: z.string().trim().max(300), bullets: z.array(z.string().trim().min(1).max(300)).max(4) })).max(3).default([]),
 });
 
 /** Every figure in an assumed claim becomes a placeholder: the draft states nothing as measured. */
@@ -80,9 +83,16 @@ export const zeroStage: StageDef = {
       })),
       education: data.education.map((e, i) => ({ factId: `assumed-e${i}`, institution: '[Institution Name]', degree: e.degree, assumed: true as const })),
       certifications: [],
-      projects: [],
-      // ZERO 03's checklist (P10-10): each role and its company, each skill claim, each school.
-      review: { total: data.roles.length * 2 + data.skills.length + data.education.length, roles: data.roles.length, education: data.education.length, skills: [...data.skills], removedSkills: [] },
+      projects: data.projects.map((p, pi) => ({
+        factId: `assumed-p${pi}`,
+        name: p.name,
+        ...(p.tech ? { tech: p.tech } : {}),
+        ...(p.description ? { description: placeholderNumbers(p.description) } : {}),
+        bullets: p.bullets.map((text, bi) => ({ id: `p${pi}-${bi}`, text: placeholderNumbers(text), evidence: [], origin: 'assumed' as const })),
+        assumed: true as const,
+      })),
+      // ZERO 03's checklist (P10-10): each role and its company, each project, each skill claim, each school.
+      review: { total: data.roles.length * 2 + data.projects.length + data.skills.length + data.education.length, roles: data.roles.length, education: data.education.length, projects: data.projects.length, skills: [...data.skills], removedSkills: [] },
     };
     return { output: { document: canonicalResumeSchema.parse(doc) }, meta };
   },
@@ -93,7 +103,7 @@ export const zeroPersistStage: StageDef = {
   status: 'validating',
   async run(ctx) {
     const doc = (ctx.outputs.zero as { document: CanonicalResumeJson }).document;
-    const assumed = 1 + doc.skills.length + doc.roles.reduce((n, r) => n + r.bullets.length, 0);
+    const assumed = 1 + doc.skills.length + doc.roles.reduce((n, r) => n + r.bullets.length, 0) + doc.projects.reduce((n, p) => n + p.bullets.length, 0);
     const written = await ctx.db.withUser({ userId: ctx.userId, role: 'user' }, (tx) =>
       writeVersion(tx, { generationId: ctx.generationId, userId: ctx.userId, content: doc, claimLedger: { version: 'claims-1', assumed }, note: 'Zero Resume draft: every line needs your confirmation' }),
     );

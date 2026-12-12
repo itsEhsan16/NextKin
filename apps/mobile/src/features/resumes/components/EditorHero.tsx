@@ -6,7 +6,7 @@ import {
   type DocumentContent,
   type Resume,
 } from '@/data/models';
-import { a11yButton, a11yHeader } from '@/lib';
+import { a11yButton, a11yHeader, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Chip } from '@/ui/Chip';
 import { Icon, type LineIconName } from '@/ui/Icon';
@@ -68,6 +68,7 @@ function HeroAction({
       {...a11yButton(a11y, hint)}
       feedback="subtle"
       onPress={onPress}
+      hitSlop={hitSlopLink}
       style={[styles.action, { backgroundColor: colors.brandSurface }]}
     >
       <Icon name={icon} size={u(16)} color={colors.brand} />
@@ -175,7 +176,7 @@ export function EditorHero({
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   wrap: { gap: u(12) },
   card: { gap: u(14), padding: u(20) },
   document: { flexDirection: 'row', alignItems: 'center', gap: u(14) },
@@ -194,6 +195,6 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     height: u(40),
     paddingHorizontal: u(14),
-    borderRadius: u(999),
+    borderRadius: r.full,
   },
 }));

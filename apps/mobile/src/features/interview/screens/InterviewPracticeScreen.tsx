@@ -34,7 +34,6 @@ const CHIP_PAD_X = 14;
 const CHIP_PAD_Y = 8;
 const BLOCK_GAP = 14; // 577:3870 / 577:3886
 const CARD_TO_NOTE = 16; // 577:3911
-const PROGRESS_PAD = 15;
 const PROGRESS_GAP = 10;
 const PREVIOUS_W = 110; // 577:3921
 
@@ -119,8 +118,8 @@ export function InterviewPracticeScreen({ id }: InterviewPracticeScreenProps) {
         accessibilityState={{ busy: true }}
       >
         <Skeleton height={s(34 / 0.75)} width="60%" radius="full" />
-        <Skeleton height={s(96 / 0.75)} radius="cardLg" />
-        <Skeleton height={s(320 / 0.75)} radius="cardLg" />
+        <Skeleton height={s(96 / 0.75)} radius="card" />
+        <Skeleton height={s(320 / 0.75)} radius="card" />
       </View>,
       <StickyActionBar floating primary={{ label: 'Next', disabled: true }} />,
     );
@@ -134,8 +133,7 @@ export function InterviewPracticeScreen({ id }: InterviewPracticeScreenProps) {
         <StateView
           art="interview"
           icon="MessageChatSquare"
-          title="That practice set is gone"
-          message="It may have been deleted."
+          title="This practice set isn’t available"
           actionLabel="Back to Interview prep"
           onAction={actions.openLibrary}
         />
@@ -143,7 +141,7 @@ export function InterviewPracticeScreen({ id }: InterviewPracticeScreenProps) {
         <StateView
           tone="danger"
           icon="AlertTriangle"
-          title="Couldn't load this set"
+          title="Couldn’t load this set"
           message="Check your connection and try again."
           actionLabel="Try again"
           onAction={() => void set.refetch()}
@@ -176,21 +174,16 @@ export function InterviewPracticeScreen({ id }: InterviewPracticeScreenProps) {
         ))}
       </View>
 
-      <Card
-        radius="cardLg"
-        shadow="jobCard"
-        padding={s(PROGRESS_PAD / 0.75)}
-        style={styles.progress}
-      >
+      <Card radius="card" style={styles.progress}>
         <View style={styles.position}>
-          <Text variant="bodySemiBold" style={styles.grow} accessibilityLiveRegion="polite">
+          <Text variant="calloutStrong" style={styles.grow} accessibilityLiveRegion="polite">
             {positionLine(view)}
           </Text>
-          <Text variant="caption" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             {`${view.counts.marked} of ${view.counts.total} marked`}
           </Text>
         </View>
-        <MarkSummary counts={view.counts} />
+        <MarkSummary counts={view.counts} pills={false} />
       </Card>
 
       <View style={styles.block}>
@@ -220,13 +213,13 @@ export function InterviewPracticeScreen({ id }: InterviewPracticeScreenProps) {
 
       {mark.isError ? (
         <Text
-          variant="caption"
+          variant="footnote"
           color="danger"
           align="center"
           accessibilityLiveRegion="polite"
           style={styles.block}
         >
-          {"That mark didn't save. Check your connection and try again."}
+          {'That mark didn’t save. Check your connection and try again.'}
         </Text>
       ) : null}
 
@@ -249,7 +242,7 @@ export function InterviewPracticeScreen({ id }: InterviewPracticeScreenProps) {
   );
 }
 
-const useStyles = scaledSheet((s) => ({
+const useStyles = scaledSheet((s, _u, space) => ({
   header: { paddingBottom: s(HEADER_TO_CHIPS / 0.75) },
   chips: {
     flexDirection: 'row',
@@ -262,7 +255,7 @@ const useStyles = scaledSheet((s) => ({
   position: { flexDirection: 'row', alignItems: 'center', gap: s(8 / 0.75) },
   grow: { flex: 1 },
   block: { marginTop: s(BLOCK_GAP / 0.75) },
-  blocks: { gap: s(BLOCK_GAP / 0.75) },
+  blocks: { gap: space.stack },
   note: { marginTop: s(CARD_TO_NOTE / 0.75) },
   previous: { flexBasis: s(PREVIOUS_W / 0.75) },
 }));

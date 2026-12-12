@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { View } from 'react-native';
 
 import type { ResumeContent } from '@/data/models';
-import { FlowCard, FlowDivider, FlowRow, StatusPill } from '@/features/create/flow/FlowKit';
+import { FlowCard, FlowDivider, FlowRow } from '@/features/create/flow/FlowKit';
+import { Pill } from '@/ui/Pill';
 import { a11yHeader } from '@/lib';
 import { motion, scaledSheet } from '@/theme';
 import { Text } from '@/ui/Text';
@@ -30,7 +31,11 @@ export function ZeroReady({ content, company, onTailor, onEdit }: ZeroReadyProps
 
   return (
     <View style={styles.wrap}>
-      <StatusPill label={total > 0 ? `All ${total} checked` : 'All checked'} icon="Check" />
+      <Pill
+        label={total > 0 ? `All ${total} checked` : 'All checked'}
+        icon="Check"
+        tone="success"
+      />
       <Image
         source={ILLUSTRATION}
         style={styles.art}

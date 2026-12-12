@@ -32,7 +32,7 @@ describe('locationOptions (Discover location picker)', () => {
     expect(BROAD_LOCATION_OPTIONS.every((option) => option.kind === 'broad')).toBe(true);
   });
 
-  it("offers the seeded 'Bengaluru, India' verbatim, so the header's choice comes up marked", () => {
+  it("offers the seeded 'Bengaluru, India' verbatim, so the header’s choice comes up marked", () => {
     expect(values(CITY_LOCATION_OPTIONS)).toContain('Bengaluru, India');
   });
 

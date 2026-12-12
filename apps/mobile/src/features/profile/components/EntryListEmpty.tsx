@@ -3,8 +3,8 @@ import { View } from 'react-native';
 
 import type { FlowArt } from '@/features/create/components/FlowHero';
 import { scaledSheet, useTheme } from '@/theme';
-import { Button } from '@/ui/Button';
 import type { ListRowArt } from '@/ui/ListRow';
+import { StateView } from '@/ui/StateView';
 import { Text } from '@/ui/Text';
 
 import { Art, CARD_RADIUS } from './cards';
@@ -19,14 +19,9 @@ export type EntryListEmptyConfig = {
   footnote?: string;
 };
 
-// The empty state (PROFILE 10 573:119) at 390: header → art, art → title → message → button → note.
+// PROFILE 10 (573:119) at 390: header → art, and the note under the button.
 const EMPTY_TOP = 52 / 0.75;
 const EMPTY_ART = 150;
-/** The illustration starts 25 into the hero (680:107 in 573:132); the icon sat at its top. */
-const EMPTY_IMAGE_TOP = 25 / 0.75;
-const EMPTY_TITLE_TOP = 22 / 0.75;
-const EMPTY_MESSAGE_TOP = 8 / 0.75;
-const EMPTY_BUTTON_TOP = 26 / 0.75;
 const EMPTY_FOOTNOTE_TOP = 16 / 0.75;
 
 /** A career-profile list with nothing in it yet (PROFILE 10), and the button that starts it. */
@@ -42,49 +37,35 @@ export function EntryListEmpty({
   const { motion, s } = useTheme();
   const styles = useStyles();
 
+  const art = empty.image ? (
+    <Image
+      source={empty.image.source}
+      contentFit="contain"
+      transition={motion.durations.imageFade}
+      cachePolicy="memory-disk"
+      accessible={false}
+      style={{
+        width: s(empty.image.w / 0.75),
+        height: s(empty.image.h / 0.75),
+        transform: [{ translateX: s(empty.image.shiftX / 0.75) }],
+      }}
+    />
+  ) : (
+    <View style={[styles.emptyArt, { borderRadius: s(CARD_RADIUS) }]}>
+      <Art art={empty.art} width={EMPTY_ART} />
+    </View>
+  );
+
+  // The shared empty state (UX audit F5), with the list's own art in its slot.
   return (
     <>
-      <View style={styles.empty}>
-        {empty.image ? (
-          <Image
-            source={empty.image.source}
-            contentFit="contain"
-            transition={motion.durations.imageFade}
-            cachePolicy="memory-disk"
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              width: s(empty.image.w / 0.75),
-              height: s(empty.image.h / 0.75),
-              marginTop: s(EMPTY_IMAGE_TOP),
-              transform: [{ translateX: s(empty.image.shiftX / 0.75) }],
-            }}
-          />
-        ) : (
-          <View style={[styles.emptyArt, { borderRadius: s(CARD_RADIUS) }]}>
-            <Art art={empty.art} width={EMPTY_ART} />
-          </View>
-        )}
-        <Text variant="headlineLg" align="center" style={styles.emptyTitle}>
-          {empty.title}
-        </Text>
-        <Text
-          variant="captionRegular"
-          color="textSecondary"
-          align="center"
-          style={styles.emptyMessage}
-        >
-          {empty.message}
-        </Text>
-      </View>
-      <Button
-        label={addLabel}
-        icon="Plus"
-        size="lg"
-        block
-        onPress={onAdd}
-        style={styles.emptyButton}
+      <StateView
+        illustration={art}
+        title={empty.title}
+        message={empty.message}
+        actionLabel={addLabel}
+        onAction={onAdd}
+        style={styles.empty}
       />
       {empty.footnote ? (
         <Text variant="micro" color="textSecondary" align="center" style={styles.emptyFootnote}>
@@ -96,10 +77,7 @@ export function EntryListEmpty({
 }
 
 const useStyles = scaledSheet((s) => ({
-  empty: { alignItems: 'center', paddingTop: s(EMPTY_TOP) },
+  empty: { paddingTop: s(EMPTY_TOP) },
   emptyArt: { alignItems: 'center', justifyContent: 'center' },
-  emptyTitle: { marginTop: s(EMPTY_TITLE_TOP) },
-  emptyMessage: { marginTop: s(EMPTY_MESSAGE_TOP) },
-  emptyButton: { marginTop: s(EMPTY_BUTTON_TOP) },
   emptyFootnote: { marginTop: s(EMPTY_FOOTNOTE_TOP) },
 }));

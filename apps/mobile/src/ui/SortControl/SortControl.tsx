@@ -33,7 +33,7 @@ export function SortControl({ label, hint, onPress, style }: SortControlProps) {
       onPress={onPress}
       style={[styles.row, { gap: spacing[1] + 2 }, style]}
     >
-      <Text variant="caption" color="textSecondary">
+      <Text variant="footnote" color="textSecondary">
         {label}
       </Text>
       <Icon name="ChevronDown" size="xs" color={colors.iconMuted} />

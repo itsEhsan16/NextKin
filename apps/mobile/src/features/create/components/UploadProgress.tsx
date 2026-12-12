@@ -82,10 +82,10 @@ export function UploadProgress({ fileName, done = false }: UploadProgressProps) 
       <View style={{ gap: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
           <View style={{ flex: 1, gap: spacing[1] }}>
-            <Text variant="title" numberOfLines={2}>
+            <Text variant="title3" numberOfLines={2}>
               {fileName}
             </Text>
-            <Text variant="caption" color="textSecondary" accessibilityLiveRegion="polite">
+            <Text variant="footnote" color="textSecondary" accessibilityLiveRegion="polite">
               {label}
             </Text>
           </View>
@@ -109,10 +109,7 @@ export function UploadProgress({ fileName, done = false }: UploadProgressProps) 
                 style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}
               >
                 <StepGlyph state={state} size={s(GLYPH)} />
-                <Text
-                  variant="rowDescription"
-                  color={state === 'todo' ? 'textTertiary' : 'textPrimary'}
-                >
+                <Text variant="footnote" color={state === 'todo' ? 'textTertiary' : 'textPrimary'}>
                   {entry.label}
                 </Text>
               </View>

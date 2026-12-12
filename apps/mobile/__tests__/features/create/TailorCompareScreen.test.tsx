@@ -80,14 +80,14 @@ describe('TailorCompareScreen — the one Customize screen (toreview §114)', ()
     jest.useRealTimers();
   });
 
-  it('scores out of 10 with its band and lists the keywords to tick (§234)', async () => {
+  it('scores out of 100 with its band and lists the keywords to tick (§234)', async () => {
     await renderCustomize({ jobId: 'job_stripe', resumeId: 'res_base' });
     expect(screen.getByLabelText('Comparing your resume with this job')).toBeOnTheScreen();
     await settle();
 
     expect(screen.getByLabelText('Step 2 of 3, Choose Keywords')).toBeOnTheScreen();
     expect(screen.getByText('Choose keywords to add')).toBeOnTheScreen();
-    expect(screen.getByLabelText('ATS score 8.3 out of 10')).toBeOnTheScreen();
+    expect(screen.getByLabelText('ATS score 83 out of 100')).toBeOnTheScreen();
     expect(screen.getByText('Senior Product Designer · Stripe')).toBeOnTheScreen();
     expect(screen.getByText(/^Missing \(/)).toBeOnTheScreen();
     // The AI's changes are already picked (§173).
@@ -277,7 +277,7 @@ describe('TailorCompareScreen — the one Customize screen (toreview §114)', ()
     await settle();
 
     expect(screen.getByText('First, a resume to work from')).toBeOnTheScreen();
-    expect(screen.getByLabelText(/^Upload your resume/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Upload a resume/)).toBeOnTheScreen();
     await press(/^Build from my profile/);
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/create/build/compare',

@@ -4,6 +4,7 @@ import { useTheme } from '@/theme';
 import { Text } from '@/ui/Text';
 
 import { REVIEW_PILL } from '../editorSections';
+import { Pill } from '@/ui/Pill';
 
 // The bullet at 390 (RESUMES 06 577:7109), in artboard units: a 5pt dot centred on the first
 // line, 10 before the text.
@@ -26,7 +27,7 @@ export function EntryBullet({ label }: { label: string }) {
           backgroundColor: colors.iconMuted,
         }}
       />
-      <Text variant="body" color="textBody" style={styles.fill}>
+      <Text variant="callout" color="textBody" style={styles.fill}>
         {label}
       </Text>
     </View>
@@ -39,25 +40,8 @@ export function EntryBullet({ label }: { label: string }) {
  * reader can see which entry is holding the document back rather than hunting for it.
  */
 export function ReviewPill() {
-  const { colors, radii, spacing, s } = useTheme();
-
-  return (
-    <View
-      style={{
-        alignSelf: 'flex-start',
-        borderRadius: radii.sm,
-        backgroundColor: colors.warningSurface,
-        paddingHorizontal: s(10),
-        paddingTop: s(4),
-        paddingBottom: s(6),
-        marginTop: spacing[1],
-      }}
-    >
-      <Text variant="captionSemiBold" color="warningStrong">
-        {REVIEW_PILL}
-      </Text>
-    </View>
-  );
+  const { spacing } = useTheme();
+  return <Pill label={REVIEW_PILL} tone="warning" style={{ marginTop: spacing[1] }} />;
 }
 
 const styles = StyleSheet.create({

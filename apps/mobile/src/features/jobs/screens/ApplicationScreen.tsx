@@ -8,12 +8,13 @@ import {
   useCheckInApplication,
   useUpdateApplicationStatus,
 } from '@/data/queries';
-import { formatDaysAgo, formatWeekdayDate } from '@/lib';
+import { a11yButton, formatDaysAgo, formatWeekdayDate } from '@/lib';
 import { useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { NoteBar } from '@/ui/NoteBar';
+import { Icon } from '@/ui/Icon';
 import { OptionSheet } from '@/ui/OptionSheet';
+import { Pressable } from '@/ui/Pressable';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SelectField } from '@/ui/SelectField';
@@ -32,7 +33,7 @@ export const APPLICATION_TITLE = 'Your application';
 export const APPLICATION_NOTE =
   'NextKin can’t see what employers do, so this only shows what you tell us.';
 export const APPLICATION_SAVE_FAILED =
-  "We couldn't save that. Check your connection and try again.";
+  'We couldn’t save that. Check your connection and try again.';
 const NO_NEWS = 'No news yet';
 
 const statusLabel = (status: ApplicationStatus): string =>
@@ -45,7 +46,7 @@ type Sheet = 'status' | 'day' | null;
  * where it stands. Spec-derived from the app's fields and sheets; no artboard draws it.
  */
 export function ApplicationScreen({ id }: ApplicationScreenProps) {
-  const { spacing, s } = useTheme();
+  const { colors, spacing, s } = useTheme();
   const actions = useJobsActions();
   const applications = useApplications();
   const update = useUpdateApplicationStatus();
@@ -61,7 +62,7 @@ export function ApplicationScreen({ id }: ApplicationScreenProps) {
         edges={['top', 'bottom']}
         header={<ScreenHeader title={APPLICATION_TITLE} onBack={actions.goBack} />}
         headerStyle={{ paddingBottom: spacing[4] }}
-        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[4] }}
+        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
       >
         {children}
       </Screen>
@@ -83,7 +84,7 @@ export function ApplicationScreen({ id }: ApplicationScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your application"
+        title="Couldn’t load your application"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void applications.refetch()}
@@ -95,8 +96,7 @@ export function ApplicationScreen({ id }: ApplicationScreenProps) {
     return page(
       <StateView
         icon="Briefcase01"
-        title="This application is gone"
-        message="It may have been removed from your applications."
+        title="This application isn’t available"
         actionLabel="Back"
         onAction={actions.goBack}
       />,
@@ -121,29 +121,37 @@ export function ApplicationScreen({ id }: ApplicationScreenProps) {
 
   return page(
     <>
-      <Card radius="card">
-        <View style={{ gap: spacing[1] }}>
-          <Text variant="title">{job.title}</Text>
-          <Text variant="body" color="textBody">
-            {job.company}
-          </Text>
-          <Text variant="caption" color="textSecondary">
-            {`Applied ${formatDaysAgo(application.appliedAt)}`}
-          </Text>
-        </View>
-        <Button
-          label="View the job"
-          variant="secondary"
-          block
+      {/* The whole card opens the job, so the page has one button, not two of equal weight
+          (UX audit AP1). */}
+      <Card radius="card" padding={0}>
+        <Pressable
+          {...a11yButton(`${job.title} at ${job.company}`, 'Opens the job')}
+          feedback="subtle"
           onPress={() => actions.openJob(job)}
-          style={{ marginTop: spacing[4] }}
-        />
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing[3],
+            padding: spacing[4],
+          }}
+        >
+          <View style={{ flex: 1, gap: spacing[1] }}>
+            <Text variant="title3">{job.title}</Text>
+            <Text variant="callout" color="textBody">
+              {job.company}
+            </Text>
+            <Text variant="footnote" color="textSecondary">
+              {`Applied ${formatDaysAgo(application.appliedAt)}`}
+            </Text>
+          </View>
+          <Icon name="ChevronRight" size="sm" color={colors.iconChevron} />
+        </Pressable>
       </Card>
 
       {followUpDue(application, new Date()) ? (
         <Card radius="card">
-          <Text variant="title">{`Any news from ${job.company}?`}</Text>
-          <Text variant="body" color="textBody" style={{ marginTop: spacing[1] }}>
+          <Text variant="title3">{`Any news from ${job.company}?`}</Text>
+          <Text variant="callout" color="textBody" style={{ marginTop: spacing[1] }}>
             If you’ve heard back, change where it stands below.
           </Text>
           <Button
@@ -179,7 +187,10 @@ export function ApplicationScreen({ id }: ApplicationScreenProps) {
 
       {interview ? <ApplicationPractice application={application} job={job} /> : null}
 
-      <NoteBar text={APPLICATION_NOTE} />
+      {/* A closing caption rather than a bar: it explains, it isn’t something to act on. */}
+      <Text variant="footnote" color="textSecondary" style={{ marginTop: spacing[2] }}>
+        {APPLICATION_NOTE}
+      </Text>
     </>,
     <>
       <OptionSheet

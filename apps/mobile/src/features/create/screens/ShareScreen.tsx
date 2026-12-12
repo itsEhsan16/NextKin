@@ -23,7 +23,7 @@ import { useShareStore } from '../shareStore';
 
 export const SHARE_READING = 'Reading the job…';
 export const SHARE_NOT_A_JOB = 'That doesn’t look like a job';
-export const SHARE_FAILED = "Couldn't read that job";
+export const SHARED_JOB_UNREADABLE = 'Couldn’t read that job';
 
 /**
  * A job shared in from another app (owner, 2026-11-01, toreview §147.4). Sharing is the tap, so it
@@ -118,7 +118,7 @@ export function ShareScreen() {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title={SHARE_FAILED}
+        title={SHARED_JOB_UNREADABLE}
         message={failure}
         actionLabel="Try again"
         onAction={() => void read(shared)}
@@ -134,7 +134,7 @@ export function ShareScreen() {
       style={{ alignItems: 'center', gap: spacing[3], paddingTop: spacing[8] }}
     >
       <Spinner size={s(32)} color="brand" />
-      <Text variant="body" style={{ color: colors.textBody }}>
+      <Text variant="callout" style={{ color: colors.textBody }}>
         {SHARE_READING}
       </Text>
     </View>,

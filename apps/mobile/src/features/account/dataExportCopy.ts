@@ -70,7 +70,7 @@ const READY: DataExportBlock = {
 };
 
 const FAILED: DataExportBlock = {
-  title: "The export didn't finish",
+  title: 'The export didn’t finish',
   body: 'Something went wrong.',
   cta: 'Try again',
 };
@@ -94,7 +94,7 @@ export function dataExportBlock(status: DataExportStatus): DataExportBlock {
 /** Said under a failure: the request failed, the account did not change. */
 export const DATA_EXPORT_FAILED_NOTE = 'Nothing in your account changed.';
 /** The request itself never reached the export — nothing has started building. */
-export const DATA_EXPORT_REQUEST_FAILED = "We couldn't ask for the export. Try again.";
+export const DATA_EXPORT_REQUEST_FAILED = 'We couldn’t ask for the export. Try again.';
 
 /** "nextkin-export.json · 4.2 MB" — the size is the one the export itself reported. */
 export function dataExportFileLine(status: DataExportStatus): string | undefined {
@@ -113,9 +113,9 @@ export function dataExportExpiryLine(
 }
 
 /** The file was built but the device could not keep it. */
-export const DATA_EXPORT_WRITE_FAILED = "We couldn't save the file on this device.";
+export const DATA_EXPORT_WRITE_FAILED = 'We couldn’t save the file on this device.';
 /** The file exists and nothing on this runtime can receive it. */
-export const DATA_EXPORT_SHARE_UNAVAILABLE = "This device can't share files right now.";
+export const DATA_EXPORT_SHARE_UNAVAILABLE = 'This device can’t share files right now.';
 /** The share sheet took it; where it landed is the sheet's business, not ours. */
 export const DATA_EXPORT_SHARED = 'Handed to the share sheet.';
 

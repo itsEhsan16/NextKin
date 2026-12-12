@@ -115,7 +115,7 @@ export function JdIntakeSection({ value, onChange, jobId, pasteError }: JdIntake
 
   const section = (children: ReactNode) => (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="groupLabel">Job description</Text>
+      <Text variant="calloutStrong">Job description</Text>
       {children}
     </View>
   );
@@ -134,18 +134,18 @@ export function JdIntakeSection({ value, onChange, jobId, pasteError }: JdIntake
           compact
           tone="danger"
           icon="AlertTriangle"
-          title="Couldn't load that job"
+          title="Couldn’t load that job"
           message="Check your connection and try again."
           actionLabel="Try again"
           onAction={() => void job.refetch()}
         />
       ) : (
         <View style={{ gap: spacing[1] }}>
-          <Text variant="title" numberOfLines={2}>
+          <Text variant="title3" numberOfLines={2}>
             {job.data?.title ?? 'Saved job'}
           </Text>
           {job.data?.company ? (
-            <Text variant="caption" color="textSecondary" numberOfLines={1}>
+            <Text variant="footnote" color="textSecondary" numberOfLines={1}>
               {job.data.company}
             </Text>
           ) : null}
@@ -232,10 +232,10 @@ export function JdIntakeSection({ value, onChange, jobId, pasteError }: JdIntake
       <View style={{ gap: spacing[3] }}>
         {file ? (
           <Card radius="card">
-            <Text variant="title" numberOfLines={2}>
+            <Text variant="title3" numberOfLines={2}>
               {file.name}
             </Text>
-            <Text variant="caption" color="textSecondary" style={{ marginTop: spacing[1] }}>
+            <Text variant="footnote" color="textSecondary" style={{ marginTop: spacing[1] }}>
               Ready to read
             </Text>
           </Card>

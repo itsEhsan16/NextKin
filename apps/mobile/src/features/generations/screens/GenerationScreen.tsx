@@ -15,6 +15,7 @@ import {
 import { COVER_STEPS, FlowStepper, ZERO_STEPS } from '@/features/create/components/TailorStepper';
 // Deep import on purpose: the notifications barrel drags its screens in. This is plain.
 import { offerPushForRun } from '@/features/notifications/components/PushPrimerSheet';
+import { useAnnounce } from '@/lib';
 import { useTheme } from '@/theme';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
@@ -42,7 +43,7 @@ const RING_KINDS: readonly GenerationKind[] = ['resume', 'zero_resume'];
 /** Kinds whose result screen is the ATS panel — §7.8's check included, which *is* a score. */
 const SCORE_KINDS: readonly GenerationKind[] = ['resume', 'zero_resume', 'ats_check'];
 
-const LEAVE_NOTE = "You can leave this screen — we'll keep going and tell you when it's ready.";
+const LEAVE_NOTE = 'You can leave this screen — we’ll keep going and tell you when it’s ready.';
 
 /**
  * The repo's not-found error, recognised by shape. Screens may not import `@/data/repos`, and
@@ -58,7 +59,7 @@ const documentLabel = (kind: GenerationKind): string =>
   kind === 'cover_letter' ? 'Open cover letter' : 'Open resume';
 
 /** An interview run finishes on its practice set, which does not exist until it is ready. */
-const INTERVIEW_CTA = 'Start practising';
+const INTERVIEW_CTA = 'Start practicing';
 
 /**
  * GENERATION — one run, watched (V2 §7.6). The spec is emphatic that every state transition is
@@ -90,6 +91,8 @@ export function GenerationScreen({ id }: GenerationScreenProps) {
   useEffect(() => {
     if (waiting) void offerPushForRun();
   }, [waiting]);
+  // A run that finishes while VoiceOver is on says so (UX audit A2); Android reads the page.
+  useAnnounce(run && status === 'ready' ? `${GENERATION_KIND_LABEL[run.kind]} ready` : null);
 
   const page = (children: ReactNode, footer?: ReactNode) => (
     <Screen
@@ -128,7 +131,7 @@ export function GenerationScreen({ id }: GenerationScreenProps) {
         )
       }
       headerStyle={{ paddingBottom: spacing[4] }}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[6] }}
+      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
       footer={footer}
     >
       {children}
@@ -138,11 +141,11 @@ export function GenerationScreen({ id }: GenerationScreenProps) {
   if (generation.isPending && id.length > 0) {
     return page(
       <View style={{ gap: spacing[6] }}>
-        <Skeleton height={s(132)} radius="cardLg" />
+        <Skeleton height={s(132)} radius="card" />
         {/* Step-row metrics, so the list does not jump when the run lands: GenerationSteps draws
             rows at minHeight s(28) in a spacing[3] stack, with the footnote under them. */}
         {/* One block for the five steps and the footnote (§191). */}
-        <Skeleton height={s(28) * 5 + spacing[3] * 4 + spacing[6] + s(16)} radius="cardLg" />
+        <Skeleton height={s(28) * 5 + spacing[3] * 4 + spacing[6] + s(16)} radius="card" />
       </View>,
     );
   }
@@ -154,7 +157,7 @@ export function GenerationScreen({ id }: GenerationScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load this generation"
+        title="Couldn’t load this generation"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void generation.refetch()}
@@ -257,7 +260,7 @@ export function GenerationScreen({ id }: GenerationScreenProps) {
       // Fades in over the progress it replaces rather than cutting to it (§85).
       <Reveal stateKey="failed" style={{ gap: spacing[6] }}>
         {/* Distinct from the load error above on purpose: this run reached the pipeline and
-            stopped inside it, so the reason is the run's own and the recovery is to run it
+            stopped inside it, so the reason is the run’s own and the recovery is to run it
             again. */}
         <StateView
           tone="danger"
@@ -279,7 +282,7 @@ export function GenerationScreen({ id }: GenerationScreenProps) {
           onSecondary={changeChoices ?? fixInput}
         />
         {retryLine ? (
-          <Text variant="caption" color="danger" align="center" accessibilityLiveRegion="polite">
+          <Text variant="footnote" color="danger" align="center" accessibilityLiveRegion="polite">
             {retryLine}
           </Text>
         ) : null}
@@ -318,7 +321,7 @@ export function GenerationScreen({ id }: GenerationScreenProps) {
       {ready ? null : (
         // Fades out as the run lands, while the bar below fades in, rather than both cutting.
         <Reveal stateKey="leave-note">
-          <Text variant="caption" color="textTertiary" align="center">
+          <Text variant="footnote" color="textTertiary" align="center">
             {LEAVE_NOTE}
           </Text>
         </Reveal>

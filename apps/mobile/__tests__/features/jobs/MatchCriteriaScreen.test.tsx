@@ -71,7 +71,7 @@ describe('MatchCriteriaScreen (V2 §7.13 — JOBS 10)', () => {
 
     expect(screen.getByLabelText('Loading match breakdown')).toBeOnTheScreen();
     // The bar owns the bottom safe-area inset, so the viewport must not resize when it lands.
-    expect(screen.getByLabelText('Tailor resume to this job')).toBeDisabled();
+    expect(screen.getByLabelText('Tailor resume')).toBeDisabled();
   });
 
   it('shows the percentage, the band and the honesty note §7.13 requires', async () => {
@@ -87,7 +87,7 @@ describe('MatchCriteriaScreen (V2 §7.13 — JOBS 10)', () => {
     expect(screen.getByText(MATCH_HONESTY_NOTE)).toBeOnTheScreen();
   });
 
-  it("groups the criteria with missing first and speaks each row's state", async () => {
+  it('groups the criteria with missing first and speaks each row’s state', async () => {
     await renderCriteria();
     await settle();
 
@@ -116,7 +116,7 @@ describe('MatchCriteriaScreen (V2 §7.13 — JOBS 10)', () => {
     await renderCriteria();
     await settle();
 
-    await act(async () => fireEvent.press(screen.getByLabelText('Tailor resume to this job')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Tailor resume')));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/create/tailor',
       params: { jobId: 'job_stripe' },
@@ -128,13 +128,13 @@ describe('MatchCriteriaScreen (V2 §7.13 — JOBS 10)', () => {
     await renderCriteria('job_9');
     await settle();
 
-    expect(screen.getByText("We can't score this match yet")).toBeOnTheScreen();
+    expect(screen.getByText('We can’t score this match yet')).toBeOnTheScreen();
     // StateView folds its message into the title's accessible name and hides the duplicate.
     expect(
       screen.getByText('Matching reads the skills and experience on your profile.', hidden),
     ).toBeOnTheScreen();
     // Nothing pretends to a number it could not compute, and the bar is gone with it.
-    expect(screen.queryByLabelText('Tailor resume to this job')).toBeNull();
+    expect(screen.queryByLabelText('Tailor resume')).toBeNull();
 
     await act(async () => fireEvent.press(screen.getByLabelText('Complete your profile')));
     expect(mockPush).toHaveBeenCalledWith('/profile/skills');
@@ -146,7 +146,7 @@ describe('CriteriaGroups', () => {
     await cleanup();
   });
 
-  it("shows a criterion's evidence under its label", async () => {
+  it('shows a criterion’s evidence under its label', async () => {
     const criteria: MatchCriterion[] = [
       {
         id: 'crit_1',

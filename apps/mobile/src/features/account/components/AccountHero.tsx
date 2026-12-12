@@ -22,7 +22,8 @@ export type AccountHeroProps = {
   /** A board's raster illustration in place of the icon drawing (ACCOUNT 03's 680:92). */
   image?: FlowArt;
   title: string;
-  lede: string;
+  /** Only when it adds a fact the title lacks (UX audit M1). */
+  lede?: string;
 };
 
 /** The centred drawing, title and lede an account page opens on. The hero names the page. */
@@ -60,12 +61,14 @@ export function AccountHero({
           <Art art={art} width={artWidth / 0.75} />
         </View>
       ) : null}
-      <Text {...a11yHeader()} variant="headlineLg" align="center">
+      <Text {...a11yHeader()} variant="title1" align="center">
         {title}
       </Text>
-      <Text variant="captionRegular" color="textSecondary" align="center" style={styles.lede}>
-        {lede}
-      </Text>
+      {lede ? (
+        <Text variant="footnoteRegular" color="textSecondary" align="center" style={styles.lede}>
+          {lede}
+        </Text>
+      ) : null}
     </View>
   );
 }

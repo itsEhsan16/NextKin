@@ -88,11 +88,11 @@ function MenuRow({ icon, label, caption, tone = 'default', onPress }: MenuRowPro
         <icon.Icon width={s(ICON)} height={s(icon.h)} />
       </View>
       <View style={[styles.menuText, { gap: s(2) }]}>
-        <Text variant="menuRow" color={tone === 'danger' ? 'danger' : 'textPrimary'}>
+        <Text variant="bodyLgMedium" color={tone === 'danger' ? 'danger' : 'textPrimary'}>
           {label}
         </Text>
         {caption ? (
-          <Text variant="captionSm" color="textTertiary">
+          <Text variant="footnote" color="textTertiary">
             {caption}
           </Text>
         ) : null}
@@ -133,10 +133,13 @@ export function RowMenuSheetBody({
         <VisualTile visual={notification.visual} compact />
         <View style={styles.headerText}>
           {/* A plain headline is bold throughout on the card, so it is semibold here (619:46). */}
-          <Text variant={runs.some((run) => run.bold) ? 'body' : 'bodySemiBold'} numberOfLines={2}>
+          <Text
+            variant={runs.some((run) => run.bold) ? 'callout' : 'calloutStrong'}
+            numberOfLines={2}
+          >
             {runs.map((run, index) =>
               run.bold ? (
-                <Text key={index} variant="bodySemiBold">
+                <Text key={index} variant="calloutStrong">
                   {run.text}
                 </Text>
               ) : (
@@ -144,7 +147,7 @@ export function RowMenuSheetBody({
               ),
             )}
           </Text>
-          <Text variant="captionSm" color="textTertiary" style={{ marginTop: s(META_TOP) }}>
+          <Text variant="footnote" color="textTertiary" style={{ marginTop: s(META_TOP) }}>
             {`${meta.singular} · ${formatFeedTime(notification.createdAt)}`}
           </Text>
         </View>

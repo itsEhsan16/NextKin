@@ -116,7 +116,7 @@ export function HistoryScreen() {
         return (
           <Text
             {...a11yHeader()}
-            variant="title"
+            variant="title3"
             style={[
               styles.heading,
               {
@@ -155,10 +155,10 @@ export function HistoryScreen() {
     <View style={[styles.top, { paddingHorizontal: spacing.gutter }]}>
       <View style={styles.hero}>
         <HistoryArt width={s(HERO_ART_W)} height={s(HERO_ART_H)} />
-        <Text {...a11yHeader()} variant="headlineLg" align="center" style={styles.title}>
+        <Text {...a11yHeader()} variant="title1" align="center" style={styles.title}>
           History
         </Text>
-        <Text variant="captionRegular" color="textSecondary" align="center" style={styles.lede}>
+        <Text variant="footnoteRegular" color="textSecondary" align="center" style={styles.lede}>
           Everything you&apos;ve generated, saved and changed
         </Text>
       </View>
@@ -204,7 +204,7 @@ export function HistoryScreen() {
         <StateView
           tone="danger"
           icon="AlertTriangle"
-          title="Couldn't load your history"
+          title="Couldn’t load your history"
           message="Check your connection and try again."
           actionLabel="Try again"
           onAction={() => void activity.refetch()}
@@ -214,8 +214,8 @@ export function HistoryScreen() {
         <StateView
           art="noHistory"
           icon="ClockRewind"
-          title="Nothing here yet"
-          message="Resumes, saved jobs and exports are recorded here."
+          title="No history yet"
+          message="Resumes, saved jobs and exports show up here."
           actionLabel="Find jobs"
           onAction={actions.findJobs}
           style={{ marginHorizontal: spacing.gutter }}
@@ -225,7 +225,7 @@ export function HistoryScreen() {
           art="noHistory"
           icon="FilterLines"
           title="Nothing under this filter"
-          actionLabel="Show all"
+          actionLabel="View all"
           onAction={() => setFilter('all')}
           style={{ marginHorizontal: spacing.gutter }}
         />

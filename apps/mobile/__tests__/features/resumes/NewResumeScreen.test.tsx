@@ -16,6 +16,8 @@ const mockReplace = jest.fn();
 const clients: QueryClient[] = [];
 
 jest.mock('expo-router', () => ({
+  // The unsaved-text guard (UX audit F3): back is driven by the chevron in these tests.
+  usePreventRemove: () => () => undefined,
   useRouter: () => ({
     push: jest.fn(),
     navigate: jest.fn(),
@@ -127,5 +129,17 @@ describe('NewResumeScreen (V2 §7.11 — no artboard)', () => {
 
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
+  }, 60000);
+
+  it('asks before Back throws a typed name away (UX audit F3)', async () => {
+    await renderNewResume();
+    await act(async () => fireEvent.changeText(screen.getByLabelText('Resume name'), 'Draft'));
+
+    await act(async () => fireEvent.press(screen.getByLabelText('Back')));
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(screen.getByRole('header', { name: 'Discard what you typed?' })).toBeOnTheScreen();
+
+    await act(async () => fireEvent.press(screen.getByLabelText('Discard')));
+    expect(mockBack).toHaveBeenCalledTimes(1);
   }, 60000);
 });

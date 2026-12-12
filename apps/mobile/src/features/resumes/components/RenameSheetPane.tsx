@@ -73,7 +73,7 @@ export function RenameSheetPane({ resume, renaming, onSubmit, onCancel }: Rename
     <View style={[styles.body, { paddingHorizontal: spacing.gutter }]}>
       <View style={styles.header}>
         <RenameIcon width={s(ICON_W)} height={s(ICON_H)} />
-        <Text {...a11yHeader()} variant="confirmTitle" style={styles.title}>
+        <Text {...a11yHeader()} variant="title3" style={styles.title}>
           {resume.docType === 'cover_letter' ? 'Rename this cover letter' : 'Rename this resume'}
         </Text>
       </View>
@@ -100,13 +100,13 @@ export function RenameSheetPane({ resume, renaming, onSubmit, onCancel }: Rename
         */}
         <Button
           label="Save"
-          size="lg"
+          size="xl"
           loading={renaming}
           disabled={unchanged}
           onPress={submit}
           block
         />
-        <Button label="Cancel" variant="ghost" size="lg" onPress={onCancel} block />
+        <Button label="Cancel" variant="ghost" size="xl" onPress={onCancel} block />
       </View>
     </View>
   );

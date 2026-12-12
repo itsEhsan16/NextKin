@@ -49,10 +49,10 @@ export function NewDocTile({ onPress, style }: NewDocProps) {
       >
         <Icon name="Plus" size={s(36.36)} color={colors.textOnDark} />
       </View>
-      <Text variant="label" align="center">
+      <Text variant="bodyLgStrong" align="center">
         New
       </Text>
-      <Text variant="captionSm" color="textSecondary" align="center">
+      <Text variant="footnote" color="textSecondary" align="center">
         Resume or cover letter
       </Text>
     </Pressable>
@@ -94,7 +94,7 @@ export function NewDocRow({ onPress, style }: NewDocProps) {
       >
         <Icon name="Plus" size="lg" color={colors.textOnDark} />
       </View>
-      <Text variant="label">New resume or cover letter</Text>
+      <Text variant="bodyLgStrong">New resume or cover letter</Text>
     </Pressable>
   );
 }

@@ -5,7 +5,7 @@
 export { BulletRows } from './BulletRows';
 export { CertificationsEditor } from './CertificationsEditor';
 export { EducationEditor } from './EducationEditor';
-export { EntryCard } from './EntryCard';
+export { SectionEntryCard } from './SectionEntryCard';
 export { ExperienceEditor } from './ExperienceEditor';
 export { LetterEditor } from './LetterEditor';
 export { ProjectsEditor } from './ProjectsEditor';

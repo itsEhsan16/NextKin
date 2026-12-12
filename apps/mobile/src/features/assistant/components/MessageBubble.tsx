@@ -8,7 +8,7 @@ import { a11yButton, copyToClipboard, useReducedMotion } from '@/lib';
 import { motion, scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
-import { StatusPill } from '@/ui/kit';
+import { Pill } from '@/ui/Pill';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 import { showAppToast } from '@/ui/Toast';
@@ -110,7 +110,7 @@ export const MessageBubble = memo(function MessageBubble({
       <AssistantAvatar />
       <View style={styles.reply}>
         <View accessible accessibilityRole="text" accessibilityLabel={label} style={styles.body}>
-          {refusal ? <StatusPill label="Out of scope" tone="neutral" icon="SlashCircle01" /> : null}
+          {refusal ? <Pill label="Out of scope" tone="neutral" icon="SlashCircle01" /> : null}
           {message.text.length > 0 ? <RichText text={message.text} /> : null}
         </View>
         {failed ? (
@@ -201,7 +201,7 @@ export function StreamingBubble({ messageId, onRetry, contextTitle }: StreamingB
       <AssistantAvatar />
       <View style={[styles.status, styles.thinking]}>
         <TypingDots size={u(5)} />
-        {/* Never the resume's full title: a long one ran off the screen (§198). */}
+        {/* Never the resume’s full title: a long one ran off the screen (§198). */}
         <Text variant="footnote" color="textTertiary" numberOfLines={1} style={styles.statusText}>
           {contextTitle ? 'Reading your resume…' : 'Thinking…'}
         </Text>
@@ -210,7 +210,7 @@ export function StreamingBubble({ messageId, onRetry, contextTitle }: StreamingB
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   userRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingLeft: u(48) },
   userBubble: {
     paddingHorizontal: u(16),
@@ -231,7 +231,7 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     paddingHorizontal: u(10),
     paddingVertical: u(5),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
   },
   source: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: u(6) },

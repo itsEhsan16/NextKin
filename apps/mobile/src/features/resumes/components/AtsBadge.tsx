@@ -67,7 +67,7 @@ export function AtsBadge({ score, onPress, size = 'md', memoryKey, style }: AtsB
         style,
       ]}
     >
-      {/* The ring is decorative here: the pressable's own label already reads the score, and a
+      {/* The ring is decorative here: the pressable’s own label already reads the score, and a
           second focusable meter inside a 44pt button would double-announce it. */}
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <ScoreRing

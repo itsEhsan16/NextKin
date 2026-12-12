@@ -14,7 +14,6 @@ export type HomeHeaderProps = {
   loading?: boolean;
   hasUnread: boolean;
   onPressNotifications: () => void;
-  onPressMenu: () => void;
   /** The avatar and greeting: the way into Profile since it left the bottom bar (§195). */
   onPressProfile?: () => void;
   /** The search pill: opens the Jobs tab. Absent while the page is loading. */
@@ -40,7 +39,6 @@ export function HomeHeader({
   loading = false,
   hasUnread,
   onPressNotifications,
-  onPressMenu,
   onPressProfile,
   onSearch,
   now = new Date(),
@@ -94,7 +92,6 @@ export function HomeHeader({
             dot={hasUnread}
             onPress={onPressNotifications}
           />
-          <IconButton icon="Menu01" label="Menu" variant="outline" onPress={onPressMenu} />
         </View>
       </View>
 
@@ -123,7 +120,7 @@ export function HomeHeader({
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   // Less air above the greeting (owner, 2026-11-19, §239): 24 → 12 with the page's own top.
   wrap: { paddingTop: u(4), paddingBottom: u(4), gap: u(16) },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -137,7 +134,7 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(10),
     height: u(54),
     paddingHorizontal: u(18),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
   },
 }));

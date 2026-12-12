@@ -141,7 +141,7 @@ describe('CoverLetterSetupScreen (COVER 01, 644:2)', () => {
     expect(screen.getByRole('header', { name: 'Write a cover letter' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Step 1 of 2')).toBeOnTheScreen();
     expect(
-      screen.getByText("You've used this month's 1 cover letter. Pro raises the monthly cap."),
+      screen.getByText('You’ve used this month’s 1 cover letter. Pro raises the monthly cap.'),
     ).toBeOnTheScreen();
 
     // §13.5: the upsell REPLACES the action rather than interrupting the page with an alert.

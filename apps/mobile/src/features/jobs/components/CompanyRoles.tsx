@@ -39,7 +39,7 @@ export function CompanyRoles({
   if (loading) {
     return (
       <View style={styles.cards}>
-        <Skeleton height={s(ROLE_CARD)} radius="cardLg" />
+        <Skeleton height={s(ROLE_CARD)} radius="card" />
       </View>
     );
   }
@@ -50,8 +50,7 @@ export function CompanyRoles({
         compact
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load these roles"
-        message="The rest of this page still loaded."
+        title="Couldn’t load these roles"
         actionLabel="Try again"
         onAction={onRetry}
       />

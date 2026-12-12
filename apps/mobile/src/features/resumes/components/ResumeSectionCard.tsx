@@ -73,7 +73,7 @@ function SectionShimmer({ section }: { section: ResumeSectionKey }) {
 
   return (
     <View style={{ gap: spacing[4] }}>
-      {/* One block per entry, the entry's own height (§191). */}
+      {/* One block per entry, the entry’s own height (§191). */}
       {[0, 1].map((key) => (
         <Skeleton
           key={key}

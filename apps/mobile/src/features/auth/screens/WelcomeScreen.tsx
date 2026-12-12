@@ -15,7 +15,6 @@ import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 
 /** How long the wash holds before the slides take over. */
-const HOLD_MS = 1600;
 
 /** Figma 307:4153 — the lock-up sits 20.5 above the frame's centre, and the tagline 82 off the floor. */
 const CENTRE_OFFSET = 41;
@@ -49,9 +48,20 @@ export function WelcomeScreen() {
     // The same 400 it always ran for, now read off the motion tokens with the house curve (§85).
     const timing = { duration: motion.durations.slow, easing: motion.easings.standard };
     fade.set(withTiming(1, withReducedMotion(reduced, timing)));
-    const timer = setTimeout(() => router.replace('/(auth)/onboarding'), HOLD_MS);
+    const timer = setTimeout(
+      () => router.replace('/(auth)/onboarding'),
+      motion.durations.welcomeHold,
+    );
     return () => clearTimeout(timer);
-  }, [fade, motion.durations.slow, motion.easings.standard, reduced, router, seen]);
+  }, [
+    fade,
+    motion.durations.slow,
+    motion.durations.welcomeHold,
+    motion.easings.standard,
+    reduced,
+    router,
+    seen,
+  ]);
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.get() }));
 

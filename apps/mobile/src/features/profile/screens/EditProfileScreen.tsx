@@ -37,7 +37,7 @@ import {
 import { DISCARD_MESSAGE, FIX_FIRST, SAVE_FAILED } from '../profileForms';
 
 /** V2 §7.6 forbids a silent failure; this one goes under the photo button, not on the bar. */
-const AVATAR_FAILED = "That photo didn't save. Your old one is back — try again.";
+const AVATAR_FAILED = 'That photo didn’t save. Your old one is back — try again.';
 /** Said once the picked photo has landed: the page stays, so nothing else would say so (§85). */
 export const PHOTO_SAVED = 'Photo saved';
 
@@ -49,7 +49,7 @@ function IdentitySkeleton() {
   return (
     <View style={{ gap: s(CARD_GAP) }}>
       {SKELETON_CARDS.map((height, index) => (
-        <Skeleton key={index} height={s(height)} radius="cardLg" />
+        <Skeleton key={index} height={s(height)} radius="card" />
       ))}
     </View>
   );
@@ -64,7 +64,7 @@ function IdentitySkeleton() {
  * editing a headline never touches the account.
  */
 export function EditProfileScreen() {
-  const { spacing, s } = useTheme();
+  const { spacing } = useTheme();
   const router = useRouter();
   const actions = useProfileActions();
 
@@ -160,7 +160,7 @@ export function EditProfileScreen() {
         edges={['top', 'bottom']}
         header={<ScreenHeader title="Edit profile" onBack={requestBack} />}
         headerStyle={{ paddingBottom: spacing[6] }}
-        contentContainerStyle={{ paddingBottom: spacing[8], gap: s(CARD_GAP) }}
+        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.stack }}
         footer={footer}
       >
         {children}
@@ -186,7 +186,7 @@ export function EditProfileScreen() {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your profile"
+        title="Couldn’t load your profile"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => {

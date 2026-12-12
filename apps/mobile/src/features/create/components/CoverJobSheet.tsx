@@ -97,7 +97,7 @@ export function CoverJobSheetBody({
         compact
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your resumes"
+        title="Couldn’t load your resumes"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void resumes.refetch()}

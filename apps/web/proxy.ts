@@ -16,6 +16,7 @@ const headers = pageSecurityHeaders({
   awsRegion: process.env.AWS_REGION,
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
   clerkPublishableKey: CLERK_ENABLED ? CLERK_PUBLISHABLE_KEY : undefined,
+  gmail: (process.env.NEXT_PUBLIC_GOOGLE_GMAIL_CLIENT_ID ?? '') !== '',
 });
 
 // On the backend, the app's pages need a session: a visit without the session cookie goes to the

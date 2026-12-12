@@ -49,12 +49,7 @@ export function AtsJobSheetBody({
     <View
       style={{ paddingHorizontal: spacing.gutter, paddingTop: s(TOP), paddingBottom: s(BOTTOM) }}
     >
-      <OptionSheetHeader
-        variant="card"
-        title={TITLE}
-        subtitle="Your saved jobs"
-        onClose={onClose}
-      />
+      <OptionSheetHeader variant="card" title={TITLE} onClose={onClose} />
       <ScrollView
         style={{ flexGrow: 0, maxHeight: windowHeight * LIST_MAX_SHARE }}
         contentContainerStyle={{ paddingTop: s(HEADER_TO_LIST) }}

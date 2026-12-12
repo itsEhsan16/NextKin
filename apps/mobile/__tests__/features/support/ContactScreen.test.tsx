@@ -19,6 +19,8 @@ const mockBack = jest.fn();
 const clients: QueryClient[] = [];
 
 jest.mock('expo-router', () => ({
+  // The unsaved-text guard (UX audit F3): back is driven by the chevron in these tests.
+  usePreventRemove: () => () => undefined,
   useRouter: () => ({
     push: mockPush,
     navigate: jest.fn(),
@@ -86,7 +88,7 @@ describe('ContactScreen (SUPPORT 02 577:7867)', () => {
 
     await settle();
 
-    expect(screen.getByRole('header', { name: 'Message support' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Contact support' })).toBeOnTheScreen();
     // The published window is said once, in the lede, from the model constant.
     expect(screen.getByText(new RegExp(SUPPORT_REPLY_WINDOW))).toBeOnTheScreen();
     expect(screen.getByText(userFixture.email)).toBeOnTheScreen();

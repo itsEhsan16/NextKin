@@ -32,7 +32,7 @@ const LEDE = 'Practice questions written from your resume.';
  * to reappear without a word (§85). The app-wide toast, since a pushed screen has no host of its own.
  */
 export const DELETE_SET_FAILED =
-  "We couldn't delete that set. Check your connection and try again.";
+  'We couldn’t delete that set. Check your connection and try again.';
 const NEW_TITLE = 'New question set';
 const NEW_CAPTION =
   'Written from a resume and the job it was tailored to, or from a role title alone.';
@@ -40,7 +40,6 @@ const NEW_CAPTION =
 // INTERVIEW 01 at 390 (577:927), in artboard units.
 const HEADER_TO_ART = 41; // 577:934 → 674:17
 const HERO_TO_SECTION = 17; // 577:957 → 577:959
-const SECTION_TO_LIST = 12;
 const CARD_GAP = 12; // 577:965 → 577:984
 const LIST_TO_NOTE = 16; // 577:984 → 577:991
 const ADD_HEIGHT = 90; // 577:984
@@ -118,7 +117,7 @@ export function InterviewListScreen() {
       >
         {children}
       </Screen>
-      {/* A sibling of the page, never a child of its scroller: the sheet's root is an absolute fill. */}
+      {/* A sibling of the page, never a child of its scroller: the sheet’s root is an absolute fill. */}
       {deleteTarget ? (
         <ConfirmSheet
           open={deleteOpen}
@@ -146,11 +145,11 @@ export function InterviewListScreen() {
 
   const section = (label: string, aside?: string) => (
     <View style={styles.section}>
-      <Text variant="section" accessibilityRole="header" style={styles.grow}>
+      <Text variant="title3" accessibilityRole="header" style={styles.grow}>
         {label}
       </Text>
       {aside ? (
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {aside}
         </Text>
       ) : null}
@@ -185,7 +184,7 @@ export function InterviewListScreen() {
           accessibilityLabel="Loading your practice sets"
           accessibilityState={{ busy: true }}
         >
-          <Skeleton height={s(CARD_SKELETON / 0.75)} radius="cardLg" />
+          <Skeleton height={s(CARD_SKELETON / 0.75)} radius="card" />
         </View>
       </>,
     );
@@ -196,7 +195,7 @@ export function InterviewListScreen() {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your practice sets"
+        title="Couldn’t load your practice sets"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void sets.refetch()}
@@ -209,7 +208,13 @@ export function InterviewListScreen() {
     return page(
       <>
         {hero}
-        {section('No practice sets yet')}
+        {/* The shared empty state (UX audit F5); the tile under it is the way to a first set. */}
+        <StateView
+          compact
+          icon="MessageChatSquare"
+          title="No practice sets yet"
+          message="Sets you make are kept here to practise again."
+        />
         {footer(1)}
       </>,
     );
@@ -243,7 +248,7 @@ export function InterviewListScreen() {
   );
 }
 
-const useStyles = scaledSheet((s) => ({
+const useStyles = scaledSheet((s, _u, space) => ({
   header: { paddingBottom: s(HEADER_TO_ART / 0.75) },
   section: {
     flexDirection: 'row',
@@ -252,7 +257,7 @@ const useStyles = scaledSheet((s) => ({
     marginTop: s(HERO_TO_SECTION / 0.75),
   },
   grow: { flex: 1 },
-  list: { marginTop: s(SECTION_TO_LIST / 0.75), gap: s(CARD_GAP / 0.75) },
+  list: { marginTop: space.heading, gap: space.stack },
   listGap: { marginTop: s(CARD_GAP / 0.75) },
   add: { minHeight: s(ADD_HEIGHT / 0.75) },
   note: { marginTop: s(LIST_TO_NOTE / 0.75) },

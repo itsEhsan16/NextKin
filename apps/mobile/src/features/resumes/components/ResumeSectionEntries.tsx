@@ -34,7 +34,7 @@ function EntryHead({ name, title, meta }: { name: string; title: string; meta: s
     <View style={styles.head}>
       <EntryTile tile={{ kind: 'letter', name }} size="entry" />
       <View style={styles.headText}>
-        <Text variant="label">{title}</Text>
+        <Text variant="bodyLgStrong">{title}</Text>
         <Text variant="micro" color="textSecondary">
           {meta}
         </Text>
@@ -104,11 +104,11 @@ export function ProjectEntry({ project }: { project: ContentProject }) {
     <View style={styles.project}>
       <View style={styles.projectHead}>
         <SourceLine text={project.name}>
-          <Text variant="label">{project.name}</Text>
+          <Text variant="bodyLgStrong">{project.name}</Text>
         </SourceLine>
         {project.description ? (
           <SourceLine text={project.description}>
-            <Text variant="body" color="textBody">
+            <Text variant="callout" color="textBody">
               {project.description}
             </Text>
           </SourceLine>

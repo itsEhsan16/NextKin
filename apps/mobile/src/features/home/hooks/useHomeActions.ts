@@ -5,7 +5,6 @@ import { useCreateSheet, useGuardedRouter } from '@/navigation';
 
 import type { QuickStartAction } from '../components/QuickStartCard';
 import type { Shortcut } from '../components/ShortcutGrid';
-import { useHomeStore } from '../homeStore';
 
 /**
  * Where each card on the quick-start row goes (V2 §7.5, §7.9, §7.8). Written out rather than
@@ -29,15 +28,12 @@ const QUICK_START_ROUTES: Record<
 export function useHomeActions() {
   const router = useGuardedRouter();
   const { open: openCreateSheet } = useCreateSheet();
-  const openMenuSheet = useHomeStore((state) => state.openMenu);
 
   return useMemo(
     () => ({
       openNotifications: () => router.push('/notifications'),
       /** Profile left the bottom bar (§195): Home's avatar and greeting open it. */
       openProfile: () => router.push('/profile'),
-      /** The hamburger sheet is hosted over the tab bar (HomeMenuHost), not pushed. */
-      openMenu: openMenuSheet,
       findJobs: () => router.navigate('/(tabs)/jobs'),
       viewAllJobs: () => router.navigate('/(tabs)/jobs'),
       viewAllResumes: () => router.navigate('/(tabs)/resumes'),
@@ -68,6 +64,6 @@ export function useHomeActions() {
         }
       },
     }),
-    [openCreateSheet, openMenuSheet, router],
+    [openCreateSheet, router],
   );
 }

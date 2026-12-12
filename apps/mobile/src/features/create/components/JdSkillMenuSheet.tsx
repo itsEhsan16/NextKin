@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { a11yButton, a11yHeader, hitSlop8 } from '@/lib';
+import { a11yButton, a11yHeader } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { IconButton } from '@/ui/IconButton';
 import { Pressable } from '@/ui/Pressable';
@@ -51,7 +51,7 @@ export function JdSkillMenuSheet<K extends string = string>({
     >
       <View style={{ paddingHorizontal: spacing.gutter, paddingBottom: spacing[4] }}>
         <View style={[styles.header, { paddingVertical: spacing[3] }]}>
-          <Text {...a11yHeader(title)} variant="headline" numberOfLines={1} style={styles.title}>
+          <Text {...a11yHeader(title)} variant="title3" numberOfLines={1} style={styles.title}>
             {title}
           </Text>
           {/* Named for the menu rather than for the skill: the title blanks on nothing, and a
@@ -64,11 +64,13 @@ export function JdSkillMenuSheet<K extends string = string>({
             key={command.key}
             {...a11yButton(command.label)}
             feedback="subtle"
-            hitSlop={hitSlop8}
             onPress={() => onSelect(command.key)}
             style={[styles.row, { minHeight: sizes.listRow }]}
           >
-            <Text variant="menuRow" color={command.tone === 'danger' ? 'danger' : 'textPrimary'}>
+            <Text
+              variant="bodyLgMedium"
+              color={command.tone === 'danger' ? 'danger' : 'textPrimary'}
+            >
               {command.label}
             </Text>
           </Pressable>

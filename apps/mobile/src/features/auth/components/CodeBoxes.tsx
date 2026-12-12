@@ -175,7 +175,7 @@ export function CodeBoxes({
           height: '100%',
           opacity: 0.01,
           color: 'transparent',
-          fontSize: typography.body.fontSize,
+          fontSize: typography.callout.fontSize,
         }}
       />
     </Pressable>

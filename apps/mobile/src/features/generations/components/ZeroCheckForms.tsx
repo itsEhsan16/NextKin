@@ -26,7 +26,7 @@ import {
 const HEADER_TO_FIELDS = 14 / 0.75; // 613:580 + 613:581
 const FIELD_GAP = 12 / 0.75; // 613:590
 
-const GUESS = 'Our guess — change it if it’s wrong';
+export const GUESS = 'Our guess — change it if it’s wrong';
 
 export type CheckFormProps = {
   /** "1 of 9 · Roles and dates". */
@@ -145,46 +145,6 @@ export function RoleCheckForm({ role, ...props }: CheckFormProps & { role: Conte
 }
 
 /**
- * A guessed skill (spec-derived from ZERO 04's layout; V2 §7.9 flags each skill claim): keep it
- * as written, rename it to what you really know, or delete it.
- */
-export function SkillCheckForm({ skill, ...props }: CheckFormProps & { skill: string }) {
-  const styles = useStyles();
-  const [name, setName] = useState(skill);
-  const [tried, setTried] = useState(false);
-  const nameError = tried && isBlank(name) ? 'Add the skill, or delete it.' : undefined;
-
-  return (
-    <View>
-      <CheckHeader
-        title="Do you have this skill?"
-        subtitle={props.subtitle}
-        onClose={props.onClose}
-      />
-      <View style={styles.fields}>
-        <TextField
-          label="Skill"
-          icon="Tool02"
-          value={name}
-          onChangeText={setName}
-          helper={GUESS}
-          error={nameError ?? props.error}
-        />
-      </View>
-      <CheckButtons
-        deleteLabel="Delete this skill"
-        busy={props.busy}
-        onSave={() => {
-          setTried(true);
-          if (!isBlank(name)) props.onResolve({ kind: 'skill', skill, name });
-        }}
-        onDelete={() => props.onResolve({ kind: 'skill', skill, remove: true })}
-      />
-    </View>
-  );
-}
-
-/**
  * The education blank (spec-derived from ZERO 04): the degree and the school are both blanks that
  * cannot stay, and the years are a guess counted back from the first role.
  */
@@ -267,6 +227,7 @@ export function EducationCheckForm({
   );
 }
 
-const useStyles = scaledSheet((s) => ({
+/** The fields' spacing under the header, shared with `ZeroProjectCheckForm`. */
+export const useStyles = scaledSheet((s) => ({
   fields: { marginTop: s(HEADER_TO_FIELDS), gap: s(FIELD_GAP) },
 }));

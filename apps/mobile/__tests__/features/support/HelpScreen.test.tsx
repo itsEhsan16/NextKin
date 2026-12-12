@@ -94,7 +94,7 @@ describe('HelpScreen (SUPPORT 01 577:6129)', () => {
 
     // — "Still stuck?" with no topic chosen carries nothing through: §7.14's form opens on its
     //   own default rather than on a subject we guessed.
-    await act(async () => fireEvent.press(screen.getByLabelText('Message support')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Contact support')));
     expect(mockPush).toHaveBeenCalledWith('/support/contact');
 
     // — A topic narrows the list. By role: the Billing group's heading carries the same name —
@@ -106,7 +106,7 @@ describe('HelpScreen (SUPPORT 01 577:6129)', () => {
 
     // — and it is one of the two FAQ topics that map onto a contact subject, so it travels —
     mockPush.mockClear();
-    await act(async () => fireEvent.press(screen.getByLabelText('Message support')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Contact support')));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/support/contact',
       params: { topic: 'billing' },
@@ -128,7 +128,7 @@ describe('HelpScreen (SUPPORT 01 577:6129)', () => {
     expect(screen.queryByLabelText('Try again')).toBeNull();
     // The way through to a person is the "Still stuck?" card below, which is on screen in this
     // branch too — so the empty state offering its own second copy of it said it twice.
-    expect(screen.getAllByLabelText('Message support')).toHaveLength(1);
+    expect(screen.getAllByLabelText('Contact support')).toHaveLength(1);
 
     await act(async () => fireEvent.press(screen.getByLabelText('Clear search')));
     await settle();

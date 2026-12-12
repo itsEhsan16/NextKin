@@ -13,13 +13,16 @@ import { JOB_SORT_LABEL, SAVED_JOBS_SORT_LABEL } from '@/data/models';
 import {
   queryPhase,
   useApplications,
+  useCurrentUser,
   useProfile,
   useJobs,
   useSavedJobs,
   useTodaysPicks,
   useUnreadCount,
+  useUpdateApplicationStatus,
 } from '@/data/queries';
-import { a11yButton, hitSlop8, pluralize, useDebouncedValue } from '@/lib';
+import { GmailUpdates, type GmailUpdatesProps } from '@/features/mail';
+import { a11yButton, pluralize, useDebouncedValue, hitSlopLink } from '@/lib';
 import { useTabScrollToTop } from '@/navigation';
 import { useTabBarLayout, useTheme } from '@/theme';
 import { FilterChip } from '@/ui/Chip';
@@ -27,9 +30,11 @@ import { Pressable } from '@/ui/Pressable';
 import { Screen } from '@/ui/Screen';
 import { SegmentedControl, type Segment } from '@/ui/SegmentedControl';
 import { Skeleton } from '@/ui/Skeleton';
+import { SectionHeader } from '@/ui/SectionHeader';
 import { SortControl } from '@/ui/SortControl';
 import { StateView } from '@/ui/StateView';
 import { Text } from '@/ui/Text';
+import { showAppToast } from '@/ui/Toast';
 
 import { JobCard } from '../components/JobCard';
 import { JobsEmptyArt } from '../components/JobsEmptyArt';
@@ -61,9 +66,12 @@ const STATUS_CHIPS = [
   { key: 'closed', label: 'Closed' },
 ] as const;
 
+const GMAIL_SAVE_FAILED = 'We couldn’t save that. Check your connection and try again.';
+const NO_ROWS: never[] = [];
+
 /** JOBS 01–03 — Discover, Saved and Applied as three segments of one screen. */
 export function JobsScreen() {
-  const { sizes, spacing, s } = useTheme();
+  const { sizes, spacing } = useTheme();
   const tabBar = useTabBarLayout();
   const actions = useJobsActions();
   const listRef = useRef<FlashListRef<JobRow>>(null);
@@ -96,6 +104,17 @@ export function JobsScreen() {
   const saved = useSavedJobs();
   const applications = useApplications();
   const preferences = useProfile().data?.preferences;
+  const userId = useCurrentUser().data?.id;
+  const { mutate: updateStatus } = useUpdateApplicationStatus();
+  // A Gmail card the person confirmed (§275): the same status call as a change made by hand.
+  const applyFromGmail = useCallback<GmailUpdatesProps['onApply']>(
+    (row, status, interviewAt) =>
+      updateStatus(
+        { id: row.application.id, status, ...(interviewAt ? { interviewAt } : {}) },
+        { onError: () => showAppToast(GMAIL_SAVE_FAILED, 'error') },
+      ),
+    [updateStatus],
+  );
 
   const chips = useMemo(() => appliedFilterChips(filters), [filters]);
 
@@ -257,74 +276,71 @@ export function JobsScreen() {
   // rebuild the header — and with it the picks carousel — under the list.
   const listHeader = useMemo(
     () => (
-      <View style={{ gap: spacing[5], paddingBottom: spacing[5] }}>
-        {segment === 'discover' ? (
-          <View style={[styles.chipRow, { gap: spacing[2] }]}>
-            <FilterChip
-              label={location}
-              variant="picker"
-              icon="MarkerPin01"
-              onPress={actions.openLocationPicker}
-            />
-            <FilterChip
-              label="Remote only"
-              variant="toggle"
-              selected={remoteOnly}
-              onPress={toggleRemoteOnly}
-            />
-          </View>
-        ) : null}
-
+      <View style={{ gap: spacing.stack, paddingBottom: spacing.heading }}>
+        {/* Segments sit straight under the search; the location, Remote and active filter chips
+            share one row below them, since they only narrow Discover (UX audit J1–J2). */}
         <SegmentedControl segments={SEGMENTS} value={segment} onChange={selectSegment} />
 
         {segment === 'discover' ? (
           <>
-            {chips.length > 0 ? (
-              <View style={styles.filterRow}>
-                <View style={[styles.chipRow, { gap: spacing[2], flex: 1 }]}>
-                  {chips.map((chip) => (
-                    <FilterChip
-                      key={chip.key}
-                      label={chip.label}
-                      variant="removable"
-                      onPress={() => removeFilter(chip.key)}
-                    />
-                  ))}
-                </View>
+            <View style={[styles.chipRow, { gap: spacing[2] }]}>
+              <FilterChip
+                label={location}
+                variant="picker"
+                icon="MarkerPin01"
+                onPress={actions.openLocationPicker}
+              />
+              <FilterChip
+                label="Remote only"
+                variant="toggle"
+                selected={remoteOnly}
+                onPress={toggleRemoteOnly}
+              />
+              {chips.map((chip) => (
+                <FilterChip
+                  key={chip.key}
+                  label={chip.label}
+                  variant="removable"
+                  onPress={() => removeFilter(chip.key)}
+                />
+              ))}
+              {chips.length > 0 ? (
                 <Pressable
                   {...a11yButton('Clear all filters')}
                   feedback="subtle"
-                  hitSlop={hitSlop8}
+                  hitSlop={hitSlopLink}
                   onPress={clearFilters}
                 >
-                  <Text variant="captionSemiBold">Clear all</Text>
+                  <Text variant="footnoteStrong">Clear all</Text>
                 </Pressable>
-              </View>
-            ) : null}
+              ) : null}
+            </View>
 
-            <TodaysPicks
-              picks={picks.data}
-              status={picksPhase}
-              onPressJob={actions.openJob}
-              onToggleSave={handleToggleSave}
-              onRetry={() => void refetchPicks()}
-            />
+            {/* Picks and "All jobs" are sections: a section gap from the controls and between them. */}
+            <View style={{ marginTop: spacing.section - spacing.stack, gap: spacing.section }}>
+              <TodaysPicks
+                picks={picks.data}
+                status={picksPhase}
+                onPressJob={actions.openJob}
+                onToggleSave={handleToggleSave}
+                onRetry={() => void refetchPicks()}
+              />
 
-            <View style={[styles.filterRow, { marginTop: s(PICKS_TO_LIST_EXTRA) }]}>
-              {/* A tab's section heading, set like Home's — toreview.md 54. */}
-              <Text accessibilityRole="header" variant="homeSection">
-                All jobs
-              </Text>
-              <SortControl
-                label={JOB_SORT_LABEL[sort]}
-                hint="Changes the job order"
-                onPress={actions.openSort}
+              <SectionHeader
+                title="All jobs"
+                trailing={
+                  <SortControl
+                    label={JOB_SORT_LABEL[sort]}
+                    hint="Changes the job order"
+                    onPress={actions.openSort}
+                  />
+                }
               />
             </View>
           </>
         ) : segment === 'saved' ? (
           <View style={styles.filterRow}>
-            <Text variant="caption" color="textSecondary">
+            <Text variant="footnote" color="textSecondary">
               {pluralize(rows.length, 'saved job')}
             </Text>
             <SortControl
@@ -334,22 +350,31 @@ export function JobsScreen() {
             />
           </View>
         ) : (
-          <View style={[styles.chipRow, { gap: spacing[2] }]}>
-            {STATUS_CHIPS.map((chip) => (
-              <FilterChip
-                key={chip.key}
-                label={chip.key === 'all' ? `All · ${appliedCount}` : chip.label}
-                variant="select"
-                selected={appliedStatus === chip.key}
-                onPress={() => setAppliedStatus(chip.key)}
-              />
-            ))}
-          </View>
+          <>
+            <GmailUpdates
+              userId={userId}
+              rows={applications.data ?? NO_ROWS}
+              onApply={applyFromGmail}
+            />
+            <View style={[styles.chipRow, { gap: spacing[2] }]}>
+              {STATUS_CHIPS.map((chip) => (
+                <FilterChip
+                  key={chip.key}
+                  label={chip.key === 'all' ? `All · ${appliedCount}` : chip.label}
+                  variant="select"
+                  selected={appliedStatus === chip.key}
+                  onPress={() => setAppliedStatus(chip.key)}
+                />
+              ))}
+            </View>
+          </>
         )}
       </View>
     ),
     [
       actions,
+      applications.data,
+      applyFromGmail,
       appliedCount,
       appliedStatus,
       chips,
@@ -362,7 +387,6 @@ export function JobsScreen() {
       remoteOnly,
       removeFilter,
       rows.length,
-      s,
       savedSort,
       segment,
       selectSegment,
@@ -370,6 +394,7 @@ export function JobsScreen() {
       sort,
       spacing,
       toggleRemoteOnly,
+      userId,
     ],
   );
 
@@ -465,19 +490,12 @@ type JobRow =
   | { kind: 'saved'; job: Job }
   | { kind: 'applied'; job: Job; application: Application };
 
-/**
- * The picks carousel sits further from the list than the rest of the header stack:
- * 1:301 ends at 596 and the "All jobs" row 1:325 starts at 628, against the 20 the
- * header container gaps by. The remainder is added here.
- */
-const PICKS_TO_LIST_EXTRA = 12;
-
 const rowKey = (row: JobRow) => (row.kind === 'applied' ? row.application.id : row.job.id);
 const rowType = (row: JobRow) => row.kind;
 
 function RowSeparator() {
-  const { s } = useTheme();
-  return <View style={{ height: s(14) }} />;
+  const { spacing } = useTheme();
+  return <View style={{ height: spacing.stack }} />;
 }
 
 const STATUS_OF: Record<
@@ -512,9 +530,9 @@ function ListPlaceholder({
 
   if (status === 'pending') {
     return (
-      <View style={{ gap: s(14) }}>
+      <View style={{ gap: spacing.stack }}>
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} height={s(168)} radius="cardLg" />
+          <Skeleton key={index} height={s(168)} radius="card" />
         ))}
       </View>
     );
@@ -525,7 +543,7 @@ function ListPlaceholder({
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load jobs"
+        title="Couldn’t load jobs"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={onRetry}
@@ -570,11 +588,11 @@ const EMPTY_COPY: Record<JobsSegment, EmptyCopy> = {
   saved: {
     title: 'Nothing saved yet',
     message: 'Save jobs to compare them side by side.',
-    actionLabel: "Browse today's picks",
+    actionLabel: 'Browse today’s picks',
   },
   applied: {
     title: 'No applications yet',
-    message: 'Applications you submit appear here, with status updates as employers respond.',
+    message: 'Jobs you apply to are tracked here.',
     actionLabel: 'Find jobs to apply to',
   },
 };

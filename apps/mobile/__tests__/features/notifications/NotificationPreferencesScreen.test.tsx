@@ -66,9 +66,6 @@ describe('Notification preferences (NOTIF 04 — 1:2711)', () => {
     expect(screen.getByText('Scores, cover letters, tailoring')).toBeOnTheScreen();
     expect(screen.getByText('Plan & billing')).toBeOnTheScreen();
     expect(screen.getByText('Renewals, credits, receipts')).toBeOnTheScreen();
-    expect(
-      screen.getByText('Five categories, deliberately. Nothing else can be turned into a push.'),
-    ).toBeOnTheScreen();
 
     // Switch states mirror the fixture: everything on except Plan & billing.
     expect(screen.getByLabelText('Job matches')).toBeChecked();
@@ -83,7 +80,7 @@ describe('Notification preferences (NOTIF 04 — 1:2711)', () => {
     // — The system-permission line reflects the (mocked, never-asked) state —
     expect(
       await screen.findByText(
-        "You haven't allowed notifications yet.",
+        "You haven’t allowed notifications yet.",
       ),
     ).toBeOnTheScreen();
 

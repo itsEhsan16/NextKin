@@ -1,5 +1,5 @@
 import type { Resume } from './resume';
-import type { ContentEducation, ContentRole, ResumeContent } from './resumeContent';
+import type { ContentEducation, ContentProject, ContentRole, ResumeContent } from './resumeContent';
 
 /**
  * Zero Resume Mode (V2 §7.9, toreview §72): a first resume from a name, a years band and the role
@@ -56,6 +56,8 @@ export type ZeroReview = {
   /** Skill claims the user said no to, for ZERO 05's summary. */
   removedSkills: string[];
   education: number;
+  /** Projects the draft guessed; absent on drafts written before projects were asked. */
+  projects?: number;
 };
 
 /** A bracketed blank ("[Company Name]", "[Degree]") or nothing at all. */
@@ -68,6 +70,9 @@ export const isBlank = (text: string): boolean => {
 const roleWaits = (role: ContentRole): boolean =>
   role.needsReview === true || isBlank(role.company);
 
+const projectWaits = (project: ContentProject): boolean =>
+  project.needsReview === true || isBlank(project.name);
+
 const entryWaits = (entry: ContentEducation): boolean =>
   entry.needsReview === true || isBlank(entry.institution) || isBlank(entry.degree);
 
@@ -76,6 +81,7 @@ export function zeroPending(content: ResumeContent) {
   return {
     roles: content.experience.filter((role) => role.needsReview === true).length,
     companies: content.experience.filter((role) => isBlank(role.company)).length,
+    projects: content.projects.filter(projectWaits).length,
     skills: content.review?.pendingSkills ?? [],
     education: content.education.filter(entryWaits).length,
   };
@@ -91,12 +97,17 @@ export function zeroProgress(content: ResumeContent): {
   left: number;
 } {
   const pending = zeroPending(content);
-  const left = pending.roles + pending.companies + pending.skills.length + pending.education;
+  const left =
+    pending.roles +
+    pending.companies +
+    pending.projects +
+    pending.skills.length +
+    pending.education;
   const total = content.review?.total ?? 0;
   return { checked: Math.max(0, total - left), total, left };
 }
 
-export type ZeroCheckGroup = 'roles' | 'companies' | 'skills' | 'education';
+export type ZeroCheckGroup = 'roles' | 'companies' | 'projects' | 'skills' | 'education';
 
 /** One row of ZERO 03's list (613:427). */
 export type ZeroCheckRow = { group: ZeroCheckGroup; title: string; detail: string; done: boolean };
@@ -141,6 +152,17 @@ export function zeroCheckRows(content: ResumeContent): ZeroCheckRow[] {
       ),
     );
   }
+  if ((review.projects ?? 0) > 0) {
+    rows.push(
+      row(
+        'projects',
+        'Projects',
+        pending.projects,
+        String(pending.projects),
+        'Confirm you built them',
+      ),
+    );
+  }
   if (review.skills.length > 0) {
     rows.push(
       row(
@@ -166,14 +188,19 @@ export function zeroCheckRows(content: ResumeContent): ZeroCheckRow[] {
   return rows;
 }
 
-/** ZERO 04's next question, in the list's order: each role, then each skill, then education. */
+/**
+ * ZERO 04's next question, in the list's order: each role, each project, each skill, then
+ * education.
+ */
 export type ZeroCheckItem =
   | { kind: 'role'; role: ContentRole }
+  | { kind: 'project'; project: ContentProject }
   | { kind: 'skill'; skill: string }
   | { kind: 'education'; entry: ContentEducation };
 
 export const ZERO_CHECK_GROUP_LABEL: Record<ZeroCheckItem['kind'], string> = {
   role: 'Roles and dates',
+  project: 'Projects',
   skill: 'Skills',
   education: 'Education',
 };
@@ -181,6 +208,8 @@ export const ZERO_CHECK_GROUP_LABEL: Record<ZeroCheckItem['kind'], string> = {
 export function nextZeroCheck(content: ResumeContent): ZeroCheckItem | undefined {
   const role = content.experience.find(roleWaits);
   if (role) return { kind: 'role', role };
+  const project = content.projects.find(projectWaits);
+  if (project) return { kind: 'project', project };
   const skill = content.review?.pendingSkills[0];
   if (skill) return { kind: 'skill', skill };
   const entry = content.education.find(entryWaits);
@@ -209,6 +238,14 @@ export function zeroSummary(content: ResumeContent): string[] {
       lines.push(`${count(kept, 'company name')} filled in`);
     }
     if (removed > 0) lines.push(`${count(removed, 'role')} removed`);
+  }
+
+  const guessedProjects = review.projects ?? 0;
+  if (guessedProjects > 0) {
+    const kept = content.projects.length;
+    const removed = Math.max(0, guessedProjects - kept);
+    if (kept > 0) lines.push(`${count(kept, 'project')} confirmed`);
+    if (removed > 0) lines.push(`${count(removed, 'project')} removed`);
   }
 
   if (review.skills.length > 0) {
@@ -286,6 +323,15 @@ export type ZeroResolution =
       end: ZeroDate | 'present';
     }
   | { kind: 'role'; roleId: string; remove: true }
+  | {
+      kind: 'project';
+      projectId: string;
+      remove?: false;
+      name: string;
+      tech: string;
+      description: string;
+    }
+  | { kind: 'project'; projectId: string; remove: true }
   | { kind: 'skill'; skill: string; remove?: false; name: string }
   | { kind: 'skill'; skill: string; remove: true }
   | {

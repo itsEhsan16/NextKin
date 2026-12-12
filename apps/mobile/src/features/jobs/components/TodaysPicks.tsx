@@ -1,13 +1,13 @@
 import { FlashList } from '@shopify/flash-list';
 import { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Job } from '@/data/models';
 import { useTheme } from '@/theme';
 import { Card } from '@/ui/Card';
 import { SkeletonBlock } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
-import { Text } from '@/ui/Text';
+import { SectionHeader } from '@/ui/SectionHeader';
 
 import { JobPickCard } from './JobPickCard';
 
@@ -43,20 +43,13 @@ export function TodaysPicks({
   );
 
   return (
-    <View style={{ gap: spacing[4] }}>
-      <View style={styles.headingRow}>
-        {/* A tab's section heading, set like Home's ("Top Job Matches") — toreview.md 54. */}
-        <Text accessibilityRole="header" variant="homeSection">
-          Today&apos;s picks
-        </Text>
-        <Text variant="caption" color="textSecondary">
-          Refreshed daily
-        </Text>
-      </View>
+    <View style={{ gap: spacing.heading }}>
+      {/* Every section heading is SectionHeader (UX audit J3, DS-1). */}
+      <SectionHeader title="Today’s picks" />
 
       {status === 'pending' ? (
         <View style={{ flexDirection: 'row', gap: s(GAP) }}>
-          {/* One block per card, the card's own size (§191). */}
+          {/* One block per card, the card’s own size (§191). */}
           {[0, 1].map((index) => (
             <SkeletonBlock key={index} width={cardWidth} height={u(PICK_CARD_H)} />
           ))}
@@ -67,7 +60,7 @@ export function TodaysPicks({
             compact
             tone="danger"
             icon="AlertTriangle"
-            title="Couldn't load picks"
+            title="Couldn’t load picks"
             actionLabel="Try again"
             onAction={onRetry}
           />
@@ -115,7 +108,3 @@ function Separator() {
   const { s } = useTheme();
   return <View style={{ width: s(GAP) }} />;
 }
-
-const styles = StyleSheet.create({
-  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-});

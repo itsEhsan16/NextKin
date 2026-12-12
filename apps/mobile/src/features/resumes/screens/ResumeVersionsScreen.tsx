@@ -41,7 +41,7 @@ export function ResumeVersionsScreen({ id }: ResumeVersionsScreenProps) {
       edges={['top', 'bottom']}
       header={<ScreenHeader title="Versions" onBack={actions.goBack} />}
       headerStyle={{ paddingBottom: spacing[4] }}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[2] }}
+      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.stack }}
     >
       {children}
     </Screen>
@@ -62,7 +62,7 @@ export function ResumeVersionsScreen({ id }: ResumeVersionsScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your versions"
+        title="Couldn’t load your versions"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void versions.refetch()}
@@ -91,7 +91,7 @@ export function ResumeVersionsScreen({ id }: ResumeVersionsScreenProps) {
         onToggle={() => setOpened(open === version.id ? null : version.id)}
       >
         <View style={{ gap: spacing[3] }}>
-          {version.changeNote ? <Text variant="captionSemiBold">{version.changeNote}</Text> : null}
+          {version.changeNote ? <Text variant="footnoteStrong">{version.changeNote}</Text> : null}
           <VersionChangeList resumeId={id} versionId={version.id} />
         </View>
       </Disclosure>

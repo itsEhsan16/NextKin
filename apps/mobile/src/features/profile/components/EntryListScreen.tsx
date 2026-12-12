@@ -16,8 +16,10 @@ import type { EntryRow } from '../entryRows';
 import { EntryListEmpty, type EntryListEmptyConfig } from './EntryListEmpty';
 import { FactSource } from './FactSource';
 import { useProfileActions } from '../hooks/useProfileActions';
-import { AddCard, EntryCard, SectionHeading, StatusPill, SummaryCard, tileFor } from './cards';
+import { AddCard, EntryCard, SectionHeading, SummaryCard, tileFor } from './cards';
+import { Pill } from '@/ui/Pill';
 import type { LineIconName } from '@/ui/Icon';
+import { showActionFailed } from '@/ui/Toast';
 
 /** A card plus the optional second target the Links list gives it ("Open"). */
 export type EntryListRow = EntryRow & {
@@ -100,9 +102,9 @@ export function EntryListScreen({
   if (profile.isPending) {
     return page(
       <View style={{ gap: s(CARD_STEP) }}>
-        <Skeleton height={s(SKELETON_HEAD)} radius="cardLg" />
+        <Skeleton height={s(SKELETON_HEAD)} radius="card" />
         {[0, 1, 2].map((index) => (
-          <Skeleton key={index} height={s(SKELETON_CARD)} radius="cardLg" />
+          <Skeleton key={index} height={s(SKELETON_CARD)} radius="card" />
         ))}
       </View>,
     );
@@ -113,7 +115,7 @@ export function EntryListScreen({
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your profile"
+        title="Couldn’t load your profile"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void profile.refetch()}
@@ -154,7 +156,7 @@ export function EntryListScreen({
               title={row.title}
               subtitle={row.subtitle}
               meta={row.meta}
-              pill={row.pill ? <StatusPill label={row.pill.label} tone={row.pill.tone} /> : null}
+              pill={row.pill ? <Pill label={row.pill.label} tone={row.pill.tone} dot /> : null}
               chips={row.tags}
               action={row.action}
               footer={
@@ -163,7 +165,10 @@ export function EntryListScreen({
                   <FactSource
                     provenance={row.source}
                     what={row.title}
-                    onConfirm={() => confirm.mutate({ kind, id: row.id })}
+                    busy={confirm.isPending}
+                    onConfirm={() =>
+                      confirm.mutate({ kind, id: row.id }, { onError: showActionFailed })
+                    }
                   />
                 ) : undefined
               }

@@ -47,14 +47,14 @@ export const JobMatchCard = memo(function JobMatchCard({ job, width, onPress }: 
       onPress={() => onPress(job)}
       style={{ width }}
     >
-      <Card padding={spacing[4]} style={{ gap: 0 }}>
+      <Card style={{ gap: 0 }}>
         <View style={[styles.topRow, { paddingBottom: spacing[3] }]}>
           <LogoTile name={job.company} logoUrl={job.companyLogoUrl} size={s(44)} />
           {job.matchScore != null ? (
             <StatBadge value={formatPercent(job.matchScore)} label="Match" />
           ) : null}
         </View>
-        <Text variant="cardTitle" numberOfLines={1}>
+        <Text variant="title3" numberOfLines={1}>
           {job.company}
         </Text>
         <Text variant="homeCardRole" color="textSecondary" numberOfLines={1}>
@@ -62,13 +62,13 @@ export const JobMatchCard = memo(function JobMatchCard({ job, width, onPress }: 
         </Text>
         {/* What the number rests on (G16), spec-derived until an artboard draws it (toreview §105.18). */}
         {job.matchScore != null && job.matchBasis ? (
-          <Text variant="microRegular" color="textSecondary" numberOfLines={1}>
+          <Text variant="micro" color="textSecondary" numberOfLines={1}>
             {matchBasisCaption(job.matchBasis)}
           </Text>
         ) : null}
         <View style={[styles.chips, { paddingTop: spacing[3], gap: spacing[2] }]}>
-          <Chip label={EMPLOYMENT_TYPE_LABEL[job.employmentType]} labelVariant="homeCardChip" />
-          <Chip label={formatRelativeTime(job.postedAt)} labelVariant="homeCardChip" />
+          <Chip label={EMPLOYMENT_TYPE_LABEL[job.employmentType]} labelVariant="footnote" />
+          <Chip label={formatRelativeTime(job.postedAt)} labelVariant="footnote" />
         </View>
         <AvatarStack
           caption={applicantsCopy(job.applicantsCount)}

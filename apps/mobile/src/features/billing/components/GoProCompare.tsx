@@ -127,11 +127,11 @@ export function GoProCompare() {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   head: { flexDirection: 'row', alignItems: 'center', paddingBottom: u(8) },
   grow: { flex: 1, gap: u(2) },
   cell: { width: u(58), alignItems: 'center', justifyContent: 'center' },
-  proHead: { paddingVertical: u(5), borderRadius: u(999) },
+  proHead: { paddingVertical: u(5), borderRadius: r.full },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

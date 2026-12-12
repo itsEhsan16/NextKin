@@ -10,7 +10,7 @@ import { layoutTransition } from '@/ui/motion';
 import { newProject, removeAt, replaceAt } from '../../sectionEdits';
 import { BulletRows } from './BulletRows';
 import { AddSectionTile } from '../AddSectionTile';
-import { EntryCard } from './EntryCard';
+import { SectionEntryCard } from './SectionEntryCard';
 import { ADD_ENTRY_STYLE, CARD_STACK_GAP, FIELD_GAP } from './entryLayout';
 import type { SectionFieldsProps } from './types';
 
@@ -38,7 +38,7 @@ export function ProjectsEditor({
             layout={layout}
             entering={reduced ? undefined : FadeIn.duration(motion.durations.fast)}
           >
-            <EntryCard
+            <SectionEntryCard
               title={name}
               subtitle={project.name.trim() || undefined}
               tileName={project.name}
@@ -79,7 +79,7 @@ export function ProjectsEditor({
                 errors={errors}
                 onBlurField={onBlurField}
               />
-            </EntryCard>
+            </SectionEntryCard>
           </Animated.View>
         );
       })}

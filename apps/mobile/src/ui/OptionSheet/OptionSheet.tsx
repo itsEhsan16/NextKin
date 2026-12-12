@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { a11yHeader, hitSlop8 } from '@/lib';
+import { a11yHeader } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { IconButton } from '@/ui/IconButton';
 import { Pressable } from '@/ui/Pressable';
@@ -45,20 +45,13 @@ export type OptionSheetBodyProps<K extends string = string> = {
 // The card look at 390 (PROFILE 17 577:436), in artboard units.
 const CARD_TOP = 16 / 0.75; // handle → header: the board's 30 less the handle and its margin
 const CARD_BOTTOM = 30 / 0.75;
-const HEADER_GAP = 10 / 0.75;
 const TITLE_TO_SUBTITLE = 2 / 0.75; // TAILOR 01 606:145
 const ART_SLOT_W = 44 / 0.75;
 const ART_SLOT_H = 40 / 0.75;
-const CLOSE = 34 / 0.75;
-const CLOSE_GLYPH = 11 / 0.75;
-const HEADER_TO_OPTIONS = 10 / 0.75;
 const ROW_GAP = 4 / 0.75;
-const ROW_RADIUS = 13 / 0.75;
-const ROW_PAD_LEFT = 12 / 0.75;
 const ROW_PAD_RIGHT = 14 / 0.75;
 const ROW_PAD_Y = 16 / 0.75;
 const TILED_ROW_PAD_Y = 10 / 0.75;
-const OPTIONS_TO_FOOTNOTE = 14 / 0.75;
 const CHECK_DISC = 22 / 0.75;
 
 /**
@@ -89,14 +82,14 @@ export function OptionSheetHeader({
       style={[
         styles.header,
         card
-          ? { gap: s(HEADER_GAP) }
+          ? { gap: spacing.stack }
           : { justifyContent: 'space-between', paddingVertical: spacing[3] },
       ]}
     >
       {art ? <View style={styles.artSlot}>{art}</View> : null}
       {subtitle ? (
         <View style={[styles.title, { gap: s(TITLE_TO_SUBTITLE) }]}>
-          <Text {...a11yHeader(title)} variant="headline">
+          <Text {...a11yHeader(title)} variant="title3">
             {title}
           </Text>
           <Text variant="micro" color="textSecondary">
@@ -104,7 +97,7 @@ export function OptionSheetHeader({
           </Text>
         </View>
       ) : (
-        <Text {...a11yHeader(title)} variant="headline" style={card ? styles.title : null}>
+        <Text {...a11yHeader(title)} variant="title3" style={card ? styles.title : null}>
           {title}
         </Text>
       )}
@@ -112,14 +105,7 @@ export function OptionSheetHeader({
         icon="XClose"
         label={`Close ${title.toLowerCase()}`}
         onPress={onClose}
-        {...(card
-          ? {
-              variant: 'filled' as const,
-              size: s(CLOSE),
-              iconSize: s(CLOSE_GLYPH),
-              iconColor: 'textPrimary' as const,
-            }
-          : null)}
+        variant="outline"
       />
     </View>
   );
@@ -162,7 +148,7 @@ export function OptionSheetBody<K extends string = string>({
 
       <View
         accessibilityRole="radiogroup"
-        style={card ? { marginTop: s(HEADER_TO_OPTIONS), gap: s(ROW_GAP) } : null}
+        style={card ? { marginTop: spacing.stack, gap: s(ROW_GAP) } : null}
       >
         {options.map((option) => {
           const selected = option.key === selectedKey;
@@ -175,7 +161,6 @@ export function OptionSheetBody<K extends string = string>({
               accessibilityState={{ selected, disabled: option.disabled === true }}
               disabled={option.disabled}
               feedback="subtle"
-              hitSlop={card ? undefined : hitSlop8}
               onPress={() => onSelect(option.key)}
               style={[
                 styles.row,
@@ -198,13 +183,13 @@ export function OptionSheetBody<K extends string = string>({
               {option.leading}
               <View style={styles.labels}>
                 <Text
-                  variant={card ? (selected ? 'label' : 'menuRow') : 'rowTitle'}
+                  variant={card ? (selected ? 'bodyLgStrong' : 'bodyLgMedium') : 'bodyLgMedium'}
                   numberOfLines={1}
                 >
                   {option.label}
                 </Text>
                 {option.caption ? (
-                  <Text variant="rowDescription" color="textSecondary" numberOfLines={1}>
+                  <Text variant="footnote" color="textSecondary" numberOfLines={1}>
                     {option.caption}
                   </Text>
                 ) : null}
@@ -223,10 +208,10 @@ export function OptionSheetBody<K extends string = string>({
 
       {footnote ? (
         <Text
-          variant="rowDescription"
+          variant="footnote"
           color="textSecondary"
           align="center"
-          style={{ marginTop: s(OPTIONS_TO_FOOTNOTE) }}
+          style={{ marginTop: spacing.stack }}
         >
           {footnote}
         </Text>
@@ -260,7 +245,7 @@ export function OptionSheet<K extends string = string>({
   );
 }
 
-const useStyles = scaledSheet((s) => ({
+const useStyles = scaledSheet((s, _u, space, r) => ({
   header: { flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1 },
   artSlot: {
@@ -271,8 +256,8 @@ const useStyles = scaledSheet((s) => ({
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   cardRow: {
-    borderRadius: s(ROW_RADIUS),
-    paddingLeft: s(ROW_PAD_LEFT),
+    borderRadius: r.card,
+    paddingLeft: space.stack,
     paddingRight: s(ROW_PAD_RIGHT),
   },
   labels: { flex: 1, gap: s(1 / 0.75) },

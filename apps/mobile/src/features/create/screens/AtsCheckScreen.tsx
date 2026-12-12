@@ -211,7 +211,7 @@ export function AtsCheckScreen({ jobId }: AtsCheckScreenProps) {
           feedback="subtle"
           accessibilityRole="button"
           accessibilityLabel={
-            resume ? `Resume: ${resume.title}. Change` : 'Pick or upload a resume'
+            resume ? `Resume: ${resume.title}. Change or upload` : 'Pick or upload a resume'
           }
           onPress={() => setResumeSheet(true)}
         >
@@ -229,18 +229,6 @@ export function AtsCheckScreen({ jobId }: AtsCheckScreenProps) {
             </View>
             <Icon name="ChevronDown" size="sm" color={colors.textSecondary} />
           </FlowCard>
-        </Pressable>
-        <Pressable
-          feedback="subtle"
-          accessibilityRole="button"
-          accessibilityLabel="Upload a resume instead"
-          onPress={() => setResumeSheet(true)}
-          style={styles.inline}
-        >
-          <Icon name="UploadCloud02" size={u(16)} color={colors.brand} />
-          <Text variant="footnote" color="brand">
-            Or upload a PDF
-          </Text>
         </Pressable>
       </Animated.View>
 
@@ -329,9 +317,9 @@ export function AtsCheckScreen({ jobId }: AtsCheckScreenProps) {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, space) => ({
   root: { flex: 1 },
-  stack: { gap: u(24) },
+  stack: { gap: space.section },
   part: { gap: u(10) },
   flex: { flex: 1, gap: u(2) },
   row: { flexDirection: 'row', alignItems: 'center', gap: u(12), paddingVertical: u(12) },

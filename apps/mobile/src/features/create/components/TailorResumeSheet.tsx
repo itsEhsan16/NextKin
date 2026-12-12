@@ -120,7 +120,7 @@ export function TailorResumeSheetBody({
   const layout = layoutTransition(reduced);
 
   const overline = (label: string) => (
-    <Text variant="overline" color="textSecondary" accessibilityRole="header">
+    <Text variant="eyebrow" color="textSecondary" accessibilityRole="header">
       {label}
     </Text>
   );
@@ -136,7 +136,7 @@ export function TailorResumeSheetBody({
         compact
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your resumes"
+        title="Couldn’t load your resumes"
         message="You can still upload one from your phone."
         actionLabel="Try again"
         onAction={() => void resumes.refetch()}
@@ -158,7 +158,7 @@ export function TailorResumeSheetBody({
   const nextKinGroup =
     nextKinRows == null ? null : (
       <Animated.View key="nextkin" layout={layout} style={{ gap: s(OVERLINE_TO_ROWS) }}>
-        {overline('ON NEXTKIN')}
+        {overline('On NextKin')}
         <View accessibilityRole="radiogroup" style={{ gap: s(ROW_GAP) }}>
           {nextKinRows}
         </View>
@@ -168,7 +168,7 @@ export function TailorResumeSheetBody({
   const refused = upload?.status === 'unreadable' || upload?.status === 'failed';
   const phoneGroup = (
     <Animated.View key="phone" layout={layout} style={{ gap: s(OVERLINE_TO_ROWS) }}>
-      {overline('FROM YOUR PHONE')}
+      {overline('From your phone')}
       {upload ? (
         <Animated.View entering={reduced ? undefined : FadeIn.duration(motion.durations.base)}>
           <PhoneFileRow

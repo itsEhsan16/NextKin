@@ -4,13 +4,11 @@ import { atsQuickWins } from '@/data/models';
 import { useResume, useResumeScore } from '@/data/queries';
 import { pluralize } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
-import { Icon } from '@/ui/Icon';
 import { FlowFooter } from '@/ui/kit';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
-import { Text } from '@/ui/Text';
 import { useRevealStagger } from '@/ui/motion';
 
 import { SCORE_HERO_LINK, SCORE_HERO_RING, ScoreHero } from '../components/ScoreHero';
@@ -28,7 +26,7 @@ export type ResumeScoreScreenProps = { id: string };
  * the pinned footer while any check can be fixed. Every number is the engine's (§7.8).
  */
 export function ResumeScoreScreen({ id }: ResumeScoreScreenProps) {
-  const { colors, spacing, u } = useTheme();
+  const { spacing, u } = useTheme();
   const styles = useStyles();
   const actions = useResumesActions();
 
@@ -69,7 +67,7 @@ export function ResumeScoreScreen({ id }: ResumeScoreScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load this score"
+        title="Couldn’t load this score"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => {
@@ -107,13 +105,6 @@ export function ResumeScoreScreen({ id }: ResumeScoreScreenProps) {
       ))}
 
       {report ? <ScoreNotMeasured lines={report.notMeasured} /> : null}
-
-      <View style={styles.recalc}>
-        <Icon name="RefreshCw01" size={u(16)} color={colors.iconMuted} />
-        <Text variant="footnote" color="textSecondary" style={styles.flex}>
-          Green checks appear the moment a fix lands — no re-scan needed.
-        </Text>
-      </View>
     </View>,
     quickWins > 0 ? (
       <FlowFooter
@@ -124,9 +115,8 @@ export function ResumeScoreScreen({ id }: ResumeScoreScreenProps) {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
-  stack: { gap: u(24) },
+const useStyles = scaledSheet((_s, u, space) => ({
+  stack: { gap: space.section },
   row: { flexDirection: 'row', gap: u(10) },
-  recalc: { flexDirection: 'row', alignItems: 'center', gap: u(8) },
   flex: { flex: 1 },
 }));

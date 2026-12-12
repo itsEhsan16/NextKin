@@ -156,7 +156,7 @@ describe('Build Resume step 1: the job (§172)', () => {
 
     await act(async () => fireEvent.press(screen.getByLabelText(/^Built from .*Change$/)));
     await settle();
-    await act(async () => fireEvent.press(screen.getByText('Start from scratch with AI')));
+    await act(async () => fireEvent.press(screen.getByText('Start with AI')));
     await settle();
     expect(screen.getByLabelText('Built from Scratch with AI. Change')).toBeOnTheScreen();
     await act(async () =>
@@ -208,7 +208,7 @@ describe('Build Resume step 1: the job (§172)', () => {
     expect(screen.getByText('Tailor my resume')).toBeOnTheScreen();
     expect(screen.getByText('Product Designer · or pick another')).toBeOnTheScreen();
     expect(screen.getByText('Create from my profile')).toBeOnTheScreen();
-    expect(screen.getByText('Start from scratch with AI')).toBeOnTheScreen();
+    expect(screen.getByText('Start with AI')).toBeOnTheScreen();
     expect(screen.getByText('Upload a resume')).toBeOnTheScreen();
 
     // More than one resume: "Which resume?" in the same sheet; cover letters are not offered.

@@ -7,7 +7,7 @@ import Animated, {
   type EntryExitAnimationFunction,
 } from 'react-native-reanimated';
 
-import { a11yButton, hitSlop8, useReducedMotion } from '@/lib';
+import { a11yButton, useReducedMotion, hitSlopLink } from '@/lib';
 import { motion, useTheme } from '@/theme';
 import { Icon, type LineIconName } from '@/ui/Icon';
 import { type IllustrationName } from '@/ui/illustrations';
@@ -185,11 +185,11 @@ export function StateView({
         <Pressable
           {...a11yButton(secondaryLabel)}
           feedback="subtle"
-          hitSlop={hitSlop8}
+          hitSlop={hitSlopLink}
           onPress={onSecondary}
           style={{ marginTop: spacing[2] }}
         >
-          <Text variant="segmentActive" color="textSecondary" align="center">
+          <Text variant="calloutStrong" color="textSecondary" align="center">
             {secondaryLabel}
           </Text>
         </Pressable>

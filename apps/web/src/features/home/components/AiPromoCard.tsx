@@ -1,17 +1,15 @@
 import Link from 'next/link';
 
-import { cn } from '@/lib/cn';
 import { Card } from '@/ui/Card';
 import { AiSparkIcon } from '@/ui/icons';
-import { buttonClass } from '@/ui/Button';
 
 /**
  * "Improve your chances with AI" (286:640), at the compact density.
  *
  * The board centres a text column against the robot, which sits flush to the card's bottom-right
  * — anchored to the bottom here, so it stays flush whatever height the row settles at. The
- * button is the two-tone treatment in `primaryButton`, with the three-star cluster the board
- * draws inside it.
+ * button is an outlined pill whose border is a moving brand gradient, with the three-star cluster
+ * the board draws inside it.
  */
 export function AiPromoCard() {
   return (
@@ -25,16 +23,22 @@ export function AiPromoCard() {
           Get AI-powered suggestions to enhance your resume, prepare for interviews, and land more
           offers.
         </p>
+        {/* A gradient that travels round the border (owner, 2026-12-02): the drop zone's turning
+            ring (`gradient-ring` + `animate-ring-flow`) behind a 2px gap, the white pill on top.
+            Reduced motion leaves it a still gradient (the global rule). */}
         <Link
           href="/assistant"
-          // One filled button per view (HM-09): the top bar's Build Resume is the filled one.
-          className={cn(
-            buttonClass({ variant: 'brand-secondary', size: 'md', pill: true }),
-            'mt-5 pl-4 pr-5',
-          )}
+          className="group relative isolate mt-5 inline-flex rounded-full p-0.5 transition-transform duration-press ease-standard active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
-          <AiSparkIcon className="h-[18px] w-[17px]" />
-          Ask AI Assistant
+          <span
+            aria-hidden
+            className="gradient-ring animate-ring-flow absolute inset-0 -z-10 rounded-full"
+          />
+          {/* One filled button per view (HM-09): the top bar's Build Resume is the filled one. */}
+          <span className="flex h-control-lg items-center gap-2 rounded-full bg-surface-card pl-4 pr-5 text-body-l font-semibold text-text-brand transition-colors duration-press ease-standard group-hover:bg-surface-brand">
+            <AiSparkIcon aria-hidden className="h-5 w-[19px]" />
+            Ask AI Assistant
+          </span>
         </Link>
       </div>
 

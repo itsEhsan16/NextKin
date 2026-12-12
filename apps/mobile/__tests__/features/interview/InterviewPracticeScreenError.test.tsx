@@ -46,8 +46,8 @@ describe('InterviewPracticeScreen error state', () => {
     );
 
     const retry = await screen.findByText('Try again', {}, { timeout: 15000 });
-    expect(screen.getByText("Couldn't load this set")).toBeOnTheScreen();
-    expect(screen.queryByText('That practice set is gone')).toBeNull();
+    expect(screen.getByText('Couldn’t load this set')).toBeOnTheScreen();
+    expect(screen.queryByText('This practice set isn’t available')).toBeNull();
 
     useMockModeStore.setState({ mode: 'normal' });
     await act(async () => fireEvent.press(retry));
@@ -55,7 +55,7 @@ describe('InterviewPracticeScreen error state', () => {
     await waitFor(
       () => {
         expect(screen.getByText(/^Question 1 of \d+$/)).toBeOnTheScreen();
-        expect(screen.queryByText("Couldn't load this set")).toBeNull();
+        expect(screen.queryByText('Couldn’t load this set')).toBeNull();
       },
       { timeout: 15000 },
     );

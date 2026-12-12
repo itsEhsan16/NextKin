@@ -8,11 +8,12 @@ import StrongSparkle from '../../../../assets/icons/jobs/match-sparkle-strong.sv
 import InterviewIcon from '../../../../assets/icons/shortcuts/interview-prep.svg';
 import type { AtsBand } from '@/data/models';
 import { a11yButton } from '@/lib';
-import { scaledSheet, useTheme, type ColorToken } from '@/theme';
+import { scaledSheet, useTheme, BAND_TONE } from '@/theme';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
 import { buildBand, buildBandLabel } from './buildRun';
+import { Pill } from '@/ui/Pill';
 
 // BUILD 06's pill at 390 (599:42), in artboard units — TAILOR 05's pill metrics.
 const PILL_PAD_L = 9 / 0.75;
@@ -35,13 +36,6 @@ const COVER_H = (30 * 42.8996) / 41 / 0.75;
 const INTERVIEW_W = 27.9228 / 0.75;
 const INTERVIEW_H = 28.0001 / 0.75;
 
-const BAND_LOOK: Record<AtsBand, { bg: ColorToken; fg: ColorToken }> = {
-  strong: { bg: 'successSurface', fg: 'success' },
-  good: { bg: 'warningSurface', fg: 'warningStrong' },
-  fair: { bg: 'surfaceSubtle', fg: 'textSecondary' },
-  weak: { bg: 'surfaceSubtle', fg: 'textSecondary' },
-};
-
 /** The job cards' sparkles, one per band that has been drawn; lower bands get none. */
 const BAND_SPARKLE: Partial<Record<AtsBand, (props: SvgProps) => ReactElement>> = {
   strong: (p) => <StrongSparkle {...p} />,
@@ -50,18 +44,15 @@ const BAND_SPARKLE: Partial<Record<AtsBand, (props: SvgProps) => ReactElement>> 
 
 /** "✦ Strong match" — the band of the built resume's score (599:42). Waits for the score. */
 export function BuildBandPill({ score }: { score?: number }) {
-  const { colors, radii, s } = useTheme();
-  const styles = useStyles();
+  const { s } = useTheme();
   if (score == null) return null;
   const band = buildBand(score);
-  const look = BAND_LOOK[band];
   return (
-    <View style={[styles.pill, { borderRadius: radii.full, backgroundColor: colors[look.bg] }]}>
-      {BAND_SPARKLE[band]?.({ width: s(SPARKLE_W), height: s(SPARKLE_H) })}
-      <Text variant="microBadge" color={look.fg}>
-        {buildBandLabel(band)}
-      </Text>
-    </View>
+    <Pill
+      label={buildBandLabel(band)}
+      tone={BAND_TONE[band]}
+      leading={BAND_SPARKLE[band]?.({ width: s(SPARKLE_W), height: s(SPARKLE_H) })}
+    />
   );
 }
 
@@ -86,7 +77,7 @@ function NextTile({ label, hint, icon, onPress }: TileProps) {
       ]}
     >
       {icon}
-      <Text variant="captionSemiBold" style={styles.tileText}>
+      <Text variant="footnoteStrong" style={styles.tileText}>
         {label}
       </Text>
     </Pressable>

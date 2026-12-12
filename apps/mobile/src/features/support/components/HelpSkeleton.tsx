@@ -35,12 +35,12 @@ export function HelpSkeleton() {
       />
 
       <View style={{ marginTop: s(CHIPS_TO_LIST), gap: s(GROUP_GAP) }}>
-        {/* A topic's heading and card as one block (§191). */}
+        {/* A topic’s heading and card as one block (§191). */}
         {CARDS.map((height, index) => (
           <Skeleton
             key={`group_${index}`}
             height={s(HEADING) + s(HEADING_TO_CARD) + s(height)}
-            radius="cardLg"
+            radius="card"
           />
         ))}
       </View>

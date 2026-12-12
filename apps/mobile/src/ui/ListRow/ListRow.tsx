@@ -37,21 +37,8 @@ export type ListRowProps = (
 };
 
 const ICON_SLOT = 20;
-/** Figma 1:2239: icon at x19, label at x55 → the divider inset below. */
-const PADDING_X = 20;
-const GUTTER = 16;
-const DIVIDER_INSET = PADDING_X + ICON_SLOT + GUTTER;
-/**
- * The illustrated column (toreview.md 38.2): icons fit a 48 × 40 box centred at x = 36, and the
- * label and divider start at 72 — 12 in, 48 wide, 12 gutter.
- */
-const ART_PADDING_X = 12;
+/** The illustrated column (toreview.md 38.2): icons fit a 48 × 40 box; label and divider follow it. */
 const ART_SLOT = 48;
-const ART_GUTTER = 12;
-const ART_DIVIDER_INSET = ART_PADDING_X + ART_SLOT + ART_GUTTER;
-
-/** A titled group's overline → card (PROFILE 01/02, NOTIF 04 on the respaced 390 boards). */
-const GROUP_TITLE_GAP = 12;
 
 /**
  * 58pt grouped-settings row (Figma PROFILE 01/02): leading glyph, 17pt medium label, muted
@@ -82,12 +69,12 @@ export function ListRow({
         styles.row,
         {
           minHeight: sizes.listRow,
-          paddingLeft: s(art ? ART_PADDING_X : PADDING_X),
-          paddingRight: s(PADDING_X),
+          paddingLeft: art ? spacing[3] : spacing[5],
+          paddingRight: spacing[5],
           // Real padding, not only a `minHeight`: the floor alone centres one line in the box and
           // gives a second line nothing to grow into.
           paddingVertical: spacing[2],
-          gap: s(art ? ART_GUTTER : GUTTER),
+          gap: art ? spacing[3] : spacing.stack,
         },
         style,
       ]}
@@ -100,7 +87,7 @@ export function ListRow({
         )}
       </View>
       <Text
-        variant="rowTitle"
+        variant="bodyLgMedium"
         color={danger ? 'danger' : 'textPrimary'}
         numberOfLines={1}
         style={styles.label}
@@ -109,7 +96,7 @@ export function ListRow({
       </Text>
       {value ? (
         <Text
-          variant="segment"
+          variant="calloutMedium"
           color="textSecondary"
           numberOfLines={1}
           style={[styles.value, { marginRight: spacing[1] }]}
@@ -123,14 +110,13 @@ export function ListRow({
 }
 
 export type RowGroupProps = {
-  /** Overline printed above the card ("CAREER PROFILE"). */
+  /** Overline printed above the card ("Career profile"). */
   title?: string;
   /** `art` when the rows carry `ListRowArt`, so the dividers start under the label at 72. */
   inset?: 'glyph' | 'art';
   /**
-   * Overline → card, in artboard units. Defaults to the 12 the respaced 390 boards draw
-   * (PROFILE 01/02, NOTIF 04), so every titled group in the app sits the same distance over its
-   * card (toreview.md 54).
+   * Overline → card, in artboard units. Defaults to `spacing.heading`, the gap every section
+   * heading keeps to its content (UX audit S3).
    */
   titleGap?: number;
   children: ReactNode;
@@ -141,20 +127,14 @@ export type RowGroupProps = {
  * Carded row group (r20 hairline card) with hairline dividers inset past the icon column,
  * exactly as the artboard insets them (x=55).
  */
-export function RowGroup({
-  title,
-  inset = 'glyph',
-  titleGap = GROUP_TITLE_GAP,
-  children,
-  style,
-}: RowGroupProps) {
-  const { colors, s } = useTheme();
+export function RowGroup({ title, inset = 'glyph', titleGap, children, style }: RowGroupProps) {
+  const { colors, s, spacing } = useTheme();
   const rows = Array.isArray(children) ? children : [children];
 
   return (
-    <View style={[{ gap: s(titleGap) }, style]}>
+    <View style={[{ gap: titleGap != null ? s(titleGap) : spacing.heading }, style]}>
       {title ? (
-        <Text variant="overline" color="textSecondary" accessibilityRole="header">
+        <Text variant="eyebrow" color="textSecondary" accessibilityRole="header">
           {title}
         </Text>
       ) : null}
@@ -165,7 +145,11 @@ export function RowGroup({
               <View
                 style={{
                   height: StyleSheet.hairlineWidth,
-                  marginLeft: s(inset === 'art' ? ART_DIVIDER_INSET : DIVIDER_INSET),
+                  // The divider starts where the label does: row padding, then the icon slot, then the gap.
+                  marginLeft:
+                    inset === 'art'
+                      ? spacing[3] + s(ART_SLOT) + spacing[3]
+                      : spacing[5] + s(ICON_SLOT) + spacing.stack,
                   backgroundColor: colors.divider,
                 }}
               />

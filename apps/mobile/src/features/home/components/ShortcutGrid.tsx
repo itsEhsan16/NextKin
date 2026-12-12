@@ -37,7 +37,7 @@ const SPECS: readonly Spec[] = [
   // 44 x 44.8684 drawn.
   {
     key: 'my-resumes',
-    label: 'My Resumes',
+    label: 'My resumes',
     render: (p) => <MyResumesIcon {...p} />,
     w: 58.6667,
     h: 59.8245,
@@ -53,7 +53,7 @@ const SPECS: readonly Spec[] = [
   // 28 x 39.695 drawn — the one upright glyph, so the only one that is not near-square.
   {
     key: 'saved-jobs',
-    label: 'Saved Jobs',
+    label: 'Saved jobs',
     render: (p) => <SavedJobsIcon {...p} />,
     w: 37.3333,
     h: 52.9267,
@@ -63,7 +63,7 @@ const SPECS: readonly Spec[] = [
   // where the board hangs it 1.758 above the tile's top edge.
   {
     key: 'interview-prep',
-    label: 'Interview Prep',
+    label: 'Interview prep',
     render: (p) => <InterviewPrepIcon {...p} />,
     w: 62.6667,
     h: 62.8417,

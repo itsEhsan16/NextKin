@@ -144,7 +144,7 @@ describe('ZeroResumeScreen (ZERO 01, 613:206)', () => {
     expect(screen.getByRole('radio', { name: '3–5 years' })).toBeSelected();
     await press('Continue');
     expect(screen.getByLabelText('Role you want', shown).props.value).toBe('Product Designer');
-    await press('Go back');
+    await press('Back');
     expect(screen.getByLabelText('Step 2 of 3')).toBeOnTheScreen();
     useSetupAnswers.getState().reset();
   });

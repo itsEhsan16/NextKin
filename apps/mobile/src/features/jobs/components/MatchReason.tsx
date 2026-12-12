@@ -50,7 +50,7 @@ export function MatchReason({ reason }: MatchReasonProps) {
           backgroundColor: colors.matchReasonRule,
         }}
       />
-      <Text variant="caption" color="textBody" numberOfLines={2} style={styles.copy}>
+      <Text variant="footnote" color="textBody" numberOfLines={2} style={styles.copy}>
         {reason}
       </Text>
     </View>

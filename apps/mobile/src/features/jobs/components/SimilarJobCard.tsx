@@ -27,7 +27,7 @@ export const SimilarJobCard = memo(function SimilarJobCard({ job, onPress }: Sim
       feedback="scale"
       onPress={() => onPress(job)}
     >
-      <Card radius="card" shadow="jobCard" padding={s(15)}>
+      <Card radius="card">
         <View style={[styles.row, { gap: spacing[3] }]}>
           <LogoTile
             name={job.company}
@@ -36,13 +36,13 @@ export const SimilarJobCard = memo(function SimilarJobCard({ job, onPress }: Sim
             style={{ borderRadius: radii.md }}
           />
           <View style={styles.copy}>
-            <Text variant="titleSm" numberOfLines={1}>
+            <Text variant="calloutStrong" numberOfLines={1}>
               {job.title}
             </Text>
-            <Text variant="microSemiBold" color="textSecondary" numberOfLines={1}>
+            <Text variant="footnoteStrong" color="textSecondary" numberOfLines={1}>
               {meta}
             </Text>
-            {salary ? <Text variant="captionSemiBold">{salary}</Text> : null}
+            {salary ? <Text variant="footnoteStrong">{salary}</Text> : null}
           </View>
           <Icon name="ChevronRight" size="sm" color={colors.iconMuted} />
         </View>

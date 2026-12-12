@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import type { LineSource } from '@/data/models';
 import { useLineSources } from '@/data/queries';
-import { a11yButton, hitSlop8 } from '@/lib';
+import { a11yButton, hitSlopLink } from '@/lib';
 import { useTheme } from '@/theme';
 import { Pressable } from '@/ui/Pressable';
 
@@ -50,7 +50,7 @@ export function SourceLine({ text, children }: SourceLineProps) {
         added ? 'Written by the AI. Shows where it came from' : 'Shows where this came from',
       )}
       feedback="subtle"
-      hitSlop={hitSlop8}
+      hitSlop={hitSlopLink}
       onPress={() => value.open(text)}
     >
       {added ? (

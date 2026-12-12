@@ -8,11 +8,11 @@ export type ColorScheme = 'light' | 'dark';
 export const colorsByScheme = {
   light: {
     // Text
-    textPrimary: palette.ink900,
+    textPrimary: palette.ink950,
     textBody: palette.ink700,
     textSecondary: palette.ink520,
-    textTertiary: palette.ink480,
-    textBlack: palette.black,
+    textTertiary: palette.ink520,
+    textBlack: palette.ink950,
     textOnDark: palette.offWhite,
     textOnBrand: palette.white,
 
@@ -21,10 +21,9 @@ export const colorsByScheme = {
     surfaceCard: palette.white,
     surfaceSubtle: palette.gray150,
     surfaceSheet: palette.white,
-    surfaceInverse: palette.ink900,
-    surfaceBlack: palette.black,
+    surfaceInverse: palette.ink950,
     /** Selected filter chip / count badge fill. */
-    surfaceSelected: palette.ink900,
+    surfaceSelected: palette.ink950,
 
     // Borders
     borderDefault: palette.gray200,
@@ -37,12 +36,10 @@ export const colorsByScheme = {
     /** Fill of the dashed "+ New" tile — a step quieter than surfaceSubtle. */
     surfaceFaint: palette.gray50,
     /** The library's "+ New" tile and row (Figma 95:1555 / 95:1797). */
-    surfaceNewDoc: palette.brand30,
-    /** Ghost document pages behind the first-run illustration (Figma 1:2065). */
-    surfaceGhost: palette.gray100,
+    surfaceNewDoc: palette.brand50,
 
     // Icons
-    iconDefault: palette.ink500,
+    iconDefault: palette.ink520,
     iconMuted: palette.ink450,
     iconChevron: palette.ink300,
 
@@ -51,9 +48,9 @@ export const colorsByScheme = {
     brandSurface: palette.brand50,
     brandBorder: palette.brand200,
     /** Unread notification rows: the "3% indigo tint" (Figma note 1:2497). */
-    surfaceUnread: palette.brand25,
+    surfaceUnread: palette.brand50,
     /** Unread notification card border (Figma 619:44). */
-    unreadBorder: palette.brand75,
+    unreadBorder: palette.brand200,
     /** Selected text's highlight on Android, where `selectionColor` is painted at full strength (§243). */
     textSelection: 'rgba(71, 51, 249, 0.24)',
     /** A read notification card's border — a step softer than borderDefault (Figma 619:89). */
@@ -61,7 +58,7 @@ export const colorsByScheme = {
     // Notification tile tints and their glyphs (Figma 619:43 / 619:65 / 619:78 / 619:98 /
     // 619:111). Glyphs are decorative and sit beside a text headline, so they keep the board's
     // colours rather than the AA-darkened text ones.
-    tileBrand: palette.brand60,
+    tileBrand: palette.brand100,
     /** Link-kind tiles on the profile boards (Figma 577:9046). */
     tileBrandStrong: palette.brand100,
     tileSuccess: palette.green60,
@@ -74,12 +71,8 @@ export const colorsByScheme = {
     glyphDanger: palette.red600,
     companyStripe: palette.stripe,
     companySlack: palette.slack,
-    /** A decorative glyph on a lavender note — the cover letter's lightbulb (Figma 644:145). */
-    glyphNote: palette.brand300,
-    /** The dashed edge of a lavender "add" tile — ATS 01's paste tile (Figma 645:37). */
-    borderBrandDashed: palette.brand250,
     /** Hairline inside the match-reason panel on a job card (Figma 498:24). */
-    matchReasonRule: palette.brand150,
+    matchReasonRule: palette.brand200,
     /** Inline text links ("View all"): brand indigo since §178, not a second blue. */
     link: palette.brand600,
 
@@ -106,31 +99,26 @@ export const colorsByScheme = {
 
     // Chrome
     tabBarBackground: palette.white,
-    /**
-     * The redrawn nav (Figma 429:7518) tints the selected tab brand and the rest grey, where
-     * every earlier board drew all four in the same ink. Icon and label share each colour.
-     */
-    tabActive: palette.brand500,
-    /** Unselected tabs are black, not the board's grey — the owner's call (2026-10-02). */
-    tabInactive: palette.black,
     avatarStack1: palette.gray300,
     avatarStack2: palette.ink400,
     avatarStack3: palette.ink500,
     fabFill: palette.brand600,
     fabGlyph: palette.offWhite,
+    /** Go Pro: the wash's foot and the frosted offer card over it. */
+    proWashFoot: palette.brandWashFoot,
+    offerSurface: 'rgba(255, 255, 255, 0.75)',
+    offerBorder: 'rgba(255, 255, 255, 0.9)',
     /**
      * The bottom bar's selected tab and AI button (§193): a light violet into the brand into a deep
      * indigo, the reference's cyan-to-navy in our own colours. The glow under the bar is the brand.
      */
-    navGradientStart: '#8B7DFF',
+    navGradientStart: palette.brandNavLight,
     navGradientMid: palette.brand500,
-    navGradientEnd: '#2A18C9',
+    navGradientEnd: palette.brandNavDeep,
     navGlow: palette.brand500,
     /** Unselected tabs: the deep ink of the page's titles, not black (§193). */
     navInactive: palette.ink950,
     scrim: 'rgba(10, 10, 10, 0.5)',
-    /** Ink for shadows drawn inside an SVG, where a View shadow cannot follow the shape. */
-    shadowInk: palette.black,
     skeletonBase: palette.skeleton,
     /** The diagonal band's light: white, faded in and out along its width (§196). */
     skeletonHighlight: palette.white,
@@ -140,14 +128,12 @@ export const colorsByScheme = {
     onboardingGradientMid: palette.brandGradient2,
     onboardingGradientTo: palette.brandGradient3,
     onboardingInk: palette.ink950,
-    onboardingBody: palette.slate450,
-    onboardingStepMuted: palette.gray220,
+    onboardingBody: palette.ink520,
+    onboardingStepMuted: palette.ink520, // was gray220 (1.4:1); 5:1 on white since UX audit A5
     dotActive: palette.ink950,
     dotInactive: palette.gray350,
     authAccent: palette.brand600,
     authFieldBorder: palette.gray250,
-    ctaPrimary: palette.violet400,
-    ctaPrimaryLabel: palette.ink950,
     jobCardBar: palette.gray300,
 
     // 2026-11 redesign (toreview.md §172)
@@ -155,8 +141,6 @@ export const colorsByScheme = {
     ink: palette.ink950,
     /** The soft lavender the hero wash fades from. */
     surfaceWash: palette.brandGradient1,
-    /** The page behind white cards on redesigned screens. */
-    surfaceCanvas: palette.offWhite,
   },
   // Dormant: the app is light only (owner, 2026-10-25) and `useTheme()` never resolves 'dark'.
   // These values were never drawn and need a design before Dark is offered. For one thing,
@@ -176,7 +160,6 @@ export const colorsByScheme = {
     surfaceSubtle: palette.dark700,
     surfaceSheet: palette.dark800,
     surfaceInverse: palette.white,
-    surfaceBlack: palette.white,
     surfaceSelected: palette.white,
 
     borderDefault: palette.dark600,
@@ -187,7 +170,6 @@ export const colorsByScheme = {
 
     surfaceFaint: palette.dark800,
     surfaceNewDoc: palette.dark800,
-    surfaceGhost: palette.dark700,
 
     iconDefault: '#9AA1AE',
     iconMuted: '#6B7280',
@@ -212,8 +194,6 @@ export const colorsByScheme = {
     glyphDanger: '#F87171',
     companyStripe: palette.stripe,
     companySlack: palette.slack,
-    glyphNote: palette.brand300,
-    borderBrandDashed: '#463F8A',
     matchReasonRule: palette.dark600,
     link: '#60A5FA',
 
@@ -234,22 +214,20 @@ export const colorsByScheme = {
     warningBorder: 'rgba(251, 191, 36, 0.35)',
 
     tabBarBackground: palette.dark800,
-    // Dark has no board. brand500 is too deep to read on dark800, so the selected tab takes the
-    // lighter brand step the auth flow already uses for the same reason.
-    tabActive: '#9B8CFF',
-    tabInactive: '#9AA1AE',
     avatarStack1: palette.dark500,
     avatarStack2: '#6B7280',
     avatarStack3: '#9AA1AE',
     fabFill: palette.brand500,
     fabGlyph: palette.white,
+    proWashFoot: palette.dark600,
+    offerSurface: 'rgba(26, 30, 39, 0.75)',
+    offerBorder: palette.dark600,
     navGradientStart: '#9B8CFF',
     navGradientMid: palette.brand500,
-    navGradientEnd: '#2A18C9',
+    navGradientEnd: palette.brandNavDeep,
     navGlow: palette.brand500,
     navInactive: '#9AA1AE',
     scrim: 'rgba(0, 0, 0, 0.6)',
-    shadowInk: palette.black,
     skeletonBase: palette.dark700,
     skeletonHighlight: palette.dark600,
 
@@ -266,12 +244,9 @@ export const colorsByScheme = {
     dotInactive: palette.dark500,
     authAccent: '#9B8CFF',
     authFieldBorder: palette.dark600,
-    ctaPrimary: palette.violet400,
-    ctaPrimaryLabel: palette.ink950,
     jobCardBar: palette.dark500,
     ink: '#F5F6F8',
     surfaceWash: palette.dark800,
-    surfaceCanvas: palette.dark900,
   },
 } as const satisfies Record<ColorScheme, Record<string, string>>;
 
@@ -296,6 +271,17 @@ export const spacing = {
   headerTop: 16,
   /** Safe area → back-button row on pushed screens (`ScreenHeader`) and the notifications feed. */
   headerTopPushed: 8,
+  // The page rhythm (UX audit Phase 3), in 520-space like the rest: 24 / 12 / 12 / 16 / 20 at 390.
+  /** Between titled sections of a page, and between the page's top-level blocks. */
+  section: 32,
+  /** Between items of one list or stack: card under card, row group under row group. */
+  stack: 16,
+  /** A section heading to the content it names. */
+  heading: 16,
+  /** Inside every card. */
+  cardPad: 16 / 0.75,
+  /** Inside a hero card (a score, a run, a plan). */
+  cardPadLg: 20 / 0.75,
 } as const;
 
 export const radii = {
@@ -306,8 +292,8 @@ export const radii = {
   lg: 14, // 44/48px logo tile
   xl: 16, // inputs, buttons, 52px icon tiles
   xxl: 18, // 64px logo tile
-  card: 20,
-  cardLg: 24,
+  /** Every card (UX audit Phase 3, S5): 16 at 390. */
+  card: 16 / 0.75,
   sheet: 28,
   emptyTile: 28,
   full: 9999,
@@ -356,7 +342,6 @@ export const sizes = {
   /** Export format sheet — RESUMES 11 (580:1606) draws it 339.5 tall at 390. */
   sheetExportHeight: 339.5 / 0.75,
   /** Home hamburger menu sheet (Phase 9I). */
-  sheetMenuHeight: 600,
   /** Jobs chrome (Figma JOBS 01). */
   searchField: 52,
   segmentedControl: 48,
@@ -430,28 +415,17 @@ export const shadowSpecs = {
   /** The violet glow under the FAB (Figma 429:7549): 0 4 10.9 #3C29F6 at 75%, as drawn on 390. */
   fab: { x: 0, y: 5.333, blur: 14.533, alpha: 0.75, elevation: 10, rgb: '60, 41, 246' },
   stickyBarUp: { x: 0, y: -2, blur: 7, alpha: 0.07, elevation: 6 },
-  card: { x: 0, y: 1, blur: 2, alpha: 0.05, elevation: 1 },
-  /**
-   * Onboarding slide 3's feature cards (Figma 307:4298), which are drawn far softer and deeper
-   * than the app's own card: 0 4.685 6.09 rgba(29,40,53,0.08) on the 422.66 board, converted
-   * into 520-space here so `board()` is not applied to it twice.
-   */
-  onboardingFeatureCard: { x: 0, y: 5.764, blur: 7.492, alpha: 0.08, elevation: 3 },
   sheet: { x: 0, y: -4, blur: 32, alpha: 0.18, elevation: 12 },
   /** A centred dialog over a scrim (TAILOR 00c 634:633): 0 12 40 at 20%, drawn on 390. */
   dialog: { x: 0, y: 16, blur: 53.333, alpha: 0.2, elevation: 16 },
   /** Segmented-control active pill (Figma 1:284). */
   segmentPill: { x: 0, y: 1, blur: 3, alpha: 0.08, elevation: 2 },
-  /** Jobs cards use a slightly tighter shadow than the Home cards (Figma 1:301). */
-  jobCard: { x: 0, y: 1, blur: 1, alpha: 0.05, elevation: 1 },
   /** Salary range slider thumb (Figma 1:801). */
   sliderThumb: { x: 0, y: 1, blur: 4, alpha: 0.15, elevation: 3 },
   /** Floating page in the resumes first-run illustration (Figma 1:2067). */
   docFloat: { x: 0, y: 6, blur: 20, alpha: 0.1, elevation: 6 },
   /** Toggle knob (Figma 1:2722). */
   knob: { x: 0, y: 1, blur: 2, alpha: 0.18, elevation: 2 },
-  /** Toast over a scrim-less page (Figma 1:2924). */
-  toast: { x: 0, y: 4, blur: 9, alpha: 0.28, elevation: 8 },
   /** The assistant's composer pill (ASSISTANT 01 675:2): 0 4 14 #4733FA at 6%, drawn on 390. */
   composer: { x: 0, y: 5.333, blur: 18.667, alpha: 0.06, elevation: 3, rgb: '71, 51, 250' },
   /** Its round send button (675:5): 0 3 8 #4733FA at 25%, drawn on 390. */
@@ -522,7 +496,6 @@ export const ELEVATION_SHADOWS: ReadonlySet<string> = new Set([
   'sheet',
   'dialog',
   'stickyBarUp',
-  'toast',
 ]);
 
 /** Builds the shadow style map at a given scale. Offsets and blur scale; alpha and elevation do not. */

@@ -99,8 +99,8 @@ describe('Build Resume step 2: the match (§172)', () => {
     expect(screen.getByLabelText('Step 2 of 3, Choose Keywords')).toBeOnTheScreen();
     expect(screen.getByText('Choose what to add')).toBeOnTheScreen();
     expect(screen.getByText('Senior Product Designer · CRED')).toBeOnTheScreen();
-    expect(screen.getByLabelText('ATS score 8.0 out of 10')).toBeOnTheScreen();
-    expect(screen.getByText('Good match'.toUpperCase())).toBeOnTheScreen();
+    expect(screen.getByLabelText('ATS score 80 out of 100')).toBeOnTheScreen();
+    expect(screen.getByText('Good match')).toBeOnTheScreen();
     expect(screen.getByText('Using your profile')).toBeOnTheScreen();
     // On the profile: ticked and locked (All). Missing: off until the user says they have it.
     await showAll();

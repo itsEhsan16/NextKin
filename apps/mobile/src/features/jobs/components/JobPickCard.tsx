@@ -22,7 +22,6 @@ export type JobPickCardProps = {
 
 /** Drawn values over 0.75 — a 280 × 150.5 card at 14 padding, with a 30 logo. */
 const PICK = {
-  padding: 18.6667,
   gap: 13.3333,
   logo: 40,
   logoRadius: 12,
@@ -74,7 +73,7 @@ export const JobPickCard = memo(function JobPickCard({
       onPress={() => onPress(job)}
       style={{ width }}
     >
-      <Card padding={s(PICK.padding)} elevated shadow="jobCard" style={{ gap: s(PICK.gap) }}>
+      <Card elevated style={{ gap: s(PICK.gap) }}>
         <View style={styles.header}>
           <View style={styles.company}>
             <LogoTile
@@ -84,7 +83,7 @@ export const JobPickCard = memo(function JobPickCard({
               radius={s(PICK.logoRadius)}
               surface="brandSurface"
             />
-            <Text variant="pickCardCompany" numberOfLines={1}>
+            <Text variant="footnote" numberOfLines={1}>
               {job.company}
             </Text>
           </View>
@@ -107,15 +106,15 @@ export const JobPickCard = memo(function JobPickCard({
           </View>
         </View>
 
-        <Text variant="pickCardTitle" numberOfLines={1}>
+        <Text variant="bodyLgStrong" numberOfLines={1}>
           {job.title}
         </Text>
 
         {job.salary ? (
-          <Text variant="pickCardSalary">
+          <Text variant="calloutStrong">
             {formatSalary({ ...job.salary, estimated: false })}
             {job.salary.estimated ? (
-              <Text variant="pickCardSalaryEst" color="textSecondary">
+              <Text variant="callout" color="textSecondary">
                 {' · est.'}
               </Text>
             ) : null}
@@ -126,11 +125,11 @@ export const JobPickCard = memo(function JobPickCard({
           <TagPill label={EMPLOYMENT_TYPE_LABEL[job.employmentType]} icon="Briefcase01" />
           <TagPill label={place} icon="MarkerPin01" />
           {/*
-            The board writes "+3" on both picks it draws, which is each job's own tag count — the
+            The board writes "+3" on both picks it draws, which is each job’s own tag count — the
             facts already on the card are not what it is counting. See toreview.md.
           */}
           {job.tags.length > 0 ? (
-            <Text variant="caption" color="textBody">{`+${job.tags.length}`}</Text>
+            <Text variant="footnote" color="textBody">{`+${job.tags.length}`}</Text>
           ) : null}
         </View>
       </Card>

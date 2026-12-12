@@ -76,4 +76,18 @@ describe('page security headers', () => {
       ),
     ).toBe("frame-src 'none'");
   });
+  it('lets the browser reach Gmail and Google sign-in only when Gmail updates are on', () => {
+    const off = pageSecurityHeaders({ dev: false });
+    expect(off['Content-Security-Policy']).not.toContain('google');
+    expect(off['Cross-Origin-Opener-Policy']).toBe('same-origin');
+
+    const on = pageSecurityHeaders({ dev: false, gmail: true });
+    const csp = on['Content-Security-Policy']!;
+    expect(directive(csp, 'script-src')).toContain('https://accounts.google.com');
+    expect(directive(csp, 'frame-src')).toBe('frame-src https://accounts.google.com');
+    expect(directive(csp, 'connect-src')).toContain('https://gmail.googleapis.com');
+    expect(directive(csp, 'connect-src')).toContain('https://oauth2.googleapis.com');
+    // Google's consent window reports back to the page that opened it.
+    expect(on['Cross-Origin-Opener-Policy']).toBe('same-origin-allow-popups');
+  });
 });

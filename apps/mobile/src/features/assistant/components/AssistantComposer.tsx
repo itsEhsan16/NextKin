@@ -30,7 +30,7 @@ export type AssistantComposerProps = {
 export const ASSISTANT_MESSAGE_MAX = 500;
 /** The one line under the bar (owner, 2026-11-08, §189). */
 export const ASSISTANT_LABEL = 'AI-generated guidance';
-const SEND_FAILED = "That didn't send. Check your connection and try again.";
+const SEND_FAILED = 'That didn’t send. Check your connection and try again.';
 const PLACEHOLDER = 'Ask a question…';
 
 /**
@@ -83,7 +83,7 @@ export function AssistantComposer({
             onPress={onPickContext}
             style={styles.chipLabel}
           >
-            <Text variant="caption" color="textBody" numberOfLines={1} style={styles.chipText}>
+            <Text variant="footnote" color="textBody" numberOfLines={1} style={styles.chipText}>
               {`Using ${contextTitle}`}
             </Text>
           </Pressable>
@@ -136,7 +136,7 @@ export function AssistantComposer({
           maxFontSizeMultiplier={maxFontScale.body}
           style={[
             styles.input,
-            typography.menuRow,
+            typography.bodyLgMedium,
             { color: colors.textPrimary, maxHeight: s((4 * 20) / 0.75) },
           ]}
         />
@@ -157,7 +157,7 @@ export function AssistantComposer({
       </View>
 
       {failed ? (
-        <Text variant="caption" color="danger" align="center" accessibilityLiveRegion="polite">
+        <Text variant="footnote" color="danger" align="center" accessibilityLiveRegion="polite">
           {failure ?? SEND_FAILED}
         </Text>
       ) : null}

@@ -9,8 +9,11 @@ import {
 import { maxFontScale } from '@/lib';
 import { useTheme, type ColorToken, type TypographyRole } from '@/theme';
 
-/** Dense chrome roles must not scale unboundedly with Dynamic Type. */
-const CHROME_ROLES: ReadonlySet<TypographyRole> = new Set(['tabLabel', 'badge', 'micro']);
+/**
+ * Dense chrome roles must not scale unboundedly with Dynamic Type. `micro` left this set in the UX
+ * audit (A4): it carries real words, so it grows to the body cap; tab labels and badges stay pinned.
+ */
+const CHROME_ROLES: ReadonlySet<TypographyRole> = new Set(['tabLabel', 'badge']);
 
 /** The Dynamic Type cap for a role, unless the caller set one. Shared with `AnimatedText`. */
 export const fontScaleFor = (variant: TypographyRole, override?: number | null): number =>
@@ -31,7 +34,7 @@ export type TextProps = Omit<RNTextProps, 'style'> & {
  * screens never pick font sizes or hex values themselves.
  */
 export function Text({
-  variant = 'body',
+  variant = 'callout',
   color = 'textPrimary',
   align,
   style,

@@ -91,10 +91,8 @@ describe('ResumeSortSheetHost', () => {
         <ResumesFilterBar
           typeFilter="all"
           onChangeTypeFilter={() => {}}
-          subscription={undefined}
           sort="score"
           onPressSort={onPressSort}
-          onPressUpgrade={() => {}}
         />
       </SafeAreaProvider>,
     );

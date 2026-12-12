@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import type { FactProvenance } from '@/data/models';
-import { a11yButton, hitSlop8 } from '@/lib';
+import { a11yButton, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Pill, type PillTone } from '@/ui/Pill';
 import { Pressable } from '@/ui/Pressable';
@@ -19,6 +19,8 @@ export type FactSourceProps = {
   /** Says it for a whole list: "12 from your resume". */
   label?: string;
   onConfirm: () => void;
+  /** The confirm is on its way: the link waits, so a second tap sends nothing (UX audit F4). */
+  busy?: boolean;
 };
 
 /**
@@ -26,7 +28,7 @@ export type FactSourceProps = {
  * one tap to make it yours. Spec-derived from the app's status pill and a text link. Only what needs
  * a look shows (owner, toreview §148.1): a fact that is already yours draws nothing.
  */
-export function FactSource({ provenance, what, label, onConfirm }: FactSourceProps) {
+export function FactSource({ provenance, what, label, onConfirm, busy }: FactSourceProps) {
   const { spacing } = useTheme();
   const styles = useStyles();
   if (provenance === 'user') return null;
@@ -38,10 +40,11 @@ export function FactSource({ provenance, what, label, onConfirm }: FactSourcePro
       <Pressable
         {...a11yButton(`Confirm ${what}`, 'Marks this as true, in your own word')}
         feedback="subtle"
-        hitSlop={hitSlop8}
+        hitSlop={hitSlopLink}
+        disabled={busy}
         onPress={onConfirm}
       >
-        <Text variant="captionSemiBold" color="link">
+        <Text variant="footnoteStrong" color="link">
           Confirm
         </Text>
       </Pressable>

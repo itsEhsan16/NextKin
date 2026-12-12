@@ -31,7 +31,7 @@ import {
 export type SectionEditorScreenProps = { id: string; section?: EditableSectionKey };
 
 /** V2 §7.6 forbids a silent failure; the reason goes on the bar that started the work. */
-const SAVE_FAILED = "We couldn't save that. Check your connection and try again.";
+const SAVE_FAILED = 'We couldn’t save that. Check your connection and try again.';
 const FIX_FIRST = 'Fix the highlighted fields to save.';
 /** Header → first card on RESUMES 07 / 08 (577:8630), in artboard units. */
 const HEADER_TO_CONTENT = 14 / 0.75;
@@ -142,7 +142,7 @@ export function SectionEditorScreen({ id, section }: SectionEditorScreenProps) {
           />
         }
         headerStyle={{ paddingBottom: s(HEADER_TO_CONTENT) }}
-        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[6] }}
+        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
         footer={footer}
       >
         {children}
@@ -166,7 +166,7 @@ export function SectionEditorScreen({ id, section }: SectionEditorScreenProps) {
   const notThisDocument = page(
     <StateView
       icon="File06"
-      title="That section isn't part of this document"
+      title="That section isn’t part of this document"
       actionLabel="Back to the document"
       onAction={() => router.back()}
     />,
@@ -190,7 +190,7 @@ export function SectionEditorScreen({ id, section }: SectionEditorScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load this section"
+        title="Couldn’t load this section"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => {

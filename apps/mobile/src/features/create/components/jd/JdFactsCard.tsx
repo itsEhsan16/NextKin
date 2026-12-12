@@ -108,10 +108,10 @@ export function JdFactsCard({ s }: { s: JdStructured }) {
         <View key={f.key} style={[styles.row, { gap: spacing[3] }]}>
           <Icon name={f.icon} size="sm" color={colors.iconMuted} />
           <View style={[styles.text, { gap: spacing[1] }]}>
-            <Text variant="caption" color="textSecondary">
+            <Text variant="footnote" color="textSecondary">
               {f.label}
             </Text>
-            <Text variant="bodySemiBold" selectable>
+            <Text variant="calloutStrong" selectable>
               {f.value}
             </Text>
             {f.facts.some((x) => x?.status === 'unclear') ? (
@@ -150,14 +150,14 @@ export function JdWorthKnowing({ issues }: { issues: readonly JdIssue[] }) {
     >
       <View style={[styles.line, { gap: spacing[2] }]}>
         <Icon name="AlertTriangle" size="sm" color={colors.warningStrong} />
-        <Text {...a11yHeader()} variant="captionSemiBold" color="warningStrong">
+        <Text {...a11yHeader()} variant="footnoteStrong" color="warningStrong">
           {closed ? JD_CLOSED_TITLE : 'Worth knowing'}
         </Text>
       </View>
       {ordered.map((issue) => (
         <View key={`${issue.field}:${issue.note}`} style={{ gap: spacing[1] }}>
           <Text
-            variant="caption"
+            variant="footnote"
             color={issue.kind === 'sensitive' ? 'textSecondary' : 'textPrimary'}
           >
             {issue.note}

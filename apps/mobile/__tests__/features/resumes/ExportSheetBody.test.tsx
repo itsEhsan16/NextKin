@@ -61,7 +61,7 @@ describe('ExportSheetBody (V2 §7.12 — the download sheet)', () => {
     expect(screen.getByLabelText('Export as TXT', hidden)).toBeOnTheScreen();
     // §13.3: the clean PDF is free on every plan, and the row says so.
     expect(screen.getByText('Clean, watermark-free — always free', hidden)).toBeOnTheScreen();
-    expect(screen.getByText("Plain text for a portal's paste box", hidden)).toBeOnTheScreen();
+    expect(screen.getByText('Plain text for a portal’s paste box', hidden)).toBeOnTheScreen();
 
     // — Free: DOCX is the one gated format, and SheetRow composes the gate into its name —
     expect(screen.getByLabelText('Export as DOCX, Pro feature', hidden)).toBeOnTheScreen();

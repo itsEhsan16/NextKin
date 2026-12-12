@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import type { JdDraft } from '@/data/models';
-import { a11yButton, initialOf, pluralize } from '@/lib';
+import { a11yButton, initialOf, pluralize, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Icon, type LineIconName } from '@/ui/Icon';
 import { FlowCard } from '@/ui/kit';
@@ -57,6 +57,7 @@ export function BuildReviewCard({ draft, asks, facts = [], onEdit }: BuildReview
             {...a11yButton('Edit the job details', 'Correct what we read from the job')}
             feedback="subtle"
             onPress={onEdit}
+            hitSlop={hitSlopLink}
             style={[
               styles.edit,
               { backgroundColor: colors.surfaceCard, borderColor: colors.borderSoft },
@@ -124,7 +125,7 @@ export function BuildReviewCard({ draft, asks, facts = [], onEdit }: BuildReview
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   wrap: { gap: u(14) },
   top: { flexDirection: 'row', alignItems: 'center', gap: u(12) },
   tile: {
@@ -142,7 +143,7 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     height: u(36),
     paddingHorizontal: u(14),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
   },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: u(8) },
@@ -152,10 +153,10 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     paddingHorizontal: u(12),
     paddingVertical: u(7),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
   },
   asks: { gap: u(12), marginTop: u(6), padding: u(18) },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: u(8) },
-  chip: { paddingHorizontal: u(12), paddingVertical: u(7), borderRadius: u(999) },
+  chip: { paddingHorizontal: u(12), paddingVertical: u(7), borderRadius: r.full },
 }));

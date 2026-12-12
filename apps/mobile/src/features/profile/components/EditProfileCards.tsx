@@ -66,7 +66,7 @@ export function EditIdentityCard({
         </CompletenessRing>
       </View>
       <View style={styles.details}>
-        <Text variant="cardTitle" numberOfLines={1}>
+        <Text variant="title3" numberOfLines={1}>
           {name}
         </Text>
         <Pressable
@@ -86,7 +86,7 @@ export function EditIdentityCard({
           ) : (
             <>
               <Icon name="Camera01" size="xs" color={colors.textPrimary} />
-              <Text variant="captionSemiBold">Change photo</Text>
+              <Text variant="footnoteStrong">Change photo</Text>
             </>
           )}
         </Pressable>
@@ -118,8 +118,8 @@ export function AccountCard({ email, onPress }: { email: string; onPress: () => 
       >
         <Icon name="Mail01" size="sm" color={colors.textSecondary} />
         <View style={styles.rowText}>
-          <Text variant="menuRow">Email</Text>
-          <Text variant="caption" color="textSecondary" numberOfLines={1}>
+          <Text variant="bodyLgMedium">Email</Text>
+          <Text variant="footnote" color="textSecondary" numberOfLines={1}>
             {email}
           </Text>
         </View>

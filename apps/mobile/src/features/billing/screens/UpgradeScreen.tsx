@@ -31,9 +31,7 @@ import {
   MANAGE_UNAVAILABLE,
   PLANS_ERROR_MESSAGE,
   PLANS_ERROR_TITLE,
-  PRO_HERO_CAPTION,
   REASON_LINE,
-  STORE_FREE_CAPTION,
   renewalLine,
   UPGRADED_TOAST,
 } from '../upgradeCopy';
@@ -165,7 +163,7 @@ export function UpgradeScreen({ reason }: UpgradeScreenProps) {
         {children}
       </Screen>
 
-      {/* Siblings of the page, never children of its scroller: the sheet's root is an absolute
+      {/* Siblings of the page, never children of its scroller: the sheet’s root is an absolute
           fill, and inside the scroll content box it would scrim the content, not the window. */}
       <CheckoutConfirm
         open={confirmOpen}
@@ -211,7 +209,7 @@ export function UpgradeScreen({ reason }: UpgradeScreenProps) {
   if (sub.plan === 'pro') {
     return page(
       <>
-        <UpgradeHero title={SCREEN_TITLE} caption={PRO_HERO_CAPTION} />
+        <UpgradeHero title={SCREEN_TITLE} />
         <Animated.View entering={enter(0)} style={styles.gapMd}>
           <ProStatusCard renewal={renewalLine(sub.renewsAt)} />
         </Animated.View>
@@ -246,10 +244,7 @@ export function UpgradeScreen({ reason }: UpgradeScreenProps) {
   if (!sellsInApp()) {
     return page(
       <>
-        <UpgradeHero
-          title={SCREEN_TITLE}
-          caption={reason ? REASON_LINE[reason] : STORE_FREE_CAPTION}
-        />
+        <UpgradeHero title={SCREEN_TITLE} {...(reason ? { caption: REASON_LINE[reason] } : {})} />
         <Animated.View entering={enter(0)} style={styles.gapMd}>
           <PlanUsageCard usage={sub.usage} plan={sub.plan} />
         </Animated.View>

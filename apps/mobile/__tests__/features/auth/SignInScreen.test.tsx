@@ -62,7 +62,7 @@ describe('SignInScreen', () => {
     expect(screen.getByRole('header', { name: 'Sign in' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Email address')).toBeOnTheScreen();
     expect(screen.getByLabelText('Password')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Sign In' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Forgot password?' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeOnTheScreen();
     // Two fields, not sign-up's three, and still only Google — the board draws no Apple button.
@@ -86,7 +86,7 @@ describe('SignInScreen', () => {
   it('refuses an empty form and says so, without signing in', async () => {
     await renderScreen();
 
-    await press('Sign In');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Sign in' })));
 
     expect(screen.getByText('Add an email address.')).toBeOnTheScreen();
     expect(screen.getByText('Enter your password.')).toBeOnTheScreen();
@@ -100,7 +100,7 @@ describe('SignInScreen', () => {
     // Deliberately junk: there is no identity provider, so nothing here is checked for shape.
     await type('Email address', 'not-an-address');
     await type('Password', 'x');
-    await press('Sign In');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Sign in' })));
 
     expect(useSessionStore.getState().status).toBe('signed_in');
     expect(storage.get('prefs.session')).toBe('signed_in');
@@ -152,7 +152,7 @@ describe('SignInScreen', () => {
   it('sends both ways out to the routes the board points at', async () => {
     await renderScreen();
 
-    await press('Go back');
+    await press('Back');
     expect(mockBack).toHaveBeenCalledTimes(1);
 
     // Replace, not push: sign-up pushes back here, so pushing both ways stacks the two forms

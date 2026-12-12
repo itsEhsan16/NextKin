@@ -39,8 +39,9 @@ export function ChoiceChip({
       feedback="scale"
       disabled={locked}
       dimDisabled={false}
-      // 40 tall as drawn; the slop takes the target to 48 without moving the wrap.
-      hitSlop={{ top: 4, bottom: 4 }}
+      // 40 tall as drawn at 390; the slop takes the target to 48 at every width (UX audit A3),
+      // including 320, where the chip itself draws about 33.
+      hitSlop={{ top: Math.max(4, (48 - u(40)) / 2), bottom: Math.max(4, (48 - u(40)) / 2) }}
       onPress={onPress}
       style={{
         flexDirection: 'row',

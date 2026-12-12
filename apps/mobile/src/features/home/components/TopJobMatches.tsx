@@ -41,18 +41,18 @@ export function TopJobMatches({
   );
 
   return (
-    <View style={{ gap: spacing[4] }}>
+    <View style={{ gap: spacing.heading }}>
       {/* "View all" is withheld while there is nothing to view all of — it would otherwise sit a
-          few points above the empty state's own "Find jobs", both going to the same tab. */}
+          few points above the empty state’s own "Find jobs", both going to the same tab. */}
       <SectionHeader
-        title="Top Job Matches"
-        variant="homeSection"
+        title="Top job matches"
+        variant="title2"
         onAction={jobs && jobs.length > 0 ? onViewAll : undefined}
       />
 
       {status === 'pending' ? (
         <View style={{ flexDirection: 'row', gap: s(CARD_GAP) }}>
-          {/* One block per card, the card's own size (§191). */}
+          {/* One block per card, the card’s own size (§191). */}
           {[0, 1].map((i) => (
             <SkeletonBlock key={i} width={cardWidth} height={u(MATCH_CARD_H)} />
           ))}
@@ -63,7 +63,7 @@ export function TopJobMatches({
             compact
             tone="danger"
             icon="AlertTriangle"
-            title="Couldn't load matches"
+            title="Couldn’t load matches"
             actionLabel="Try again"
             onAction={onRetry}
           />
@@ -74,7 +74,7 @@ export function TopJobMatches({
             compact
             icon="Briefcase01"
             title="No matches yet"
-            message="Complete your profile and we'll surface jobs that fit."
+            message="Complete your profile and we’ll surface jobs that fit."
             actionLabel="Find jobs"
             onAction={onViewAll}
           />

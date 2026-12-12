@@ -5,9 +5,7 @@
 export const palette = {
   white: '#FFFFFF',
   offWhite: '#FBFBFD',
-  black: '#0A0A0A',
 
-  ink900: '#111827',
   ink700: '#4B5563',
   ink500: '#6B7280',
   ink400: '#9CA3AF',
@@ -17,8 +15,6 @@ export const palette = {
   // surfaces it is set on — toreview.md 54.
   /** Secondary text: #6B7280 is 4.32:1 on the grey chip and search fill (gray150). */
   ink520: '#686F7D',
-  /** Tertiary text: #767E8B is 4.10:1 on white and 3.82:1 on the unread-row wash. */
-  ink480: '#6B727E',
   ink300: '#C4C4C6',
 
   gray50: '#F9FAFB',
@@ -35,8 +31,6 @@ export const palette = {
   skeleton: 'rgba(16, 24, 40, 0.05)',
   gray300: '#D1D5DB',
 
-  slate600: '#545974',
-
   blue600: '#2563EB',
   blue500: '#3B82F6',
   /** Info glyph tile (Figma 619:98). */
@@ -51,27 +45,15 @@ export const palette = {
   slack: '#E01E5A',
 
   brand500: '#4733F9',
+  /** The nav gradient's light and deep ends (§193). */
+  brandNavLight: '#8B7DFF',
+  brandNavDeep: '#2A18C9',
+  /** The foot of the Go Pro wash. */
+  brandWashFoot: '#C9C2FF',
   brand200: '#E0DDFE',
-  /** The rule between the sparkle and the text in a job card's match reason (Figma 498:24). */
-  brand150: '#D9D6FE',
   brand50: '#F4F3FF',
-  /**
-   * Unread-notification wash (Figma 1:2422). The redesigned card (619:44) draws #F6F5FF, one step
-   * deeper, which puts the card's grey time under 4.5:1; this keeps it at AA (toreview.md 59).
-   */
-  brand25: '#F7F6FF',
-  /** The unread card's border (Figma 619:44). */
-  brand75: '#ECEAFE',
-  /** Brand glyph tiles on the notification cards (Figma 619:43 / 619:88). */
-  brand60: '#EEEBFF',
   /** The link-kind tiles on the profile boards (Figma 577:9046 / 577:9800). */
   brand100: '#E4E4FD',
-  /** The "+ New" tile's lavender wash (Figma 95:1555). */
-  brand30: '#F5F4FD',
-  /** The lightbulb on the cover letter's honesty note (Figma 644:145). */
-  brand300: '#A59BFF',
-  /** The dashed edge of ATS 01's "Or paste a job description" tile (Figma 645:37). */
-  brand250: '#C7C2FF',
 
   green600: '#16A34A',
   /** Success text: #16A34A is 3.15:1 on green50 ("Strong match", "98% Match"). */
@@ -103,14 +85,9 @@ export const palette = {
   brandGradient2: '#8B83FC',
   brandGradient3: '#4A3FEB',
   brand600: '#3C29F6',
-  /** Sign-up's primary CTA (296:3190). Was a lime until the board was revised. */
-  violet400: '#9890F8',
   /** Onboarding's near-black; truer than ink900, which is a blue-grey. */
   ink950: '#08090A',
-  /** Supporting copy under each onboarding heading. Large text only — 3.4:1 on white. */
-  slate450: '#89909A',
   /** The muted "/ 3" in the step counter, and the inactive slide dots. */
-  gray220: '#D5D9DD',
   gray250: '#D8DBE2',
   gray350: '#C9CED2',
 

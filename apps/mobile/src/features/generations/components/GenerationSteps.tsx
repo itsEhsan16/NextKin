@@ -8,7 +8,7 @@ import {
   type Generation,
   type GenerationStep,
 } from '@/data/models';
-import { useReducedMotion } from '@/lib';
+import { useAnnounce, useReducedMotion } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Text } from '@/ui/Text';
 import { StepGlyph } from '@/ui/motion';
@@ -35,6 +35,8 @@ function StepRow({ step, state, hint, index }: StepRowProps) {
   const { motion, spacing, s } = useTheme();
   const styles = useStyles();
   const reduced = useReducedMotion();
+  // Each step that starts is spoken on iOS too (UX audit A2).
+  useAnnounce(state === 'current' ? `${step.label}, ${STATE_LABEL[state]}` : null);
 
   return (
     <Animated.View
@@ -61,13 +63,13 @@ function StepRow({ step, state, hint, index }: StepRowProps) {
 
       <View style={styles.copy}>
         <Text
-          variant={state === 'current' ? 'bodySemiBold' : 'body'}
+          variant={state === 'current' ? 'calloutStrong' : 'callout'}
           color={state === 'todo' ? 'textTertiary' : 'textPrimary'}
         >
           {step.label}
         </Text>
         {state === 'current' && hint ? (
-          <Text variant="caption" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             {hint}
           </Text>
         ) : null}

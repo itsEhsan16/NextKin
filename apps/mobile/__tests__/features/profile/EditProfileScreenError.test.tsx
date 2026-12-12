@@ -47,7 +47,7 @@ describe('EditProfileScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load your profile", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load your profile', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
     // The bar goes with the form it acted on: there is nothing to save on an error page.

@@ -146,7 +146,7 @@ describe('Profile entry forms (V2 §7.3 — no artboard)', () => {
     await renderForm(<ExperienceFormScreen id="exp_nope" />);
     await settle();
 
-    expect(screen.getByText('That entry no longer exists')).toBeOnTheScreen();
+    expect(screen.getByText('This entry isn’t available')).toBeOnTheScreen();
     // Nothing to save, so the page carries no action bar at all.
     expect(screen.queryByLabelText(/^Save/)).not.toBeOnTheScreen();
 
@@ -184,7 +184,7 @@ describe('Profile entry forms (V2 §7.3 — no artboard)', () => {
 
     expect(screen.getByLabelText('Issued, Not set')).toBeOnTheScreen();
     // An expiry is optional, and the row says so instead of guessing one (V2 §7.9).
-    expect(screen.getByLabelText("Expires, Doesn't expire")).toBeOnTheScreen();
+    expect(screen.getByLabelText('Expires, Doesn’t expire')).toBeOnTheScreen();
 
     await act(async () => fireEvent.press(screen.getByLabelText('Issued, Not set')));
     expect(screen.getByRole('header', { name: 'When was it issued?' })).toBeOnTheScreen();

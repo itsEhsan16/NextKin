@@ -10,7 +10,7 @@ import { layoutTransition } from '@/ui/motion';
 import { newRole, removeAt, replaceAt } from '../../sectionEdits';
 import { AddSectionTile } from '../AddSectionTile';
 import { BulletRows } from './BulletRows';
-import { EntryCard } from './EntryCard';
+import { SectionEntryCard } from './SectionEntryCard';
 import { ADD_ENTRY_STYLE, CARD_STACK_GAP, FIELD_GAP } from './entryLayout';
 import type { SectionFieldsProps } from './types';
 
@@ -42,7 +42,7 @@ export function ExperienceEditor({
             layout={layout}
             entering={reduced ? undefined : FadeIn.duration(motion.durations.fast)}
           >
-            <EntryCard
+            <SectionEntryCard
               title={name}
               subtitle={[role.title, role.company].filter((part) => part.trim()).join(' · ')}
               tileName={role.company}
@@ -94,7 +94,7 @@ export function ExperienceEditor({
                 errors={errors}
                 onBlurField={onBlurField}
               />
-            </EntryCard>
+            </SectionEntryCard>
           </Animated.View>
         );
       })}

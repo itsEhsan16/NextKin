@@ -10,7 +10,7 @@ import { Reveal } from '@/ui/motion';
 
 import { useGenerationsActions } from '../hooks/useGenerationsActions';
 import { BuildBandPill, BuildNextTiles } from './BuildReadyParts';
-import { BUILD_CARD_TITLE, BUILD_LEDE, buildProgressRows, buildProgressTitle } from './buildRun';
+import { BUILD_CARD_TITLE, buildProgressRows, buildProgressTitle } from './buildRun';
 import { ResumePagePreview } from './ResumePagePreview';
 import { TailorChrome } from './TailorChrome';
 import { ReadyDocumentProblem, readyDocumentIssue } from './ReadyDocumentProblem';
@@ -126,7 +126,6 @@ export function BuildRunView({ generation }: BuildRunViewProps) {
               <TailorProgress
                 generation={generation}
                 title={buildProgressTitle(company)}
-                lede={BUILD_LEDE}
                 cardTitle={BUILD_CARD_TITLE}
                 rows={buildProgressRows(generation)}
                 footnote={null}

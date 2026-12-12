@@ -22,6 +22,7 @@ import { BOARD_RATIO, fontFamily } from './typography';
 export * from './tokens';
 export * from './typography';
 export * from './motion';
+export * from './bands';
 export * from './scale';
 export * from './scaleTheme';
 
@@ -147,16 +148,23 @@ type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
  * were measured on the artboard.
  */
 export function scaledSheet<T extends NamedStyles<T>>(
-  factory: (s: (px: number) => number, u: (px: number) => number) => T & NamedStyles<T>,
+  factory: (
+    s: (px: number) => number,
+    u: (px: number) => number,
+    /** The scaled spacing tokens, so a sheet can use the page rhythm (`space.section`). */
+    space: Theme['spacing'],
+    /** The scaled radius tokens (`r.full` for a pill). */
+    r: Theme['radii'],
+  ) => T & NamedStyles<T>,
 ): () => T {
   const cache = new Map<number, T>();
 
   return function useScaledStyles(): T {
-    const { scale, s, u } = useTheme();
+    const { scale, s, u, spacing, radii } = useTheme();
     const cached = cache.get(scale);
     if (cached) return cached;
 
-    const created = StyleSheet.create(factory(s, u));
+    const created = StyleSheet.create(factory(s, u, spacing, radii));
     cache.set(scale, created);
     return created;
   };

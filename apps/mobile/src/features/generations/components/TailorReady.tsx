@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { StatusPill } from '@/features/create/flow/FlowKit';
+import { Pill } from '@/ui/Pill';
 // Deep import on purpose: the profile barrel drags its screens in.
 import { a11yHeader } from '@/lib';
 import { scaledSheet } from '@/theme';
@@ -29,7 +29,7 @@ export function TailorReady({ company, pill, next, preview }: TailorReadyProps) 
   return (
     <View style={styles.wrap}>
       <View style={styles.pills}>
-        <StatusPill label="Saved to Resumes" icon="Check" />
+        <Pill label="Saved to Resumes" icon="Check" tone="success" />
         {pill}
       </View>
       <Text {...a11yHeader()} variant="title1" color="ink">

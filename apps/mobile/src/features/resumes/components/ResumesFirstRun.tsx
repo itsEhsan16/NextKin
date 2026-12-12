@@ -10,7 +10,6 @@ import { Icon, type LineIconName } from '@/ui/Icon';
 
 export type ResumesFirstRunProps = {
   onUpload: () => void;
-  onImportLinkedIn: () => void;
   onStartWithAi: () => void;
 };
 
@@ -30,7 +29,7 @@ const CTAS_TOP = 38;
 const CTA_GAP = 19;
 const FOOTNOTE_TOP = 37;
 
-type CtaTone = 'primary' | 'outline' | 'brand';
+type CtaTone = 'primary' | 'secondary';
 
 function Cta({
   tone,
@@ -48,12 +47,11 @@ function Cta({
 
   const surface = {
     primary: { bg: colors.surfaceInverse, border: 'transparent', fg: 'textOnDark' as ColorToken },
-    outline: {
+    secondary: {
       bg: colors.surfaceCard,
       border: colors.borderDefault,
       fg: 'textPrimary' as ColorToken,
     },
-    brand: { bg: colors.brandSurface, border: colors.brandBorder, fg: 'brand' as ColorToken },
   }[tone];
 
   return (
@@ -65,7 +63,7 @@ function Cta({
         styles.cta,
         {
           height: s(CTA_HEIGHT),
-          gap: tone === 'brand' ? s(AI_GAP) : spacing[2] + 2,
+          gap: tone === 'secondary' ? s(AI_GAP) : spacing[2] + 2,
           borderRadius: radii.xxl,
           backgroundColor: surface.bg,
           borderWidth: surface.border === 'transparent' ? 0 : 1,
@@ -73,12 +71,12 @@ function Cta({
         },
       ]}
     >
-      {tone === 'brand' ? (
+      {tone === 'secondary' ? (
         <StartAiSparkleIcon width={s(AI_SPARKLE.w)} height={s(AI_SPARKLE.h)} />
       ) : icon ? (
         <Icon name={icon} size="sm" color={colors[surface.fg]} />
       ) : null}
-      <Text variant="label" color={surface.fg}>
+      <Text variant="bodyLgStrong" color={surface.fg}>
         {label}
       </Text>
     </Pressable>
@@ -89,11 +87,7 @@ function Cta({
  * RESUMES 05 (Figma 95:2262) — the whole tab before the first document exists. The parent
  * centres this block in the space under the title row, as the board does.
  */
-export function ResumesFirstRun({
-  onUpload,
-  onImportLinkedIn,
-  onStartWithAi,
-}: ResumesFirstRunProps) {
+export function ResumesFirstRun({ onUpload, onStartWithAi }: ResumesFirstRunProps) {
   const { s } = useTheme();
   const styles = useStyles();
 
@@ -107,31 +101,27 @@ export function ResumesFirstRun({
         <FirstRunIllustration width={s(ART.w)} height={s(ART.h)} />
       </View>
 
-      <Text
-        {...a11yHeader()}
-        variant="headlineLg"
-        align="center"
-        style={{ marginTop: s(TITLE_TOP) }}
-      >
-        {"Let's build your first resume"}
+      <Text {...a11yHeader()} variant="title1" align="center" style={{ marginTop: s(TITLE_TOP) }}>
+        {'Let’s build your first resume'}
       </Text>
       <Text
-        variant="body"
+        variant="callout"
         color="textSecondary"
         align="center"
         style={[styles.lede, { marginTop: s(LEDE_TOP) }]}
       >
-        Start from what you already have — most people are done in under ten minutes.
+        Start from what you already have.
       </Text>
 
       <View style={{ gap: s(CTA_GAP), marginTop: s(CTAS_TOP) }}>
+        {/* One primary and one secondary (UX audit R1). LinkedIn import is not offered here
+            until it exists: its button only opened an "unavailable" page. */}
         <Cta tone="primary" icon="UploadCloud02" label="Upload PDF or DOCX" onPress={onUpload} />
-        <Cta tone="outline" icon="Link01" label="Import from LinkedIn" onPress={onImportLinkedIn} />
-        <Cta tone="brand" label="Start with AI" onPress={onStartWithAi} />
+        <Cta tone="secondary" label="Start with AI" onPress={onStartWithAi} />
       </View>
 
       <Text
-        variant="caption"
+        variant="footnote"
         color="textSecondary"
         align="center"
         style={{ marginTop: s(FOOTNOTE_TOP) }}

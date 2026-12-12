@@ -43,7 +43,7 @@ export function PressScaleDemo() {
           },
         ]}
       >
-        <Text variant="bodySemiBold" color="surfacePage">
+        <Text variant="calloutStrong" color="surfacePage">
           Pressed {count} {count === 1 ? 'time' : 'times'}
         </Text>
       </Pressable>

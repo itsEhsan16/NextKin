@@ -29,6 +29,7 @@ const refuseBlank = (what: string): never => {
 
 const NOTE: Record<ZeroResolution['kind'], string> = {
   role: 'Checked a role',
+  project: 'Checked a project',
   skill: 'Checked a skill',
   education: 'Checked education',
 };
@@ -65,6 +66,32 @@ export function applyZeroResolution(
               }
             : role,
         ),
+      };
+    }
+
+    case 'project': {
+      findOrThrow(content.projects, resolution.projectId, 'ContentProject');
+      if (resolution.remove) {
+        return {
+          ...content,
+          projects: content.projects.filter((project) => project.id !== resolution.projectId),
+        };
+      }
+      if (isBlank(resolution.name)) refuseBlank('project name');
+      const tech = resolution.tech.trim();
+      return {
+        ...content,
+        projects: content.projects.map((project) => {
+          if (project.id !== resolution.projectId) return project;
+          const { tech: _tech, ...rest } = project;
+          return {
+            ...rest,
+            name: resolution.name.trim(),
+            description: resolution.description.trim(),
+            ...(tech ? { tech } : {}),
+            needsReview: false,
+          };
+        }),
       };
     }
 

@@ -65,7 +65,7 @@ function MeterTile({ row, lit }: { row: UsageMeter; lit: boolean }) {
         },
       ]}
     >
-      <Text variant="captionSemiBold" numberOfLines={1}>
+      <Text variant="footnoteStrong" numberOfLines={1}>
         {row.label}
       </Text>
       <Text variant="micro" color="textSecondary" numberOfLines={1}>
@@ -114,8 +114,8 @@ export function PlanUsageCard({ usage, plan, emphasis }: PlanUsageCardProps) {
         <View style={styles.iconSlot}>
           <Art art={USAGE_ART} width={ART_W} />
         </View>
-        {/* The assistant's cap is daily, so the heading cannot say "This month" for every row. */}
-        <Text {...a11yHeader(USAGE_TITLE)} variant="title" style={styles.grow}>
+        {/* The assistant’s cap is daily, so the heading cannot say "This month" for every row. */}
+        <Text {...a11yHeader(USAGE_TITLE)} variant="title3" style={styles.grow}>
           {USAGE_TITLE}
         </Text>
         <PlanPill label={planPillLabel(plan)} />
@@ -139,7 +139,7 @@ export function PlanUsageCard({ usage, plan, emphasis }: PlanUsageCardProps) {
           accessibilityLabel={`${cap.label}, ${cap.line}`}
           style={styles.cap}
         >
-          <Text variant="captionSemiBold" numberOfLines={1} style={styles.grow}>
+          <Text variant="footnoteStrong" numberOfLines={1} style={styles.grow}>
             {cap.label}
           </Text>
           <Text variant="micro" color="textSecondary">

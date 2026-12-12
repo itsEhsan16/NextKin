@@ -41,7 +41,7 @@ export type StartBuild = {
 };
 
 export const BUILD_START_FAILED =
-  "We couldn't start your resume. Check your connection and try again.";
+  'We couldn’t start your resume. Check your connection and try again.';
 
 export type BuildQuota = {
   /** V2 §13.5: with the allowance gone, the build's button opens the upgrade screen instead. */

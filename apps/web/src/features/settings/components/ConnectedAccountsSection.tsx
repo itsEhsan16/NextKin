@@ -4,6 +4,7 @@ import type { ConnectedAccount, ConnectedProvider } from '@nextkin/shared/models
 import {
   useConnectAccount,
   useConnectedAccounts,
+  useCurrentUser,
   useDisconnectAccount,
 } from '@nextkin/shared/queries';
 import Image from 'next/image';
@@ -11,6 +12,8 @@ import Link from 'next/link';
 import { useEffect, useRef, type ComponentType, type ReactNode, type SVGProps } from 'react';
 
 import { AccountCard } from '@/features/account/components/AccountCard';
+import { GmailAccountRow } from '@/features/mail/components/GmailAccountRow';
+import { gmailConfigured } from '@/features/mail/googleToken';
 import { cn } from '@/lib/cn';
 import { cardPad, cardSurface } from '@/ui/Card';
 import { FilterDropdown, MenuItem } from '@/ui/FilterDropdown';
@@ -264,6 +267,7 @@ function HowItWorksCard() {
  */
 export function ConnectedAccountsSection() {
   const accounts = useConnectedAccounts();
+  const userId = useCurrentUser().data?.id;
   const reveal = useReveal(accounts.data != null);
 
   if (accounts.isPending) {
@@ -308,6 +312,12 @@ export function ConnectedAccountsSection() {
             ))}
           </ul>
         )}
+        {/* Mail read on this device for application updates (§275): not a way to sign in. */}
+        {gmailConfigured() ? (
+          <ul aria-label="Mail" className="mt-3 flex flex-col gap-3">
+            <GmailAccountRow userId={userId} />
+          </ul>
+        ) : null}
       </AccountCard>
       <HowItWorksCard />
     </div>

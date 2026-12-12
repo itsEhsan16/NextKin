@@ -39,7 +39,7 @@ export function SessionsGroup({ status, onSignOutEverywhere }: SessionsGroupProp
           <Icon name="Laptop01" size="sm" color={colors.brand} />
         </View>
         <View style={styles.titles}>
-          <Text {...a11yHeader()} variant="title">
+          <Text {...a11yHeader()} variant="title3">
             Sessions
           </Text>
           <Text variant="micro" color="textSecondary">

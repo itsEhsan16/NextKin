@@ -91,16 +91,16 @@ export function AtsFixCard({ row, onApply, onLayout }: AtsFixCardProps) {
             accessibilityLabel={[item.label, item.suggestion, basis].filter(Boolean).join('. ')}
             style={styles.copy}
           >
-            <Text variant="label" color={gap ? 'textSecondary' : 'textPrimary'}>
+            <Text variant="bodyLgStrong" color={gap ? 'textSecondary' : 'textPrimary'}>
               {item.label}
             </Text>
             {item.suggestion ? (
-              <Text variant="body" color="textSecondary">
+              <Text variant="callout" color="textSecondary">
                 {item.suggestion}
               </Text>
             ) : null}
             {basis ? (
-              <Text variant="caption" color="textTertiary">
+              <Text variant="footnote" color="textTertiary">
                 {basis}
               </Text>
             ) : null}
@@ -127,7 +127,7 @@ export function AtsFixCard({ row, onApply, onLayout }: AtsFixCardProps) {
 
             {done ? (
               <Animated.View entering={tick}>
-                <Text variant="captionSemiBold" color="success">
+                <Text variant="footnoteStrong" color="success">
                   Applied
                 </Text>
               </Animated.View>
@@ -149,7 +149,7 @@ export function AtsFixCard({ row, onApply, onLayout }: AtsFixCardProps) {
                 {applying ? (
                   <Spinner size={s(15 / 0.75)} color="textPrimary" />
                 ) : (
-                  <Text variant="captionSemiBold">Apply</Text>
+                  <Text variant="footnoteStrong">Apply</Text>
                 )}
               </Pressable>
             ) : null}

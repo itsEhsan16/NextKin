@@ -67,7 +67,7 @@ function SectionRow({ section }: { section: DataExportSection }) {
         <Art art={look.art} width={look.width / 0.75} />
       </View>
       <View style={styles.text}>
-        <Text variant="label">{section.title}</Text>
+        <Text variant="bodyLgStrong">{section.title}</Text>
         <Text variant="micro" color="textSecondary">
           {section.body}
         </Text>
@@ -83,7 +83,7 @@ export function DataExportContents() {
 
   return (
     <View>
-      <Text {...a11yHeader()} variant="title">
+      <Text {...a11yHeader()} variant="title3">
         {DATA_EXPORT_CONTENTS_TITLE}
       </Text>
       <ProfileCard style={styles.contentsCard}>
@@ -117,7 +117,7 @@ export function PrivacyPolicyRow({ onPress }: { onPress: () => void }) {
           <Art art={PROFILE_ROW_ART.privacy} width={PRIVACY_ART_W} />
         </View>
         <View style={styles.text}>
-          <Text variant="menuRow">Privacy policy</Text>
+          <Text variant="bodyLgMedium">Privacy policy</Text>
           <Text variant="micro" color="textSecondary">
             {DATA_EXPORT_PRIVACY_LINE}
           </Text>
@@ -141,7 +141,7 @@ export function PrivacyPolicyLink({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       style={styles.link}
     >
-      <Text variant="microBadge" color="brand">
+      <Text variant="microStrong" color="brand">
         Privacy policy
       </Text>
       <Icon name="ChevronRight" size="sm" color={colors.brand} />

@@ -82,7 +82,7 @@ export function ResumeDetailCard({
         label="Resume detail"
         idBase={panel}
         // Narrower than the four tabs (a 768 window), the bar scrolls sideways inside the card.
-        className="mt-6 shrink-0 overflow-x-auto"
+        className="mt-6 shrink-0 overflow-x-auto overflow-y-hidden"
       />
 
       {/* Keyed by tab: after the first switch, each tab's content fades in (`toreview.md` §84). */}

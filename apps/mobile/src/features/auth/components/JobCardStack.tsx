@@ -49,7 +49,7 @@ export function JobCardStack() {
           key={title}
           style={[
             styles.card,
-            artboardShadows.card,
+            artboardShadows.soft,
             {
               left: s(board(x)),
               top: s(board(y)),

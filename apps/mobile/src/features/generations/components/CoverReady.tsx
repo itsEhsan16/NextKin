@@ -5,8 +5,9 @@ import {
   type CoverLetterContent,
   type CoverLetterTone,
 } from '@/data/models';
-import { FlowCard, StatusPill } from '@/features/create/flow/FlowKit';
-import { a11yHeader } from '@/lib';
+import { FlowCard } from '@/features/create/flow/FlowKit';
+import { Pill } from '@/ui/Pill';
+import { a11yHeader, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { ChoiceChip } from '@/ui/ChoiceChip';
 import { Icon } from '@/ui/Icon';
@@ -64,7 +65,7 @@ export function CoverReady({
 
   return (
     <View style={styles.wrap}>
-      <StatusPill label="Saved to Resumes" icon="Check" />
+      <Pill label="Saved to Resumes" icon="Check" tone="success" />
       <View style={styles.titleBlock}>
         <Text variant="title1" color="ink" {...a11yHeader()}>
           {title}
@@ -101,6 +102,7 @@ export function CoverReady({
                 feedback="subtle"
                 accessibilityRole="button"
                 accessibilityLabel="Read the full letter"
+                hitSlop={hitSlopLink}
                 onPress={onEdit}
                 style={styles.link}
               >

@@ -62,7 +62,7 @@ export function EmailGroup({
         <Text variant="micro" color="textSecondary">
           Current address
         </Text>
-        <Text variant="menuRow">{currentEmail}</Text>
+        <Text variant="bodyLgMedium">{currentEmail}</Text>
       </View>
 
       <View style={{ height: 1, backgroundColor: colors.divider }} />
