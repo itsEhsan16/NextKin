@@ -16,9 +16,7 @@ export type NoteBarProps = {
 };
 
 // Drawn at 390 (PROFILE 09 577:8071), in artboard units.
-const RADIUS = 10 / 0.75;
 const PAD_LEFT = 10 / 0.75;
-const PAD_RIGHT = 12 / 0.75;
 const PAD_Y = 9 / 0.75;
 const GAP = 10 / 0.75;
 /** The icon's 22 slot, the sparkle export's own box inside it, and the 16-tall rule. */
@@ -46,20 +44,20 @@ export function NoteBar({ text, icon = 'sparkle', style }: NoteBarProps) {
         )}
       </View>
       <View style={[styles.rule, { backgroundColor: colors.matchReasonRule }]} />
-      <Text variant="caption" color="textBody" style={styles.text}>
+      <Text variant="footnote" color="textBody" style={styles.text}>
         {text}
       </Text>
     </View>
   );
 }
 
-const useStyles = scaledSheet((s) => ({
+const useStyles = scaledSheet((s, _u, space, r) => ({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: s(RADIUS),
+    borderRadius: r.card,
     paddingLeft: s(PAD_LEFT),
-    paddingRight: s(PAD_RIGHT),
+    paddingRight: space.stack,
     paddingVertical: s(PAD_Y),
     gap: s(GAP),
   },

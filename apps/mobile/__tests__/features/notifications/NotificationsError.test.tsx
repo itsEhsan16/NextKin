@@ -48,7 +48,7 @@ describe('Notifications error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load notifications", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load notifications', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
   }, 30000);

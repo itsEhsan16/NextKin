@@ -49,7 +49,7 @@ describe('ResumeScoreScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load this score", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load this score', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
   }, 30000);

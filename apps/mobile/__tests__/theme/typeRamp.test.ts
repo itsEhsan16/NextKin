@@ -54,10 +54,9 @@ const offCurve = projected.filter(([name]) => OFF_CURVE.includes(name));
 
 describe('the Mobile 2 type ramp', () => {
   it('measured enough roles to be worth checking', () => {
-    // Since the reading roles moved onto the newer boards (toreview.md 54) the curve judges the
-    // display sizes and the small box-bound chrome. §176 moved four page-title roles onto the
-    // redesign's title1/title2, leaving the rest — still over ten measured roles.
-    expect(onCurve.length).toBeGreaterThanOrEqual(11);
+    // Since the reading roles collapsed onto the ramp (UX audit Phase 2, §277) the curve only
+    // judges the numerals and the small box-bound chrome measured on the 520 boards.
+    expect(onCurve.length).toBeGreaterThanOrEqual(8);
   });
 
   it.each(drawn390)('role "%s" carries the 390 its board draws', (_name, role) => {
@@ -68,11 +67,35 @@ describe('the Mobile 2 type ramp', () => {
     expect(role.at520.lineHeight).toBeCloseTo(role.at390.lineHeight / BOARD_RATIO, 9);
   });
 
-  it('re-measured the Home screen rather than a role here and there', () => {
-    // 210:262 re-typed Home wholesale — 20pt headings against Mobile 2's 14.5, 17pt card titles
-    // against 15. If this list ever shrinks back to a handful, someone has reverted the screen
-    // to the old board piecemeal, which is how it came to look wrong in the first place.
-    expect(drawn390.length).toBeGreaterThanOrEqual(18);
+  it('reads every surface off one ramp of sizes', () => {
+    // UX audit Phase 2 (T1): titles 30/24/20/17, reading 16/15/14/13/12. Weights are emphasis
+    // within a size, so a new reading role that brings a new size is a regression.
+    const RAMP: Partial<Record<TypographyRole, readonly [number, number]>> = {
+      largeTitle: [30, 36],
+      title1: [24, 30],
+      title2: [20, 26],
+      title3: [17, 22],
+      buttonLabel: [16, 20],
+      bodyLg: [15, 22],
+      bodyLgMedium: [15, 22],
+      bodyLgStrong: [15, 22],
+      callout: [14, 20],
+      calloutMedium: [14, 20],
+      calloutStrong: [14, 20],
+      footnote: [13, 18],
+      footnoteRegular: [13, 18],
+      footnoteStrong: [13, 18],
+      micro: [12, 16],
+      microStrong: [12, 16],
+      eyebrow: [12, 16],
+    };
+    for (const [name, [size, line]] of Object.entries(RAMP) as [
+      TypographyRole,
+      [number, number],
+    ][]) {
+      expect(typography[name].at390.fontSize).toBe(size);
+      expect(typography[name].at390.lineHeight).toBe(line);
+    }
     expect(drawn390.every(([name]) => !OFF_CURVE.includes(name))).toBe(true);
   });
 
@@ -189,7 +212,6 @@ describe('Home tile rows fit their cells', () => {
       'tabLabel',
     ]);
   });
-
 });
 
 /**
@@ -212,9 +234,9 @@ const BOX_FIT: readonly {
 }[] = [
   { what: 'filter count badge', height: 22, role: 'badgeCount', inset: 2 },
   { what: 'profile completeness badge', height: 22, role: 'badgeCount', inset: 2 },
-  { what: 'segmented control', height: 48, role: 'segment', inset: 0 },
-  { what: 'segmented active pill', height: 40, role: 'segmentActive', inset: 0 },
-  { what: 'notifications group header', height: 40, role: 'overline', inset: 0 },
+  { what: 'segmented control', height: 48, role: 'calloutMedium', inset: 0 },
+  { what: 'segmented active pill', height: 40, role: 'calloutStrong', inset: 0 },
+  { what: 'notifications group header', height: 40, role: 'eyebrow', inset: 0 },
 ];
 
 describe('text fits the box drawn around it', () => {

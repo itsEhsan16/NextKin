@@ -133,7 +133,7 @@ export const useJobsStore = create<JobsState>((set) => {
     filters: INITIAL_FILTERS,
     sort: 'relevance',
     appliedStatus: 'all',
-    location: 'Bengaluru, India',
+    location: 'Anywhere in the US',
     filtersOpen: false,
     draft: null,
     savedSort: 'recent',

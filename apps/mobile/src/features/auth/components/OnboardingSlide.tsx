@@ -25,7 +25,7 @@ export type OnboardingSlideProps = {
   total: number;
   title: string;
   lead: string;
-  /** Omitted on the last slide, which offers "Get Started" instead. */
+  /** Omitted on the last slide, which offers "Get started" instead. */
   onSkip?: () => void;
   /**
    * Slides 1 and 2 sit a single drawing on the floor. Slide 3 stacks two things — the feature

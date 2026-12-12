@@ -58,8 +58,8 @@ export default function DevIndexRoute() {
               ]}
             >
               <View style={[styles.rowText, { gap: spacing[1] }]}>
-                <Text variant="title">{row.title}</Text>
-                <Text variant="captionRegular" color="textSecondary">
+                <Text variant="title3">{row.title}</Text>
+                <Text variant="footnoteRegular" color="textSecondary">
                   {row.subtitle}
                 </Text>
               </View>

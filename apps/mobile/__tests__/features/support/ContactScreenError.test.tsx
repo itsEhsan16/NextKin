@@ -13,6 +13,8 @@ const mockBack = jest.fn();
 const clients: QueryClient[] = [];
 
 jest.mock('expo-router', () => ({
+  // The unsaved-text guard (UX audit F3).
+  usePreventRemove: () => () => undefined,
   useRouter: () => ({
     push: jest.fn(),
     navigate: jest.fn(),
@@ -58,7 +60,7 @@ describe('ContactScreen — the account could not be read (V2 §7.14)', () => {
     );
     await settle();
 
-    expect(screen.getByText("Couldn't load your account")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your account')).toBeOnTheScreen();
     // StateView folds its message into the title's accessible name and hides the duplicate.
     expect(
       screen.getByText(CONTACT_ERROR_MESSAGE, { includeHiddenElements: true }),
@@ -71,6 +73,6 @@ describe('ContactScreen — the account could not be read (V2 §7.14)', () => {
     // The only recovery path is the one the state offers.
     await act(async () => void fireEvent.press(screen.getByLabelText('Try again')));
     await settle();
-    expect(screen.getByText("Couldn't load your account")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your account')).toBeOnTheScreen();
   });
 });

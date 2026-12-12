@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme';
 import { Skeleton } from '@/ui/Skeleton';
 
-/** A section heading's line: "Top Job Matches" on the left, "View all" on the right. */
+/** A section heading's line: "Top job matches" on the left, "View all" on the right. */
 const HEADING = { title: 150, action: 56, height: 18 } as const;
 
 /** A Home section heading's two bars: the title and its "View all". */

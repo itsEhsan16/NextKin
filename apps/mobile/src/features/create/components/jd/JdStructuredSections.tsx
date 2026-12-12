@@ -66,10 +66,10 @@ function Rows({ rows }: { rows: readonly { label: string; value: string }[] }) {
     <View style={{ gap: spacing[3] }}>
       {rows.map((r, i) => (
         <View key={`${r.label}-${i}`} style={{ gap: spacing[1] }}>
-          <Text variant="caption" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             {r.label}
           </Text>
-          <Text variant="prose" color="textBody" selectable>
+          <Text variant="bodyLg" color="textBody" selectable>
             {r.value}
           </Text>
         </View>
@@ -130,7 +130,7 @@ export function JdStructuredSections({ s }: { s: JdStructured }) {
     <View style={{ gap: spacing[6] }}>
       {s.summary ? (
         <View style={{ gap: spacing[2] }}>
-          <Text variant="prose" color="textBody">
+          <Text variant="bodyLg" color="textBody">
             {s.summary}
           </Text>
           <Text variant="micro" color="textTertiary">

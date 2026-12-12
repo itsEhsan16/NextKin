@@ -45,7 +45,6 @@ const DOWNLOAD = 'Download';
 
 // RESUMES 06 at 390 (577:6931), in artboard units.
 const HEADER_TO_HERO = 16 / 0.75;
-const CARD_GAP = 12 / 0.75;
 
 /**
  * The document editor (V2 §7.11) — where every tap on a document lands: the library grid and
@@ -119,7 +118,7 @@ export function ResumeEditorScreen({ id }: ResumeEditorScreenProps) {
         }
         headerStyle={{ paddingBottom: s(HEADER_TO_HERO) }}
         footer={footer}
-        contentContainerStyle={{ paddingBottom: spacing[8], gap: s(CARD_GAP) }}
+        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.stack }}
       >
         {children}
       </Screen>
@@ -145,7 +144,7 @@ export function ResumeEditorScreen({ id }: ResumeEditorScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title={online ? "Couldn't load this document" : 'Not saved on this phone yet'}
+        title={online ? 'Couldn’t load this document' : 'Not saved on this phone yet'}
         message={
           online
             ? 'Check your connection and try again.'
@@ -164,7 +163,7 @@ export function ResumeEditorScreen({ id }: ResumeEditorScreenProps) {
     return page(
       <StateView
         icon="Stars02"
-        title="We're still writing this one"
+        title="We’re still writing this one"
         actionLabel="Back to your resumes"
         // `navigate`, not `goBack`. This screen is reachable from a notification deep link, and
         // `back()` on a cold start has no entry to pop — it would do nothing at all, which is the
@@ -192,7 +191,7 @@ export function ResumeEditorScreen({ id }: ResumeEditorScreenProps) {
       <StateView
         art="noResumes"
         icon="File06"
-        title="Nothing here yet"
+        title="This document is empty"
         actionLabel={isLetter ? 'Write the letter' : 'Add summary'}
         onAction={() => actions.openSection(id, isLetter ? 'letter' : 'summary')}
       />,

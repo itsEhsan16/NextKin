@@ -17,22 +17,12 @@ import { ResumeGridCard } from '../components/ResumeGridCard';
 import { ResumeListRow } from '../components/ResumeListRow';
 import { ResumesFirstRun } from '../components/ResumesFirstRun';
 import { ResumesFilterBar } from '../components/ResumesFilterBar';
+import { UsageMeter } from '../components/UsageMeter';
 import { ResumesHeader } from '../components/ResumesHeader';
 import { useResumesActions } from '../hooks/useResumesActions';
 import { useResumesStore } from '../resumesStore';
 
-/** Column gap from the artboard: 228 + 16 + 228 fills the 472pt content width. */
-const GRID_GAP = 16;
-/** Rows sit looser than columns: 480.5 → 499 on the 390 board (95:1555 → 95:1585), 18.5 / 0.75. */
-const ROW_GAP = 25;
-/**
- * List rows sit 14.5 apart on the 390 board (95:1769, 151:2), and the "+ New" row 18 above the
- * first one: 19 and 24 in artboard units. The extra 5 rides on the New row as a margin.
- */
-const LIST_GAP = 19;
-const NEW_ROW_GAP = 24;
-/** The usage bar 95:1554 ends at 223 and the first card 95:1555 starts at 251: 28 / 0.75. */
-const HEADER_GAP = 37;
+// Grid and list share the page rhythm (UX audit Phase 3): spacing.stack between cards, both ways.
 /** The dashed tile keeps the artboard card proportions so both grid columns align. */
 const NEW_TILE_RATIO = 228 / 306;
 
@@ -55,7 +45,7 @@ function matchesQuery(resume: Resume, query: string): boolean {
  * caps it; even heavy Pro use is dozens, not hundreds), so virtualisation buys nothing here.
  */
 export function ResumesScreen() {
-  const { spacing, s } = useTheme();
+  const { spacing } = useTheme();
   const { contentWidth } = useLayoutScale();
   const reduced = useReducedMotion();
   const actions = useResumesActions();
@@ -109,7 +99,7 @@ export function ResumesScreen() {
   // has to be the actual gap below. Both columns then come off `columnWidth`, which is what keeps
   // the row *under* the container rather than exactly on it — see its doc for why the exact form
   // collapsed this grid to a single column on a 411dp phone.
-  const gridGap = s(GRID_GAP);
+  const gridGap = spacing.stack;
   const cardWidth = columnWidth(contentWidth, gridGap);
   const status = queryPhase(resumes);
   const enter = useRevealStagger(status !== 'pending');
@@ -133,11 +123,7 @@ export function ResumesScreen() {
           />
         }
       >
-        <ResumesFirstRun
-          onUpload={actions.uploadResume}
-          onImportLinkedIn={actions.importLinkedIn}
-          onStartWithAi={actions.startWithAi}
-        />
+        <ResumesFirstRun onUpload={actions.uploadResume} onStartWithAi={actions.startWithAi} />
       </Screen>
     );
   }
@@ -147,7 +133,7 @@ export function ResumesScreen() {
       scroll
       tabBarInset
       scrollRef={scrollRef}
-      contentContainerStyle={{ gap: s(HEADER_GAP) }}
+      contentContainerStyle={{ gap: spacing.section }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       headerStyle={{ paddingTop: spacing.headerTop }}
       header={
@@ -161,22 +147,15 @@ export function ResumesScreen() {
         />
       }
     >
-      {/*
-        Stays a single child alongside the content branch below, so `gap: s(HEADER_GAP)` keeps
-        meaning "last chrome block → first card". Promoting the meter to a third child would fire
-        the gap between it and the pills and draw 45 where the artboard wants 21.
-      */}
       <ResumesFilterBar
         typeFilter={typeFilter}
         onChangeTypeFilter={setTypeFilter}
-        subscription={subscription.data}
         sort={sort}
         onPressSort={actions.openSort}
-        onPressUpgrade={actions.openUpgrade}
       />
 
       {status === 'pending' ? (
-        <View style={[styles.grid, { rowGap: s(ROW_GAP), columnGap: gridGap }]}>
+        <View style={[styles.grid, { rowGap: spacing.stack, columnGap: gridGap }]}>
           {[0, 1, 2, 3].map((index) => (
             <Skeleton
               key={index}
@@ -190,7 +169,7 @@ export function ResumesScreen() {
         <StateView
           tone="danger"
           icon="AlertTriangle"
-          title="Couldn't load your documents"
+          title="Couldn’t load your documents"
           message="Check your connection and try again."
           actionLabel="Try again"
           onAction={() => void resumes.refetch()}
@@ -211,17 +190,13 @@ export function ResumesScreen() {
         <View
           style={[
             styles.grid,
-            grid ? { rowGap: s(ROW_GAP), columnGap: gridGap } : { gap: s(LIST_GAP) },
+            grid ? { rowGap: spacing.stack, columnGap: gridGap } : { gap: spacing.stack },
           ]}
         >
           <Animated.View
             key="new"
             layout={layoutTransition(reduced)}
-            style={
-              grid
-                ? { width: cardWidth }
-                : [styles.fullWidth, { marginBottom: s(NEW_ROW_GAP - LIST_GAP) }]
-            }
+            style={grid ? { width: cardWidth } : styles.fullWidth}
           >
             {grid ? (
               <NewDocTile onPress={actions.openCreate} style={{ aspectRatio: NEW_TILE_RATIO }} />
@@ -259,6 +234,11 @@ export function ResumesScreen() {
           ))}
         </View>
       )}
+
+      {/* The free-plan meter follows the person’s own documents, never above them (UX audit R2). */}
+      {status === 'success' && subscription.data ? (
+        <UsageMeter subscription={subscription.data} onUpgrade={actions.openUpgrade} />
+      ) : null}
     </Screen>
   );
 }

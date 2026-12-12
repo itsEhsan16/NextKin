@@ -60,7 +60,6 @@ export function useResumesActions() {
       openMenu: (resume: Resume, surface?: ResumeSurface) => openMenuFor(resume, surface),
       // First-run CTAs (RESUMES 05).
       uploadResume: () => router.push('/create/upload'),
-      importLinkedIn: () => router.push('/create/import-linkedin'),
       startWithAi: () => router.push('/resumes/new'),
       /** Carries the document through, so the one start begins from this resume. */
       tailorResume: (resume: Resume) =>

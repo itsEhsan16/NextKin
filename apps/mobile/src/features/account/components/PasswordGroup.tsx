@@ -94,7 +94,7 @@ export function PasswordGroup({
 
       <Button
         label={CHANGE_PASSWORD}
-        variant="secondary"
+        size="xl"
         loading={busy}
         disabled={disabled}
         onPress={onSubmit}
@@ -104,6 +104,18 @@ export function PasswordGroup({
       {status ? <AccountStatusLine message={status.message} tone={status.tone} /> : null}
 
       <NoteBar icon="ShieldTick" text={PASSWORD_NOTE} />
+    </SectionCard>
+  );
+}
+
+/**
+ * The password card on Email & password (UX audit C9): its title and one button to the page that
+ * holds the three boxes, so the email form and the password form are never on screen together.
+ */
+export function PasswordRow({ onPress }: { onPress: () => void }) {
+  return (
+    <SectionCard art={PROFILE_ROW_ART.privacy} title="Password">
+      <Button label={CHANGE_PASSWORD} variant="secondary" onPress={onPress} block />
     </SectionCard>
   );
 }

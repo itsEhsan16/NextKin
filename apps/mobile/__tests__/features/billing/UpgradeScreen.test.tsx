@@ -80,11 +80,11 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
     await settle(NORMAL_MS);
 
     expect(screen.getByRole('header', { name: 'Go Pro' })).toBeOnTheScreen();
-    expect(screen.getByText('NEXTKIN PRO', HIDDEN)).toBeOnTheScreen();
+    expect(screen.getByText('NextKin Pro', HIDDEN)).toBeOnTheScreen();
     // Yearly is picked first, and its saving is arithmetic off the two fixture prices.
-    expect(screen.getByRole('tab', { name: 'Yearly', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: /^Yearly/, selected: true })).toBeOnTheScreen();
     // Ink and white copies of the badge cross-fade with the pill (§201).
-    expect(screen.getAllByText('−55%', HIDDEN)).toHaveLength(2);
+    expect(screen.getByRole('tab', { name: 'Yearly −55%' })).toBeOnTheScreen();
     expect(screen.getByText('Save 55%', HIDDEN)).toBeOnTheScreen();
     expect(screen.getByText('From ₹667 a month, billed yearly', HIDDEN)).toBeOnTheScreen();
 
@@ -102,7 +102,7 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
       ),
     ).toBeOnTheScreen();
 
-    expect(screen.getByLabelText('Start Pro', HIDDEN)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Upgrade to Pro', HIDDEN)).toBeOnTheScreen();
 
     // §7.8: nothing on this page claims a result in a named third-party system.
     const tree = JSON.stringify(screen.toJSON());
@@ -135,7 +135,7 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
       expect(screen.queryByText(line, HIDDEN)).toBeNull();
     }
     // The offer is still there — it just does not open on an invented grievance.
-    expect(screen.getByLabelText('Start Pro', HIDDEN)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Upgrade to Pro', HIDDEN)).toBeOnTheScreen();
   });
 
   it('re-prices the offer when the period changes', async () => {
@@ -153,7 +153,7 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
     const client = await renderUpgrade({ reason: 'generations' });
     await settle(NORMAL_MS);
 
-    await act(async () => fireEvent.press(screen.getByLabelText('Start Pro', HIDDEN)));
+    await act(async () => fireEvent.press(screen.getByLabelText('Upgrade to Pro', HIDDEN)));
 
     // The press opens the question, and says where the money is actually taken.
     expect(screen.getByText('Continue to checkout?')).toBeOnTheScreen();
@@ -173,9 +173,9 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
      * for the rest of this test even though the screen has closed it.
      */
     // The page stops selling the moment there is nothing to sell.
-    expect(screen.getAllByText("You're on NextKin Pro", HIDDEN).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('You’re on NextKin Pro', HIDDEN).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Manage on the web', HIDDEN)).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Start Pro', HIDDEN)).toBeNull();
+    expect(screen.queryByLabelText('Upgrade to Pro', HIDDEN)).toBeNull();
 
     // The confirmation is read before the screen leaves, not with it.
     expect(mockBack).not.toHaveBeenCalled();

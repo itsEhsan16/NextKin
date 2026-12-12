@@ -9,7 +9,7 @@ import { layoutTransition } from '@/ui/motion';
 
 import { newEducation, removeAt, replaceAt } from '../../sectionEdits';
 import { AddSectionTile } from '../AddSectionTile';
-import { EntryCard } from './EntryCard';
+import { SectionEntryCard } from './SectionEntryCard';
 import { ADD_ENTRY_STYLE, CARD_STACK_GAP, FIELD_GAP } from './entryLayout';
 import type { SectionFieldsProps } from './types';
 
@@ -37,7 +37,7 @@ export function EducationEditor({
             layout={layout}
             entering={reduced ? undefined : FadeIn.duration(motion.durations.fast)}
           >
-            <EntryCard
+            <SectionEntryCard
               title={name}
               subtitle={[entry.degree, entry.institution].filter((part) => part.trim()).join(' · ')}
               tileName={entry.institution}
@@ -81,7 +81,7 @@ export function EducationEditor({
                   error={errors[`${entry.id}.period`]}
                 />
               </View>
-            </EntryCard>
+            </SectionEntryCard>
           </Animated.View>
         );
       })}

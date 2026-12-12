@@ -11,14 +11,14 @@ import Animated, {
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useReducedMotion } from '@/lib';
-import { scaledSheet, useTheme } from '@/theme';
+import { motion, scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Text } from '@/ui/Text';
 
 /** The web's stages for reading a job (`READ_STAGES`, toreview §219). */
 export const READ_STAGES = ['Reading the job…', 'Analyzing…', 'Almost there…'] as const;
-/** When each stage starts, in ms from the start of the work (the web's `DEFAULT_STAGE_AT`). */
-const STAGE_AT = [0, 1500, 5000];
+/** When each stage starts, in ms from the start of the work (`motion.stages`). */
+const STAGE_AT = motion.stages.at;
 /** The fill never claims to have finished: work with no percentage creeps toward this. */
 const CEILING = 0.9;
 /** Under reduced motion the fill steps by stage instead of flowing. */
@@ -99,7 +99,7 @@ export function ProgressButton({
       fill.set(
         withSequence(
           withTiming(0.55, { duration: STAGE_AT[1], easing: Easing.out(Easing.cubic) }),
-          withTiming(CEILING, { duration: 8000, easing: Easing.out(Easing.quad) }),
+          withTiming(CEILING, { duration: motion.stages.creep, easing: Easing.out(Easing.quad) }),
         ),
       );
   }, [working, reduced, fill]);
@@ -172,16 +172,16 @@ export function ProgressButton({
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   pill: {
     height: u(54),
-    borderRadius: u(999),
+    borderRadius: r.full,
     overflow: 'hidden',
     padding: u(2),
   },
   inner: {
     flex: 1,
-    borderRadius: u(999),
+    borderRadius: r.full,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

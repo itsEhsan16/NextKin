@@ -49,4 +49,4 @@ export const interviewSpentNote = (perTarget: number, target: 'resume' | 'standa
     : `Free includes ${perTarget === 1 ? 'one generic set' : `${perTarget} generic sets`}. Pro regenerates as often as you like.`;
 
 export const INTERVIEW_START_FAILED =
-  "We couldn't start writing the questions. Check your connection and try again.";
+  'We couldn’t start writing the questions. Check your connection and try again.';

@@ -20,7 +20,7 @@ export const ROLE_MAX = 80;
 export const ZERO_CTA = 'Write my draft';
 
 export const ZERO_START_FAILED =
-  "We couldn't start your draft. Check your connection and try again.";
+  'We couldn’t start your draft. Check your connection and try again.';
 
 export type ZeroAboutErrors = Partial<Record<keyof ZeroAbout, string>>;
 

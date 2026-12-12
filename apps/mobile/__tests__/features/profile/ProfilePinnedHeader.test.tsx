@@ -66,6 +66,6 @@ describe('Profile pinned header', () => {
     }
 
     // Everything from the stats card down still scrolls.
-    expect(insideScroller(screen.getByRole('header', { name: 'CAREER PROFILE' }))).toBe(true);
+    expect(insideScroller(screen.getByRole('header', { name: 'Career profile' }))).toBe(true);
   }, 30000);
 });

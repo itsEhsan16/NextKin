@@ -46,7 +46,7 @@ function Flag({ text }: { text: string }) {
         { backgroundColor: colors.warningSurface, borderColor: colors.warningAccent },
       ]}
     >
-      <Text variant="microBadge" color="warningStrong" numberOfLines={1}>
+      <Text variant="microStrong" color="warningStrong" numberOfLines={1}>
         {text}
       </Text>
     </View>
@@ -59,7 +59,7 @@ function EducationLine({ entry }: { entry: ContentEducation }) {
   return open ? (
     <Flag text={text} />
   ) : (
-    <Text variant="microBadge" numberOfLines={1}>
+    <Text variant="microStrong" numberOfLines={1}>
       {text}
     </Text>
   );
@@ -71,11 +71,11 @@ function PageBody({ content, name }: { content: ResumeContent; name: string }) {
 
   return (
     <>
-      <Text variant="pageTitle" numberOfLines={1}>
+      <Text variant="title1" numberOfLines={1}>
         {name}
       </Text>
       {content.headline ? (
-        <Text variant="microBadge" color="brand" numberOfLines={1}>
+        <Text variant="microStrong" color="brand" numberOfLines={1}>
           {content.headline}
         </Text>
       ) : null}
@@ -84,7 +84,7 @@ function PageBody({ content, name }: { content: ResumeContent; name: string }) {
         <Text variant="microOverline" color="brand">
           SUMMARY
         </Text>
-        <Text variant="microRegular" color="textBody" numberOfLines={3}>
+        <Text variant="micro" color="textBody" numberOfLines={3}>
           {content.summary}
         </Text>
       </View>
@@ -97,13 +97,13 @@ function PageBody({ content, name }: { content: ResumeContent; name: string }) {
           {roles.map((role) => (
             <View key={role.id} style={styles.block}>
               <View style={styles.row}>
-                <Text variant="microBadge" numberOfLines={1}>
+                <Text variant="microStrong" numberOfLines={1}>
                   {`${role.title} ·`}
                 </Text>
                 {isBlank(role.company) ? (
                   <Flag text={role.company || '[Company Name]'} />
                 ) : (
-                  <Text variant="microBadge" numberOfLines={1}>
+                  <Text variant="microStrong" numberOfLines={1}>
                     {role.company}
                   </Text>
                 )}
@@ -120,6 +120,25 @@ function PageBody({ content, name }: { content: ResumeContent; name: string }) {
                   {`• ${role.bullets[0]}`}
                 </Text>
               ) : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {content.projects.length > 0 ? (
+        <View style={styles.section}>
+          <Text variant="microOverline" color="brand">
+            PROJECTS
+          </Text>
+          {content.projects.slice(0, ROLES_SHOWN).map((project) => (
+            <View key={project.id} style={styles.row}>
+              {project.needsReview ? (
+                <Flag text={project.name} />
+              ) : (
+                <Text variant="microStrong" numberOfLines={1}>
+                  {project.name}
+                </Text>
+              )}
             </View>
           ))}
         </View>
@@ -143,7 +162,7 @@ function PageBody({ content, name }: { content: ResumeContent; name: string }) {
 
 /**
  * ZERO 03's draft (613:386): the page as written, with every guess and blank still to check marked
- * amber — the companies, the dates, the school. It redraws as each answer lands, so the marks clear
+ * amber — the companies, the dates, the projects, the school. It redraws as each answer lands, so the marks clear
  * one by one. Decoration to a reader: the checklist below says the same thing in words.
  */
 export function ZeroDraftPreview({ content, name }: ZeroDraftPreviewProps) {

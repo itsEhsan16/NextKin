@@ -40,7 +40,7 @@ export function StillStuckCard({ label, onPress }: StillStuckCardProps) {
         <ArtIcon art={PROFILE_ROW_ART.contact} />
       </View>
       <View style={styles.text}>
-        <Text {...a11yHeader()} variant="title">
+        <Text {...a11yHeader()} variant="title3">
           Still stuck?
         </Text>
         <Text variant="micro" color="textSecondary">
@@ -58,7 +58,7 @@ export function StillStuckCard({ label, onPress }: StillStuckCardProps) {
         ]}
       >
         <Icon name="Mail01" size="xs" color={colors.textOnDark} />
-        <Text variant="microBadge" color="textOnDark">
+        <Text variant="microStrong" color="textOnDark">
           {label}
         </Text>
       </Pressable>

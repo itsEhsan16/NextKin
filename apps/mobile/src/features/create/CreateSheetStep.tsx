@@ -34,12 +34,7 @@ export type CreateSheetStepProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const BACK_BUTTON = 40;
-/**
- * Figma geometry: header row occupies y=30..70 (the back button's box; the 28pt title centres
- * inside it at y=36), the first row tile starts at y=108, and tiles repeat every 88.
- */
-const HEADER_HEIGHT = 40;
+/** Figma geometry: the first row tile starts 38 below the header row, and tiles repeat every 88. */
 const HEADER_GAP = 38;
 const ROW_GAP = 36;
 /** Figma 1:1351 sits at y=368, i.e. 32 below the last 52pt tile at y=284. */
@@ -59,7 +54,7 @@ export function CreateSheetStep({
   visible,
   style,
 }: CreateSheetStepProps) {
-  const { spacing, motion, s } = useTheme();
+  const { spacing, motion, s, sizes } = useTheme();
   const reduced = useReducedMotion();
 
   // Nothing mounts or unmounts when the steps slide past each other, so a screen reader would
@@ -88,31 +83,17 @@ export function CreateSheetStep({
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing[4],
-          height: s(HEADER_HEIGHT),
+          minHeight: sizes.iconButton,
         }}
       >
         {onBack ? (
-          <IconButton
-            icon="ArrowLeft"
-            iconColor="textPrimary"
-            label="Back"
-            size={s(BACK_BUTTON)}
-            variant="filled"
-            onPress={onBack}
-          />
+          <IconButton icon="ArrowLeft" label="Back" onPress={onBack} variant="outline" />
         ) : null}
-        <Text accessibilityRole="header" variant="headline" style={{ flex: 1 }}>
+        <Text accessibilityRole="header" variant="title3" style={{ flex: 1 }}>
           {title}
         </Text>
         {onClose ? (
-          <IconButton
-            icon="XClose"
-            iconColor="textPrimary"
-            label="Close"
-            size={s(BACK_BUTTON)}
-            variant="filled"
-            onPress={onClose}
-          />
+          <IconButton icon="XClose" label="Close" onPress={onClose} variant="outline" />
         ) : null}
       </View>
 
@@ -144,7 +125,7 @@ export function CreateSheetStep({
       </View>
 
       {footnote ? (
-        <Text variant="rowDescription" color="textSecondary" style={{ marginTop: s(FOOTNOTE_GAP) }}>
+        <Text variant="footnote" color="textSecondary" style={{ marginTop: s(FOOTNOTE_GAP) }}>
           {footnote}
         </Text>
       ) : null}

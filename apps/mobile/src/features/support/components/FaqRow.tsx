@@ -83,7 +83,7 @@ export function FaqRow({ item, expanded, onToggle }: FaqRowProps) {
           onPress={onToggle}
           style={[styles.question, expanded ? null : styles.closed]}
         >
-          <Text variant={expanded ? 'label' : 'menuRow'} style={styles.fill}>
+          <Text variant={expanded ? 'bodyLgStrong' : 'bodyLgMedium'} style={styles.fill}>
             {item.question}
           </Text>
           <Animated.View style={chevronStyle}>
@@ -97,7 +97,7 @@ export function FaqRow({ item, expanded, onToggle }: FaqRowProps) {
 
         {expanded ? (
           <Animated.View entering={reduced ? undefined : FadeIn.duration(motion.durations.fast)}>
-            <Text variant="captionRegular" color="textBody">
+            <Text variant="footnoteRegular" color="textBody">
               {item.answer}
             </Text>
           </Animated.View>

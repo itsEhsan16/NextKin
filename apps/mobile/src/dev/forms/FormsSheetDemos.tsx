@@ -112,7 +112,7 @@ export function FormsSheets({
             gap: spacing[4],
           }}
         >
-          <Text variant="headline">Rename resume</Text>
+          <Text variant="title3">Rename resume</Text>
           <TextField
             label="Resume name"
             value={resumeName}

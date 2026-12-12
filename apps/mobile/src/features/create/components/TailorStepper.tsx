@@ -103,13 +103,13 @@ export function FlowStepper<K extends string>({
                 {done ? (
                   <Icon name="Check" size="sm" color={colors.textOnBrand} />
                 ) : (
-                  <Text variant="microBadge" color={active ? 'textOnBrand' : 'textSecondary'}>
+                  <Text variant="microStrong" color={active ? 'textOnBrand' : 'textSecondary'}>
                     {String(index + 1)}
                   </Text>
                 )}
               </View>
               <Text
-                variant={lit ? 'microBadge' : 'micro'}
+                variant={lit ? 'microStrong' : 'micro'}
                 color={lit ? 'textPrimary' : 'textTertiary'}
               >
                 {step.label}

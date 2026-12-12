@@ -82,7 +82,7 @@ function FileRow({ file }: { file: TailorSavedFile }) {
           <Icon name="File04" size="md" color={colors.glyphDanger} />
         </View>
         <View style={styles.fileText}>
-          <Text variant="titleSm" numberOfLines={1}>
+          <Text variant="calloutStrong" numberOfLines={1}>
             {file.name}
           </Text>
           <Text variant="micro" color="textSecondary">
@@ -99,7 +99,7 @@ function FileRow({ file }: { file: TailorSavedFile }) {
           hitSlop={hitSlopFor(s(SAVE_H))}
           onPress={onSave}
         >
-          <Text variant="viewAllLink" color={file.saveDisabled ? 'textTertiary' : 'brand'}>
+          <Text variant="footnoteStrong" color={file.saveDisabled ? 'textTertiary' : 'brand'}>
             {file.saving ? 'Saving…' : 'Save'}
           </Text>
         </Pressable>
@@ -141,16 +141,16 @@ export function TailorSavedSheetBody({
           marginBottom: s(ART_TO_TITLE),
         }}
       />
-      <Text {...a11yHeader()} variant="confirmTitle" align="center">
+      <Text {...a11yHeader()} variant="title3" align="center">
         {title ??
           (company ? `Saved. Now apply on ${company}’s site` : 'Saved. Now apply on their site')}
       </Text>
-      <Text variant="captionRegular" color="textSecondary" align="center" style={styles.lede}>
+      <Text variant="footnoteRegular" color="textSecondary" align="center" style={styles.lede}>
         {lede ??
           `${company ?? 'The employer'} takes applications on its own careers page. Upload this resume there.`}
       </Text>
 
-      {/* The board's 15 corner is radii.card (20 in 520 space). One stop per file for a reader. */}
+      {/* The board’s 15 corner is radii.card (20 in 520 space). One stop per file for a reader. */}
       <Card radius="card" padding={0} style={styles.file}>
         {files.map((file, index) => (
           <View key={file.name}>
@@ -179,12 +179,12 @@ export function TailorSavedSheetBody({
           <Button
             label={`Apply on ${domain}`}
             icon="LinkExternal01"
-            size="lg"
+            size="xl"
             onPress={onApply}
             block
           />
         ) : null}
-        <Button label="Done" variant="ghost" size="lg" onPress={onDone} block />
+        <Button label="Done" variant="ghost" size="xl" onPress={onDone} block />
       </View>
     </View>
   );

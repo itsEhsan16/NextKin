@@ -54,23 +54,23 @@ describe('artboard fidelity — type', () => {
     const narrow = themeFor('light', NARROW).typography;
 
     // Body and caption are anchored on the newer Mobile 2 boards (toreview.md 54): 14 and 13
-    // are the 390 measurements, and the wide anchor is derived from them, like `hero` below.
-    expect(narrow.body.fontSize).toBeCloseTo(14, 9);
-    expect(wide.body.fontSize).toBeCloseTo(14 / (NARROW / DESIGN), 9);
+    // are the 390 measurements, and the wide anchor is derived from them, like `largeTitle` below.
+    expect(narrow.callout.fontSize).toBeCloseTo(14, 9);
+    expect(wide.callout.fontSize).toBeCloseTo(14 / (NARROW / DESIGN), 9);
 
     // Page titles follow the redesign's title1 since §176 (owner overrode the boards): 24 at 390,
     // the wide anchor derived from it like `body` above.
-    expect(narrow.screenTitle.fontSize).toBeCloseTo(24, 9);
-    expect(wide.screenTitle.fontSize).toBeCloseTo(24 / (NARROW / DESIGN), 9);
+    expect(narrow.title1.fontSize).toBeCloseTo(24, 9);
+    expect(wide.title1.fontSize).toBeCloseTo(24 / (NARROW / DESIGN), 9);
 
-    // Hero inverts the pair: 210:262 draws it at 390, so 32 is the measurement and the wide
+    // The ramp's largeTitle inverts the pair the same way: 30 is the measurement and the wide
     // anchor is derived from it. State it as that division rather than as a second number,
     // so the test says which of the two is the one somebody read off a board.
-    expect(narrow.hero.fontSize).toBeCloseTo(32, 9);
-    expect(wide.hero.fontSize).toBeCloseTo(32 / (NARROW / DESIGN), 9);
+    expect(narrow.largeTitle.fontSize).toBeCloseTo(30, 9);
+    expect(wide.largeTitle.fontSize).toBeCloseTo(30 / (NARROW / DESIGN), 9);
 
-    expect(narrow.caption.fontSize).toBeCloseTo(13, 9);
-    expect(wide.caption.fontSize).toBeCloseTo(13 / (NARROW / DESIGN), 9);
+    expect(narrow.footnote.fontSize).toBeCloseTo(13, 9);
+    expect(wide.footnote.fontSize).toBeCloseTo(13 / (NARROW / DESIGN), 9);
 
     // The nav label is the bar's own (429:7586), times NAV_BOOST (1.1).
     expect(wide.tabLabel.fontSize).toBeCloseTo(7.98 / 0.75, 9);
@@ -97,12 +97,12 @@ describe('artboard fidelity — type', () => {
   it.each(DEVICES)('holds body text above its old, too-small size on %ddp', (width) => {
     // What this change is for. The old policy put body at 15 × width/520 — 10.4dp on the 360dp
     // Android that prompted it. Mobile 2 lifts it without moving a single box.
-    const body = themeFor('light', width).typography.body.fontSize ?? 0;
+    const body = themeFor('light', width).typography.callout.fontSize ?? 0;
     expect(body).toBeGreaterThan((15 * width) / DESIGN);
   });
 
   it('holds the narrow board below 390, and reads between the two above it', () => {
-    const at = (width: number) => themeFor('light', width).typography.body.fontSize ?? 0;
+    const at = (width: number) => themeFor('light', width).typography.callout.fontSize ?? 0;
 
     // 390 is already a phone width, so it is the floor rather than a midpoint. Under it the
     // boxes keep scaling but the type holds, which is what keeps it legible on a 360dp screen.

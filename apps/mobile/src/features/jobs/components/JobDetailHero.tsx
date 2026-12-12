@@ -101,14 +101,13 @@ export function JobDetailHero({ job }: JobDetailHeroProps) {
         {showWorkplace ? <Fact icon={WORKPLACE_ICON[job.remote]} label={workplace} /> : null}
         <Fact icon="Briefcase01" label={EMPLOYMENT_TYPE_LABEL[job.employmentType]} />
         <Fact icon="Clock" label={`Posted ${formatRelativeTime(job.postedAt)}`} />
-        {/* A job added from a copied link (TAILOR 00c) knows no head count. */}
-        {job.companySize ? <Fact icon="Users01" label={job.companySize} /> : null}
+        {/* The head count is on the company line above; not repeated here (UX audit D4). */}
       </View>
     </View>
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   wrap: { gap: u(14) },
   company: { flexDirection: 'row', alignItems: 'center', gap: u(12) },
   companyCopy: { flex: 1, gap: u(2) },
@@ -124,7 +123,7 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     paddingHorizontal: u(12),
     paddingVertical: u(7),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
   },
 }));

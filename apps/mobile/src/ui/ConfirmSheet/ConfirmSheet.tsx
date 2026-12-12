@@ -32,10 +32,7 @@ export type ConfirmSheetBodyProps = {
 // PROFILE 21–24 at 390 (573:820), in artboard units.
 const TOP = 16 / 0.75; // handle → art: the board's 30 less the handle and its margin
 const BOTTOM = 30 / 0.75;
-const ART_TO_TITLE = 14 / 0.75;
 const TITLE_TO_MESSAGE = 8 / 0.75;
-const MESSAGE_TO_ACTIONS = 22 / 0.75;
-const BUTTON_GAP = 10 / 0.75;
 
 /** The confirm content alone, testable without the Sheet's gestures and animation. */
 export function ConfirmSheetBody({
@@ -61,10 +58,10 @@ export function ConfirmSheetBody({
         {art ? (
           <View style={[styles.art, artGap != null ? { marginBottom: artGap } : null]}>{art}</View>
         ) : null}
-        <Text {...a11yHeader(title)} variant="confirmTitle" align="center">
+        <Text {...a11yHeader(title)} variant="title3" align="center">
           {title}
         </Text>
-        <Text variant="captionRegular" color="textSecondary" align="center" style={styles.message}>
+        <Text variant="footnoteRegular" color="textSecondary" align="center" style={styles.message}>
           {message}
         </Text>
       </View>
@@ -72,14 +69,14 @@ export function ConfirmSheetBody({
         <Button
           label={confirmLabel}
           variant={tone === 'danger' ? 'danger' : 'primary'}
-          size="lg"
+          size="xl"
           loading={busy}
           onPress={onConfirm}
           block
         />
-        <Button label={cancelLabel} variant="ghost" size="lg" onPress={onCancel} block />
+        <Button label={cancelLabel} variant="ghost" size="xl" onPress={onCancel} block />
         {extraLabel && onExtra ? (
-          <Button label={extraLabel} variant="ghost" size="lg" onPress={onExtra} block />
+          <Button label={extraLabel} variant="ghost" size="xl" onPress={onExtra} block />
         ) : null}
       </View>
     </View>
@@ -109,10 +106,10 @@ export function ConfirmSheet({ open, ...body }: ConfirmSheetProps) {
   );
 }
 
-const useStyles = scaledSheet((s) => ({
+const useStyles = scaledSheet((s, _u, space) => ({
   body: { paddingTop: s(TOP), paddingBottom: s(BOTTOM) },
   copy: { alignItems: 'center' },
-  art: { marginBottom: s(ART_TO_TITLE) },
+  art: { marginBottom: space.stack },
   message: { marginTop: s(TITLE_TO_MESSAGE) },
-  actions: { marginTop: s(MESSAGE_TO_ACTIONS), gap: s(BUTTON_GAP) },
+  actions: { marginTop: space.section, gap: space.stack },
 }));

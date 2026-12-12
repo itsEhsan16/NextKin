@@ -77,10 +77,10 @@ export function BuildJobRow({ job, variant, selected = false, onPress }: BuildJo
     >
       <EntryTile tile={{ kind: 'letter', name: job.company }} size="md" />
       <View style={styles.text}>
-        <Text variant="label" numberOfLines={1}>
+        <Text variant="bodyLgStrong" numberOfLines={1}>
           {job.title}
         </Text>
-        <Text variant="caption" color="textSecondary" numberOfLines={1}>
+        <Text variant="footnote" color="textSecondary" numberOfLines={1}>
           {meta}
         </Text>
         {job.matchBand ? (

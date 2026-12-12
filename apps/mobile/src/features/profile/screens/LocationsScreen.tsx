@@ -13,7 +13,7 @@ import { useProfileActions } from '../hooks/useProfileActions';
 import { PROFILE_ROW_ART } from '../profileRowArt';
 
 const LEDE =
-  'The cities you would work in — “Remote” and “Anywhere in India” count as answers too.';
+  'The cities you would work in — “Remote” and “Anywhere in the US” count as answers too.';
 
 /** The page's closing note, which is also the promise §7.3 makes about these fields. */
 const PRIVATE_NOTE = 'Only used for matching — never shown on your resume.';

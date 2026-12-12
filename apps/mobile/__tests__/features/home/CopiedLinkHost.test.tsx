@@ -144,7 +144,7 @@ describe('TAILOR 00c — copied job link', () => {
     await settle();
 
     expect(
-      screen.getByText("We couldn't add that job. Check your connection and try again."),
+      screen.getByText('We couldn’t add that job. Check your connection and try again.'),
     ).toBeOnTheScreen();
     expect(useHomeStore.getState().copiedLinkPhase).toBe('open');
   });

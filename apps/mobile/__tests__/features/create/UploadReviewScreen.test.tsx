@@ -120,11 +120,6 @@ describe('UploadReviewScreen (V2 §7.4 — no artboard)', () => {
     expect(screen.getByLabelText('Consultant, No end date found', shown)).not.toBeChecked();
     expect(screen.getByLabelText('Design Lead', shown)).toBeChecked();
 
-    // §7.4's promise, made on the screen where the rows are actually accepted.
-    expect(
-      screen.getByText('Nothing is added to your profile until you press Add.', shown),
-    ).toBeOnTheScreen();
-
     // The count is on screen BEFORE the press, and it counts only what is switched on.
     expect(screen.getByText('Adds a headline, 1 role and 2 skills')).toBeOnTheScreen();
   });
@@ -167,6 +162,19 @@ describe('UploadReviewScreen (V2 §7.4 — no artboard)', () => {
     expect(screen.getByLabelText('Skip')).not.toBeDisabled();
   });
 
+  it('switches a whole section with its Add all switch (UX audit C10)', async () => {
+    await renderReview();
+
+    // The guessed role starts off, so the section is not all on yet.
+    expect(screen.getByLabelText('Add all experience', shown)).not.toBeChecked();
+    await press('Add all experience');
+    expect(screen.getByLabelText('Consultant, No end date found', shown)).toBeChecked();
+    expect(screen.getByLabelText('Add all experience', shown)).toBeChecked();
+
+    await press('Add all experience');
+    expect(screen.getByLabelText('Design Lead', shown)).not.toBeChecked();
+  });
+
   it('leaves the profile byte-for-byte unchanged when the review is skipped', async () => {
     await renderReview();
     const before = profileNow();
@@ -193,7 +201,7 @@ describe('UploadReviewScreen (V2 §7.4 — no artboard)', () => {
     await settle();
 
     expect(
-      screen.getByText("We couldn't add those to your profile. Nothing changed — try again."),
+      screen.getByText("We couldn’t add those to your profile. Nothing changed — try again."),
     ).toBeOnTheScreen();
     // The optimistic write is rolled back, the draft is still here, and the press is the retry.
     expect(profileNow()).toEqual(before);

@@ -3,7 +3,6 @@ import type { SvgProps } from 'react-native-svg';
 
 import AtsCheckIcon from '../../../assets/icons/create/ats-check.svg';
 import CoverLetterIcon from '../../../assets/icons/quick-start/cover-letter.svg';
-import LinkedInIcon from '../../../assets/icons/create/linkedin.svg';
 import NewResumeIcon from '../../../assets/icons/create/new-resume.svg';
 import ScratchIcon from '../../../assets/icons/create/scratch.svg';
 import TailorIcon from '../../../assets/icons/create/tailor.svg';
@@ -81,18 +80,13 @@ export const CREATE_ROOT_ROWS: readonly CreateRow[] = [
 ];
 
 /** CREATE 02 — the "New resume" trio, pushed inside the same sheet. */
+// No LinkedIn row until import exists (UX audit C4); its route stays for old links.
 export const CREATE_RESUME_ROWS: readonly CreateRow[] = [
   {
     key: 'upload-resume',
     art: { Icon: UploadIcon, w: 52, h: 53.946 },
     label: 'Upload PDF or DOCX',
-    description: "We'll parse your experience automatically",
-  },
-  {
-    key: 'import-linkedin',
-    art: { Icon: LinkedInIcon, w: 50.654, h: 55.4667 },
-    label: 'Import from LinkedIn',
-    description: 'Pull your profile in one tap',
+    description: 'We’ll parse your experience automatically',
   },
   {
     key: 'start-from-scratch',

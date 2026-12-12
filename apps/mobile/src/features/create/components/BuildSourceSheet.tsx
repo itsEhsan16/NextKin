@@ -134,7 +134,7 @@ export function BuildSourceSheet({
     },
     {
       key: SCRATCH_KEY,
-      label: 'Start from scratch with AI',
+      label: 'Start with AI',
       caption: 'Answer three questions, AI writes a first draft',
       leading: <MethodArt source={METHOD_ART.zero} />,
     },

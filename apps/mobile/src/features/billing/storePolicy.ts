@@ -17,7 +17,7 @@ export function sellsInApp(): boolean {
 }
 
 /** The Android plan screen's footer line for a Free reader. Names no other place to pay. */
-export const STORE_FREE_NOTE = "Pro can't be bought in the Android app yet. Free keeps working.";
+export const STORE_FREE_NOTE = 'Pro can’t be bought in the Android app yet. Free keeps working.';
 /** The Android plan screen's footer line for a Pro reader. */
 export const STORE_PRO_NOTE = 'Your plan is managed outside this app.';
 export const STORE_DONE_CTA = 'Done';

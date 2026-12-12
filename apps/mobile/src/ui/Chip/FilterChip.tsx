@@ -144,6 +144,7 @@ export function FilterChip({
     <Pressable
       {...a11y}
       feedback="subtle"
+      // 8, not 44: chips wrap 8 apart; a taller slop takes the next row's taps (UX audit Z3).
       hitSlop={hitSlop8}
       onPress={onPress}
       // A ✓ arriving (or the label's weight changing) resizes the chip; it, and the chips after it
@@ -190,11 +191,11 @@ export function FilterChip({
         variant={
           variant === 'filter'
             ? filled
-              ? 'segmentActive'
-              : 'segment'
+              ? 'calloutStrong'
+              : 'calloutMedium'
             : filled
-              ? 'captionSemiBold'
-              : 'caption'
+              ? 'footnoteStrong'
+              : 'footnote'
         }
         colorStyle={labelColor}
         numberOfLines={1}

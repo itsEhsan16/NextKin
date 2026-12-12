@@ -104,6 +104,21 @@ describe('coverLetterSources (V2 §7.10)', () => {
     expect(sources.map((resume) => resume.id)).toContain('res_1');
   });
 
+  it('keeps a resume tailored to a job description that was never saved as a job', () => {
+    const base = resumesFixture.find((resume) => resume.id === 'res_1')!;
+    const pasted = {
+      ...base,
+      id: 'res_pasted',
+      linkedJobId: undefined,
+      variant: 'tailored' as const,
+    };
+    const plain = { ...base, id: 'res_plain', linkedJobId: undefined, variant: 'default' as const };
+
+    const ids = coverLetterSources([pasted, plain]).map((resume) => resume.id);
+
+    expect(ids).toEqual(['res_pasted']);
+  });
+
   it('prefers the requested resume and falls back to the most recent candidate', () => {
     const sources = coverLetterSources(resumesFixture);
 
@@ -141,7 +156,7 @@ describe('CoverLetterSetupScreen (COVER 01, 644:2)', () => {
     expect(screen.getByRole('header', { name: 'Write a cover letter' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Step 1 of 2')).toBeOnTheScreen();
     expect(
-      screen.getByText("You've used this month's 1 cover letter. Pro raises the monthly cap."),
+      screen.getByText('You’ve used this month’s 1 cover letter. Pro raises the monthly cap.'),
     ).toBeOnTheScreen();
 
     // §13.5: the upsell REPLACES the action rather than interrupting the page with an alert.

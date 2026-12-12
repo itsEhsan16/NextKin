@@ -18,11 +18,11 @@ export function DevSection({ title, description, children }: DevSectionProps) {
   return (
     <View style={{ marginTop: spacing[8], gap: spacing[3] }}>
       <View style={{ gap: spacing[1] }}>
-        <Text {...a11yHeader()} variant="headline">
+        <Text {...a11yHeader()} variant="title3">
           {title}
         </Text>
         {description ? (
-          <Text variant="captionRegular" color="textSecondary">
+          <Text variant="footnoteRegular" color="textSecondary">
             {description}
           </Text>
         ) : null}

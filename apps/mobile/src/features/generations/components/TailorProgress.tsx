@@ -8,14 +8,18 @@ import { qk, restartGenerationWatch, useStall } from '@/data/queries';
 import type { FlowArt } from '@/features/create/components/FlowHero';
 import type { LiveMotif } from '@/features/create/components/LiveArt';
 import { FlowCard } from '@/features/create/flow/FlowKit';
-import { formatPercent } from '@/lib';
 import { scaledSheet } from '@/theme';
 import { AiOrb } from '@/ui/AiOrb';
+import { formatPercent, useAnnounce } from '@/lib';
+
 import { Button } from '@/ui/Button';
 import { AnimatedNumber, ProgressBar } from '@/ui/Progress';
 import { Text } from '@/ui/Text';
 
 import { TailorCheckRow, type TailorCheckState } from './TailorCheckRow';
+
+const STALLED_LINE = 'This is taking much longer than it should.';
+const SLOW_LINE = 'Taking longer than usual. You can leave; it carries on.';
 
 export type TailorProgressProps = {
   generation: Generation;
@@ -102,6 +106,7 @@ export function TailorProgress({
   // used to sit on its last step for ever, saying only that the user could leave.
   const [checks, setChecks] = useState(0);
   const stall = useStall(working, `${generation.progress}:${generation.status}:${checks}`);
+  useAnnounce(stall === 'stalled' ? STALLED_LINE : stall === 'slow' ? SLOW_LINE : null);
   const checkAgain = () => {
     setChecks((n) => n + 1);
     restartGenerationWatch(queryClient, generation.id);
@@ -110,7 +115,7 @@ export function TailorProgress({
 
   return (
     <View style={styles.wrap}>
-      {/* The web's run-screen orb in place of the illustration (owner 2026-12-11, toreview §281). */}
+      {/* The web's run-screen orb in place of the illustration (owner 2026-12-11, toreview §291). */}
       <AiOrb size={styles.art.width} state="writing" style={styles.art} />
       <View style={styles.titleBlock}>
         <Text variant="title1" color="ink" align="center" accessibilityRole="header">
@@ -161,7 +166,7 @@ export function TailorProgress({
       {stall === 'stalled' ? (
         <View style={styles.stall} accessibilityLiveRegion="polite">
           <Text variant="footnote" color="danger" align="center">
-            This is taking much longer than it should.
+            {STALLED_LINE}
           </Text>
           <Button label="Check again" variant="secondary" size="md" onPress={checkAgain} />
         </View>
@@ -172,7 +177,7 @@ export function TailorProgress({
           align="center"
           accessibilityLiveRegion="polite"
         >
-          Taking longer than usual. You can leave; it carries on.
+          {SLOW_LINE}
         </Text>
       ) : footnote ? (
         <Text variant="footnote" color="textTertiary" align="center">

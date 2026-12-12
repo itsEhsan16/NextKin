@@ -47,12 +47,12 @@ export function LegalStamp({ updatedAt, intro }: { updatedAt?: string; intro?: s
         style={[styles.pill, { borderRadius: radii.full, backgroundColor: colors.surfaceSubtle }]}
       >
         <Icon name="Calendar" size="xs" color={colors.textBody} />
-        <Text variant="microBadge" color="textBody">
+        <Text variant="microStrong" color="textBody">
           {`Last updated ${formatShortDate(updatedAt)}`}
         </Text>
       </View>
       <Text
-        variant="captionRegular"
+        variant="footnoteRegular"
         color="textSecondary"
         align="center"
         selectable

@@ -12,7 +12,6 @@ export type ScreenHeaderProps = {
   backLabel?: string;
   /** Right-hand action; occupies the slot that otherwise balances the back button. */
   trailing?: ReactNode;
-  variant?: 'title' | 'page';
   /**
    * False leaves the centre of the row empty, for a page whose own hero names it (RESUMES 06
    * 577:6937 draws the editor's title slot blank). The hero then carries the page's header role,
@@ -23,9 +22,9 @@ export type ScreenHeaderProps = {
 };
 
 /**
- * The header a pushed screen wears: a back chevron, and the screen's name either centred in that
- * row ('title', as ATS score draws it — Figma 1:2109) or set large underneath it ('page', as
- * Notification preferences draws it — Figma 1:2711). Phase 9A; the two screens above predate it
+ * The header a pushed screen wears: the outline back button, the screen's name centred in that
+ * row (as ATS score draws it — Figma 1:2109) and an optional trailing action. The one pushed-page
+ * header (UX audit DS-2); its large-title variant had no callers and went in Phase 4 (N7). Phase 9A; the two screens above predate it
  * and are pixel-checked against their artboards, so they keep their hand-rolled rows.
  *
  * The centred title is `headline` (16.5 bold at 390), the size the designed back-button screens
@@ -42,7 +41,6 @@ export function ScreenHeader({
   onBack,
   backLabel = 'Back',
   trailing,
-  variant = 'title',
   showTitle = true,
   style,
 }: ScreenHeaderProps) {
@@ -52,21 +50,15 @@ export function ScreenHeader({
   // only thing holding the centred title on the screen's centre line rather than the row's.
   const slot: ViewStyle = { width: sizes.iconButton };
 
-  const row = (
-    <View
-      style={[
-        styles.row,
-        { paddingTop: spacing.headerTopPushed },
-        variant === 'title' ? style : null,
-      ]}
-    >
+  return (
+    <View style={[styles.row, { paddingTop: spacing.headerTopPushed }, style]}>
       {onBack ? (
         // The redesign's round outline back button (§176), as the create flows draw it.
         <IconButton icon="ArrowLeft" label={backLabel} variant="outline" onPress={onBack} />
       ) : (
         <View style={slot} />
       )}
-      {variant === 'title' && showTitle ? (
+      {showTitle ? (
         <Text
           {...a11yHeader()}
           variant="title3"
@@ -79,19 +71,9 @@ export function ScreenHeader({
       ) : (
         <View style={styles.centre} />
       )}
-      <View style={[styles.trailing, slot]}>{trailing}</View>
-    </View>
-  );
-
-  // `style` lands on whichever View is outermost, so a caller's margins wrap the whole header.
-  if (variant === 'title') return row;
-
-  return (
-    <View style={style}>
-      {row}
-      <Text {...a11yHeader()} variant="title1" style={{ marginTop: spacing[5] }}>
-        {title}
-      </Text>
+      {/* At least one button wide, so a lone action balances the back button; wider for two
+          (Job detail’s share and save), so neither falls outside the slot’s touch area. */}
+      <View style={[styles.trailing, { minWidth: sizes.iconButton }]}>{trailing}</View>
     </View>
   );
 }

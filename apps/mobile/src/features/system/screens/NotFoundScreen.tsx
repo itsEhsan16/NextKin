@@ -32,11 +32,7 @@ export function NotFoundScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={styles.root}>
-        <FlowHero
-          title="Page not found"
-          lede="The link you followed does not match any screen."
-          art={NOT_FOUND_ART}
-        />
+        <FlowHero title="Page not found" art={NOT_FOUND_ART} />
         <Button
           label="Go to Home"
           icon="Home02"

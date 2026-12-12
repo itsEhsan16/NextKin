@@ -153,9 +153,9 @@ export function TailorCompareScreen(props: TailorCompareScreenProps) {
 
   const loading = (
     <View style={styles.stack} accessible accessibilityLabel="Comparing your resume with this job">
-      <Skeleton height={u(84)} radius="cardLg" />
-      <Skeleton height={u(140)} radius="cardLg" />
-      <Skeleton height={u(260)} radius="cardLg" />
+      <Skeleton height={u(84)} radius="card" />
+      <Skeleton height={u(140)} radius="card" />
+      <Skeleton height={u(260)} radius="card" />
     </View>
   );
   const inertFooter = <KeywordFooter label={CUSTOMIZE_CTA} onPress={() => {}} disabled />;
@@ -318,9 +318,9 @@ export function TailorCompareScreen(props: TailorCompareScreenProps) {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, space) => ({
   root: { flex: 1 },
-  stack: { gap: u(20), paddingBottom: u(8) },
+  stack: { gap: space.section, paddingBottom: u(8) },
   section: { gap: u(14) },
   optionsCard: { paddingVertical: u(2) },
 }));

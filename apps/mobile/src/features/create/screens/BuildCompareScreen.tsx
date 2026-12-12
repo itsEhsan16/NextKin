@@ -114,9 +114,9 @@ export function BuildCompareScreen({ jobId, jdId }: BuildCompareScreenProps) {
         accessible
         accessibilityLabel="Comparing your profile with this job"
       >
-        <Skeleton height={u(84)} radius="cardLg" />
-        <Skeleton height={u(140)} radius="cardLg" />
-        <Skeleton height={u(220)} radius="cardLg" />
+        <Skeleton height={u(84)} radius="card" />
+        <Skeleton height={u(140)} radius="card" />
+        <Skeleton height={u(220)} radius="card" />
       </View>,
       <KeywordFooter label={BUILD_CTA} onPress={() => {}} disabled />,
     );
@@ -229,9 +229,9 @@ export function BuildCompareScreen({ jobId, jdId }: BuildCompareScreenProps) {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, space) => ({
   root: { flex: 1 },
-  stack: { gap: u(20), paddingBottom: u(8) },
+  stack: { gap: space.section, paddingBottom: u(8) },
   fixCard: { paddingVertical: u(4) },
   fixRow: { gap: u(2), paddingVertical: u(12) },
 }));

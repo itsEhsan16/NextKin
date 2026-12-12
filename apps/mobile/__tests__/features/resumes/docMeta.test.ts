@@ -50,17 +50,17 @@ describe('docPillLabel / docSubtitle (RESUMES 01/02 card copy)', () => {
 });
 
 describe('ATS band colours (RESUMES 01 arc tints)', () => {
-  it('maps strong to green, good to amber, the rest to red', () => {
+  it('maps strong to green, good to amber, the rest to grey (UX audit V1)', () => {
     expect(atsBandColor('strong')).toBe('success');
     expect(atsBandColor('good')).toBe('warningAccent');
-    expect(atsBandColor('fair')).toBe('danger');
-    expect(atsBandColor('weak')).toBe('danger');
+    expect(atsBandColor('fair')).toBe('iconDefault');
+    expect(atsBandColor('weak')).toBe('iconDefault');
   });
 
   it('agrees with the band thresholds when keyed off the raw score', () => {
     expect(atsScoreColor(92)).toBe('success');
     expect(atsScoreColor(84)).toBe('warningAccent');
-    expect(atsScoreColor(69)).toBe('danger');
+    expect(atsScoreColor(69)).toBe('iconDefault');
   });
 });
 

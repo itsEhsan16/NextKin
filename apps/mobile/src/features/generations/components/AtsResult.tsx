@@ -10,12 +10,13 @@ import {
   scoreLead,
   type AtsCheckResult,
 } from '@/data/models';
-import { FlowCard, FlowDivider, IconTile, StatusPill } from '@/features/create/flow/FlowKit';
+import { FlowCard, FlowDivider, IconTile } from '@/features/create/flow/FlowKit';
+import { Pill } from '@/ui/Pill';
 // Deep imports on purpose: the resumes barrel drags its screens in.
 import { ScoreNotMeasured } from '@/features/resumes/components/ScoreNotMeasured';
 import { ScoreParts } from '@/features/resumes/components/ScoreParts';
-import { a11yHeader, useReducedMotion } from '@/lib';
-import { motion, scaledSheet, useTheme } from '@/theme';
+import { a11yHeader, useReducedMotion, hitSlopLink } from '@/lib';
+import { motion, scaledSheet, useTheme, BAND_COLOR, BAND_TONE } from '@/theme';
 import { Icon, type LineIconName } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
 import { ScoreRing } from '@/ui/Progress';
@@ -25,8 +26,6 @@ const blockIn = (index: number) =>
   FadeInDown.delay(Math.min(index, motion.stagger.maxItems) * motion.stagger.card * 3).duration(
     motion.durations.base,
   );
-
-const BAND_TONE = { strong: 'success', good: 'success', fair: 'warning', weak: 'warning' } as const;
 
 function Stat({ icon, value, label }: { icon: LineIconName; value: string; label: string }) {
   const { colors } = useTheme();
@@ -109,7 +108,7 @@ export function AtsResult({ result, onRubric, arrived = false }: AtsResultProps)
   const lead = scoreLead(result.report);
   const formatting = result.report?.components.find((c) => c.key === 'formatting');
   const formatPass = formatting?.score != null ? formatting.score >= 80 : undefined;
-  const outOfTen = (Math.round(result.score) / 10).toFixed(1);
+  const value = String(Math.round(result.score));
 
   return (
     <View style={styles.wrap}>
@@ -122,23 +121,18 @@ export function AtsResult({ result, onRubric, arrived = false }: AtsResultProps)
           <View style={styles.heroRow}>
             <ScoreRing
               score={result.score}
-              valueText={outOfTen}
-              label="out of 10"
+              valueText={value}
+              label="out of 100"
               size={u(104)}
               strokeWidth={u(9)}
-              ringColor={
-                result.band === 'strong' || result.band === 'good' ? 'success' : 'warningAccent'
-              }
+              ringColor={BAND_COLOR[result.band]}
               numberVariant="numberLg"
               labelVariant="footnote"
               labelColor="textSecondary"
-              accessibilityLabel={`${SCORE_LABEL} ${outOfTen} out of 10, ${ATS_BAND_LABEL[result.band]}`}
+              accessibilityLabel={`${SCORE_LABEL} ${value} out of 100, ${ATS_BAND_LABEL[result.band]}`}
             />
             <View style={styles.heroText}>
-              <StatusPill
-                label={`${ATS_BAND_LABEL[result.band]} match`}
-                tone={BAND_TONE[result.band]}
-              />
+              <Pill label={`${ATS_BAND_LABEL[result.band]} match`} tone={BAND_TONE[result.band]} />
               <Text variant="title3" color="ink" {...a11yHeader()}>
                 {lead?.headline ? `${lead.headline} skills` : atsCheckTitle(result)}
               </Text>
@@ -146,6 +140,7 @@ export function AtsResult({ result, onRubric, arrived = false }: AtsResultProps)
                 feedback="subtle"
                 accessibilityRole="button"
                 accessibilityLabel={`How the ${SCORE_LABEL} works`}
+                hitSlop={hitSlopLink}
                 onPress={onRubric}
                 style={styles.link}
               >
@@ -244,7 +239,7 @@ export function AtsResult({ result, onRubric, arrived = false }: AtsResultProps)
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   wrap: { gap: u(20), paddingTop: u(4), width: '100%' },
   flex: { flex: 1, gap: u(2) },
   hero: { gap: u(16) },
@@ -261,7 +256,7 @@ const useStyles = scaledSheet((_s, u) => ({
   },
   section: { gap: u(10) },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: u(8), marginTop: u(4) },
-  chip: { paddingHorizontal: u(14), paddingVertical: u(9), borderRadius: u(999), borderWidth: 1 },
+  chip: { paddingHorizontal: u(14), paddingVertical: u(9), borderRadius: r.full, borderWidth: 1 },
   fold: { paddingVertical: u(4) },
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: u(12), paddingVertical: u(12) },
   foldBody: { gap: u(4), paddingBottom: u(12) },

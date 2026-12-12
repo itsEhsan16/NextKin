@@ -5,7 +5,7 @@ import { isConsentRequired, useStartGeneration, useSubscription } from '@/data/q
 import { otherTones, runTone } from '../components/coverRun';
 import { useGenerationsActions } from './useGenerationsActions';
 
-export const COVER_TONE_START_FAILED = "We couldn't start a new draft. Try again.";
+export const COVER_TONE_START_FAILED = 'We couldn’t start a new draft. Try again.';
 
 /**
  * COVER 03's "Try another tone" (V2 §7.10): a fresh run from the same resume and job in the new

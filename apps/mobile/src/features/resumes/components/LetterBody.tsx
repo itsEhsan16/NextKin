@@ -34,7 +34,7 @@ export function LetterBody({ content, onEdit }: LetterBodyProps) {
     <Animated.View entering={reduced ? undefined : FadeInDown.duration(motion.durations.base)}>
       <Card radius="card" padding={spacing[5]} style={{ gap: spacing[4] }}>
         <View style={styles.header}>
-          <Text variant="label" accessibilityRole="header" style={styles.fill}>
+          <Text variant="bodyLgStrong" accessibilityRole="header" style={styles.fill}>
             {label}
           </Text>
           <IconButton
@@ -49,15 +49,15 @@ export function LetterBody({ content, onEdit }: LetterBodyProps) {
         </View>
 
         <View style={{ gap: spacing[4] }}>
-          <Text variant="prose" color="textBody">
+          <Text variant="bodyLg" color="textBody">
             {content.greeting}
           </Text>
           {content.paragraphs.map((paragraph) => (
-            <Text key={paragraph} variant="prose" color="textBody">
+            <Text key={paragraph} variant="bodyLg" color="textBody">
               {paragraph}
             </Text>
           ))}
-          <Text variant="prose" color="textBody">
+          <Text variant="bodyLg" color="textBody">
             {content.signoff}
           </Text>
         </View>

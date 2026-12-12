@@ -127,7 +127,7 @@ export function TextField({
 
   // `TypeRole` takes leading off `TextStyle`, where it is optional; every role in the ramp sets
   // one, and sizes.textArea is the floor if some role ever does not.
-  const bodyLine = typography.body.lineHeight ?? 0;
+  const bodyLine = typography.callout.lineHeight ?? 0;
   const minHeight = Math.max(
     sizes.textArea,
     (minLines ?? DEFAULT_MIN_LINES) * bodyLine + 2 * spacing[3],
@@ -145,7 +145,7 @@ export function TextField({
     <View ref={fieldRef} style={[{ gap: spacing[2] }, style]}>
       {label ? (
         <View style={[styles.labelRow, { gap: spacing[2] }]}>
-          <Text variant="groupLabel">{label}</Text>
+          <Text variant="calloutStrong">{label}</Text>
           {optional ? (
             <Text variant="micro" color="textTertiary">
               Optional
@@ -233,12 +233,12 @@ export function TextField({
                   },
                 ]
               : null,
-            typography.body,
+            typography.callout,
             { color: colors.textPrimary },
           ]}
         />
         {suffix ? (
-          <Text variant="caption" color="textSecondary" importantForAccessibility="no">
+          <Text variant="footnote" color="textSecondary" importantForAccessibility="no">
             {suffix}
           </Text>
         ) : null}
@@ -250,7 +250,7 @@ export function TextField({
       {showsHelperRow ? (
         <View style={[styles.helperRow, { gap: spacing[3] }]}>
           <Text
-            variant="caption"
+            variant="footnote"
             color={error ? 'danger' : 'textSecondary'}
             accessibilityLiveRegion="polite"
             style={styles.helperMessage}
@@ -261,7 +261,7 @@ export function TextField({
             // The hint already carries the limit, so the counter must not be a second stop —
             // hidden on both platforms, since each prop covers only one of them.
             <Text
-              variant="captionSm"
+              variant="footnote"
               color="textTertiary"
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"

@@ -17,9 +17,9 @@ import type { UpgradeReason } from './upgradeReasons';
  */
 export const REASON_LINE: Record<UpgradeReason, string> = {
   docx: 'DOCX export is a Pro feature. PDF and TXT stay free on every plan.',
-  generations: "You've used this month's resume generations.",
-  cover_letters: "You've used this month's cover letter allowance.",
-  ats_checks: "You've used this month's standalone ATS checks.",
+  generations: 'You’ve used this month’s resume generations.',
+  cover_letters: 'You’ve used this month’s cover letter allowance.',
+  ats_checks: 'You’ve used this month’s standalone ATS checks.',
   saved_jobs: 'Free saves up to 10 jobs. Pro lifts that cap.',
   versions: 'Free keeps the last 3 versions of a document. Pro keeps the last 20.',
   assistant: 'The assistant runs to a daily cap on Free. Pro raises it and answers first.',
@@ -234,13 +234,6 @@ export const featureRowLabel = (feature: PlanFeature): string =>
 export const FREE_COLUMN = 'Free';
 export const PRO_COLUMN = 'Pro';
 
-/** V2 §13.4 / §15 — the web is the purchase surface, and the bar says so before the press. */
-export const BILLING_NOTE = "Billing runs on the web — you'll get a receipt by email";
-
-/** BILLING 01 (577:9171). The Pro reader is not told to upgrade to the plan they are on. */
-export const HERO_CAPTION =
-  'See what each plan includes and what you have used, then upgrade when you need more.';
-export const PRO_HERO_CAPTION = 'See what your plan includes and what you have used.';
 export const USAGE_TITLE = 'Usage';
 export const PLAN_SECTION_TITLE = 'Choose your plan';
 export const COMPARISON_TITLE = 'What you get';
@@ -249,19 +242,17 @@ export const COMPARISON_TITLE = 'What you get';
 export const planPillLabel = (plan: SubscriptionPlan): string =>
   plan === 'pro' ? 'Pro plan' : 'Free plan';
 
-export const TRUST_LINE = 'No trials that auto-renew. Cancel any time.';
-
 export const CHECKOUT_TITLE = 'Continue to checkout?';
 export const CHECKOUT_MESSAGE =
-  "Payment is taken on the NextKin website. We'll open it here, and your plan updates in the app as soon as it goes through.";
+  'Payment is taken on the NextKin website. We’ll open it here, and your plan updates in the app as soon as it goes through.';
 export const CHECKOUT_FAILED =
-  "We couldn't start checkout. Check your connection and try again — nothing has been charged.";
+  'We couldn’t start checkout. Check your connection and try again — nothing has been charged.';
 export const CHECKOUT_CONFIRM = 'Continue';
 export const CHECKOUT_RETRY = 'Try again';
 export const CHECKOUT_CANCEL = 'Not now';
-export const UPGRADED_TOAST = "You're on NextKin Pro";
+export const UPGRADED_TOAST = 'You’re on NextKin Pro';
 
-export const PRO_TITLE = "You're on NextKin Pro";
+export const PRO_TITLE = 'You’re on NextKin Pro';
 export const MANAGE_CTA = 'Manage on the web';
 
 /**
@@ -272,7 +263,7 @@ export const MANAGE_CTA = 'Manage on the web';
 export const LOADING_CTA = 'Upgrade to Pro';
 export const MANAGE_NOTE = 'Change or cancel your plan on the web.';
 export const MANAGE_UNAVAILABLE =
-  "We couldn't open the browser. Go to app.nextkin.ai on any device to manage your plan.";
+  'We couldn’t open the browser. Go to app.nextkin.ai on any device to manage your plan.';
 /** The account page the manage action opens; the app never takes payment itself (§13.4). */
 export const BILLING_PATH = '/settings?tab=billing';
 
@@ -283,19 +274,17 @@ export function renewalLine(renewsAt?: string, now: Date = new Date()): string |
   return date ? `Renews on ${date}` : undefined;
 }
 
-/** The Android Free hero's line when no limit sent the reader here (storePolicy.ts). */
-export const STORE_FREE_CAPTION = 'What Free includes, and what Pro adds.';
-
-export const PLANS_ERROR_TITLE = "Couldn't load the plans";
+export const PLANS_ERROR_TITLE = 'Couldn’t load the plans';
 export const PLANS_ERROR_MESSAGE = 'Check your connection and try again.';
 
 // ——— The Go Pro screen (owner's Figma "C · Compare", 2026-11-09, §200) ———
 
-export const GO_PRO_EYEBROW = 'NEXTKIN PRO';
+export const GO_PRO_EYEBROW = 'NextKin Pro';
 export const GO_PRO_TITLE = 'Go Pro';
 export const GO_PRO_LEDE = 'More of what gets you hired,\nnone of the waiting.';
-export const GO_PRO_OFFER_TITLE = 'Go Pro now';
-export const GO_PRO_CTA = 'Start Pro';
+export const GO_PRO_OFFER_TITLE = 'Go Pro';
+// One buy verb on every paywall (UX audit Z2): the plans screen says "Upgrade to Pro" too.
+export const GO_PRO_CTA = 'Upgrade to Pro';
 export const GO_PRO_STAY_FREE = 'Continue with Free';
 /** The same page for a Pro reader (owner, 2026-12-11): where they stand, not a pitch. */
 export const PRO_LEDE = 'Everything in the Pro column is yours.';

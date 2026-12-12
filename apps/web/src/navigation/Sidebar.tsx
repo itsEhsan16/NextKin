@@ -3,12 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-import {
-  useApplications,
-  useCurrentUser,
-  useDocuments,
-  useSubscription,
-} from '@nextkin/shared/queries';
+import { useApplications, useDocuments, useSubscription } from '@nextkin/shared/queries';
 
 import { stageOf, type ApplicationStage } from '@/features/applications/applicationStage';
 import { cn } from '@/lib/cn';
@@ -28,7 +23,6 @@ import { NavRow } from './NavRow';
 import { SidebarHeader } from './SidebarHeader';
 import { UpgradeCard } from './UpgradeCard';
 import { useSidebarRail } from './useSidebarRail';
-import { UserChip } from './UserChip';
 
 /** Stages an application doesn't come back from; the rest count toward the nav badge. */
 const SETTLED = new Set<ApplicationStage>(['not_selected', 'withdrawn', 'closed']);
@@ -54,14 +48,18 @@ const SETTLED = new Set<ApplicationStage>(['not_selected', 'withdrawn', 'closed'
  * it. An in-flow spacer of the same width holds the gutter open so `main` still lays out beside
  * it and both animate together when the rail collapses.
  *
- * Every piece of content below the panel's own width — the header title, the bell, the user
- * chip, each row's label and badge, the upgrade card — used to be conditionally rendered on
+ * Every piece of content below the panel's own width — the header title, each row's label and
+ * badge, the upgrade card — used to be conditionally rendered on
  * `collapsed` and so popped in/out instantly while the panel kept resizing for another 220ms.
  * They now stay mounted and collapse via `CollapseFade`/`navRowTransition` (defined on
- * `SidebarHeader`, `NavRow`, `UserChip` and `UpgradeCard` — this file is just the shell that
+ * `SidebarHeader`, `NavRow` and `UpgradeCard` — this file is just the shell that
  * lays them out), so the whole thing reads as one motion instead of a box resize with a
  * jump-cut partway through. See `toreview.md` §11 for the specific choices (the row padding,
- * `UpgradeCard`'s `inert` handling, `UserChip`'s rail-only initials).
+ * `UpgradeCard`'s `inert` handling).
+ *
+ * No user card under the logo (owner, 2026-12-02): the top bar's avatar is the one place that
+ * says who is signed in, so 304:497's name-and-plan card is left out. The plan shows where the
+ * upgrade card sits: the pitch on Free, a quiet "Pro plan" row on Pro.
  *
  * A row lights up the moment it's clicked, not once its route has loaded: `pending` holds the
  * click until the pathname moves (`resolveActivePath`), and each list's highlight glides to it.
@@ -86,7 +84,6 @@ export function Sidebar() {
     closeOverlay();
   };
 
-  const user = useCurrentUser();
   const subscription = useSubscription();
   const documents = useDocuments();
   const applications = useApplications();
@@ -142,13 +139,6 @@ export function Sidebar() {
           >
             <SidebarHeader collapsed={rail} onToggle={toggle} />
 
-            <UserChip
-              name={user.data ? `${user.data.firstName} ${user.data.lastName}` : undefined}
-              plan={subscription.data?.plan === 'pro' ? 'Pro plan' : 'Free plan'}
-              loading={user.isPending}
-              collapsed={rail}
-            />
-
             <NavList
               items={NAV_ITEMS}
               activePath={activePath}
@@ -159,7 +149,7 @@ export function Sidebar() {
             />
 
             <div className="mt-auto flex w-full flex-col gap-2 pt-3">
-              <UpgradeCard collapsed={rail} />
+              <UpgradeCard collapsed={rail} plan={subscription.data?.plan} />
 
               <div className="w-full border-t border-border-subtle transition-width duration-base ease-standard rail:w-8" />
 

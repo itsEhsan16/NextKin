@@ -372,6 +372,8 @@ const BarTab = memo(function BarTab({
         accessibilityLabel={label}
         accessibilityState={{ selected: focused }}
         feedback="subtle"
+        // Held at 48 tall at every width (UX audit A3): the bar draws the tab under 44 below 360.
+        hitSlop={{ top: Math.max(0, (48 - height) / 2), bottom: Math.max(0, (48 - height) / 2) }}
         onPress={handlePress}
         style={[styles.press, { paddingLeft: inset, gap: u(ICON_GAP) }]}
       >

@@ -26,7 +26,7 @@ export function AccountStatusLine({ message, tone = 'neutral' }: AccountStatusLi
   return (
     <Animated.View style={danger ? nudge : null}>
       <Text
-        variant="caption"
+        variant="footnote"
         color={danger ? 'danger' : 'textSecondary'}
         accessibilityLiveRegion="polite"
       >

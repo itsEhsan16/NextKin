@@ -13,10 +13,11 @@ import { SIGN_OUT_EVERYWHERE } from '@/features/account/components/SessionsGroup
 import { useSessionStore } from '@/features/auth';
 
 const mockBack = jest.fn();
+const mockPush = jest.fn();
 const clients: QueryClient[] = [];
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), navigate: jest.fn(), back: mockBack, replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, replace: jest.fn() }),
   Link: ({ children }: PropsWithChildren) => children,
 }));
 
@@ -53,7 +54,7 @@ describe('EmailPasswordScreen (V2 §7.1, §8.4 — ACCOUNT 01)', () => {
     jest.useRealTimers();
   });
 
-  it('verifies a new address, changes a password, and ends every session on confirm', async () => {
+  it('verifies a new address, opens the password page, and ends every session on confirm', async () => {
     const queryClient = createQueryClient();
     clients.push(queryClient);
     await render(
@@ -79,20 +80,10 @@ describe('EmailPasswordScreen (V2 §7.1, §8.4 — ACCOUNT 01)', () => {
     await settle();
     expect(mockStore.state.user.email).toBe('george@nextkin.app');
 
-    // — Password: three boxes, and the reason is stated rather than left to a disabled button —
-    expect(screen.getByLabelText(CHANGE_PASSWORD)).toBeDisabled();
-    await type('Current password', 'old-one-here');
-    await type('New password', 'new-one-here');
-    await type('Confirm new password', 'new-one-heer');
-    expect(screen.getByLabelText(CHANGE_PASSWORD)).toBeDisabled();
-
-    await type('Confirm new password', 'new-one-here');
-    expect(screen.getByLabelText(CHANGE_PASSWORD)).not.toBeDisabled();
+    // — Password: its own page since the UX audit (C9) —
+    expect(screen.queryByLabelText('Current password')).toBeNull();
     await press(CHANGE_PASSWORD);
-    await settle();
-    // The boxes empty on success, so a password is never left sitting on screen.
-    expect(screen.getByLabelText('Current password').props.value).toBe('');
-    expect(screen.getByLabelText('New password').props.value).toBe('');
+    expect(mockPush).toHaveBeenCalledWith('/account/password');
 
     // — Sessions: this device is one of the ones being revoked (§7.1) —
     await press(SIGN_OUT_EVERYWHERE);

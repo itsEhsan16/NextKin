@@ -186,7 +186,7 @@ export function NotificationsPanel({
             <div
               role="group"
               aria-label="Show"
-              className="flex gap-2 overflow-x-auto border-b border-border-subtle px-5 pb-3"
+              className="flex shrink-0 gap-2 overflow-x-auto overflow-y-hidden border-b border-border-subtle px-5 pb-3"
             >
               <FilterChip
                 label="All"

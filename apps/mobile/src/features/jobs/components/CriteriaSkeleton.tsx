@@ -40,11 +40,11 @@ export function CriteriaSkeleton() {
         <Skeleton width={s(CAPTION_W)} height={s(CAPTION_H)} style={styles.caption} />
       </View>
 
-      <Skeleton height={s(NOTE)} radius="cardLg" style={styles.note} />
+      <Skeleton height={s(NOTE)} radius="card" style={styles.note} />
 
       <View style={styles.cards}>
         {GROUP_ROWS.map((rows, index) => (
-          <Skeleton key={index} height={s(CARD_BASE + rows * CARD_ROW)} radius="cardLg" />
+          <Skeleton key={index} height={s(CARD_BASE + rows * CARD_ROW)} radius="card" />
         ))}
       </View>
     </View>

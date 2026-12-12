@@ -72,7 +72,7 @@ export function OnboardingFrame({
       <View style={styles.body}>
         <View style={styles.topRow}>
           {onBack ? (
-            <IconButton icon="ArrowLeft" label="Go back" variant="outline" onPress={onBack} />
+            <IconButton icon="ArrowLeft" label="Back" variant="outline" onPress={onBack} />
           ) : (
             <View style={styles.backSpace} />
           )}
@@ -109,7 +109,7 @@ export function OnboardingFrame({
               onPress={onSkip}
               style={styles.skip}
             >
-              <Text variant="bodySemiBold" color="textSecondary">
+              <Text variant="calloutStrong" color="textSecondary">
                 Skip
               </Text>
             </Pressable>

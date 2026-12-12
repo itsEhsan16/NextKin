@@ -30,7 +30,7 @@ export function FilterPillGroup<T>({
 
   return (
     <View style={{ gap: spacing[2] }}>
-      <Text variant="groupLabel" accessibilityRole="header">
+      <Text variant="calloutStrong" accessibilityRole="header">
         {title}
       </Text>
       <View style={[styles.row, { gap: spacing[2] }]}>

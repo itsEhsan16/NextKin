@@ -54,7 +54,7 @@ describe('SignInScreen on the backend', () => {
     mockLogin.mockResolvedValue({});
     await renderScreen();
     await fill();
-    await act(async () => fireEvent.press(screen.getByLabelText('Sign In')));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Sign in' })));
     expect(mockLogin).toHaveBeenCalledWith('robin@example.test', 'secret passphrase');
     expect(useSessionStore.getState().status).toBe('signed_in');
   });
@@ -64,7 +64,7 @@ describe('SignInScreen on the backend', () => {
     mockResend.mockResolvedValue(undefined);
     await renderScreen();
     await fill();
-    await act(async () => fireEvent.press(screen.getByLabelText('Sign In')));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Sign in' })));
 
     expect(mockResend).toHaveBeenCalledWith('robin@example.test');
     expect(screen.getByText('Confirm your email')).toBeTruthy();
@@ -76,7 +76,7 @@ describe('SignInScreen on the backend', () => {
     mockLogin.mockRejectedValue({ code: 'UNAUTHENTICATED' });
     await renderScreen();
     await fill();
-    await act(async () => fireEvent.press(screen.getByLabelText('Sign In')));
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Sign in' })));
     expect(screen.getByText(SIGN_IN_FAILED)).toBeTruthy();
     expect(useSessionStore.getState().status).toBe('signed_out');
   });

@@ -18,11 +18,7 @@ export function SummaryEditor({
   onBlurField,
 }: SectionFieldsProps<string>) {
   return (
-    <SectionCard
-      art={RESUME_SECTION_ART.summary}
-      title="Summary"
-      subtitle="Two or three lines: what you do, and what it changed."
-    >
+    <SectionCard art={RESUME_SECTION_ART.summary} title="Summary">
       <TextField
         accessibilityLabel="Professional summary"
         placeholder="What you do, and what it changed."

@@ -121,18 +121,18 @@ describe('EditProfileScreen (V2 §7.3 — no artboard)', () => {
     await settle();
 
     await act(async () =>
-      fireEvent.changeText(screen.getByPlaceholderText('City or region'), 'hyd'),
+      fireEvent.changeText(screen.getByPlaceholderText('City or region'), 'sea'),
     );
 
-    const suggestion = screen.getByLabelText('Use Hyderabad', shown);
+    const suggestion = screen.getByLabelText('Use Seattle', shown);
     expect(suggestion).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Use Bengaluru', shown)).toBeNull();
+    expect(screen.queryByLabelText('Use Austin', shown)).toBeNull();
 
     await act(async () => fireEvent.press(suggestion));
 
-    expect(screen.getByPlaceholderText('City or region').props.value).toBe('Hyderabad');
+    expect(screen.getByPlaceholderText('City or region').props.value).toBe('Seattle');
     // The field now says the city, so there is nothing left to suggest.
-    expect(screen.queryByLabelText('Use Hyderabad', shown)).toBeNull();
+    expect(screen.queryByLabelText('Use Seattle', shown)).toBeNull();
     expect(screen.getByLabelText('Save changes')).not.toBeDisabled();
   }, 60000);
 

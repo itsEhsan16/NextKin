@@ -85,7 +85,7 @@ export type AiOrbProps = {
 
 /**
  * The AI at work as an orb of dots: the web's run-screen orb (§132.9, §232) on the phone (owner
- * 2026-12-11, toreview §281). thinking-orbs' own engine computes each frame with the same preset
+ * 2026-12-11, toreview §291). thinking-orbs' own engine computes each frame with the same preset
  * and the same paint, and Skia draws it in the brand ink. The engine is plain JS, not worklets, so the
  * frames are computed on the JS thread and handed to the canvas as a picture. It rests while its
  * screen is hidden or the app is in the background, and holds a still frame under reduced motion.

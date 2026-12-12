@@ -8,7 +8,7 @@ import { useMockModeStore, type MockMode } from '@/data/mock';
 import { createQueryClient } from '@/data/queries';
 import { mockStore, resetMockRepos } from '@/data/repos';
 import { useFirstRunStore } from '@/features/auth';
-import { FirstResumeHost, HomeScreen, useHomeStore } from '@/features/home';
+import { FirstResumeHost, HomeScreen } from '@/features/home';
 import { CreateSheetProvider } from '@/navigation';
 
 import { insideScroller } from '../../../testSupport/scroller';
@@ -63,7 +63,6 @@ describe('HomeScreen (DESIGN 2)', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     resetMockRepos();
-    useHomeStore.setState({ menuOpen: false });
     useFirstRunStore.setState({ justSignedUp: false });
     mockPush.mockClear();
     mockNavigate.mockClear();
@@ -87,9 +86,9 @@ describe('HomeScreen (DESIGN 2)', () => {
 
     expect(screen.getByText('George')).toBeOnTheScreen();
     expect(screen.getByText('Let’s land your next role.')).toBeOnTheScreen();
-    expect(screen.getByText('Quick Start')).toBeOnTheScreen();
-    expect(screen.getByText('Build Resume')).toBeOnTheScreen();
-    expect(screen.getByText('Top Job Matches')).toBeOnTheScreen();
+    expect(screen.getByText('Quick start')).toBeOnTheScreen();
+    expect(screen.getByText('Build resume')).toBeOnTheScreen();
+    expect(screen.getByText('Top job matches')).toBeOnTheScreen();
 
     expect(screen.getByText('Google')).toBeOnTheScreen();
     // Job fit is a word, never a percentage (owner, 2026-12-10).
@@ -110,9 +109,9 @@ describe('HomeScreen (DESIGN 2)', () => {
     expect(screen.queryByText('24 Activities')).toBeNull();
     expect(screen.queryByText('AI Questions')).toBeNull();
     expect(screen.queryByText('12')).toBeNull();
-    expect(screen.getByLabelText('My Resumes, 12 Resumes')).toBeOnTheScreen();
+    expect(screen.getByLabelText('My resumes, 12 Resumes')).toBeOnTheScreen();
     expect(screen.getByLabelText('History, 25 Activities')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Saved Jobs, 18 Saved')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Saved jobs, 18 Saved')).toBeOnTheScreen();
   });
 
   it('routes taps: Find Jobs → Jobs tab, bell → the notifications feed', async () => {
@@ -130,17 +129,15 @@ describe('HomeScreen (DESIGN 2)', () => {
     await act(async () => fireEvent.press(screen.getByLabelText(/Your profile$/)));
     expect(mockPush).toHaveBeenCalledWith('/profile');
 
-    // Phase 9I: the hamburger opens a sheet hosted over the tab bar, and the shortcuts that
-    // stood on placeholders are real screens.
-    await act(async () => fireEvent.press(screen.getByLabelText('Menu')));
-    expect(useHomeStore.getState().menuOpen).toBe(true);
+    // The shortcuts that stood on placeholders are real screens. Home has no menu since Phase 4
+    // (N2): each of its rows lived somewhere else too.
+    expect(screen.queryByLabelText('Menu')).not.toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByLabelText('History, 25 Activities')));
     expect(mockPush).toHaveBeenCalledWith('/history');
-    await act(async () => fireEvent.press(screen.getByLabelText(/^Interview Prep/)));
+    await act(async () => fireEvent.press(screen.getByLabelText(/^Interview prep/)));
     expect(mockPush).toHaveBeenCalledWith('/interview');
-    // The redrawn board (239:361) dropped the fifth shortcut. The assistant is not orphaned by
-    // that — the menu this block just opened carries it — but Home's grid no longer offers it.
-    expect(screen.queryByLabelText(/^AI Assistant/)).not.toBeOnTheScreen();
+    // The redrawn board (239:361) dropped the fifth shortcut; the assistant is the centre nav button.
+    expect(screen.queryByLabelText(/^AI assistant/i)).not.toBeOnTheScreen();
     expect(mockPush).not.toHaveBeenCalledWith('/assistant');
     expect(mockPush).not.toHaveBeenCalledWith(
       expect.objectContaining({ pathname: '/placeholder/[screen]' }),
@@ -151,7 +148,7 @@ describe('HomeScreen (DESIGN 2)', () => {
     await renderHome();
     await settle(NORMAL_MS);
 
-    await act(async () => fireEvent.press(screen.getByLabelText(/^Build Resume/)));
+    await act(async () => fireEvent.press(screen.getByLabelText(/^Build resume/)));
     expect(mockPush).toHaveBeenCalledWith('/create/build');
   });
 
@@ -159,7 +156,7 @@ describe('HomeScreen (DESIGN 2)', () => {
     await renderHome();
     await settle(NORMAL_MS);
 
-    await act(async () => fireEvent.press(screen.getByLabelText(/^Cover Letter/)));
+    await act(async () => fireEvent.press(screen.getByLabelText(/^Cover letter/)));
     // No job sheet first: the setup starts on the latest tailored resume and its Job row changes it.
     expect(mockPush).toHaveBeenCalledWith('/create/cover-letter');
   });
@@ -183,7 +180,7 @@ describe('HomeScreen (DESIGN 2)', () => {
     await settle(NORMAL_MS);
 
     expect(screen.queryByText('Add your resume')).toBeNull();
-    expect(screen.queryByLabelText('Upload my resume')).toBeNull();
+    expect(screen.queryByLabelText('Upload a resume')).toBeNull();
     expect(mockPush).not.toHaveBeenCalled();
   });
 
@@ -213,7 +210,7 @@ describe('HomeScreen (DESIGN 2)', () => {
     await renderHome('error');
     await settle(ERROR_MS);
 
-    expect(screen.getByText('Something went wrong')).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your dashboard')).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
   });
 
@@ -230,13 +227,12 @@ describe('HomeScreen (DESIGN 2)', () => {
     await renderHome();
     await settle(NORMAL_MS);
 
-    // Since §176 the greeting, bell and menu are the top of the page and scroll with it.
+    // Since §176 the greeting and bell are the top of the page and scroll with it.
     for (const node of [
       screen.getByRole('header', { name: /^Good (morning|afternoon|evening), George$/ }),
       screen.getByLabelText('Notifications, unread'),
-      screen.getByLabelText('Menu'),
-      screen.getByText('Quick Start'),
-      screen.getByText('Top Job Matches'),
+      screen.getByText('Quick start'),
+      screen.getByText('Top job matches'),
     ]) {
       expect(insideScroller(node)).toBe(true);
     }

@@ -8,12 +8,13 @@ import { a11yButton, copyToClipboard, useReducedMotion } from '@/lib';
 import { motion, scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
-import { StatusPill } from '@/ui/kit';
+import { Pill } from '@/ui/Pill';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 import { showAppToast } from '@/ui/Toast';
 import { TypingDots } from '@/ui/motion';
 
+import AiSparkle from '../../../../assets/icons/ai-sparkle-trio.svg';
 import { plainText } from '../assistantPrompts';
 import { RichText } from './RichText';
 
@@ -38,9 +39,13 @@ const STOPPED_LINE = 'That answer stopped part-way.';
 /** A reply that failed before any of it came: there is no "part" to speak of (toreview §262). */
 const NO_ANSWER_LINE = 'No answer came back. Ask again.';
 
-/** The assistant's mark: the sparkle on a brand disc. Decorative; the row says who spoke. */
+/**
+ * The assistant's mark, as the web chat draws it (owner, 2026-12-13): the three-colour sparkle on
+ * a lavender disc with a brand hairline. Decorative; the row says who spoke.
+ */
 export function AssistantAvatar({ size = 30 }: { size?: number }) {
   const { colors, u } = useTheme();
+  const mark = u(size * 0.56);
   return (
     <View
       accessibilityElementsHidden
@@ -49,12 +54,14 @@ export function AssistantAvatar({ size = 30 }: { size?: number }) {
         width: u(size),
         height: u(size),
         borderRadius: u(size) / 2,
-        backgroundColor: colors.brand,
+        backgroundColor: colors.brandSurface,
+        borderWidth: 1,
+        borderColor: colors.brandBorder,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Icon name="Stars02" size={u(size * 0.55)} color={colors.textOnBrand} />
+      <AiSparkle width={mark} height={mark * (21.5496 / 22)} />
     </View>
   );
 }
@@ -110,7 +117,7 @@ export const MessageBubble = memo(function MessageBubble({
       <AssistantAvatar />
       <View style={styles.reply}>
         <View accessible accessibilityRole="text" accessibilityLabel={label} style={styles.body}>
-          {refusal ? <StatusPill label="Out of scope" tone="neutral" icon="SlashCircle01" /> : null}
+          {refusal ? <Pill label="Out of scope" tone="neutral" icon="SlashCircle01" /> : null}
           {message.text.length > 0 ? <RichText text={message.text} /> : null}
         </View>
         {failed ? (
@@ -201,7 +208,7 @@ export function StreamingBubble({ messageId, onRetry, contextTitle }: StreamingB
       <AssistantAvatar />
       <View style={[styles.status, styles.thinking]}>
         <TypingDots size={u(5)} />
-        {/* Never the resume's full title: a long one ran off the screen (§198). */}
+        {/* Never the resume’s full title: a long one ran off the screen (§198). */}
         <Text variant="footnote" color="textTertiary" numberOfLines={1} style={styles.statusText}>
           {contextTitle ? 'Reading your resume…' : 'Thinking…'}
         </Text>
@@ -210,7 +217,7 @@ export function StreamingBubble({ messageId, onRetry, contextTitle }: StreamingB
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   userRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingLeft: u(48) },
   userBubble: {
     paddingHorizontal: u(16),
@@ -231,7 +238,7 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     paddingHorizontal: u(10),
     paddingVertical: u(5),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
   },
   source: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: u(6) },

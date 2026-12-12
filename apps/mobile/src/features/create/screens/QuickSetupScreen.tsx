@@ -33,7 +33,6 @@ export function QuickSetupScreen() {
       step={1}
       total={2}
       title="What’s your next role?"
-      subtitle="We’ll tune jobs and resumes to it."
       onSkip={() => {
         saved.skip();
         next();

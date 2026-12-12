@@ -152,7 +152,7 @@ export function UpgradeScreen({ reason }: UpgradeScreenProps) {
         {children}
       </Screen>
 
-      {/* Siblings of the page, never children of its scroller: the sheet's root is an absolute
+      {/* Siblings of the page, never children of its scroller: the sheet’s root is an absolute
           fill, and inside the scroll content box it would scrim the content, not the window. */}
       <CheckoutConfirm
         open={confirmOpen}

@@ -80,8 +80,8 @@ describe('TailorResumeSheet (TAILOR 01 / 01b / 01c — 606:2, 606:229, 608:510)'
       screen.getByRole('header', { name: 'Which resume should we tailor?' }),
     ).toBeOnTheScreen();
     expect(screen.getByText('For Senior Product Designer at Stripe')).toBeOnTheScreen();
-    expect(screen.getByText('ON NEXTKIN', shown)).toBeOnTheScreen();
-    expect(screen.getByText('FROM YOUR PHONE', shown)).toBeOnTheScreen();
+    expect(screen.getByText('On NextKin', shown)).toBeOnTheScreen();
+    expect(screen.getByText('From your phone', shown)).toBeOnTheScreen();
     expect(screen.getByText('Base resume · 3 pages · Updated 2 days ago', shown)).toBeOnTheScreen();
     expect(screen.getByText('For Google · Updated 2 days ago', shown)).toBeOnTheScreen();
     expect(screen.getByText('For Razorpay · Updated last week', shown)).toBeOnTheScreen();
@@ -129,7 +129,7 @@ describe('TailorResumeSheet (TAILOR 01 / 01b / 01c — 606:2, 606:229, 608:510)'
     await press('Upload a resume');
     await settle();
 
-    expect(screen.getByText("We couldn't read this file", shown)).toBeOnTheScreen();
+    expect(screen.getByText("We couldn’t read this file", shown)).toBeOnTheScreen();
     expect(
       screen.getByText(
         'It may be a scan. Use a text PDF or DOCX, or pick a resume below.',
@@ -153,7 +153,7 @@ describe('TailorResumeSheet (TAILOR 01 / 01b / 01c — 606:2, 606:229, 608:510)'
     useMockModeStore.setState({ mode: 'error' });
     await renderSheet();
 
-    expect(screen.getByText("Couldn't load your resumes", shown)).toBeOnTheScreen();
+    expect(screen.getByText("Couldn’t load your resumes", shown)).toBeOnTheScreen();
     // Upload still works without the library.
     expect(screen.getByLabelText('Upload a resume', shown)).toBeOnTheScreen();
     expect(screen.getByLabelText('Compare with this job', shown)).toBeDisabled();
@@ -163,7 +163,7 @@ describe('TailorResumeSheet (TAILOR 01 / 01b / 01c — 606:2, 606:229, 608:510)'
     useMockModeStore.setState({ mode: 'empty' });
     await renderSheet();
 
-    expect(screen.queryByText('ON NEXTKIN', shown)).toBeNull();
+    expect(screen.queryByText('On NextKin', shown)).toBeNull();
     expect(screen.getByLabelText('Upload a resume', shown)).toBeOnTheScreen();
     expect(screen.getByLabelText('Compare with this job', shown)).toBeDisabled();
   });
@@ -180,7 +180,7 @@ describe('TailorResumeSheet (TAILOR 01 / 01b / 01c — 606:2, 606:229, 608:510)'
     expect(screen.getByText('Every guess in the draft is marked for you to check.')).toBeTruthy();
     expect(screen.queryByLabelText('Compare with this job', shown)).toBeNull();
 
-    await press('Start from nothing');
+    await press('Start with AI');
     expect(start).toHaveBeenCalledTimes(1);
 
     // An upload carries on in the Tailor sheet, around the file.

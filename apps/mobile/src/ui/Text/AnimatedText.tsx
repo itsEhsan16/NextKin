@@ -21,7 +21,7 @@ export type AnimatedTextProps = Omit<TextProps, 'color'> & {
  * only switch it at once, out of step with everything around it.
  */
 export function AnimatedText({
-  variant = 'body',
+  variant = 'callout',
   align,
   style,
   colorStyle,

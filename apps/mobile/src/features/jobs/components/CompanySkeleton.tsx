@@ -28,7 +28,7 @@ export function CompanySkeleton() {
 
   return (
     <View accessible accessibilityLabel="Loading company">
-      {/* The centred logo, name and meta, in the hero's height (§196). */}
+      {/* The centred logo, name and meta, in the hero’s height (§196). */}
       <View
         style={[
           styles.hero,
@@ -44,10 +44,10 @@ export function CompanySkeleton() {
         />
         <Skeleton width="35%" height={s(META)} radius="full" style={{ marginTop: spacing[1] }} />
       </View>
-      <Skeleton height={s(WEBSITE)} radius="cardLg" style={styles.website} />
-      <Skeleton height={s(ABOUT)} radius="cardLg" style={styles.about} />
+      <Skeleton height={s(WEBSITE)} radius="card" style={styles.website} />
+      <Skeleton height={s(ABOUT)} radius="card" style={styles.about} />
       <Skeleton width={s(HEADING_W)} height={s(HEADING)} style={styles.heading} />
-      <Skeleton height={s(ROLE_CARD)} radius="cardLg" style={styles.role} />
+      <Skeleton height={s(ROLE_CARD)} radius="card" style={styles.role} />
     </View>
   );
 }

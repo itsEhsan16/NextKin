@@ -69,7 +69,7 @@ export function ModelAnswer({ question, revealed, onToggle }: ModelAnswerProps) 
         style={[styles.head, revealed ? null : styles.closedHead]}
       >
         <SparkleIcon width={s(SPARKLE_W / 0.75)} height={s(SPARKLE_H / 0.75)} />
-        <Text variant="bodySemiBold" color="brand" style={styles.grow}>
+        <Text variant="calloutStrong" color="brand" style={styles.grow}>
           {label}
         </Text>
         <Icon name={revealed ? 'ChevronUp' : 'ChevronDown'} size="md" color={colors.brand} />
@@ -81,12 +81,12 @@ export function ModelAnswer({ question, revealed, onToggle }: ModelAnswerProps) 
           style={styles.body}
         >
           <View style={[styles.rule, { backgroundColor: colors.matchReasonRule }]} />
-          <Text variant="body" color="textBody">
+          <Text variant="callout" color="textBody">
             {question.answer}
           </Text>
           {question.talkingPoints.length > 0 ? (
             <View style={styles.points}>
-              <Text variant="captionSemiBold" accessibilityRole="header">
+              <Text variant="footnoteStrong" accessibilityRole="header">
                 Talking points
               </Text>
               {question.talkingPoints.map((point, index) => (
@@ -94,7 +94,7 @@ export function ModelAnswer({ question, revealed, onToggle }: ModelAnswerProps) 
                   <View style={styles.tick}>
                     <Icon name="Check" size="sm" color={colors.brand} />
                   </View>
-                  <Text variant="body" color="textBody" style={styles.grow}>
+                  <Text variant="callout" color="textBody" style={styles.grow}>
                     {point}
                   </Text>
                 </View>

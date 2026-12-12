@@ -23,14 +23,17 @@ const LINE_GAP = 2 / 0.75;
 const ICON_W = 36 / 0.75; // 613:184
 const ICON_H = 37.573 / 0.75;
 
-/** "Start from nothing" (613:183): the lavender row that opens Zero Resume for this job. */
+/** The one wording for writing a resume with AI from nothing (UX audit Z1). */
+export const ZERO_START_LABEL = 'Start with AI';
+
+/** "Start with AI" (613:183 drew "Start from nothing"; one wording since UX audit Z1): the lavender row that opens Zero Resume for this job. */
 function StartFromNothingRow({ onPress }: { onPress: () => void }) {
   const { colors, sizes, s } = useTheme();
   const styles = useStyles();
   return (
     <Pressable
       {...a11yButton(
-        'Start from nothing',
+        ZERO_START_LABEL,
         'We write a first draft for this job from your name and years of work',
       )}
       feedback="scale"
@@ -46,8 +49,8 @@ function StartFromNothingRow({ onPress }: { onPress: () => void }) {
     >
       <ScratchIcon width={s(ICON_W)} height={s(ICON_H)} />
       <View style={styles.text}>
-        <Text variant="menuRow" numberOfLines={1}>
-          Start from nothing
+        <Text variant="bodyLgMedium" numberOfLines={1}>
+          {ZERO_START_LABEL}
         </Text>
         <Text variant="micro" color="textSecondary">
           We write a first draft for this job from your name and years of work
@@ -87,7 +90,7 @@ export function ZeroStartChoice({
         <UploadPromptRow onPress={onUpload} />
         <StartFromNothingRow onPress={onStartFromNothing} />
       </View>
-      <Text variant="caption" color="textSecondary" align="center" style={styles.note}>
+      <Text variant="footnote" color="textSecondary" align="center" style={styles.note}>
         Every guess in the draft is marked for you to check.
       </Text>
     </View>

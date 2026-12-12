@@ -25,6 +25,7 @@ import type { StoragePort } from '../storage/storage';
 import { findListing } from './jobs';
 import { activePrompt, type PromptVersion } from './prompts';
 import { requireAiConsent } from './consent';
+import { looksLikeAResume } from './resumeLike';
 import { COLUMNS, findRow, toDraft, type Row } from './jdDraft';
 
 export { toDraft } from './jdDraft';
@@ -99,6 +100,8 @@ const POSTING_GONE = 'This posting is no longer available. If you saved its desc
 const JOB_LIST = 'This link opens a list of jobs, not one posting. The original may have closed. Open the job itself and paste its link or description.';
 const SEVERAL_JOBS = 'This looks like a list of several jobs, not one posting. Paste the description of the job you want.';
 const NO_JOB_HERE = 'We couldn’t find a job description in this. Paste the full description of one job.';
+/** A resume given as the job (owner, 2026-12-13): said plainly, with where a resume goes instead. */
+const A_RESUME = 'This looks like a resume, not a job description. Add the description of the job you’re applying for.';
 
 /** What the candidate is told about a link we could not read. Each says what they can do next. */
 export const LINK_FAILURE: Record<LinkFailure, string> = {
@@ -383,6 +386,8 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
       text = repairText(await withOcr(deps, analysis)).slice(0, MAX_TEXT);
       if (text.replace(/\s+/g, '').length < 40) return fail(JD_FAILURE.unreadable, 'unreadable');
     }
+    // A resume given as the job would be read as one and tailored against itself; stop first.
+    if (found.source !== 'link' && looksLikeAResume(text)) return fail(A_RESUME, 'not_a_job');
     await stage('understanding');
     const prompt = await deps.db.withSystem('jd: read the extraction prompt', (tx) => activePrompt(tx, JD_TEMPLATE));
     const recall = await recallPrompt(deps);

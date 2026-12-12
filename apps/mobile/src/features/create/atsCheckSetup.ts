@@ -35,12 +35,6 @@ export const ATS_CTA = 'Check my resume';
 export const UPGRADE_CTA = 'See Pro plans';
 
 export const ATS_TITLE = 'Check your resume';
-/** 645:16 and 645:62: what this check is for, by where the job comes from. */
-export const ATS_LEDE: Record<AtsJobMode, string> = {
-  job: 'See how a resume made outside NextKin reads for a job.',
-  paste: 'We’ll check your resume against this job description.',
-};
-
 /** "2 of 3 checks left this month" (645:45), over the button that spends one (§13.5). */
 export const atsChecksLeftNote = (used: number, limit: number): string =>
   `${Math.max(0, limit - used)} of ${pluralize(limit, 'check')} left this month`;
@@ -70,7 +64,7 @@ export const PASTE_TIP =
 export const NEED_FILE = 'Upload your resume to check it.';
 export const NEED_JOB = 'Pick a saved job, or paste a job description.';
 export const PASTE_SHORT = 'Paste a little more of the description, a few lines at least.';
-export const CHECK_FAILED = "We couldn't start the check. Check your connection and try again.";
+export const CHECK_FAILED = "We couldn’t start the check. Check your connection and try again.";
 
 /** What still stands between the reader and a check, in the order they fill the page in. */
 export function atsBlocker(input: {

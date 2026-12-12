@@ -165,7 +165,7 @@ beforeEach(() => {
 });
 
 // Skia draws through JSI, which Jest has no native side for. The library's own mock needs
-// CanvasKit (WebAssembly) loaded first; the app only records pictures and shows them (AiOrb, §281),
+// CanvasKit (WebAssembly) loaded first; the app only records pictures and shows them (AiOrb, §291),
 // so a stand-in that records nothing and renders plain Views is enough, and keeps suites fast.
 jest.mock('@shopify/react-native-skia', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- hoisted factory.

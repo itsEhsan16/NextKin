@@ -8,7 +8,7 @@ import {
   type AtsScore,
   type Resume,
 } from '@/data/models';
-import { a11yButton, a11yHeader } from '@/lib';
+import { a11yButton, a11yHeader, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Icon, type LineIconName } from '@/ui/Icon';
 import { FlowCard } from '@/ui/kit';
@@ -54,6 +54,7 @@ function ActionPill({
       {...a11yButton(a11y, hint)}
       feedback="subtle"
       onPress={onPress}
+      hitSlop={hitSlopLink}
       style={[styles.action, { backgroundColor: colors.brandSurface }]}
     >
       <Icon name={icon} size={u(16)} color={colors.brand} />
@@ -140,7 +141,7 @@ export function ScoreHero({ id, score, resume, onRubric, onAsk }: ScoreHeroProps
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   wrap: { gap: u(14) },
   card: { gap: u(14), padding: u(20) },
   lead: { flexDirection: 'row', alignItems: 'center', gap: u(18) },
@@ -153,6 +154,6 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     height: u(SCORE_HERO_LINK),
     paddingHorizontal: u(14),
-    borderRadius: u(999),
+    borderRadius: r.full,
   },
 }));

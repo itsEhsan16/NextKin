@@ -32,7 +32,7 @@ describe('Location picker — the body', () => {
     await cleanup();
   });
 
-  async function renderBody(value = 'Bengaluru, India') {
+  async function renderBody(value = 'Austin, TX') {
     await render(
       <SafeAreaProvider initialMetrics={metrics}>
         <LocationSheetBody value={value} onSelect={onSelect} onClose={onClose} />
@@ -44,17 +44,17 @@ describe('Location picker — the body', () => {
     await renderBody();
 
     expect(screen.getByRole('header', { name: 'Location' })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Anywhere in India')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Anywhere in the US')).toBeOnTheScreen();
     expect(screen.getByLabelText('Remote only')).toBeOnTheScreen();
     for (const option of CITY_LOCATION_OPTIONS) {
       expect(screen.getByLabelText(option.value)).toBeOnTheScreen();
     }
 
     // The seeded location is the marked one; nothing else claims to be selected.
-    expect(screen.getByLabelText('Bengaluru, India')).toHaveProp('accessibilityState', {
+    expect(screen.getByLabelText('Austin, TX')).toHaveProp('accessibilityState', {
       selected: true,
     });
-    expect(screen.getByLabelText('Pune, India')).toHaveProp('accessibilityState', {
+    expect(screen.getByLabelText('Seattle, WA')).toHaveProp('accessibilityState', {
       selected: false,
     });
     expect(screen.getByLabelText('Remote only')).toHaveProp('accessibilityState', {
@@ -67,19 +67,19 @@ describe('Location picker — the body', () => {
     expect(screen.getByLabelText('Remote only')).toHaveProp('accessibilityState', {
       selected: true,
     });
-    expect(screen.getByLabelText('Bengaluru, India')).toHaveProp('accessibilityState', {
+    expect(screen.getByLabelText('Austin, TX')).toHaveProp('accessibilityState', {
       selected: false,
     });
   });
 
   it('narrows the list as you type, keeping the broad answers', async () => {
     await renderBody();
-    await type('  PU  ');
+    await type('  SEA  ');
 
-    expect(screen.getByLabelText('Pune, India')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Mumbai, India')).toBeNull();
-    // Neither broad answer contains "pu", and both are still offered.
-    expect(screen.getByLabelText('Anywhere in India')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Seattle, WA')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Boston, MA')).toBeNull();
+    // Neither broad answer contains "sea", and both are still offered.
+    expect(screen.getByLabelText('Anywhere in the US')).toBeOnTheScreen();
     expect(screen.getByLabelText('Remote only')).toBeOnTheScreen();
   });
 
@@ -94,23 +94,23 @@ describe('Location picker — the body', () => {
     // The way out of the empty state is still on screen: the field itself, and both answers
     // that no search term can rule out.
     expect(screen.getByLabelText('Search locations')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Anywhere in India')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Anywhere in the US')).toBeOnTheScreen();
     expect(screen.getByLabelText('Remote only')).toBeOnTheScreen();
 
     // And it recovers: clearing the box brings every city back.
     await type('');
     expect(screen.queryByText('No places match')).toBeNull();
-    expect(screen.getByLabelText('Mumbai, India')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Boston, MA')).toBeOnTheScreen();
   });
 
   it('reports the exact string it was given, for a city and for a broad answer', async () => {
     await renderBody();
 
-    await press('Hyderabad, India');
-    expect(onSelect).toHaveBeenCalledWith('Hyderabad, India');
+    await press('Denver, CO');
+    expect(onSelect).toHaveBeenCalledWith('Denver, CO');
 
-    await press('Anywhere in India');
-    expect(onSelect).toHaveBeenLastCalledWith('Anywhere in India');
+    await press('Anywhere in the US');
+    expect(onSelect).toHaveBeenLastCalledWith('Anywhere in the US');
     // Choosing is the caller's business — the body never closes itself.
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -144,12 +144,12 @@ describe('Location picker — the host', () => {
   it('stays unmounted until the store opens it', async () => {
     await renderHost();
     expect(
-      screen.queryByLabelText('Anywhere in India', { includeHiddenElements: true }),
+      screen.queryByLabelText('Anywhere in the US', { includeHiddenElements: true }),
     ).toBeNull();
 
     await act(async () => useJobsStore.getState().openLocation());
     expect(
-      screen.getByLabelText('Anywhere in India', { includeHiddenElements: true }),
+      screen.getByLabelText('Anywhere in the US', { includeHiddenElements: true }),
     ).toBeOnTheScreen();
   });
 
@@ -157,9 +157,9 @@ describe('Location picker — the host', () => {
     useJobsStore.getState().openLocation();
     await renderHost();
 
-    await press('Pune, India');
+    await press('Seattle, WA');
 
-    expect(useJobsStore.getState().location).toBe('Pune, India');
+    expect(useJobsStore.getState().location).toBe('Seattle, WA');
     expect(useJobsStore.getState().locationOpen).toBe(false);
   });
 

@@ -173,7 +173,7 @@ describe('profileForms — certification rules', () => {
     const result = validateCertification(credential({ credentialUrl: 'not a link' }));
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.errors.credentialUrl).toBe("That doesn't look like a web address.");
+    expect(result.errors.credentialUrl).toBe('That doesn’t look like a web address.');
   });
 
   it('stores the credential link normalised', () => {

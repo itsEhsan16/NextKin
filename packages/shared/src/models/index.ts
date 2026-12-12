@@ -27,6 +27,7 @@ export * from './resumeDocument';
 export * from './settings';
 export * from './suggestions';
 export * from './indiaCities';
+export * from './usCities';
 export * from './skillCatalog';
 export * from './support';
 export * from './tailor';

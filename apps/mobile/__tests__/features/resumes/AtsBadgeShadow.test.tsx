@@ -76,8 +76,7 @@ describe('AtsBadge — the disc keeps an edge on Android', () => {
     // painted outside the view's alpha, so a fading card showed a solid grey frame.
     const theme = themeFor('light', 411);
     expect(theme.shadows.fab).toEqual({ elevation: 10 });
-    expect(theme.shadows.card.elevation).toBeUndefined();
-    expect(theme.shadows.card.boxShadow).toEqual(expect.stringContaining('rgba(0, 0, 0, 0.05)'));
+    expect(theme.shadows.soft.boxShadow).toEqual(expect.stringContaining('rgba(17, 24, 39, 0.06)'));
     expect(theme.shadows.soft.elevation).toBeUndefined();
     expect(theme.shadows.segmentPill.elevation).toBeUndefined();
   });

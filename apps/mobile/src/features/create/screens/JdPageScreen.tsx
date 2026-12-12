@@ -84,7 +84,7 @@ export function JdPageScreen({ draftId }: JdPageScreenProps) {
       edges={['top', 'bottom']}
       header={<ScreenHeader title="The job" onBack={() => router.back()} />}
       headerStyle={{ paddingBottom: spacing[4] }}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[6] }}
+      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
     >
       {children}
     </Screen>
@@ -96,7 +96,7 @@ export function JdPageScreen({ draftId }: JdPageScreenProps) {
       ? page(
           <StateView
             icon="Briefcase01"
-            title="We lost that job"
+            title="This job isn’t available"
             message="Add it again to read it here."
             actionLabel="Back"
             onAction={() => router.back()}
@@ -106,7 +106,7 @@ export function JdPageScreen({ draftId }: JdPageScreenProps) {
           <StateView
             tone="danger"
             icon="AlertTriangle"
-            title="Couldn't load the job"
+            title="Couldn’t load the job"
             message="Check your connection and try again."
             actionLabel="Try again"
             onAction={() => void draft.refetch()}
@@ -120,7 +120,7 @@ export function JdPageScreen({ draftId }: JdPageScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="We couldn't read this job"
+        title="We couldn’t read this job"
         message={`${jdFailedLede(draft.data)} You can enter its details yourself.`}
         actionLabel="Enter it yourself"
         onAction={() => router.push({ pathname: '/create/jd-review', params: { draftId } })}
@@ -135,7 +135,7 @@ export function JdPageScreen({ draftId }: JdPageScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="We couldn't finish reading this job"
+        title="We couldn’t finish reading this job"
         message="Check again in a moment, or add the job again."
         actionLabel="Check again"
         onAction={() => void draft.refetch()}
@@ -158,7 +158,7 @@ export function JdPageScreen({ draftId }: JdPageScreenProps) {
         expanded={fullOpen}
         onToggle={() => setFullOpen((open) => !open)}
       >
-        <Text variant="prose" color="textBody" selectable>
+        <Text variant="bodyLg" color="textBody" selectable>
           {draft.data.rawText}
         </Text>
       </Disclosure>

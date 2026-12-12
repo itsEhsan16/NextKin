@@ -109,6 +109,8 @@ export const zeroReviewSchema = z.object({
   total: z.number().int().min(0).max(200),
   roles: z.number().int().min(0).max(20),
   education: z.number().int().min(0).max(10),
+  /** Projects the draft guessed; absent on drafts written before projects were asked. */
+  projects: z.number().int().min(0).max(10).optional(),
   /** Every skill claim the draft made; the ones still `assumed` are pending. */
   skills: z.array(z.string().min(1).max(120)).max(MAX_SKILLS),
   removedSkills: z.array(z.string().min(1).max(120)).max(MAX_SKILLS),
@@ -152,6 +154,8 @@ export const canonicalResumeSchema = z.object({
         start: isoPartial.nullable().optional(),
         end: isoPartial.nullable().optional(),
         bullets: z.array(claimSchema).max(8),
+        /** Zero Resume assumed this project (V2 §7.9): the review flow holds it until answered. */
+        assumed: z.literal(true).optional(),
       }),
     )
     .max(10),

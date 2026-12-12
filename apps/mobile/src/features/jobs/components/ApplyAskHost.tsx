@@ -8,7 +8,7 @@ import {
   primerTitleForApplication,
 } from '@/features/notifications/components/PushPrimerSheet';
 import { ConfirmSheet } from '@/ui/ConfirmSheet';
-import { showAppToast } from '@/ui/Toast';
+import { showAppToast, showActionFailed } from '@/ui/Toast';
 
 import { useApplyAskStore } from '../applyAskStore';
 
@@ -44,6 +44,7 @@ export function ApplyAskHost() {
           showAppToast(APPLY_ASK_SAVED);
           void offerPush(primerTitleForApplication(ask.company));
         },
+        onError: showActionFailed,
       },
     );
     close();

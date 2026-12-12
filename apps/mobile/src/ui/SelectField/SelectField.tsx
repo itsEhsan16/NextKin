@@ -73,7 +73,7 @@ export function SelectField({
   return (
     <View style={[{ gap: spacing[2] }, style]}>
       {showLabel ? (
-        <Text variant="groupLabel" importantForAccessibility="no">
+        <Text variant="calloutStrong" importantForAccessibility="no">
           {label}
         </Text>
       ) : null}
@@ -101,7 +101,7 @@ export function SelectField({
         >
           {icon ? <Icon name={icon} size="sm" color={colors.textSecondary} /> : null}
           <Text
-            variant="body"
+            variant="callout"
             color={shown ? 'textPrimary' : 'textSecondary'}
             numberOfLines={1}
             style={styles.value}
@@ -114,7 +114,7 @@ export function SelectField({
         </Animated.View>
       </Pressable>
       {error ? (
-        <Text variant="caption" color="danger" accessibilityLiveRegion="polite">
+        <Text variant="footnote" color="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}

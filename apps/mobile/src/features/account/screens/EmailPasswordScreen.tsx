@@ -2,7 +2,6 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
-  useChangeSignInPassword,
   useCurrentUser,
   useResetSession,
   useSignOutEverywhere,
@@ -18,25 +17,19 @@ import { StateView } from '@/ui/StateView';
 
 import {
   emailSentNote,
-  emptyPasswordDraft,
-  EMAIL_PASSWORD_LEDE,
   EMAIL_PASSWORD_TITLE,
   EMAIL_SEND_FAILED,
-  PASSWORD_CHANGED,
-  PASSWORD_CHANGE_FAILED,
   SESSIONS_NOTE,
   SIGN_OUT_EVERYWHERE_FAILED,
   validateNewEmail,
-  validatePasswordChange,
-  type PasswordDraft,
 } from '../accountForms';
 import { EmailGroup, EmailGroupSkeleton } from '../components/EmailGroup';
 import { AccountHero } from '../components/AccountHero';
-import { PasswordGroup } from '../components/PasswordGroup';
+import { PasswordRow } from '../components/PasswordGroup';
 import { SessionsGroup } from '../components/SessionsGroup';
 import { useAccountActions } from '../hooks/useAccountActions';
 
-const SIGN_OUT_MESSAGE = `${SESSIONS_NOTE} You'll need to sign back in here.`;
+const SIGN_OUT_MESSAGE = `${SESSIONS_NOTE} You’ll need to sign back in here.`;
 
 type Status = { message: string; tone?: 'neutral' | 'danger' } | undefined;
 
@@ -48,7 +41,7 @@ const CARD_GAP = 15 / 0.75;
 /**
  * Email, password and sessions (V2 §7.1, §8.4), drawn as ACCOUNT 01 (577:2462): a hero that names
  * the page, then three cards down one keyboard-aware scroll, each owning its own action and its
- * own answer.
+ * own answer. The password card is a way to its own page since the UX audit (C9).
  * §8.4 shapes the middle group: only the identity provider ever holds a password, so the
  * app proxies the change and reports what comes back — it never verifies anything itself.
  * Confirmation is printed under the group that earned it, never as a toast, so it stays beside the
@@ -60,7 +53,6 @@ export function EmailPasswordScreen() {
 
   const user = useCurrentUser();
   const updateEmail = useUpdateEmail();
-  const changePassword = useChangeSignInPassword();
   const signOutEverywhere = useSignOutEverywhere();
   const resetSession = useResetSession();
   const signOut = useSessionStore((state) => state.signOut);
@@ -69,22 +61,10 @@ export function EmailPasswordScreen() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [sentTo, setSentTo] = useState<string | undefined>(undefined);
 
-  const [draft, setDraft] = useState<PasswordDraft>(emptyPasswordDraft);
-  /** Fields the reader has left. An error on the first keystroke reads as a telling-off. */
-  const [touched, setTouched] = useState<Record<string, true>>({});
-  const [refused, setRefused] = useState(false);
-  const [changed, setChanged] = useState(false);
-
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const emailCheck = validateNewEmail(email, user.data?.email ?? '');
   const emailError = emailTouched && !emailCheck.ok ? emailCheck.errors.email : undefined;
-
-  const passwordCheck = validatePasswordChange(draft);
-  const passwordErrors: Record<string, string> = {};
-  for (const [key, message] of Object.entries(passwordCheck.ok ? {} : passwordCheck.errors)) {
-    if (refused || touched[key]) passwordErrors[key] = message;
-  }
 
   const changeEmail = useCallback((value: string) => {
     setEmail(value);
@@ -109,33 +89,6 @@ export function EmailPasswordScreen() {
     });
   }, [email, updateEmail, user.data]);
 
-  const changeField = useCallback((key: keyof PasswordDraft, value: string) => {
-    setDraft((entry) => ({ ...entry, [key]: value }));
-    setChanged(false);
-  }, []);
-
-  const blurField = useCallback((key: keyof PasswordDraft) => {
-    setTouched((entry) => ({ ...entry, [key]: true }));
-  }, []);
-
-  const submitPassword = useCallback(() => {
-    if (!validatePasswordChange(draft).ok) {
-      setRefused(true);
-      return;
-    }
-    changePassword.mutate(
-      { current: draft.current, next: draft.next },
-      {
-        onSuccess: () => {
-          setDraft(emptyPasswordDraft());
-          setTouched({});
-          setRefused(false);
-          setChanged(true);
-        },
-      },
-    );
-  }, [changePassword, draft]);
-
   const endEverySession = useCallback(() => {
     signOutEverywhere.mutate(undefined, {
       onSuccess: () => {
@@ -155,12 +108,6 @@ export function EmailPasswordScreen() {
     ? { message: EMAIL_SEND_FAILED, tone: 'danger' }
     : sentTo
       ? { message: emailSentNote(sentTo) }
-      : undefined;
-
-  const passwordStatus: Status = changePassword.isError
-    ? { message: PASSWORD_CHANGE_FAILED, tone: 'danger' }
-    : changed
-      ? { message: PASSWORD_CHANGED }
       : undefined;
 
   const sessionStatus: Status = signOutEverywhere.isError
@@ -184,7 +131,6 @@ export function EmailPasswordScreen() {
           artWidth={64}
           artGap={14}
           title={EMAIL_PASSWORD_TITLE}
-          lede={EMAIL_PASSWORD_LEDE}
         />
         <View style={{ marginTop: s(HERO_TO_CARDS), gap: s(CARD_GAP) }}>{children}</View>
       </Screen>
@@ -208,7 +154,7 @@ export function EmailPasswordScreen() {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your account"
+        title="Couldn’t load your account"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void user.refetch()}
@@ -216,8 +162,7 @@ export function EmailPasswordScreen() {
     );
   }
 
-  // There is no empty state: a signed-in account always has an email address, and three blank
-  // password boxes are this form at rest rather than an absence of content.
+  // There is no empty state: a signed-in account always has an email address.
   return page(
     <>
       {user.data ? (
@@ -237,16 +182,7 @@ export function EmailPasswordScreen() {
         <EmailGroupSkeleton />
       )}
 
-      <PasswordGroup
-        draft={draft}
-        errors={passwordErrors}
-        onChange={changeField}
-        onBlurField={blurField}
-        status={passwordStatus}
-        busy={changePassword.isPending}
-        disabled={!passwordCheck.ok}
-        onSubmit={submitPassword}
-      />
+      <PasswordRow onPress={actions.openPassword} />
 
       <SessionsGroup status={sessionStatus} onSignOutEverywhere={() => setConfirmOpen(true)} />
     </>,

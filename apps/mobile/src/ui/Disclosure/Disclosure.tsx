@@ -8,7 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { a11yButton, hitSlop8, useReducedMotion, withReducedMotion } from '@/lib';
+import { a11yButton, useReducedMotion, withReducedMotion, hitSlopLink } from '@/lib';
 import { useTheme } from '@/theme';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
@@ -100,7 +100,7 @@ export function Disclosure(props: DisclosureProps) {
           onPress={onToggle}
           style={[styles.row, { minHeight: sizes.listRow, gap: spacing[3] }]}
         >
-          <Text variant="rowTitle" style={styles.rowTitle}>
+          <Text variant="bodyLgMedium" style={styles.rowTitle}>
             {props.title}
           </Text>
           <Animated.View style={chevronStyle}>
@@ -117,7 +117,7 @@ export function Disclosure(props: DisclosureProps) {
   return (
     <Animated.View layout={layout} style={[{ gap: spacing[4] }, style]}>
       {props.title ? (
-        <Text variant="section" accessibilityRole="header">
+        <Text variant="title3" accessibilityRole="header">
           {props.title}
         </Text>
       ) : null}
@@ -128,11 +128,11 @@ export function Disclosure(props: DisclosureProps) {
         {...a11yButton(label)}
         accessibilityState={{ expanded }}
         feedback="subtle"
-        hitSlop={hitSlop8}
+        hitSlop={hitSlopLink}
         onPress={onToggle}
         style={[styles.toggle, { gap: s(TOGGLE_GAP) }]}
       >
-        <Text variant="captionSemiBold">{label}</Text>
+        <Text variant="footnoteStrong">{label}</Text>
         <Animated.View style={chevronStyle}>
           <Icon name="ChevronDown" size="xs" color={colors.textPrimary} />
         </Animated.View>

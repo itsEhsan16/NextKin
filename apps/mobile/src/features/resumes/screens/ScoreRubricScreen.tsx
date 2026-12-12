@@ -87,7 +87,7 @@ export function ScoreRubricScreen({ id }: ScoreRubricScreenProps) {
       <Skeleton width={s(CAPTION_SKELETON_TAIL)} height={s(CAPTION_SKELETON_BAR)} />
     </View>
   ) : (
-    <Text variant="captionRegular" color="textSecondary" align="center" style={styles.caption}>
+    <Text variant="footnoteRegular" color="textSecondary" align="center" style={styles.caption}>
       {resume.data
         ? `Opened from "${resume.data.title}" — every document is scored the same way.`
         : 'Every document is scored the same way.'}
@@ -112,7 +112,7 @@ export function ScoreRubricScreen({ id }: ScoreRubricScreenProps) {
     >
       <View style={styles.hero}>
         <AtsCheckArt width={s(HERO_ART_W)} height={s(HERO_ART_H)} />
-        <Text {...a11yHeader()} variant="headlineLg" align="center" style={styles.title}>
+        <Text {...a11yHeader()} variant="title1" align="center" style={styles.title}>
           {`How the ${SCORE_LABEL} works`}
         </Text>
         {caption}
@@ -128,15 +128,15 @@ export function ScoreRubricScreen({ id }: ScoreRubricScreenProps) {
           },
         ]}
       >
-        <Text variant="body" color="textBody">
-          <Text variant="bodySemiBold" color="textPrimary">
+        <Text variant="callout" color="textBody">
+          <Text variant="calloutStrong" color="textPrimary">
             {lead}
           </Text>
           {rest}
         </Text>
       </View>
 
-      <Text {...a11yHeader()} variant="title" style={styles.section}>
+      <Text {...a11yHeader()} variant="title3" style={styles.section}>
         What it measures
       </Text>
 

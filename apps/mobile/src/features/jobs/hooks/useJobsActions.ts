@@ -9,7 +9,7 @@ import { useJobsStore } from '../jobsStore';
 /** Said when the OS sheet never appeared and the details went to the clipboard instead. */
 export const JOB_LINK_COPIED = 'Job copied to your clipboard';
 /** Said when neither the share sheet nor the clipboard was reachable. */
-export const JOB_SHARE_UNAVAILABLE = "This device can't share right now";
+export const JOB_SHARE_UNAVAILABLE = 'This device can’t share right now';
 
 /** Every tap target on the Jobs screens resolves here, keeping routing out of the components. */
 export function useJobsActions() {

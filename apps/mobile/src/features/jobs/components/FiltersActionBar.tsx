@@ -46,14 +46,14 @@ export function FiltersActionBar({ count, loading, onReset, onApply }: FiltersAc
     >
       <Button
         variant="ghost"
-        size="lg"
+        size="xl"
         label="Reset"
         onPress={onReset}
         // The secondary width `StickyActionBar` uses, scaled like every other length.
         style={[styles.reset, { minWidth: s(RESET_WIDTH) }]}
       />
       <Button
-        size="lg"
+        size="xl"
         label={label}
         loading={loading}
         disabled={empty}

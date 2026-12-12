@@ -65,7 +65,7 @@ export function JdReadingSections({ reading, withResponsibilities }: JdReadingSe
       <JdSectionCard key={kind} title={title}>
         {fact ? <Pill label={fact} style={styles.fact} /> : null}
         {paragraphs.map((text, index) => (
-          <Text key={`${index}:${text}`} variant="prose" color="textBody">
+          <Text key={`${index}:${text}`} variant="bodyLg" color="textBody">
             {text}
           </Text>
         ))}

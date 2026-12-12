@@ -1,3 +1,3 @@
 export * from './Toast';
 export { AppToastHost } from './AppToastHost';
-export { showAppToast, useAppToast } from './appToast';
+export { ACTION_FAILED, showActionFailed, showAppToast, useAppToast } from './appToast';

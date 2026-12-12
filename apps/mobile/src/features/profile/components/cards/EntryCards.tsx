@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { a11yButton, hitSlopFor } from '@/lib';
-import { scaledSheet, useTheme, type ColorToken } from '@/theme';
+import { scaledSheet, useTheme } from '@/theme';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
@@ -18,11 +18,6 @@ const CHIP_GAP = 6 / 0.75;
 const CHIP_PAD_X = 10 / 0.75;
 const CHIP_PAD_Y = 4 / 0.75;
 const ACTION = 36 / 0.75;
-const PILL_PAD_LEFT = 9 / 0.75;
-const PILL_PAD_RIGHT = 10 / 0.75;
-const PILL_PAD_Y = 4 / 0.75;
-const PILL_GAP = 5 / 0.75;
-const PILL_DOT = 6 / 0.75;
 const ADD_MIN_HEIGHT = 86 / 0.75;
 const ADD_DISC = 40 / 0.75;
 const ADD_BORDER = 1 / 0.75;
@@ -69,11 +64,11 @@ export function EntryCard({
     <View style={styles.header}>
       <EntryTile tile={tile} />
       <View style={styles.text}>
-        <Text variant="title" numberOfLines={2}>
+        <Text variant="title3" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="caption" color="textBody" numberOfLines={1}>
+          <Text variant="footnote" color="textBody" numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}
@@ -163,33 +158,6 @@ export function EntryCard({
   );
 }
 
-/** A status pill at a card's end — "Current" on the role you hold now (573:44). */
-export function StatusPill({
-  label,
-  tone = 'success',
-}: {
-  label: string;
-  tone?: 'success' | 'danger';
-}) {
-  const { colors, radii } = useTheme();
-  const styles = useStyles();
-  const look: { bg: ColorToken; fg: ColorToken; dot: ColorToken } =
-    tone === 'success'
-      ? { bg: 'successSurface', fg: 'success', dot: 'successIcon' }
-      : { bg: 'dangerSurface', fg: 'danger', dot: 'dangerDot' };
-
-  return (
-    <View style={[styles.pill, { borderRadius: radii.full, backgroundColor: colors[look.bg] }]}>
-      <View
-        style={[styles.pillDot, { borderRadius: radii.full, backgroundColor: colors[look.dot] }]}
-      />
-      <Text variant="microBadge" color={look.fg}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 /** The dashed lavender card that ends a list (573:113): a black plus disc and what it adds. */
 export function AddCard({
   title,
@@ -229,7 +197,7 @@ export function AddCard({
         <Icon name="Plus" size="lg" color={colors.textOnDark} />
       </View>
       <View style={styles.text}>
-        <Text variant="title">{title}</Text>
+        <Text variant="title3">{title}</Text>
         <Text variant="micro" color="textSecondary">
           {caption}
         </Text>
@@ -251,15 +219,6 @@ const useStyles = scaledSheet((s) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: s(PILL_GAP),
-    paddingLeft: s(PILL_PAD_LEFT),
-    paddingRight: s(PILL_PAD_RIGHT),
-    paddingVertical: s(PILL_PAD_Y),
-  },
-  pillDot: { width: s(PILL_DOT), height: s(PILL_DOT) },
   add: {
     flexDirection: 'row',
     alignItems: 'center',

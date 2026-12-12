@@ -24,7 +24,7 @@ const role = z.object({
   needsReview: z.boolean().optional(),
 });
 
-const project = z.object({ id: text(80), name: text(200), description: text(1000), bullets: lines(8), needsReview: z.boolean().optional() });
+const project = z.object({ id: text(80), name: text(200), description: text(1000), tech: text(300).optional(), bullets: lines(8), needsReview: z.boolean().optional() });
 const education = z.object({ id: text(80), institution: text(200), degree: text(200), period: text(80), needsReview: z.boolean().optional() });
 
 export const sectionValueSchemas = {
@@ -60,6 +60,8 @@ export const zeroResolutionSchema = z.union([
   z.object({ kind: z.literal('role'), roleId: text(80), remove: z.literal(false).optional(), title: text(200), company: text(200), start: zeroDate, end: zeroEnd }),
   z.object({ kind: z.literal('skill'), skill: text(120), remove: z.literal(true) }),
   z.object({ kind: z.literal('skill'), skill: text(120), remove: z.literal(false).optional(), name: text(120) }),
+  z.object({ kind: z.literal('project'), projectId: text(80), remove: z.literal(true) }),
+  z.object({ kind: z.literal('project'), projectId: text(80), remove: z.literal(false).optional(), name: text(200), tech: text(300), description: text(1000) }),
   z.object({ kind: z.literal('education'), entryId: text(80), remove: z.literal(true) }),
   z.object({ kind: z.literal('education'), entryId: text(80), remove: z.literal(false).optional(), degree: text(200), institution: text(200), start: zeroDate, end: zeroEnd }),
 ]);

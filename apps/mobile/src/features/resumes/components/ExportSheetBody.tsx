@@ -12,6 +12,7 @@ import { Spinner } from '@/ui/motion';
 import { docSubtitle } from '../docMeta';
 import { ResumeThumbnail } from './ResumeThumbnail';
 import { Icon, type LineIconName } from '@/ui/Icon';
+import { Pill } from '@/ui/Pill';
 
 export type ExportSheetBodyProps = {
   resume: Resume;
@@ -88,7 +89,7 @@ export function exportRows(plan: 'free' | 'pro'): readonly ExportRow[] {
       format: 'txt',
       icon: 'File06',
       label: 'Export as TXT',
-      description: "Plain text for a portal's paste box",
+      description: 'Plain text for a portal’s paste box',
       locked: false,
     },
   ];
@@ -104,16 +105,7 @@ type RowProps = {
 
 /** The crown-and-"Pro" pill beside a locked format's name (580:1635). */
 function ProPill() {
-  const { colors, radii } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={[styles.pill, { borderRadius: radii.full, backgroundColor: colors.brandSurface }]}>
-      <Icon name="Star01" size="xs" color={colors.brand} />
-      <Text variant="microBadge" color="brand">
-        Pro
-      </Text>
-    </View>
-  );
+  return <Pill label="Pro" tone="brand" icon="Star01" />;
 }
 
 function ExportSheetRow({ row, busy, inert, onPress }: RowProps) {
@@ -141,7 +133,7 @@ function ExportSheetRow({ row, busy, inert, onPress }: RowProps) {
       </View>
       <View style={styles.text}>
         <View style={styles.titleRow}>
-          <Text variant="label" numberOfLines={1} style={styles.shrink}>
+          <Text variant="bodyLgStrong" numberOfLines={1} style={styles.shrink}>
             {row.label}
           </Text>
           {row.locked ? <ProPill /> : null}
@@ -192,7 +184,7 @@ export function ExportSheetBody({
           <ResumeThumbnail style={styles.fill} />
         </View>
         <View style={styles.titles}>
-          <Text accessibilityRole="header" variant="headline" numberOfLines={1}>
+          <Text accessibilityRole="header" variant="title3" numberOfLines={1}>
             {resume.title}
           </Text>
           <Text variant="micro" color="textSecondary" numberOfLines={2}>

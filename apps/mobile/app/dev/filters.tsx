@@ -58,7 +58,7 @@ export default function DevFiltersRoute() {
         title="Range slider"
         description="Both thumbs run on the UI thread; JS hears about it once, on release."
       >
-        <Text variant="bodySemiBold">
+        <Text variant="calloutStrong">
           {formatSalaryBand(
             salary[0] > SALARY_FILTER_MIN ? salary[0] : undefined,
             salary[1] < SALARY_FILTER_MAX ? salary[1] : undefined,
@@ -76,10 +76,10 @@ export default function DevFiltersRoute() {
           format={format}
         />
         <View style={styles.scale}>
-          <Text variant="captionSm" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             {formatSalaryStep(SALARY_FILTER_MIN)}
           </Text>
-          <Text variant="captionSm" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             {formatSalaryStep(SALARY_FILTER_MAX, { plus: true })}
           </Text>
         </View>

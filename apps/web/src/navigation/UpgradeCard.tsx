@@ -1,3 +1,4 @@
+import type { SubscriptionPlan } from '@nextkin/shared/models';
 import Link from 'next/link';
 
 import { cn } from '@/lib/cn';
@@ -15,8 +16,22 @@ import { NavGlyph } from './NavGlyph';
  */
 const UPGRADE_HREF = '/settings?tab=billing' as never;
 
-/** `collapsed` is the rail as React knows it: tab order and the tooltip. The look is `rail:` CSS. */
-export function UpgradeCard({ collapsed }: { collapsed: boolean }) {
+/**
+ * The plan, where the sidebar shows it. Free gets the pitch; Pro gets a quiet "Pro plan" row to
+ * Billing & plan, since telling a Pro user to upgrade to Pro is wrong (owner, 2026-12-02). Nothing
+ * until the subscription loads, so a Pro user never sees the pitch flash first.
+ *
+ * `collapsed` is the rail as React knows it: tab order and the tooltip. The look is `rail:` CSS.
+ */
+export function UpgradeCard({
+  collapsed,
+  plan,
+}: {
+  collapsed: boolean;
+  plan: SubscriptionPlan | undefined;
+}) {
+  if (plan === undefined) return null;
+  if (plan === 'pro') return <ProPlanRow collapsed={collapsed} />;
   return (
     <div className="w-full">
       {/* Collapsed: the icon itself is "Upgrade to Pro". Kept as a real, always-present link
@@ -66,6 +81,41 @@ export function UpgradeCard({ collapsed }: { collapsed: boolean }) {
             Upgrade Now
           </Link>
         </div>
+      </CollapseFade>
+    </div>
+  );
+}
+
+/**
+ * Pro's row (spec-derived, no board): the crown and "Pro plan" in the paid colour, on a nav row's
+ * height, so it reads as status rather than a pitch. The rail keeps the crown alone, named.
+ */
+function ProPlanRow({ collapsed }: { collapsed: boolean }) {
+  return (
+    <div className="w-full">
+      <CollapseFade axis="vertical" open="rail" inert={collapsed ? undefined : true}>
+        <RailTooltip label="Pro plan" enabled={collapsed}>
+          <Link
+            href={UPGRADE_HREF}
+            aria-label="Pro plan"
+            tabIndex={collapsed ? undefined : -1}
+            className="mx-auto flex size-10 items-center justify-center rounded-md transition-colors duration-press ease-standard hover:bg-surface-paid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            <NavGlyph Icon={NavUpgradeIllustration} />
+          </Link>
+        </RailTooltip>
+      </CollapseFade>
+
+      <CollapseFade axis="vertical" open="panel" inert={collapsed ? true : undefined}>
+        <Link
+          href={UPGRADE_HREF}
+          tabIndex={collapsed ? -1 : undefined}
+          className="flex h-(--nav-row) w-[200px] items-center gap-3 rounded-md border border-border-paid bg-surface-paid px-2.5 transition-colors duration-press ease-standard hover:border-action-paid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        >
+          <NavGlyph Icon={NavUpgradeIllustration} />
+          <span className="flex-1 text-body-m font-semibold text-text-paid">Pro plan</span>
+          <span className="text-body-s font-medium text-text-tertiary">Manage</span>
+        </Link>
       </CollapseFade>
     </div>
   );

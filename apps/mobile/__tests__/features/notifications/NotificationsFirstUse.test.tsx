@@ -50,17 +50,28 @@ describe('Notifications first use (NOTIF 06 — 1:2788)', () => {
       </SafeAreaProvider>,
     );
 
-    expect(await screen.findByText('Nothing here yet', {}, { timeout: 10000 })).toBeOnTheScreen();
-    expect(screen.getByText('This is what NextKin will tell you about:')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('No notifications yet', {}, { timeout: 10000 }),
+    ).toBeOnTheScreen();
+    // StateView reads its title and message as one line (UX audit F5).
+    expect(
+      screen.getByLabelText('No notifications yet. This is what NextKin will tell you about:'),
+    ).toBeOnTheScreen();
 
     // The four "what arrives" rows, NOTIF 04's categories in preview form.
-    expect(screen.getByLabelText('New matches: One batch a day, refreshed each morning')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Saved jobs closing: 48 hours before the deadline')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('New matches: One batch a day, refreshed each morning'),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Saved jobs closing: 48 hours before the deadline'),
+    ).toBeOnTheScreen();
     expect(
       screen.getByLabelText('Application updates: Viewed, stage changes, decisions'),
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('AI results: Scores, cover letters, tailored drafts')).toBeOnTheScreen();
-    expect(screen.getByText('We only send what you switch on.')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('AI results: Scores, cover letters, tailored drafts'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText('We only send what you switch on.')).toBeNull();
 
     // First use drops the meta row and the pills — only the title row survives.
     expect(screen.queryByText(/\d unread/)).toBeNull();

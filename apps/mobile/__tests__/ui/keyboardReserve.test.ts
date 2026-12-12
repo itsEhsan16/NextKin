@@ -3,7 +3,7 @@ import { keyboardBottomReserve } from '@/ui/Screen/keyboardReserve';
 const INSET = 34;
 
 describe('keyboardBottomReserve', () => {
-  it("lets the keys cover a footer's own inset strip, so its buttons sit just above them", () => {
+  it('lets the keys cover a footer’s own inset strip, so its buttons sit just above them', () => {
     expect(
       keyboardBottomReserve({
         hasFooter: true,

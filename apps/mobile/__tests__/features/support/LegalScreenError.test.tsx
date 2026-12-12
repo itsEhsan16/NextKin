@@ -64,7 +64,7 @@ describe('LegalScreen error state (V2 §8.5)', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load this document", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load this document', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     // The title stays on the header, so the reader still knows which document failed.
     expect(screen.getByRole('header', { name: 'Privacy policy' })).toBeOnTheScreen();
@@ -86,7 +86,7 @@ describe('LegalScreen error state (V2 §8.5)', () => {
     // through its skeleton before the second failure lands, and the gap between an awaited find
     // and the next line is enough for React to commit it. Only re-running the whole assertion
     // tolerates the transient state — and it only ever showed up under full-suite load.
-    await waitFor(() => expect(screen.getByText("Couldn't load this document")).toBeOnTheScreen(), {
+    await waitFor(() => expect(screen.getByText('Couldn’t load this document')).toBeOnTheScreen(), {
       timeout: 15000,
     });
   }, 60000);

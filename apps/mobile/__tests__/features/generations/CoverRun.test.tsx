@@ -135,7 +135,7 @@ describe('GenerationScreen — cover letter run (COVER 02–03, 644:84 / 644:148
       'Picked your strongest points',
       'Writing in a professional tone',
       'Fitting it to the role and company',
-      'Finalising your cover letter',
+      'Finalizing your cover letter',
     ]) {
       expect(screen.getByLabelText(new RegExp(`^${step}, `))).toBeOnTheScreen();
     }

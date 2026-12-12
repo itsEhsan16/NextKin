@@ -22,7 +22,6 @@ export type DialogProps = {
 };
 
 // TAILOR 00c's dialog at 390 (634:633), in artboard units.
-const INSET = 24 / 0.75;
 const RADIUS = 26 / 0.75;
 
 /**
@@ -110,8 +109,8 @@ export function Dialog({ open, onClose, accessibilityLabel, children }: DialogPr
   );
 }
 
-const useStyles = scaledSheet((s) => ({
-  center: { justifyContent: 'center', paddingHorizontal: s(INSET) },
+const useStyles = scaledSheet((s, _u, space) => ({
+  center: { justifyContent: 'center', paddingHorizontal: space.section },
   // Never wider than the phone column, so a tablet or unfolded foldable gets a dialog, not a banner.
   card: { borderRadius: s(RADIUS), width: '100%', maxWidth: 520, alignSelf: 'center' },
 }));

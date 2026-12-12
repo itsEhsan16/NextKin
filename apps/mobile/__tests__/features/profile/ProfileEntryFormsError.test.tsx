@@ -54,7 +54,7 @@ describe('Profile entry forms — the profile fails to load (V2 §7.6)', () => {
     );
     await settle();
 
-    expect(screen.getByText("Couldn't load your profile")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your profile')).toBeOnTheScreen();
     // A page with nothing to save carries no action bar.
     expect(screen.queryByLabelText(/^Save/)).not.toBeOnTheScreen();
     // Back is a plain pop here: there is no draft to lose.
@@ -63,6 +63,6 @@ describe('Profile entry forms — the profile fails to load (V2 §7.6)', () => {
     await act(async () => fireEvent.press(screen.getByLabelText('Try again')));
     await settle();
     // Still failing — the mode has not changed — so the state holds rather than blanking out.
-    expect(screen.getByText("Couldn't load your profile")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your profile')).toBeOnTheScreen();
   }, 60000);
 });

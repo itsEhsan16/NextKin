@@ -59,7 +59,7 @@ export function ResumeSectionBody({ content, section }: ResumeSectionBodyProps) 
     case 'summary':
       return (
         <SourceLine text={content.summary}>
-          <Text variant="body" color="textBody">
+          <Text variant="callout" color="textBody">
             {content.summary}
           </Text>
         </SourceLine>

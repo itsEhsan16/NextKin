@@ -136,7 +136,7 @@ export function Screen({
     <>
       {/*
         Never `styles.root` here: a `flex: 1` header would take half the viewport and starve
-        the scroller. The box is intrinsic height, and RN's default `flexShrink: 0` means the
+        the scroller. The box is intrinsic height, and RN’s default `flexShrink: 0` means the
         scroller cannot squeeze it either.
       */}
       {header != null ? <View style={[frameStyle, headerStyle]}>{header}</View> : null}

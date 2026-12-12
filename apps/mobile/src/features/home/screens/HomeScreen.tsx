@@ -35,7 +35,6 @@ import { TopJobMatches } from '../components/TopJobMatches';
 import { useCopiedJobLink } from '../hooks/useCopiedJobLink';
 import { useHomeActions } from '../hooks/useHomeActions';
 
-const SECTION_GAP = 20;
 /** How far the lavender wash reaches down Home, behind the greeting and the search (§176). */
 const WASH = 340;
 
@@ -68,7 +67,7 @@ function Section({ index, animate, children }: SectionProps) {
 
 /** DESIGN 2 — Spacing Fixed (Figma 1:2). */
 export function HomeScreen() {
-  const { spacing, s, u } = useTheme();
+  const { spacing, u } = useTheme();
   const actions = useHomeActions();
   // TAILOR 00c: a job link on the clipboard is asked about while Home is in view.
   useCopiedJobLink();
@@ -110,7 +109,7 @@ export function HomeScreen() {
     }
   }, [queryClient]);
 
-  // "Your Resume Progress" = the most recently updated resume that has finished generating.
+  // "Your resume progress" = the most recently updated resume that has finished generating.
   const latestResume = useMemo(
     () =>
       resumes.data
@@ -143,7 +142,6 @@ export function HomeScreen() {
       loading={firstPaint}
       hasUnread={(unread.data ?? 0) > 0}
       onPressNotifications={actions.openNotifications}
-      onPressMenu={actions.openMenu}
       onPressProfile={actions.openProfile}
       onSearch={firstPaint ? undefined : actions.findJobs}
     />
@@ -157,8 +155,8 @@ export function HomeScreen() {
         <StateView
           tone="danger"
           icon="AlertTriangle"
-          title="Something went wrong"
-          message="We couldn't load your dashboard. Check your connection and try again."
+          title="Couldn’t load your dashboard"
+          message="Check your connection and try again."
           actionLabel="Try again"
           onAction={() => void user.refetch()}
         />
@@ -178,7 +176,7 @@ export function HomeScreen() {
       contentContainerStyle={{
         paddingTop: spacing.headerTopPushed,
         paddingHorizontal: spacing.gutter,
-        gap: s(SECTION_GAP),
+        gap: spacing.section,
       }}
       refreshControl={refreshControl}
     >

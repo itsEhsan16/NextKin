@@ -22,7 +22,7 @@ import { useImportStore } from '../importStore';
  * V2 §7.4's wording for a parse that found no text. An image-only scan is the common real cause,
  * so the sentence names the fix rather than the fault.
  */
-const PARSE_FAILED = "We couldn't read that file — try a text-based PDF.";
+const PARSE_FAILED = 'We couldn’t read that file — try a text-based PDF.';
 
 const FORMATS = ['PDF', 'DOCX', 'TXT'] as const;
 
@@ -112,7 +112,7 @@ export function UploadResumeScreen({ thenPickJob = false }: UploadResumeScreenPr
       edges={['top', 'bottom']}
       header={<ScreenHeader title="Upload a resume" onBack={actions.goBack} />}
       headerStyle={{ paddingBottom: spacing[4] }}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[6] }}
+      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
       footer={
         <StickyActionBar
           // The failure leaves the button live, so pressing it again is the retry.
@@ -161,7 +161,7 @@ export function UploadResumeScreen({ thenPickJob = false }: UploadResumeScreenPr
                 <Chip key={format} label={format} />
               ))}
             </View>
-            <Text variant="rowDescription" color="textSecondary">
+            <Text variant="footnote" color="textSecondary">
               Text-based files only. Scans and photos can’t be read.
             </Text>
           </View>
@@ -171,11 +171,11 @@ export function UploadResumeScreen({ thenPickJob = false }: UploadResumeScreenPr
       {file && !parsing ? (
         <Animated.View>
           <Card radius="card">
-            <Text variant="title" numberOfLines={2}>
+            <Text variant="title3" numberOfLines={2}>
               {file.name}
             </Text>
-            <Text variant="caption" color="textSecondary" style={{ marginTop: spacing[1] }}>
-              {failed ? "We couldn't read this one" : 'Ready to read'}
+            <Text variant="footnote" color="textSecondary" style={{ marginTop: spacing[1] }}>
+              {failed ? 'We couldn’t read this one' : 'Ready to read'}
             </Text>
           </Card>
         </Animated.View>

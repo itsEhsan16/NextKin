@@ -33,7 +33,7 @@ export function JdDoubleCheck({ notes }: { notes: readonly PlausibilityNote[] })
     >
       <View style={[styles.line, { gap: spacing[2] }]}>
         <Icon name="AlertTriangle" size="sm" color={colors.warningStrong} />
-        <Text {...a11yHeader()} variant="captionSemiBold" color="warningStrong">
+        <Text {...a11yHeader()} variant="footnoteStrong" color="warningStrong">
           Requirements to double-check
         </Text>
       </View>
@@ -45,7 +45,7 @@ export function JdDoubleCheck({ notes }: { notes: readonly PlausibilityNote[] })
           style={{ gap: spacing[1] }}
         >
           <View style={[styles.line, styles.wrap, { gap: spacing[2] }]}>
-            <Text variant="captionSemiBold" style={styles.shrink}>
+            <Text variant="footnoteStrong" style={styles.shrink}>
               {note.title}
             </Text>
             <Pill label={SEVERITY[note.severity]} tone="plain" />

@@ -29,7 +29,7 @@ export * from './profileDrafts';
 /** The bar's note while a form refuses to save. Shared, like SAVE_FAILED below it. */
 export const FIX_FIRST = 'Fix the highlighted fields to save.';
 
-export const SAVE_FAILED = "We couldn't save that. Check your connection and try again.";
+export const SAVE_FAILED = 'We couldn’t save that. Check your connection and try again.';
 
 /** Said under "Discard changes?", wherever this feature asks it. */
 export const DISCARD_MESSAGE =
@@ -47,7 +47,7 @@ const endsBeforeStart = (start: string, end: string): boolean =>
   start.length > 0 && end.length > 0 && end < start;
 
 /** Said in words rather than "invalid", and said the same way on every form. */
-const NOT_A_URL = "That doesn't look like a web address.";
+const NOT_A_URL = 'That doesn’t look like a web address.';
 
 /* ------------------------------------------------------------- validation */
 

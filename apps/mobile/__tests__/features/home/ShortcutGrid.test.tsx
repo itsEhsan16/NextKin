@@ -12,8 +12,8 @@ describe('Home shortcuts (toreview §148.1)', () => {
         onShortcut={jest.fn()}
       />,
     );
-    expect(screen.getByLabelText('My Resumes')).toBeOnTheScreen();
+    expect(screen.getByLabelText('My resumes')).toBeOnTheScreen();
     expect(screen.getByLabelText('History')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Saved Jobs, 2 Saved')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Saved jobs, 2 Saved')).toBeOnTheScreen();
   });
 });

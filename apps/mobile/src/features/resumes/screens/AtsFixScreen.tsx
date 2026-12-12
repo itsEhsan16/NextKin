@@ -24,10 +24,10 @@ export type AtsFixScreenProps = { id: string; itemId?: string };
 
 /** The one honest sentence about what pressing Apply does (V2 §7.8). */
 const LEDE =
-  "Each fix edits your document and re-scores it. Nothing is added that your profile doesn't back.";
+  'Each fix edits your document and re-scores it. Nothing is added that your profile doesn’t back.';
 
 /** A failure goes on the bar, never on the card: the card keeps its live button as the retry. */
-const APPLY_FAILED = "That fix didn't go through. Check your connection and try it again.";
+const APPLY_FAILED = 'That fix didn’t go through. Check your connection and try it again.';
 
 /**
  * Skeleton geometry, each block the composed height of what replaces it: the lede's two lines,
@@ -58,10 +58,10 @@ function FixHero() {
   return (
     <View style={styles.hero}>
       <AtsCheckArt width={s(HERO_ART_W)} height={s(HERO_ART_H)} />
-      <Text {...a11yHeader()} variant="headlineLg" align="center" style={styles.heroTitle}>
+      <Text {...a11yHeader()} variant="title1" align="center" style={styles.heroTitle}>
         Fix with AI
       </Text>
-      <Text variant="captionRegular" color="textSecondary" align="center" style={styles.lede}>
+      <Text variant="footnoteRegular" color="textSecondary" align="center" style={styles.lede}>
         {LEDE}
       </Text>
     </View>
@@ -73,7 +73,7 @@ function QuickWinsHeading({ document }: { document: string }) {
   const styles = useStyles();
   return (
     <View style={styles.heading}>
-      <Text {...a11yHeader()} variant="title" style={styles.fill}>
+      <Text {...a11yHeader()} variant="title3" style={styles.fill}>
         Quick wins
       </Text>
       <Text variant="micro" color="textSecondary" numberOfLines={1} style={styles.document}>
@@ -198,7 +198,7 @@ export function AtsFixScreen({ id, itemId }: AtsFixScreenProps) {
         />
       }
       headerStyle={{ paddingBottom: s(HEADER_TO_HERO) }}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: s(CARD_GAP) }}
+      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.stack }}
       footer={footer}
       scrollRef={scrollRef}
     >
@@ -223,7 +223,7 @@ export function AtsFixScreen({ id, itemId }: AtsFixScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load these fixes"
+        title="Couldn’t load these fixes"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => {

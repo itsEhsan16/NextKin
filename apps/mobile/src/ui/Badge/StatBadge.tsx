@@ -50,7 +50,7 @@ export function StatBadge({ value, label, tone = 'success', style }: StatBadgePr
       <Text variant="homeMatchValue" color={palette.fg} style={{ marginBottom: -s(1) }}>
         {value}
       </Text>
-      <Text variant="homeMatchLabel" color={palette.fg}>
+      <Text variant="footnote" color={palette.fg}>
         {label}
       </Text>
     </View>

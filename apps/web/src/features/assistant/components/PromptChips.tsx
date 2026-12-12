@@ -49,8 +49,10 @@ export function PromptChips({
               className={cn(
                 pressable,
                 'flex h-control-md items-center gap-2 rounded-full',
-                align === 'center' && 'w-full justify-center whitespace-nowrap',
-                'border border-border-brand bg-surface-brand pl-3 pr-3.5 text-body-m font-medium text-neutral-700',
+                // Left-aligned in equal cells, so every sparkle sits on one line down each column.
+                align === 'center' && 'w-full justify-start whitespace-nowrap pl-4 pr-5',
+                align !== 'center' && 'pl-3 pr-3.5',
+                'border border-border-brand bg-surface-brand text-body-m font-medium text-neutral-700',
                 'not-disabled:hover:border-border-brand-strong not-disabled:hover:bg-surface-brand-strong disabled:opacity-60',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
               )}

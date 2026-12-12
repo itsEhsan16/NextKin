@@ -1,5 +1,5 @@
 import type { MatchBand, MatchCriterion, MatchCriterionState } from '@/data/models';
-import type { ColorToken } from '@/theme';
+import { BAND_COLOR, type ColorToken } from '@/theme';
 import type { LineIconName } from '@/ui/Icon';
 
 /**
@@ -25,7 +25,7 @@ export const MATCH_HONESTY_NOTE =
 export const MATCH_RING_LABEL = 'MATCH';
 
 /** The sticky primary's label, shared with the inert copy the loading state pins. */
-export const TAILOR_TO_JOB_CTA = 'Tailor resume to this job';
+export const TAILOR_TO_JOB_CTA = 'Tailor resume';
 
 /**
  * `Job.matchScore` is a fraction (0.91) and `ScoreRing` takes a 0–100 number, so the conversion
@@ -42,17 +42,12 @@ export function matchPercentage(score: number): number {
  * tones so the ring and the pill beside it never disagree about how good the match is. Strong is
  * the deeper #16A34A JOBS 10 draws its arc in (580:2439).
  */
-export const MATCH_RING_COLOR: Record<MatchBand, ColorToken> = {
-  strong: 'glyphSuccess',
-  good: 'warningAccent',
-  fair: 'iconDefault',
-  // `weak` (C-10) has no board yet, so it shares fair's arc.
-  weak: 'iconDefault',
-};
+/** The ring colour per band: the one band map (UX audit V1). */
+export const MATCH_RING_COLOR: Record<MatchBand, ColorToken> = BAND_COLOR;
 
 /**
  * Each state gets its own glyph and colour, so the row is legible without relying on colour.
- * Deliberately identical to the map `JobMatchCard` draws its three rows with: the breakdown is
+ * Deliberately identical to the map `MatchReasonsCard` draws its three rows with: the breakdown is
  * the same content at full length, and two vocabularies for one set of states would be worse
  * than the duplication.
  */

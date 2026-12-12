@@ -60,7 +60,7 @@ export function AuthFooterLink({
       <Text variant="callout" color="textTertiary">
         {prompt}
       </Text>
-      <Text variant="bodySemiBold" color="onboardingInk">
+      <Text variant="calloutStrong" color="onboardingInk">
         {action}
       </Text>
     </Pressable>

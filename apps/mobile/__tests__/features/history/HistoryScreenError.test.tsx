@@ -62,18 +62,18 @@ describe('History — error and first-use states', () => {
   it('offers a retry when the trail could not be read', async () => {
     await mount('error');
     expect(
-      await screen.findByText("Couldn't load your history", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load your history', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByLabelText('Try again')));
     // `waitFor` around the assertion: the retry passes back through the skeleton first.
-    await waitFor(() => expect(screen.getByText("Couldn't load your history")).toBeOnTheScreen(), {
+    await waitFor(() => expect(screen.getByText('Couldn’t load your history')).toBeOnTheScreen(), {
       timeout: 15000,
     });
   }, 60000);
 
   it('sends an account with no history toward its first job, with no pills to filter nothing', async () => {
     await mount('empty');
-    expect(await screen.findByText('Nothing here yet', {}, { timeout: 15000 })).toBeOnTheScreen();
+    expect(await screen.findByText('No history yet', {}, { timeout: 15000 })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Jobs')).toBeNull();
     await act(async () => fireEvent.press(screen.getByLabelText('Find jobs')));
     expect(mockNavigate).toHaveBeenCalledWith('/jobs');

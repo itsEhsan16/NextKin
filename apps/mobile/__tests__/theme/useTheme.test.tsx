@@ -47,12 +47,12 @@ describe('useTheme', () => {
     expect(theme).toBeDefined();
     if (!theme) return;
     expect(theme.spacing.gutter).toBe(24);
-    expect(theme.radii.card).toBe(20);
+    expect(theme.radii.card).toBeCloseTo(16 / 0.75, 9);
     expect(theme.sizes.tabBarHeight).toBeCloseTo(90.396, 3);
     expect(theme.shadows.fab).toBeDefined();
     expect(theme.opacity.disabled).toBeGreaterThan(0);
     expect(theme.zIndex.sheet).toBeGreaterThan(theme.zIndex.tabBar);
-    expect(theme.typography.title.fontFamily).toBe(theme.fontFamily.semiBold);
+    expect(theme.typography.title3.fontFamily).toBe(theme.fontFamily.semiBold);
     expect(theme.motion.springs.sheetIn.dampingRatio).toBe(0.8);
   });
 

@@ -23,7 +23,7 @@ export type ChipProps = {
 export function Chip({
   label,
   tone = 'neutral',
-  labelVariant = 'captionRegular',
+  labelVariant = 'footnoteRegular',
   style,
 }: ChipProps) {
   const { colors, radii, s } = useTheme();

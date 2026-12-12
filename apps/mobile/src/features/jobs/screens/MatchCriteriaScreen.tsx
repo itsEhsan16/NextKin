@@ -94,7 +94,7 @@ export function MatchCriteriaScreen({ jobId }: MatchCriteriaScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load this match"
+        title="Couldn’t load this match"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void job.refetch()}
@@ -120,7 +120,7 @@ export function MatchCriteriaScreen({ jobId }: MatchCriteriaScreenProps) {
     return page(
       <StateView
         icon="UserEdit"
-        title="We can't score this match yet"
+        title="We can’t score this match yet"
         message="Matching reads the skills and experience on your profile."
         actionLabel="Complete your profile"
         onAction={actions.openProfileSkills}
@@ -144,7 +144,7 @@ export function MatchCriteriaScreen({ jobId }: MatchCriteriaScreenProps) {
             strokeWidth={s(RING_STROKE)}
             ringColor={MATCH_RING_COLOR[band]}
             trackColor="progressTrack"
-            numberVariant="display"
+            numberVariant="title2"
             numberColor="textPrimary"
             labelVariant="scoreRingLabel"
             labelColor="textSecondary"
@@ -159,7 +159,7 @@ export function MatchCriteriaScreen({ jobId }: MatchCriteriaScreenProps) {
           {formatJobMeta([current.title, current.company])}
         </Text>
         {current.matchBasis ? (
-          <Text variant="microRegular" color="textSecondary" align="center">
+          <Text variant="micro" color="textSecondary" align="center">
             {matchBasisCaption(current.matchBasis)}
           </Text>
         ) : null}
@@ -178,7 +178,7 @@ export function MatchCriteriaScreen({ jobId }: MatchCriteriaScreenProps) {
         <View style={styles.noteSlot}>
           <Icon name="InfoCircle" size="sm" color={colors.brand} />
         </View>
-        <Text variant="captionRegular" color="textBody" style={styles.noteText}>
+        <Text variant="footnoteRegular" color="textBody" style={styles.noteText}>
           {MATCH_HONESTY_NOTE}
         </Text>
       </View>

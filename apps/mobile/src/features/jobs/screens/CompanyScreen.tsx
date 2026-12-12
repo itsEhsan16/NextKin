@@ -109,7 +109,7 @@ export function CompanyScreen({ jobId }: CompanyScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load this company"
+        title="Couldn’t load this company"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void job.refetch()}
@@ -139,14 +139,14 @@ export function CompanyScreen({ jobId }: CompanyScreenProps) {
             <View style={styles.tile}>
               <Icon name="Globe02" size="sm" color={colors.brand} />
             </View>
-            <Text variant="menuRow" numberOfLines={1} style={styles.flex}>
+            <Text variant="bodyLgMedium" numberOfLines={1} style={styles.flex}>
               {website}
             </Text>
             <Icon name="LinkExternal01" size="sm" color={colors.textSecondary} />
           </Pressable>
         </ProfileCard>
         {message ? (
-          <Text variant="caption" color="danger" accessibilityLiveRegion="polite">
+          <Text variant="footnote" color="danger" accessibilityLiveRegion="polite">
             {message}
           </Text>
         ) : null}
@@ -158,11 +158,11 @@ export function CompanyScreen({ jobId }: CompanyScreenProps) {
             <View style={styles.artSlot}>
               <ArtIcon art={COMPANY_ART} />
             </View>
-            <Text {...a11yHeader()} variant="title" style={styles.flex}>
+            <Text {...a11yHeader()} variant="title3" style={styles.flex}>
               About
             </Text>
           </View>
-          <Text variant="captionRegular" color="textBody">
+          <Text variant="footnoteRegular" color="textBody">
             {current.companyAbout}
           </Text>
         </ProfileCard>

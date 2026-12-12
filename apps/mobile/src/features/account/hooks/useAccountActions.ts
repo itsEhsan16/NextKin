@@ -8,6 +8,8 @@ export function useAccountActions() {
   return useMemo(
     () => ({
       goBack: () => router.back(),
+      /** Change password, its own page (UX audit C9). */
+      openPassword: () => router.push('/account/password'),
       /** Where "Sign out everywhere" leaves you: this device is one of the sessions it revoked. */
       openSignIn: () => router.replace('/sign-in'),
       openPrivacy: () => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } }),

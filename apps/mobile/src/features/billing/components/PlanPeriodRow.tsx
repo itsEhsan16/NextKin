@@ -32,7 +32,7 @@ export function PlanPeriodRow({
 
   return (
     <View style={styles.row}>
-      <Text {...a11yHeader(PLAN_SECTION_TITLE)} variant="title" style={styles.title}>
+      <Text {...a11yHeader(PLAN_SECTION_TITLE)} variant="title3" style={styles.title}>
         {PLAN_SECTION_TITLE}
       </Text>
       <View accessibilityLabel={BILLING_PERIOD_LABEL} style={styles.control}>

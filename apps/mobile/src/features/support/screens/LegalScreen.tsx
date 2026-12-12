@@ -84,8 +84,8 @@ function MissingDocument() {
     >
       <StateView
         icon="File06"
-        title="That document doesn't exist"
-        actionLabel="Go back"
+        title="This document isn’t available"
+        actionLabel="Back"
         onAction={actions.goBack}
       />
     </Screen>
@@ -153,7 +153,7 @@ function LegalDocument({ doc }: { doc: LegalDocKey }) {
       </SupportHero>
       {notice ? (
         <Text
-          variant="caption"
+          variant="footnote"
           color="danger"
           align="center"
           accessibilityLiveRegion="polite"
@@ -182,7 +182,7 @@ function LegalDocument({ doc }: { doc: LegalDocKey }) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load this document"
+        title="Couldn’t load this document"
         message="Check your connection and try again, or read the published copy on the web."
         actionLabel="Try again"
         onAction={() => void legal.refetch()}

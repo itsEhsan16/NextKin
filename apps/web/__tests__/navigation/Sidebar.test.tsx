@@ -1,6 +1,8 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { mockStore, resetMockRepos } from '@nextkin/shared/repos';
+
 import { Sidebar } from '@/navigation/Sidebar';
 import {
   NAV_FOOTER_ITEMS,
@@ -20,18 +22,29 @@ describe('Sidebar', () => {
     for (const item of [...NAV_ITEMS, ...NAV_FOOTER_ITEMS]) {
       expect(await screen.findByRole('link', { name: new RegExp(item.label) })).toBeInTheDocument();
     }
-    expect(screen.getByText('Upgrade to Pro')).toBeInTheDocument();
+    expect(await screen.findByText('Upgrade to Pro')).toBeInTheDocument();
     expect(screen.getByText('NextKin')).toBeInTheDocument();
   });
 
-  it('leads to the Profile page from the user chip, and to Settings from its row', async () => {
+  it('leaves who is signed in to the top bar, and leads to Settings from its row', async () => {
     renderWithQuery(<Sidebar />);
 
-    expect(await screen.findByRole('link', { name: /your profile/i })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Settings/ })).toHaveAttribute(
       'href',
-      '/profile',
+      '/settings',
     );
-    expect(screen.getByRole('link', { name: /Settings/ })).toHaveAttribute('href', '/settings');
+    expect(screen.queryByRole('link', { name: /your profile/i })).toBeNull();
+  });
+
+  it('shows a Pro user their plan, not a pitch to upgrade', async () => {
+    resetMockRepos();
+    mockStore.state.subscription = { ...mockStore.state.subscription, plan: 'pro' };
+    renderWithQuery(<Sidebar />);
+
+    expect(await screen.findByText('Pro plan')).toBeInTheDocument();
+    expect(screen.queryByText('Upgrade to Pro')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Upgrade Now' })).toBeNull();
+    resetMockRepos();
   });
 
   it('marks the current destination, and only that one', async () => {
@@ -90,6 +103,8 @@ describe('Sidebar', () => {
     const collapseToggle = await screen.findByRole('button', {
       name: /(Collapse|Expand) navigation/,
     });
+    // The card waits for the subscription, so a Pro user never sees the pitch flash first.
+    await screen.findByRole('link', { name: 'Upgrade Now' });
     if (collapseToggle.getAttribute('aria-expanded') === 'false') {
       await user.click(collapseToggle);
     }

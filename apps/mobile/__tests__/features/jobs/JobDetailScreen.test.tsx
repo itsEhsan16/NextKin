@@ -69,10 +69,12 @@ describe('JobDetailScreen (JOBS 05 — 1:830)', () => {
     // The detail screen spells the unit out, and the redraw spaces the range (443:14).
     expect(screen.getByText('₹28 – 38 LPA')).toBeOnTheScreen();
     expect(screen.getByText('· Estimated')).toBeOnTheScreen();
-    expect(screen.getAllByText('8,000+ employees').length).toBeGreaterThan(0);
+    // The head count is on the company line only, not repeated as a fact chip (UX audit D4).
+    expect(screen.queryByText('8,000+ employees')).toBeNull();
 
     expect(screen.getByRole('header', { name: 'Why you match' })).toBeOnTheScreen();
-    expect(screen.getByText('Compared against your base resume and profile')).toBeOnTheScreen();
+    // One line under the title, the basis, not a second explanation (UX audit D5).
+    expect(screen.queryByText('Compared against your base resume and profile')).toBeNull();
 
     expect(screen.getByRole('header', { name: 'About the role' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'About Stripe' })).toBeOnTheScreen();
@@ -114,13 +116,13 @@ describe('JobDetailScreen (JOBS 05 — 1:830)', () => {
     await screen.findByRole('header', { name: 'About the role' });
 
     expect(screen.getByText('Mentor two mid-level designers')).toBeOnTheScreen();
-    expect(screen.queryByRole('header', { name: "What we're looking for" })).toBeNull();
+    expect(screen.queryByRole('header', { name: 'What we’re looking for' })).toBeNull();
 
     await press('Show more');
-    expect(screen.getByRole('header', { name: "What we're looking for" })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'What we’re looking for' })).toBeOnTheScreen();
 
     await press('Show less');
-    expect(screen.queryByRole('header', { name: "What we're looking for" })).toBeNull();
+    expect(screen.queryByRole('header', { name: 'What we’re looking for' })).toBeNull();
   });
 
   it('toggles the save state from the header bookmark (§183)', async () => {
@@ -158,7 +160,7 @@ describe('JobDetailScreen (JOBS 05 — 1:830)', () => {
     await renderDetail();
     await screen.findByRole('header', { name: 'Senior Product Designer' });
 
-    await press('Tailor your resume to this job');
+    await press('Tailor resume');
     // The sheet, not a navigation: the job-first flow picks the resume over the page.
     expect(mockPush).not.toHaveBeenCalled();
     expect(
@@ -186,7 +188,7 @@ describe('JobDetailScreen (JOBS 05 — 1:830)', () => {
     await renderDetail('error');
 
     expect(
-      await screen.findByText("Couldn't load this job", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load this job', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
   }, 25000);

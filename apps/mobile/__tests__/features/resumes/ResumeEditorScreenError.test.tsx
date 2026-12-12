@@ -51,7 +51,7 @@ describe('ResumeEditorScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load this document", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load this document', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     // StateView folds the message into the title's accessible label and hides the duplicate, so
     // the visible copy is queried with hidden elements included.

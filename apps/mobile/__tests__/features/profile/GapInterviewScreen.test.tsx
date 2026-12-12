@@ -80,7 +80,7 @@ describe('GapInterviewScreen (toreview §146.7)', () => {
     expect(screen.getByLabelText('Loading your questions')).toBeOnTheScreen();
     await settle();
 
-    expect(screen.getByText('1 question left')).toBeOnTheScreen();
+    expect(screen.getByText('Question 1 of 1')).toBeOnTheScreen();
     expect(
       screen.getByText('You list Go, but no role shows it. Where did you use it?'),
     ).toBeOnTheScreen();
@@ -162,7 +162,9 @@ describe('GapInterviewScreen (toreview §146.7)', () => {
     await settle();
 
     // Figma is also a listed skill no role shows, so tagging it here answers both questions.
-    expect(screen.getByText('2 questions left')).toBeOnTheScreen();
+    expect(screen.getByText('Question 1 of 2')).toBeOnTheScreen();
+    // One question on screen at a time (UX audit C4): the second card is not drawn yet.
+    expect(screen.getAllByLabelText('Save')).toHaveLength(1);
     await press('Figma');
     await act(async () =>
       fireEvent.changeText(screen.getByLabelText('Or type them'), 'Sketch, Zeplin'),
@@ -211,7 +213,7 @@ describe('GapInterviewScreen (toreview §146.7)', () => {
     useMockModeStore.setState({ mode: 'error' });
     await mount();
     await settle(8000);
-    expect(screen.getByText("Couldn't load your questions")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your questions')).toBeOnTheScreen();
   });
 });
 

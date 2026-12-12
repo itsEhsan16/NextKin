@@ -17,17 +17,22 @@ import { StableLabel } from '@/ui/StableLabel';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
 /**
- * ZERO 04's three questions on the web (toreview §125): a guessed role, skill or education entry,
+ * ZERO 04's questions on the web (toreview §125): a guessed role, skill or education entry (the
+ * project question is in `ZeroProjectCheckForm.tsx`),
  * each saved as the real fact (which confirms it when nothing changed) or removed, which resolves
  * it as surely (V2 §7.9). Blanks like "[Company Name]" must be filled before a save.
  */
 
-type FormProps = { busy: boolean; error?: string; onResolve: (resolution: ZeroResolution) => void };
+export type FormProps = {
+  busy: boolean;
+  error?: string;
+  onResolve: (resolution: ZeroResolution) => void;
+};
 
-const GUESS = 'Our guess — change it if it’s wrong.';
-const errorText = (text?: string) =>
+export const GUESS = 'Our guess — change it if it’s wrong.';
+export const errorText = (text?: string) =>
   text ? <span className="text-danger-600">{text}</span> : undefined;
-const FormError = ({ text }: { text?: string }) =>
+export const FormError = ({ text }: { text?: string }) =>
   text ? (
     <p role="alert" className="text-body-s text-danger-600">
       {' '}
@@ -54,7 +59,7 @@ function useSpan(period: string) {
   return { span, setSpan, resolved };
 }
 
-function Actions({
+export function Actions({
   busy,
   removeLabel,
   onSave,
@@ -93,7 +98,7 @@ function Actions({
   );
 }
 
-function Form({ title, children }: { title: string; children: ReactNode }) {
+export function Form({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-title-l font-semibold text-text-primary">{title}</h3>

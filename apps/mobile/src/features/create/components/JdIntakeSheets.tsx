@@ -55,7 +55,7 @@ export function JdIntakeSheets({ value, onChange }: JdIntakeSheetsProps) {
           <StateView
             tone="danger"
             icon="AlertTriangle"
-            title="Couldn't load your saved jobs"
+            title="Couldn’t load your saved jobs"
             message="Check your connection and try again."
             actionLabel="Try again"
             onAction={() => void savedJobs.refetch()}

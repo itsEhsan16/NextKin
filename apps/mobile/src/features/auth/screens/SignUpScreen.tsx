@@ -24,7 +24,6 @@ import { usePendingSignUp } from '../pendingSignUp';
 import { board } from '../board';
 import { SIGN_UP, dividerMargin } from '../signUpLayout';
 import { AuthDivider } from '../components/AuthDivider';
-import { AuthCta } from '../components/AuthCta';
 import { AuthField } from '../components/AuthField';
 import { AuthFooterLink } from '../components/AuthFooterLink';
 import { AuthLockup } from '../components/AuthLockup';
@@ -36,11 +35,11 @@ import { useFirstRunStore } from '../firstRunStore';
 import { useSessionStore } from '../sessionStore';
 import { a11yHeader } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
+import { Button } from '@/ui/Button';
 import { IconButton } from '@/ui/IconButton';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { Reveal } from '@/ui/motion';
-import { glyphSpan } from '@/ui/Icon';
 
 /**
  * Create an account (Figma 307:4386).
@@ -185,19 +184,14 @@ export function SignUpScreen() {
       <View
         style={{
           position: 'absolute',
-          left: s(board(SIGN_UP.backX)) - backInset,
+          // The outline back sits on the page gutter, as every pushed page's does (UX audit N3).
+          left: s(board(SIGN_UP.gutter)),
           // Below the status bar on a phone whose bar is taller than the board's.
           top: Math.max(s(board(SIGN_UP.backY)) - backInset, insets.top),
           zIndex: 1,
         }}
       >
-        <IconButton
-          icon="ArrowLeft"
-          label="Go back"
-          variant="ghost"
-          iconSize={backGlyph / glyphSpan.chevron}
-          onPress={() => router.back()}
-        />
+        <IconButton icon="ArrowLeft" label="Back" variant="outline" onPress={() => router.back()} />
       </View>
 
       <AuthLockup />
@@ -270,13 +264,12 @@ export function SignUpScreen() {
             />
           </View>
 
-          <AuthCta
+          <Button
             label="Create account"
+            size="xl"
+            block
             onPress={submit}
             loading={startSignUp.isPending}
-            height={s(board(SIGN_UP.ctaHeight))}
-            arrow={s(board(SIGN_UP.ctaArrow))}
-            arrowRight={s(board(SIGN_UP.ctaArrowRight))}
             style={{ marginTop: s(board(SIGN_UP.ctaTop)) }}
           />
 

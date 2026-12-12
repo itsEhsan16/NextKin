@@ -48,7 +48,7 @@ export function AddSectionTile({ label, onPress, style }: AddSectionTileProps) {
       >
         <Icon name="Plus" size="lg" color={colors.textOnDark} />
       </View>
-      <Text variant="title" style={styles.fill}>
+      <Text variant="title3" style={styles.fill}>
         {copy}
       </Text>
     </Pressable>

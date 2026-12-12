@@ -72,7 +72,7 @@ const FOLLOW_UPS: Record<AssistantTopic, readonly string[]> = {
   ],
   interview: [
     'How do I use the STAR method?',
-    'Which interview questions should I practise?',
+    'Which interview questions should I practice?',
     'How do I answer salary questions in an interview?',
   ],
   job_search: [

@@ -38,7 +38,7 @@ export function contactTopic(value: string | undefined): SupportTopic {
 
 /* ------------------------------------------------------------------- copy */
 
-export const CONTACT_TITLE = 'Message support';
+export const CONTACT_TITLE = 'Contact support';
 export const CONTACT_CTA = 'Send';
 export const CONTACT_DONE = 'Done';
 
@@ -63,13 +63,13 @@ export const CONTACT_MESSAGE_LONG = `That is over ${SUPPORT_MESSAGE_MAX} charact
 
 /** Nothing was sent, so the button stays live and a second press is the retry. */
 export const CONTACT_SEND_FAILED =
-  "That didn't send. Your message is still here — press Send again.";
+  'That didn’t send. Your message is still here — press Send again.';
 
 export const CONTACT_SENT_TITLE = 'Message sent';
 export const contactSentMessage = (email: string): string =>
   `We have it, and the reply goes to ${email}. ${SUPPORT_REPLY_WINDOW}`;
 
-export const CONTACT_ERROR_TITLE = "Couldn't load your account";
+export const CONTACT_ERROR_TITLE = 'Couldn’t load your account';
 export const CONTACT_ERROR_MESSAGE = 'Check your connection and try again.';
 
 /* ------------------------------------------------------------- validation */

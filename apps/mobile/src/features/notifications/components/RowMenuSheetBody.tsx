@@ -1,10 +1,4 @@
-import type { FC } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { SvgProps } from 'react-native-svg';
-
-import MarkReadIcon from '../../../../assets/icons/create/ats-check.svg';
-import DeleteIcon from '../../../../assets/icons/notif-menu/delete.svg';
-import MuteIcon from '../../../../assets/icons/notif-menu/mute.svg';
 
 import {
   categoryMeta,
@@ -14,6 +8,7 @@ import {
 } from '@/data/models';
 import { a11yButton, formatFeedTime, parseBold, stripBold } from '@/lib';
 import { useTheme } from '@/theme';
+import { Icon, type LineIconName } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
@@ -29,24 +24,20 @@ export type RowMenuSheetBodyProps = {
 };
 
 /**
- * Each action leads with a 39-wide illustrated icon (Figma 505:10 / 505:26 / 505:49) on a 56
- * pitch at 390: 52 wide, 8.5 above and below — 11⅓ in artboard units. "Mark as read" is the
- * ATS-check art, drawn 38 tall; the other two are square tiles.
+ * Each action leads with a plain line icon, one size and no tile (owner, 2026-12-13: no icon has
+ * a background, and the icons in a list match in size), on the board's 56 pitch at 390.
  */
-const ICON = 52;
 const ROW_PAD = (56 - 39) / 2 / 0.75;
 /** The respaced board (toreview.md 38.1): meta line +8⅔, header → divider +4⅔, divider → rows 9⅓. */
 const META_TOP = 2 + 6.5 / 0.75;
 const HEADER_BOTTOM_EXTRA = 3.5 / 0.75;
 const ROWS_TOP = 7 / 0.75;
 
-type MenuIcon = { Icon: FC<SvgProps>; h: number };
-
 const ICONS = {
-  markRead: { Icon: MarkReadIcon, h: 38.0029 / 0.75 },
-  mute: { Icon: MuteIcon, h: ICON },
-  delete: { Icon: DeleteIcon, h: ICON },
-} satisfies Record<string, MenuIcon>;
+  markRead: 'CheckCircle',
+  mute: 'SlashCircle01',
+  delete: 'Trash01',
+} satisfies Record<string, LineIconName>;
 
 /** "You keep matches, closing alerts and AI results" (Figma 1:2707). */
 export function keepCaption(
@@ -62,7 +53,7 @@ export function keepCaption(
 }
 
 type MenuRowProps = {
-  icon: MenuIcon;
+  icon: LineIconName;
   label: string;
   caption?: string;
   tone?: 'default' | 'danger';
@@ -70,7 +61,7 @@ type MenuRowProps = {
 };
 
 function MenuRow({ icon, label, caption, tone = 'default', onPress }: MenuRowProps) {
-  const { sizes, spacing, s } = useTheme();
+  const { colors, sizes, spacing, s } = useTheme();
   return (
     <Pressable
       {...a11yButton(label, caption)}
@@ -84,15 +75,13 @@ function MenuRow({ icon, label, caption, tone = 'default', onPress }: MenuRowPro
         { minHeight: sizes.listRow, paddingVertical: s(ROW_PAD), gap: spacing[4] },
       ]}
     >
-      <View style={[styles.iconSlot, { width: s(ICON) }]}>
-        <icon.Icon width={s(ICON)} height={s(icon.h)} />
-      </View>
+      <Icon name={icon} size="lg" color={tone === 'danger' ? colors.danger : colors.textPrimary} />
       <View style={[styles.menuText, { gap: s(2) }]}>
-        <Text variant="menuRow" color={tone === 'danger' ? 'danger' : 'textPrimary'}>
+        <Text variant="bodyLgMedium" color={tone === 'danger' ? 'danger' : 'textPrimary'}>
           {label}
         </Text>
         {caption ? (
-          <Text variant="captionSm" color="textTertiary">
+          <Text variant="footnote" color="textTertiary">
             {caption}
           </Text>
         ) : null}
@@ -133,10 +122,13 @@ export function RowMenuSheetBody({
         <VisualTile notification={notification} compact />
         <View style={styles.headerText}>
           {/* A plain headline is bold throughout on the card, so it is semibold here (619:46). */}
-          <Text variant={runs.some((run) => run.bold) ? 'body' : 'bodySemiBold'} numberOfLines={2}>
+          <Text
+            variant={runs.some((run) => run.bold) ? 'callout' : 'calloutStrong'}
+            numberOfLines={2}
+          >
             {runs.map((run, index) =>
               run.bold ? (
-                <Text key={index} variant="bodySemiBold">
+                <Text key={index} variant="calloutStrong">
                   {run.text}
                 </Text>
               ) : (
@@ -144,7 +136,7 @@ export function RowMenuSheetBody({
               ),
             )}
           </Text>
-          <Text variant="captionSm" color="textTertiary" style={{ marginTop: s(META_TOP) }}>
+          <Text variant="footnote" color="textTertiary" style={{ marginTop: s(META_TOP) }}>
             {`${meta.singular} · ${formatFeedTime(notification.createdAt)}`}
           </Text>
         </View>
@@ -174,7 +166,6 @@ const styles = StyleSheet.create({
   menuRow: { flexDirection: 'row', alignItems: 'center' },
   // `width` is applied at the call site from s(ICON_SLOT): this sheet is a plain
   // StyleSheet.create, so a raw artboard length here would ship unscaled.
-  iconSlot: { alignItems: 'center', justifyContent: 'center' },
   // The `gap` is applied at the call site: a caption jammed against its label was the other half
   // of what read as clustered on a device.
   menuText: { flex: 1 },

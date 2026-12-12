@@ -39,7 +39,7 @@ describe('Resumes first run (RESUMES 05 — 1:2061)', () => {
     useMockModeStore.setState({ mode: 'normal' });
   });
 
-  it('replaces the whole tab when the library is empty, with the three ways in', async () => {
+  it('replaces the whole tab when the library is empty, with two ways in', async () => {
     useMockModeStore.setState({ mode: 'empty' });
     const queryClient = createQueryClient();
     clients.push(queryClient);
@@ -54,11 +54,9 @@ describe('Resumes first run (RESUMES 05 — 1:2061)', () => {
     );
 
     expect(
-      await screen.findByText("Let's build your first resume", {}, { timeout: 10000 }),
+      await screen.findByText('Let’s build your first resume', {}, { timeout: 10000 }),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText('Start from what you already have — most people are done in under ten minutes.'),
-    ).toBeOnTheScreen();
+    expect(screen.getByText('Start from what you already have.')).toBeOnTheScreen();
     expect(
       screen.getByText('Free plan includes 2 resumes and watermark-free PDF export — always.'),
     ).toBeOnTheScreen();
@@ -66,11 +64,10 @@ describe('Resumes first run (RESUMES 05 — 1:2061)', () => {
     expect(screen.queryByLabelText('Search resumes and letters')).toBeNull();
     expect(screen.getByLabelText('Notifications')).toBeOnTheScreen();
 
-    // Phase 9D gave all three ways in a real screen.
     fireEvent.press(screen.getByLabelText('Upload PDF or DOCX'));
     expect(mockPush).toHaveBeenCalledWith('/create/upload');
-    fireEvent.press(screen.getByLabelText('Import from LinkedIn'));
-    expect(mockPush).toHaveBeenCalledWith('/create/import-linkedin');
+    // No LinkedIn button until import exists (UX audit R1).
+    expect(screen.queryByLabelText('Import from LinkedIn')).toBeNull();
     fireEvent.press(screen.getByLabelText('Start with AI'));
     expect(mockPush).toHaveBeenCalledWith('/resumes/new');
   }, 30000);

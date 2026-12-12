@@ -47,7 +47,7 @@ export const ResumeGridCard = memo(function ResumeGridCard({
   const styles = useStyles();
 
   return (
-    <Card radius="card" shadow="jobCard" padding={s(PAD)} style={style}>
+    <Card radius="card" padding={s(PAD)} style={style}>
       <Pressable
         {...a11yButton(summarize(resume))}
         feedback="subtle"
@@ -82,7 +82,7 @@ export const ResumeGridCard = memo(function ResumeGridCard({
         </View>
 
         <View style={styles.titleRow}>
-          <Text variant="titleSm" numberOfLines={1} style={styles.title}>
+          <Text variant="calloutStrong" numberOfLines={1} style={styles.title}>
             {resume.title}
           </Text>
           <Pressable
@@ -95,7 +95,7 @@ export const ResumeGridCard = memo(function ResumeGridCard({
           </Pressable>
         </View>
 
-        <Text variant="captionSm" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {`Edited ${formatRelativeTime(resume.updatedAt)}`}
         </Text>
 

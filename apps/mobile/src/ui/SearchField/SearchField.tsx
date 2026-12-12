@@ -69,7 +69,7 @@ export function SearchField({
         returnKeyType="search"
         autoCorrect={false}
         maxFontSizeMultiplier={maxFontScale.body}
-        style={[styles.input, typography.body, { color: colors.textPrimary }]}
+        style={[styles.input, typography.callout, { color: colors.textPrimary }]}
       />
       {value.length > 0 ? (
         <Animated.View

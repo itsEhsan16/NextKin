@@ -160,7 +160,7 @@ export function AssistantScreen({ resumeId }: AssistantScreenProps) {
 
   const header = (
     <ScreenHeader
-      title="AI Assistant"
+      title="AI assistant"
       onBack={actions.goBack}
       trailing={
         <View style={styles.headerActions}>
@@ -258,7 +258,7 @@ export function AssistantScreen({ resumeId }: AssistantScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load the conversation"
+        title="Couldn’t load the conversation"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => {
@@ -293,7 +293,7 @@ export function AssistantScreen({ resumeId }: AssistantScreenProps) {
       failed={send.isError && !isConsentRequired(send.error)}
       failure={
         send.isError
-          ? startErrorLine(send.error, "That didn't send. Check your connection and try again.")
+          ? startErrorLine(send.error, 'That didn’t send. Check your connection and try again.')
           : undefined
       }
       onPickContext={documents.length > 0 ? () => setPickerOpen(true) : undefined}
@@ -346,11 +346,11 @@ export function AssistantScreen({ resumeId }: AssistantScreenProps) {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   content: { paddingTop: u(8), paddingBottom: u(24) },
   headerActions: { flexDirection: 'row', gap: u(8) },
   thread: { gap: u(20) },
   end: { alignSelf: 'flex-end' },
   spent: { paddingHorizontal: u(16), paddingTop: u(8), paddingBottom: u(16), gap: u(10) },
-  spentCard: { borderRadius: u(20), padding: u(16), gap: u(4) },
+  spentCard: { borderRadius: r.card, padding: u(16), gap: u(4) },
 }));

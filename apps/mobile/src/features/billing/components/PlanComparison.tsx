@@ -48,7 +48,7 @@ function Cell({ cell, pro }: { cell: PlanCell; pro: boolean }) {
     return (
       <View style={styles.locked}>
         <Icon name="Lock01" size="xs" color={colors.iconMuted} />
-        <Text variant="microBadge" color="textSecondary" numberOfLines={1}>
+        <Text variant="microStrong" color="textSecondary" numberOfLines={1}>
           {cell.text}
         </Text>
       </View>
@@ -56,7 +56,7 @@ function Cell({ cell, pro }: { cell: PlanCell; pro: boolean }) {
   }
   return (
     <Text
-      variant={pro ? 'microBadge' : 'microRegular'}
+      variant={pro ? 'microStrong' : 'micro'}
       color={pro ? 'textPrimary' : 'textSecondary'}
       align="center"
       numberOfLines={2}
@@ -112,16 +112,16 @@ export function PlanComparison() {
         accessibilityLabel={`${COMPARISON_TITLE}: ${FREE_COLUMN} and ${PRO_COLUMN} compared`}
         style={[styles.row, styles.header]}
       >
-        <Text variant="title" style={styles.label}>
+        <Text variant="title3" style={styles.label}>
           {COMPARISON_TITLE}
         </Text>
         <View style={[styles.cell, styles.freeCell]}>
-          <Text variant="overline" color="textSecondary" align="center">
+          <Text variant="eyebrow" color="textSecondary" align="center">
             {FREE_COLUMN.toUpperCase()}
           </Text>
         </View>
         <View style={[styles.cell, styles.proCell]}>
-          <Text variant="overline" color="brand" align="center">
+          <Text variant="eyebrow" color="brand" align="center">
             {PRO_COLUMN.toUpperCase()}
           </Text>
         </View>
