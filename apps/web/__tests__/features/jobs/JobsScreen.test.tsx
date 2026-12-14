@@ -165,13 +165,31 @@ describe('JobsScreen', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows an empty state per section when the catalogue comes back empty', async () => {
+  it('says no job is open in the roles yet when nothing is set, and shows no empty card (toreview §296)', async () => {
     renderWithQuery(<JobsScreen />, 'empty');
 
     expect(
-      await screen.findByText('No jobs match your filters', {}, { timeout: SETTLE_MS.empty }),
+      await screen.findByText('No open jobs in your roles yet', {}, { timeout: SETTLE_MS.empty }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Select a job from the list to see its details.')).toBeInTheDocument();
+    expect(screen.queryByText('No jobs match your filters')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Edit job preferences' })).toHaveAttribute(
+      'href',
+      '/settings?tab=preferences',
+    );
+    // The detail column keeps its place but draws nothing while the list is empty.
+    const panel = screen.getByRole('region', { name: 'Job details' });
+    expect(panel.parentElement).toHaveClass('invisible');
+  });
+
+  it('blames the filters only when one is set', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<JobsScreen />, 'empty');
+    await screen.findByText('No open jobs in your roles yet', {}, { timeout: SETTLE_MS.empty });
+
+    await user.type(screen.getByRole('searchbox'), 'zzz');
+
+    expect(await screen.findByText('No jobs match your filters')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
   });
 
   it('shows the page-level error state when the user query fails', async () => {

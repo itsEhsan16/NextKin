@@ -98,9 +98,32 @@ async function inWanted(tx: Tx, listed: readonly Listed[], wanted: Wanted | null
   });
 }
 
-/** Browsing with no search words shows the roles the person wants; a search looks everywhere. */
+/**
+ * The jobs in a person's roles: their stored board matches (toreview §290), which cover every open
+ * board job in their categories, best first, then the live result narrowed to the same categories,
+ * one copy of each job.
+ */
+async function rolePool(tx: Tx, userId: string, live: readonly Listed[], stored: number, since?: Date): Promise<Listed[]> {
+  const narrowed = await inWanted(tx, live, await wantedOf(tx, userId));
+  return dedupeBy<Listed>([await storedBoardMatches(tx, userId, stored, since), narrowed], (l) => l.normalized.applyUrlHash);
+}
+
+/** Browsing reads every stored match a person has; the matching run keeps their best 300. */
+const BROWSE_POOL = 300;
+
+/**
+ * Browsing with no search words shows the roles the person wants; a search looks everywhere. The
+ * live result alone was the provider's first page, the newest board jobs whatever their role, so
+ * browsing came up empty when none of those was in the person's roles (toreview §296). Stored
+ * matches are read by the same filters, and the list is renumbered so "Most relevant" keeps the
+ * best matches first.
+ */
 async function scoped(tx: Tx, userId: string, filters: JobFilters, listed: Listed[]): Promise<Listed[]> {
-  return filters.query?.trim() ? listed : inWanted(tx, listed, await wantedOf(tx, userId));
+  if (filters.query?.trim()) return listed;
+  const now = Date.now();
+  return (await rolePool(tx, userId, listed, BROWSE_POOL))
+    .filter((l) => matchesFilters(toClientJob(l.normalized, l.rank), filters, now))
+    .map((l, rank) => ({ normalized: l.normalized, rank }));
 }
 
 async function searched(deps: JobsDeps, filters: JobFilters) {
@@ -137,15 +160,8 @@ const PICKS = 10;
 /** Stored board matches read back per page view; the rest of the pool is today's provider result. */
 const STORED_PICKS = 60;
 
-/**
- * The candidates picks choose from: the user's stored board matches (toreview §290), which cover
- * every open board job in their categories, plus the live provider result, one copy of each job.
- */
-async function pickPool(tx: Tx, userId: string, open: readonly Listed[], since?: Date): Promise<Listed[]> {
-  // Stored matches are already in the person's categories; the live result is narrowed to them too.
-  const live = await inWanted(tx, open, await wantedOf(tx, userId));
-  return dedupeBy<Listed>([await storedBoardMatches(tx, userId, STORED_PICKS, since), live], (l) => l.normalized.applyUrlHash);
-}
+/** The candidates picks choose from: the person's roles, as browsing reads them. */
+const pickPool = (tx: Tx, userId: string, open: readonly Listed[], since?: Date): Promise<Listed[]> => rolePool(tx, userId, open, STORED_PICKS, since);
 
 const byCompany = (d: { job: Job }) => d.job.company;
 

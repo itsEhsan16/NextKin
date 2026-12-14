@@ -230,11 +230,19 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
               onLoadMore={() => void jobsQuery.fetchNextPage()}
               onRetry={() => void jobsQuery.refetch()}
               onReset={resetJobs}
+              narrowed={narrowed}
             />
           </div>
         </div>
 
-        <div className="relative flex min-h-0 min-w-0 flex-col pb-5 max-lg:hidden">
+        {/* With no job in the list there is nothing to show beside it, so no empty card either
+            (toreview §296). */}
+        <div
+          className={cn(
+            'relative flex min-h-0 min-w-0 flex-col pb-5 max-lg:hidden',
+            listStatus === 'success' && jobs.length === 0 && 'invisible',
+          )}
+        >
           <JobDetailPanel
             job={selectedJob}
             status={detailStatus}

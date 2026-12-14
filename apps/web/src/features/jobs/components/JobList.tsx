@@ -1,4 +1,5 @@
 import type { Job } from '@nextkin/shared/models';
+import type { Route } from 'next';
 
 import { cn } from '@/lib/cn';
 import { useReveal } from '@/lib/useReveal';
@@ -23,7 +24,12 @@ export type JobListProps = {
   onRetry: () => void;
   /** Clears the chips and the search, from the empty list (toreview §254). */
   onReset: () => void;
+  /** Whether a search or filter is set, so an empty list can say which kind of empty it is. */
+  narrowed?: boolean;
 };
+
+/** Where wanted roles are edited; browsing with nothing set shows only those roles (§294.4). */
+const PREFERENCES_HREF = '/settings?tab=preferences' as Route;
 
 /**
  * The job list, 16px between cards (gap-4). `JobsScreen` puts it in the page's only scroll container.
@@ -44,6 +50,7 @@ export function JobList({
   onLoadMore,
   onRetry,
   onReset,
+  narrowed = true,
 }: JobListProps) {
   // Whatever replaces the skeleton fades in; a list already cached on arrival shows at once.
   const reveal = useReveal(status !== 'pending');
@@ -78,13 +85,25 @@ export function JobList({
     return (
       // The list keeps its place as one outline, with the way on, as on the other lists (§254).
       <div className={cn(emptyList, reveal && 'animate-reveal')}>
-        <StateView
-          art={<EmptyStateArt object="monitor" />}
-          title="No jobs match your filters"
-          message="Try widening your search or clearing a filter."
-          actionLabel="Reset filters"
-          onAction={onReset}
-        />
+        {narrowed ? (
+          <StateView
+            art={<EmptyStateArt object="monitor" />}
+            title="No jobs match your filters"
+            message="Try widening your search or clearing a filter."
+            actionLabel="Reset filters"
+            onAction={onReset}
+          />
+        ) : (
+          // Nothing set, so nothing to reset: the list follows the roles the person wants, and
+          // none of those has an open job yet (toreview §296).
+          <StateView
+            art={<EmptyStateArt object="monitor" />}
+            title="No open jobs in your roles yet"
+            message="Jobs here follow the roles in your preferences. Add a role, or search to look at every job."
+            actionLabel="Edit job preferences"
+            actionHref={PREFERENCES_HREF}
+          />
+        )}
       </div>
     );
   }

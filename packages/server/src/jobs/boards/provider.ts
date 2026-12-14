@@ -12,7 +12,11 @@ import { toNormalizedJob, type StoredBoardJob } from './listing';
  * location matches the location text, the country it names, or "remote".
  */
 
-const PAGE = 20;
+/**
+ * One answer is the whole of a search: the jobs service asks only page 1 and pages the result
+ * itself, so a page of 20 capped every search at the 20 newest jobs (toreview §296).
+ */
+const PAGE = 200;
 const MAX_WORDS = 6;
 
 export function createBoardsProvider(db: Database): JobProvider {
