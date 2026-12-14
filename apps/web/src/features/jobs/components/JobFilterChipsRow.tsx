@@ -29,6 +29,8 @@ export type JobFilterChipsRowProps = {
    * apply, which is backwards.
    */
   allJobs: Job[];
+  /** The jobs on screen: their places and companies are offered even when the catalogue isn't. */
+  shownJobs?: Job[];
   /** Whether anything is narrowed (a chip or the search): Reset shows only then (§254). */
   active: boolean;
   onReset: () => void;
@@ -36,6 +38,17 @@ export type JobFilterChipsRowProps = {
 
 const toggle = <T,>(list: T[], value: T): T[] =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+
+/** Every distinct non-empty value, sorted, with the picked ones always among them. */
+const optionsOf = (values: (string | undefined)[], picked: string[]): string[] =>
+  Array.from(new Set([...values, ...picked].filter((v): v is string => Boolean(v?.trim())))).sort(
+    (a, b) => a.localeCompare(b),
+  );
+
+/** What an empty Location or Company menu says, instead of opening as a blank strip. */
+function EmptyOptions({ children }: { children: string }) {
+  return <p className="px-3 py-2 text-body-m text-text-tertiary">{children}</p>;
+}
 
 /**
  * The six filter chip triggers (304:2410-2435) — no open state is drawn for any of them, so each
@@ -47,16 +60,25 @@ export function JobFilterChipsRow({
   filters,
   onChange,
   allJobs,
+  shownJobs = [],
   active,
   onReset,
 }: JobFilterChipsRowProps) {
   const locations = useMemo(
-    () => Array.from(new Set(allJobs.map((job) => job.location))).sort(),
-    [allJobs],
+    () =>
+      optionsOf(
+        [...allJobs, ...shownJobs].map((job) => job.location),
+        filters.locations,
+      ),
+    [allJobs, shownJobs, filters.locations],
   );
   const companies = useMemo(
-    () => Array.from(new Set(allJobs.map((job) => job.company))).sort(),
-    [allJobs],
+    () =>
+      optionsOf(
+        [...allJobs, ...shownJobs].map((job) => job.company),
+        filters.companies,
+      ),
+    [allJobs, shownJobs, filters.companies],
   );
 
   return (
@@ -75,6 +97,7 @@ export function JobFilterChipsRow({
             {location}
           </FilterCheckboxItem>
         ))}
+        {locations.length === 0 && <EmptyOptions>No locations to filter by yet</EmptyOptions>}
       </FilterDropdown>
 
       <FilterDropdown
@@ -162,6 +185,7 @@ export function JobFilterChipsRow({
             {company}
           </FilterCheckboxItem>
         ))}
+        {companies.length === 0 && <EmptyOptions>No companies to filter by yet</EmptyOptions>}
       </FilterDropdown>
 
       <FilterDropdown
