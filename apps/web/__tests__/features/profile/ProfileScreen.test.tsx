@@ -1,50 +1,51 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { resetMockRepos } from '@nextkin/shared/repos';
+import type { Profile } from '@nextkin/shared/models';
+import { repos, resetMockRepos } from '@nextkin/shared/repos';
 
 import { durationLabel } from '@/features/profile/profileLibrary';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
 import { renderWithQuery, SETTLE_MS } from '../../../testSupport/render';
 
-const TABS = [
-  'Overview',
-  'Experience',
-  'Education',
-  'Skills',
-  'Career preferences',
-  'Social links',
-];
+const SECTIONS = ['Details', 'About', 'Experience', 'Education', 'Skills', 'Job preferences'];
 
-/** Resolves once the profile has loaded; the completion ring sits beside every section. */
+/** Resolves once the profile has loaded: George's name heads the page. */
 const settle = () =>
-  // The ring counts the checklist (redesign R7b, PF-03): George's seven items are all done.
-  screen.findByRole('img', { name: 'Profile completion: 100%' }, { timeout: SETTLE_MS.normal * 2 });
+  screen.findByRole('heading', { name: 'George Smith' }, { timeout: SETTLE_MS.normal * 2 });
 
 const card = (name: string) => screen.getByRole('region', { name });
+const rail = () => screen.getByRole('navigation', { name: 'Profile sections' });
 
-/** A checklist row and whether it reads as done (`, done` / `, to do` for screen readers). */
-const checklistRow = (label: string) =>
-  within(screen.getByRole('list', { name: 'Profile checklist' }))
-    .getByText(label)
-    .closest('li');
+/** George's profile with some of it changed, served from the mock. */
+async function georgeWith(patch: Partial<Profile>) {
+  const george = await repos.profile.getProfile();
+  jest.spyOn(repos.profile, 'getProfile').mockResolvedValue({ ...george, ...patch });
+}
 
 describe('ProfileScreen', () => {
   beforeEach(() => {
     resetMockRepos();
   });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-  it('renders the board copy', () => {
+  it('lays the profile out as one page with a section list (toreview §295)', async () => {
     renderWithQuery(<ProfileScreen />);
-
     expect(screen.getByRole('heading', { level: 1, name: 'Your profile' })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Showcase your skills, experience, and aspirations. A stronger profile leads to better opportunities.',
-      ),
-    ).toBeInTheDocument();
-    for (const name of TABS) expect(screen.getByRole('tab', { name })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Overview', selected: true })).toBeInTheDocument();
+    await settle();
+
+    expect(screen.queryByRole('tab')).toBeNull();
+    for (const name of ['About', 'Experience', 'Education', 'Skills', 'Job preferences']) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    }
+    const links = within(rail()).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual(SECTIONS);
+    expect(within(rail()).getByRole('link', { name: 'Skills' })).toHaveAttribute(
+      'href',
+      '#profile-skills',
+    );
   });
 
   it('shows the loading state before the mock layer settles', () => {
@@ -52,159 +53,146 @@ describe('ProfileScreen', () => {
     expect(screen.queryByRole('heading', { name: 'George Smith' })).not.toBeInTheDocument();
   });
 
-  it("fills Overview with the board's George", async () => {
+  it("puts George's details in one header", async () => {
     renderWithQuery(<ProfileScreen />);
     await settle();
 
-    const info = card('Profile information');
-    expect(within(info).getByText('UX Designer')).toBeInTheDocument();
-    expect(within(info).getByText('Open to opportunities')).toBeInTheDocument();
-    const contact = within(info).getByRole('list', { name: 'Contact details' });
-    for (const line of [
-      'Bengaluru, India',
-      '+91 98765 43210',
-      'george.smith@gmail.com',
-      'georgesmith.design',
-      'linkedin.com/in/georgesmith',
-    ]) {
+    const header = card('Profile details');
+    expect(within(header).getByText('UX Designer')).toBeInTheDocument();
+    expect(within(header).getByText('Open to opportunities')).toBeInTheDocument();
+    expect(
+      within(header).getByText('“Designing human experiences for a better tomorrow.”'),
+    ).toBeInTheDocument();
+    const facts = within(header).getByRole('list', { name: 'Key facts' });
+    for (const fact of ['Bengaluru, India', '3–5 years experience', 'Full-time, Hybrid']) {
+      expect(within(facts).getByText(fact)).toBeInTheDocument();
+    }
+    const contact = within(header).getByRole('list', { name: 'Contact details' });
+    for (const line of ['+91 98765 43210', 'george.smith@gmail.com']) {
       expect(within(contact).getByText(line)).toBeInTheDocument();
     }
     expect(
-      within(info).getByText('“Designing human experiences for a better tomorrow.”'),
-    ).toBeInTheDocument();
+      within(header).getByRole('link', { name: /linkedin\.com\/in\/georgesmith/ }),
+    ).toHaveAttribute('href', 'https://linkedin.com/in/georgesmith');
+    expect(within(header).getByRole('button', { name: 'Edit profile details' })).toBeEnabled();
+    expect(within(header).getByRole('button', { name: 'Edit links' })).toBeEnabled();
+  });
+
+  it('shows every section in full, with its edit controls', async () => {
+    renderWithQuery(<ProfileScreen />);
+    await settle();
 
     expect(
-      within(card('About me')).getByText(/^Passionate UX Designer with 4\+ years of experience/),
+      within(card('About')).getByText(/^Passionate UX Designer with 4\+ years of experience/),
     ).toBeInTheDocument();
 
     const experience = card('Experience');
-    for (const text of [
-      'Senior Product Designer',
-      'Google',
-      'Leading the design of AI-powered tools used by millions of users.',
-      'Product Designer',
-      'Figma',
-      "Designed collaborative features for Figma's web platform.",
-    ]) {
+    for (const text of ['Senior Product Designer', 'Google', 'Product Designer', 'Figma']) {
       expect(within(experience).getByText(text)).toBeInTheDocument();
     }
     expect(
       within(experience).getByText(/^Jun 2020 – Dec 2021\s+·\s+1\.5 years$/),
     ).toBeInTheDocument();
+    expect(within(experience).getByRole('button', { name: 'Add a role' })).toBeEnabled();
 
-    const key = card('Key information');
-    for (const [label, value] of [
-      ['Job title', 'UX Designer'],
-      ['Experience', '3–5 years'],
-      // Read off the Google role, where the board still prints "Not specified" (toreview.md §91).
-      ['Current company', 'Google'],
-      ['Education', 'B.Tech in Design'],
-      ['Location', 'Bengaluru, India'],
-      ['Preferred job type', 'Full-time, Hybrid'],
-    ] as const) {
-      expect(within(key).getByText(label).nextElementSibling).toHaveTextContent(value);
-    }
+    const education = card('Education');
+    expect(within(education).getByText('B.Tech in Design')).toBeInTheDocument();
+    expect(within(education).getByText('Anna University')).toBeInTheDocument();
 
-    const skills = within(card('Skills')).getAllByRole('listitem');
-    expect(skills.map((chip) => chip.textContent)).toEqual([
-      'UI/UX Design',
-      'Figma',
-      'User Research',
-      'Design Systems',
-      'Prototyping',
-      'Product Strategy',
-      'Usability Testing',
-      '+3 more',
-    ]);
+    // All ten, no "+3": the fold starts at 24.
+    expect(within(card('Skills')).getAllByRole('listitem')).toHaveLength(10);
 
-    const preferences = card('Career preferences');
-    for (const [label, value] of [
-      ['Desired role', 'Product Designer'],
-      ['Preferred location', 'Bengaluru, Remote'],
-      ['Job type', 'Full-time'],
-    ] as const) {
-      expect(within(preferences).getByText(label).nextElementSibling).toHaveTextContent(value);
-    }
-
-    const links = card('Social links');
-    expect(
-      within(links).getByRole('link', { name: /linkedin\.com\/in\/georgesmith/ }),
-    ).toHaveAttribute('href', 'https://linkedin.com/in/georgesmith');
-    expect(within(links).getByRole('link', { name: /georgesmith\.design/ })).toHaveAttribute(
-      'href',
-      'https://georgesmith.design',
+    const preferences = card('Job preferences');
+    expect(within(preferences).getByText('Product Designer')).toBeInTheDocument();
+    expect(within(preferences).getByText('Job type').nextElementSibling).toHaveTextContent(
+      'Full-time',
     );
-
-    for (const name of [
-      'profile information',
-      'about me',
-      'key information',
-      'career preferences',
-      'social links',
-    ]) {
-      expect(screen.getByRole('button', { name: `Edit ${name}` })).toBeInTheDocument();
-    }
+    // Settings' job preferences edit these (toreview §294.7).
+    expect(screen.getByRole('link', { name: 'Edit job preferences' })).toHaveAttribute(
+      'href',
+      '/settings?tab=preferences',
+    );
   });
 
-  it('shows completion, the AI suggestions and the nudge on the right', async () => {
+  it("folds a role's bullets until asked", async () => {
+    const user = userEvent.setup();
+    const george = await repos.profile.getProfile();
+    const [first] = george.experiences;
+    jest.spyOn(repos.profile, 'getProfile').mockResolvedValue({
+      ...george,
+      experiences: [{ ...first!, highlights: ['Shipped the design system.', 'Led research.'] }],
+    });
     renderWithQuery(<ProfileScreen />);
     await settle();
 
-    for (const done of [
-      'Basic information',
-      'Contact details',
-      'Location',
-      'Add a bio',
-      'Add work experience',
-      // The LinkedIn listed under Social links counts (PF-03).
-      'Add your LinkedIn',
-    ]) {
-      expect(checklistRow(done)).toHaveTextContent(', done');
-    }
+    const toggle = within(card('Experience')).getByRole('button', { name: /Show details \(2\)/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(card('Experience')).getByText('Led research.')).toBeVisible();
+  });
+
+  it('folds a long skills list and says how to trim it', async () => {
+    const user = userEvent.setup();
+    await georgeWith({ skills: Array.from({ length: 30 }, (_, i) => `Skill ${i + 1}`) });
+    renderWithQuery(<ProfileScreen />);
+    await settle();
+
+    const skills = card('Skills');
+    expect(within(skills).getByText(/A long list blurs your job matches/)).toBeInTheDocument();
+    expect(within(skills).getAllByRole('listitem')).toHaveLength(24);
+    await user.click(within(skills).getByRole('button', { name: 'Show all 30' }));
+    expect(within(skills).getAllByRole('listitem')).toHaveLength(30);
+  });
+
+  it('hides the completion card once everything is done', async () => {
+    renderWithQuery(<ProfileScreen />);
+    await settle();
+
+    expect(screen.queryByRole('region', { name: 'Profile completion' })).toBeNull();
+    expect(within(rail()).getByText('Profile complete')).toBeInTheDocument();
+    expect(within(rail()).queryByText(/something to add/)).toBeNull();
+  });
+
+  it('shows completion and marks the section to fill while something is missing', async () => {
+    const user = userEvent.setup();
+    const scroll = jest.fn();
+    Element.prototype.scrollIntoView = scroll;
+    await georgeWith({ bio: undefined });
+    renderWithQuery(<ProfileScreen />);
+    await settle();
+
+    const completion = await screen.findByRole('region', { name: 'Profile completion' });
+    expect(within(rail()).getByRole('link', { name: /^About.*something to add/ })).toBeVisible();
+    await user.click(within(completion).getByRole('button', { name: /Complete Profile/ }));
+    expect(scroll).toHaveBeenCalled();
+    expect(scroll.mock.instances[0]).toBe(document.getElementById('profile-about'));
+  });
+
+  it('keeps two AI suggestions under the list', async () => {
+    renderWithQuery(<ProfileScreen />);
+    await settle();
 
     const suggestions = card('AI profile suggestions');
     for (const name of [
       'Add 2–3 more skills',
       'Write a stronger summary',
-      'Highlight measurable impact in your experience',
       'View all suggestions',
     ]) {
       expect(within(suggestions).getByRole('link', { name })).toHaveAttribute('href', '/assistant');
     }
-    // Nothing suggested that is already there: George lists a portfolio (PF-03).
-    expect(within(suggestions).queryByRole('link', { name: 'Add a portfolio link' })).toBeNull();
-    expect(screen.getByText('Ready for more opportunities?')).toBeInTheDocument();
-    // No unsourced recruiter claim (PF-04).
-    expect(screen.queryByText(/3x more views/)).toBeNull();
+    expect(within(suggestions).getAllByRole('link')).toHaveLength(3);
+    expect(screen.queryByText('Ready for more opportunities?')).toBeNull();
   });
 
-  it('opens a section from its tab and from View all', async () => {
-    const user = userEvent.setup();
-    renderWithQuery(<ProfileScreen />);
+  it('scrolls to the section it is asked for on arrival', async () => {
+    const scroll = jest.fn();
+    Element.prototype.scrollIntoView = scroll;
+    renderWithQuery(<ProfileScreen initialSection="skills" />);
     await settle();
 
-    await user.click(screen.getByRole('button', { name: 'View all skills' }));
-    expect(screen.getByRole('tab', { name: 'Skills', selected: true })).toBeInTheDocument();
-    expect(within(card('Skills')).getAllByRole('listitem')).toHaveLength(10);
-    expect(screen.queryByRole('region', { name: 'About me' })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('tab', { name: 'Education' }));
-    const education = card('Education');
-    expect(within(education).getByText('B.Tech in Design')).toBeInTheDocument();
-    expect(within(education).getByText('Anna University')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('tab', { name: 'Overview' }));
-    await user.click(screen.getByRole('button', { name: 'Manage experience' }));
-    expect(screen.getByRole('tab', { name: 'Experience', selected: true })).toBeInTheDocument();
-  });
-
-  it('opens the section it is asked for on arrival', async () => {
-    renderWithQuery(<ProfileScreen initialTab="links" />);
-    await settle();
-
-    expect(screen.getByRole('tab', { name: 'Social links', selected: true })).toBeInTheDocument();
-    expect(card('Social links')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Profile information' })).not.toBeInTheDocument();
+    await waitFor(() => expect(scroll).toHaveBeenCalled());
+    expect(scroll.mock.instances[0]).toBe(document.getElementById('profile-skills'));
   });
 
   it('shows the page-level error state when the profile fails to load', async () => {

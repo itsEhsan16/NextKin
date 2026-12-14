@@ -1,31 +1,56 @@
-import type { Experience, Profile } from '@nextkin/shared/models';
+import type { Experience } from '@nextkin/shared/models';
 
 /**
  * How the Profile board (476:4) reads the profile. The account-wide reads it shares with Settings
  * (`experienceBand`, `completionItems`, …) stay in `accountLibrary`.
  */
 
-/** The six sections (476:31), in the board's order. Only Overview is drawn. */
-export type ProfileTab =
-  'overview' | 'experience' | 'education' | 'skills' | 'preferences' | 'links';
+/**
+ * The page's sections, top to bottom (toreview §295): one scrolling page with a section nav, in
+ * place of the board's six tabs (476:31). `details` is the identity header.
+ */
+export type ProfileSection =
+  'details' | 'about' | 'experience' | 'education' | 'skills' | 'preferences';
 
-export const PROFILE_TABS: readonly { id: ProfileTab; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
+export const PROFILE_SECTIONS: readonly { id: ProfileSection; label: string }[] = [
+  { id: 'details', label: 'Details' },
+  { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'education', label: 'Education' },
   { id: 'skills', label: 'Skills' },
-  { id: 'preferences', label: 'Career preferences' },
-  { id: 'links', label: 'Social links' },
+  { id: 'preferences', label: 'Job preferences' },
 ];
 
-export const isProfileTab = (value: string): value is ProfileTab =>
-  PROFILE_TABS.some((tab) => tab.id === value);
+/** The element id a section is drawn under, the target of its nav link. */
+export const sectionElementId = (section: ProfileSection): string => `profile-${section}`;
 
-/** How many skill chips Overview shows before "+3" (476:908). */
-export const OVERVIEW_SKILLS = 7;
+/**
+ * `?tab=<value>` as a section. The old tab ids still land somewhere: `overview` and `links` (now
+ * in the header) open the top of the page.
+ */
+export function sectionFromQuery(tab: string | null): ProfileSection | undefined {
+  if (tab === null) return undefined;
+  if (tab === 'overview' || tab === 'links') return 'details';
+  return PROFILE_SECTIONS.some((s) => s.id === tab) ? (tab as ProfileSection) : undefined;
+}
 
-/** How many roles Overview shows before "View all" (476:691). */
-export const OVERVIEW_ROLES = 2;
+/** Where each completion checklist item is filled in; anything else is the header's. */
+const ITEM_SECTION: Record<string, ProfileSection> = {
+  'Add a bio': 'about',
+  'Add work experience': 'experience',
+};
+
+export const sectionOfItem = (label: string): ProfileSection => ITEM_SECTION[label] ?? 'details';
+
+/** The sections that hold an unticked checklist item, for the nav's dots. */
+export const missingSections = (items: { label: string; done: boolean }[]): Set<ProfileSection> =>
+  new Set(items.filter((item) => !item.done).map((item) => sectionOfItem(item.label)));
+
+/** How many skill chips show before "Show all" (toreview §295). */
+export const SKILLS_FOLD = 24;
+
+/** A bio longer than this clamps to four lines with "Show more". */
+export const ABOUT_FOLD = 320;
 
 const MONTH = new Intl.DateTimeFormat('en-US', {
   month: 'short',
@@ -79,14 +104,6 @@ export function studyDates(
   }
   return `${monthLabel(start)} – ${current || !end ? 'Present' : monthLabel(end)}`;
 }
-
-/** "Bengaluru, Remote" (476:984): the first two places wanted, each by its city alone. */
-export const preferredLocations = (profile: Profile): string | undefined =>
-  profile.preferences.locations
-    .slice(0, 2)
-    .map((place) => place.split(',')[0]?.trim())
-    .filter(Boolean)
-    .join(', ') || undefined;
 
 /** "AI profile suggestions" (477:16), each with the glyph the board gives it. */
 export type Suggestion = {

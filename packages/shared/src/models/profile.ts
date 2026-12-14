@@ -243,7 +243,7 @@ export function withConfirmedFacts(profile: Profile, { kind, id }: ConfirmFacts)
 }
 
 /** The identity fields the "Edit profile" form writes back (plan phase 9F). */
-export type ProfilePatch = Partial<Pick<Profile, 'headline' | 'location' | 'yearsExperience'>>;
+export type ProfilePatch = Partial<Pick<Profile, 'headline' | 'location' | 'yearsExperience' | 'phone' | 'bio' | 'tagline'>>;
 
 /**
  * What parsing an uploaded resume yields. Nothing is committed until the user accepts the rows

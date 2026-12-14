@@ -11,7 +11,6 @@ import {
   ProfileLinksIllustration,
   ProfileSkillsIllustration,
   ProfileTermsIllustration,
-  ProfilePaperPlaneIllustration,
 } from '@/ui/illustrations';
 
 import { SUGGESTIONS, type Suggestion } from '../profileLibrary';
@@ -29,19 +28,21 @@ const ART: Record<Suggestion['id'], ComponentType<SVGProps<SVGSVGElement>>> = {
 const ASSISTANT = '/assistant' as Route;
 
 /**
- * "AI profile suggestions" (477:2): four ways to strengthen the profile, each opening the AI
- * Assistant, the nearest thing web has to a guided edit, as the Jobs callouts do.
+ * "AI profile suggestions" (477:2): the two likeliest ways to strengthen the profile, each opening
+ * the AI Assistant, the nearest thing web has to a guided edit, as the Jobs callouts do.
  */
 export function SuggestionsCard({ profile }: { profile: Profile | undefined }) {
   // Nothing suggested that is already there (PF-03): a listed portfolio or personal site isn't
   // "to add".
-  const shown = SUGGESTIONS.filter(
+  const relevant = SUGGESTIONS.filter(
     ({ id }) =>
       !(
         id === 'portfolio' &&
         profile?.links.some((link) => link.kind === 'portfolio' || link.kind === 'website')
       ),
   );
+  // The top two; the Assistant holds the rest (toreview §295).
+  const shown = relevant.slice(0, 2);
   return (
     <section aria-labelledby="profile-suggestions" className={cn(cardSurface, cardPad)}>
       <div className="flex items-start gap-3">
@@ -80,23 +81,6 @@ export function SuggestionsCard({ profile }: { profile: Profile | undefined }) {
         View all suggestions
         <ArrowRightIcon className="size-4" />
       </Link>
-    </section>
-  );
-}
-
-/** "Ready for more opportunities?" (477:88): why the profile is worth finishing. */
-export function OpportunitiesCard() {
-  return (
-    <section className={cn(cardSurface, cardPad, 'flex items-start gap-4')}>
-      <ProfilePaperPlaneIllustration aria-hidden className="mt-0.5 h-auto w-8 shrink-0" />
-      <div className="min-w-0">
-        <h2 className="text-title-l text-text-primary">Ready for more opportunities?</h2>
-        <p className="mt-1 text-body-s text-text-tertiary">
-          {/* What the profile is used for, not an unsourced "3x more views" (PF-04): recruiter
-              discovery isn't part of NextKin (V2 §6.2). */}
-          Job matches and tailored resumes read your skills and experience.
-        </p>
-      </div>
     </section>
   );
 }

@@ -20685,3 +20685,86 @@ The owner asked to commit, push and deploy, and to make sure web and app serve r
   - `claude/mobile-tailor-flow`: 2 commits from 11-19, 4 conflicts.
 - **Section numbers repeat.** Two sessions both used §290–§292. Code comments cite the job-boards
   ones (`toreview §288`–`§291`), so neither set was renumbered.
+
+## §294 — The profile stays the person's own; job lists follow the roles they want (owner, 2026-12-14)
+
+The owner's profile had gathered hundreds of skills from resumes made for other jobs and other
+people, and the jobs list showed product manager, solutions architect and machine learning roles
+to a full stack developer, rated "Good match" whatever the years asked. The rule from the owner:
+the profile takes only keywords that come from the person's own base resume and their own work.
+
+1. **Fixed: a finished Zero Resume review fills only an empty profile.** It used to copy every
+   skill, role and degree of the finished resume into the profile, including the job keywords
+   accepted under D-25. Now only a first resume (no profile skill and no role yet) fills it.
+   *Judgement call:* "empty" means no skill and no role; a profile with just a headline still fills.
+2. **Unchanged: the other writers.** The base resume sync asks before it adds anything, and only
+   reads the base resume. A confirmed upload, the job page's one-skill "add" (with Undo) and the
+   person's own edits are choices made one at a time. A tailor writes a new resume and never the
+   profile.
+3. **Fixed: jobmatch-3.** Under 60% of the years a listing asks for (2 against 5+, 4 against 8+),
+   the score stops at 0.59, below "good". Every stored match is rescored, because the method is
+   in the fingerprint. *Judgement call:* the 60% line. A listing that states no years is unchanged,
+   so a "Senior" title with no years is still scored on skills alone.
+4. **Fixed: lists follow the wanted roles.** Browsing /jobs with no search words, its count, Home's
+   top picks and today's picks now hold only jobs in the person's categories: their wanted roles,
+   else their latest role, read as the matching run reads them (§290). A board job uses the
+   categories it was filed under, including the AI sort; another listing is read by the title
+   rules. Typing a search looks everywhere, as before. A person with no wanted role and no role
+   sees everything. *Judgement call:* search words widen the list; filters alone do not.
+5. **Not done: cleaning profiles that are already mixed.** Nothing here removes skills. The owner's
+   profile still holds the skills added before this fix, and they still feed every match until
+   they are removed on the profile's Skills section. The demo database could not be read from
+   here (no Data API, and the exec into the web task was not allowed), so which flow added them is
+   inferred from the code, not checked against the rows.
+6. **Not verified:** not deployed; not seen in a browser. The two `libraryP10` failures
+   ("Regenerated Experience" against "Regenerated Work Experience") fail the same way without this
+   change.
+7. **Built: the web Profile can be edited (owner, 2026-12-14).** Every card's Edit used to be an
+   inert "Coming soon". No board draws the editors, so they are spec-derived, built only from the
+   app's dialog, the resume editor's fields and the JD page's skill chips:
+   - **Skills:** remove chips, type new ones, or **Remove all**. **Keep only my base resume's
+     skills** puts the base resume's skills list in the draft. Nothing is written before Save, and
+     Save replaces the whole list.
+   - **Experience and Education:** Edit opens the list, each entry with Edit and Delete (Delete
+     asks first), and Add. A role's ⋮ on the card opens that role's form directly.
+   - **Profile information, About me and Key information** share one form: job title, years,
+     location, phone, motto and About me. Name and email stay in Settings → Account, and the form
+     links there. `ProfilePatch` gained `phone`, `bio` and `tagline`, which the server already
+     accepted.
+   - **Social links:** change, remove or add an address. Its kind and label come from the host
+     (LinkedIn, GitHub, else Website).
+   - **Career preferences:** Edit links to Settings → Preferences, where the same fields are
+     already edited.
+   *Judgement calls:* the list-in-a-dialog layout, keeping the cards exactly as drawn; taking the
+   base resume's skills section only, not its roles' skills; saving the first of the month for a
+   date whose month changed. Checked in the browser on mock data (skills saved, the role list and
+   form). Not checked against the real server, and not deployed.
+
+## §295 — The web Profile is one page now (owner, 2026-12-15)
+
+The owner found the tabbed profile hard to scan. Their recording showed three problems: thin tab pages, the
+same facts in three Overview cards, and a 100% completion card left in the rail. They asked for a modern page
+that is quick to read, on the same tokens. Decided with them: one page with a section nav, built straight
+in code (no Figma board first), web only.
+
+1. **What changed.** The six tabs are gone. The column now reads, top to bottom: a header (photo, name,
+   availability, title, motto, location · years · job type, email and phone, links), then About,
+   Experience, Education, Skills and Job preferences. The rail holds a sticky "On this page" list. It
+   highlights the section in view, and a dot marks a section with something missing. Under it sit two AI
+   suggestions. The completion card shows only while the checklist isn't done; at 100% the list says
+   "Profile complete".
+2. **Dropped.** The tabs, the Key information card (its facts are in the header), the Social links card (now
+   the header's links row) and the "Ready for more opportunities?" card. The Profile Figma board (476:4) no
+   longer matches the page.
+3. **Judgement calls.**
+   - A role's bullets fold behind "Show details (n)".
+   - Skills fold after 24 chips, and a long list says "A long list blurs your job matches" with a link
+     into the skills editor (§294).
+   - A bio over 320 characters clamps to four lines.
+   - Below 1024 px the list becomes a row of chips above the page, and the completion card and suggestions
+     follow the sections.
+4. **Links.** `/profile?tab=<section>` still works and now scrolls to that section. `overview` and `links`
+   open the top.
+5. **Checked** on mock data at 1366×860 and 1024×768: the layout, a jump from the list (the highlight
+   follows), the sticky rail, and the details editor opened from the header. Not checked on a phone-width
+   browser or against the real server. Not committed or deployed.
