@@ -19981,3 +19981,18 @@ The owner asked to commit, push and deploy, and to make sure web and app serve r
    profiles; the server change reaches existing builds as they are.
 5. **D-12 is still open:** attribution and the terms of the three public board APIs (§288). The
    demo is internal testing and client demos, not a public launch.
+6. **Deployed to the AWS demo (2026-12-14).**
+   - Branch `feat/job-boards-matching` at 8e3a78e (main + this work) was deployed with
+     `cdk deploy` in 292 s. Then `task migrate` (0058–0063 applied, 57 already in place) and
+     `task seed-reference` (accounts untouched), both exit 0.
+   - `app.nextkin.ai/api/v1/health/deep` is ok.
+   - Since the migration, the worker logs `job boards fetched` and `job matching ran` every minute,
+     with no warnings or errors.
+   - The burst of `handler failed` warnings before it was the new worker running ahead of the
+     migration.
+   - Each run takes 3 boards, so all 50 are in about 17 minutes. Matching then reads 500 new jobs
+     a minute.
+   - **Not yet seen by a person.** The log hides the counts, and checking needs a sign-in. Open
+     the admin Job boards page, or the Jobs page as a user whose wanted role is one of the 13
+     categories.
+   - `main` does not have this until the pull request is merged.
