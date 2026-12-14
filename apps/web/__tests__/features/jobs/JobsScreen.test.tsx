@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { useMockModeStore } from '@nextkin/shared/mock';
-import { resetMockRepos } from '@nextkin/shared/repos';
+import { repos, resetMockRepos } from '@nextkin/shared/repos';
 
 import { JobsScreen } from '@/features/jobs/screens/JobsScreen';
 import { recordValues } from '../../../testSupport/recordValues';
@@ -176,9 +176,8 @@ describe('JobsScreen', () => {
       'href',
       '/settings?tab=preferences',
     );
-    // The detail column keeps its place but draws nothing while the list is empty.
-    const panel = screen.getByRole('region', { name: 'Job details' });
-    expect(panel.parentElement).toHaveClass('invisible');
+    // The detail column keeps the board's card (322:2), worded for an empty list (§299).
+    expect(screen.getByText('Your next job shows here')).toBeInTheDocument();
   });
 
   it('blames the filters only when one is set', async () => {
@@ -190,6 +189,35 @@ describe('JobsScreen', () => {
 
     expect(await screen.findByText('No jobs match your filters')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reset filters' })).toBeInTheDocument();
+  });
+
+  it('says so in an empty Location or Company menu rather than opening a blank strip', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<JobsScreen />, 'empty');
+    await screen.findByText('No open jobs in your roles yet', {}, { timeout: SETTLE_MS.empty });
+
+    await user.click(screen.getByRole('button', { name: /^Location/ }));
+    expect(await screen.findByText('No locations to filter by yet')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: /^Company/ }));
+    expect(await screen.findByText('No companies to filter by yet')).toBeInTheDocument();
+  });
+
+  it('offers the listed jobs’ places when a later catalogue page fails (toreview §298)', async () => {
+    const user = userEvent.setup();
+    const list = repos.jobs.list.bind(repos.jobs);
+    // Page one loads; every later page refuses, as a rate limit would.
+    jest
+      .spyOn(repos.jobs, 'list')
+      .mockImplementation((filters, cursor, sort) =>
+        cursor ? Promise.reject(new Error('429')) : list(filters, cursor, sort),
+      );
+    renderWithQuery(<JobsScreen />);
+    await screen.findByText('39 jobs', {}, { timeout: SETTLE_MS.normal * 2 });
+
+    await user.click(screen.getByRole('button', { name: /^Location/ }));
+    expect(await screen.findByRole('menuitemcheckbox', { name: 'Chennai' })).toBeInTheDocument();
+    jest.restoreAllMocks();
   });
 
   it('shows the page-level error state when the user query fails', async () => {

@@ -10,11 +10,11 @@ import { DownloadIcon, EllipsisIcon, LinkIcon, MoreVerticalIcon, SendIcon } from
 import { iconButton } from '@/ui/iconButton';
 import { Skeleton } from '@/ui/Skeleton';
 import { emptyDetail } from '@/ui/EmptyPanel';
+import { PickHint } from '@/ui/PickHint';
 import { StateView } from '@/ui/StateView';
 
 import { documentMeta } from '../documentLibrary';
 import { DocumentPreview } from './DocumentPreview';
-import { DocumentsIllustration } from './DocumentsIllustration';
 import { FileTypeTile } from './FileTypeTile';
 import { applyCopy, useLetterJob } from '../useLetterJob';
 import { cardSurface, cardSurfaceLoading } from '@/ui/Card';
@@ -62,16 +62,18 @@ export function DocumentDetailPanel({
       {status === 'empty' && (
         <div className={emptyDetail}>
           {hasAny ? (
-            <StateView
-              art={<DocumentsIllustration />}
+            <PickHint
+              art="documents"
               title="Select a document"
               message="Choose one from the list to preview it."
+              note="Everything you need, in one place 📁"
             />
           ) : (
-            <StateView
-              art={<DocumentsIllustration />}
+            <PickHint
+              art="documents"
               title="Nothing to preview yet"
               message="When a document is here, its preview shows here."
+              note="Everything you need, in one place 📁"
             />
           )}
         </div>

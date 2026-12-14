@@ -20797,3 +20797,50 @@ The owner saw Home's Top Job Matches full of real board jobs while /jobs said "0
    - The counts were not readable: the logger keeps only allowlisted fields, so `boards.run` and `matching.run` logged their totals as `redactedFields`.
 5. **Fixed: the counters reach the logs.** `boards`, `failed`, `seen`, `stored`, `closed`, `requirementsRead`, `users`, `full`, `incremental`, `jobsScored` and `ms` are allowed (numbers only). The admin page `/admin/job-boards` already shows open/closed jobs, fetch runs, the AI sort and users matched, behind a staff sign-in.
 6. **Not run:** the server integration suites (they use the owner's local compose database). Server unit tests 581 passed; web 983 passed. Not seen in a browser: local web runs on mock data, and the real server path needs the local stack.
+## §298 — Jobs' Location and Company menus opened empty on the demo (owner, 2026-12-15)
+
+1. **Cause.** Both menus list the places and companies in the whole job catalogue, which the page read one
+   page at a time to the end. With live board jobs that is hundreds of requests, and one failure left
+   the catalogue empty, so both menus opened as a blank strip. The rate limit is the likely cause, but I
+   didn't confirm it: I can't call the demo's API while signed in.
+2. **Fix.**
+   - The catalogue reads at most 10 pages (`CATALOGUE_PAGES`) and keeps what it got if a later page
+     fails.
+   - The menus also offer the places and companies of the jobs on screen, plus anything already picked.
+   - An empty menu says "No locations to filter by yet" or "No companies to filter by yet".
+3. **Judgement call.** With the cap, the options come from roughly the first 200 jobs by relevance, not
+   every listing. Search still finds any job.
+4. **Not changed.** In the owner's screenshot the Salary chip was active. Jobs without a stated salary
+   drop out under a salary filter (`shared/jobs/filters.ts`), which is why the list read "0 jobs". Reset
+   clears it.
+5. **Checked** with web tests (984 pass, including two new ones) and on the web app's mock data. Not
+   deployed.
+
+## §299 — The board's empty Jobs card is back, and the same look on three more pages (owner, 2026-12-15)
+
+1. **Jobs' empty card follows the board again** (NEXKTKIN-PVT 322:2, frame 266:109), replacing the blank
+   card of 2026-11-13. It has the board's drawing of three tilted job cards (266:107, exported as
+   `public/illustrations/pick/jobs.svg`), "Select a job to see details", the board's line, and the curved
+   arrow (266:59, `arrow.svg`) with "Great opportunities start with a click 🚀" in Caveat. Shared piece:
+   `ui/PickHint.tsx`.
+2. **Applications, Resumes and Documents get drawings in the same style** (white hand-drawn cards,
+   lavender outlines and bars, the picked one in indigo, an indigo pointer and sparks). These are new,
+   not from a board:
+   - Applications: three rows with status marks.
+   - Resumes: three resume sheets, the front one ticked.
+   - Documents: three files tagged DOC, PDF and JPG.
+   Their handwritten notes are mine: "Every reply starts with one application 📨", "The right resume
+   opens doors ✨", "Everything you need, in one place 📁". Change them freely.
+3. **Judgement call: the drawing shows even when a page has nothing at all.** This reverses §210's
+   "one drawing, not two", because the owner asked for the graphic on these cards. Each page's
+   existing words for that case are kept. Jobs with no jobs says "Your next job shows here". Resumes
+   keeps its "Create a resume" button under the card.
+4. **"0 jobs" with no filter** was fixed by §296 (stored matches), which landed on main while this was
+   being built. A fallback written here (show every listing when none fit the roles) was dropped in
+   favour of it. §296 hid the detail column while the list is empty; it now shows the board's card
+   again, as "Your next job shows here", beside §296's "No open jobs in your roles yet". *Judgement
+   call:* the card wins over §296's hidden column because the owner asked for it on this page.
+5. **Seen, not changed:** on mock data, `/applications` logs a hydration mismatch in the status tabs'
+   counts ("All (24)" on the client, "All ()" from the server). It already happened before this change.
+6. **Checked:** typecheck, lint (0 errors), shared 560, server 581, web 984, and the four pages at
+   1366×860 on mock data. Not deployed.

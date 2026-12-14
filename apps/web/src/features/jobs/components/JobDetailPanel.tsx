@@ -15,6 +15,7 @@ import { DetailCardSkeleton } from '@/ui/DetailCardSkeleton';
 import { FilterDropdown, MenuItem } from '@/ui/FilterDropdown';
 import { iconButton } from '@/ui/iconButton';
 import { MoreVerticalIcon } from '@/ui/icons';
+import { PickHint } from '@/ui/PickHint';
 import { StateView } from '@/ui/StateView';
 import { tabId, UnderlineTabs } from '@/ui/UnderlineTabs';
 
@@ -33,6 +34,8 @@ import { MatchBadge } from './MatchBadge';
 export type JobDetailPanelProps = {
   job?: Job;
   status: 'pending' | 'error' | 'success' | 'empty';
+  /** Whether the list has any jobs: the empty card asks for a pick only when there is one. */
+  hasAny?: boolean;
   onRetry: () => void;
   onApply: () => void;
   applied: boolean;
@@ -57,15 +60,38 @@ const CARD = cardSurface;
  * (pending/error/success) — `'empty'`, for "no job selected" — since selecting is optional here,
  * unlike a normal detail screen that's always navigated *to* a specific id.
  */
-export function JobDetailPanel({ job, status, onRetry, ...actions }: JobDetailPanelProps) {
+export function JobDetailPanel({
+  job,
+  status,
+  hasAny = true,
+  onRetry,
+  ...actions
+}: JobDetailPanelProps) {
   const reveal = useReveal(status === 'success', job?.id);
 
   if (status === 'empty') {
     return (
-      // A plain blank card filling the column (266:5, owner 2026-11-13): no art, no copy. The
-      // words stay for screen readers so the column still says what it is waiting for.
-      <section aria-label="Job details" className={cn(CARD, 'min-h-0 flex-1')}>
-        <p className="sr-only">Select a job from the list to see its details.</p>
+      // The board's empty card (322:2, frame 266:109), back at the owner's word (2026-12-15): it
+      // replaces the blank card of 2026-11-13.
+      <section
+        aria-label="Job details"
+        className={cn(CARD, 'flex min-h-0 flex-1 items-center justify-center overflow-y-auto')}
+      >
+        {hasAny ? (
+          <PickHint
+            art="jobs"
+            title="Select a job to see details"
+            message="Choose a job from the list to view the full description, requirements, and insights."
+            note="Great opportunities start with a click 🚀"
+          />
+        ) : (
+          <PickHint
+            art="jobs"
+            title="Your next job shows here"
+            message="When jobs open in your roles, pick one to see its full description, requirements, and insights."
+            note="Great opportunities start with a click 🚀"
+          />
+        )}
       </section>
     );
   }

@@ -11,8 +11,8 @@ import { useReveal } from '@/lib/useReveal';
 import { AiCallout } from '@/ui/AiCallout';
 import { CompanyLogo } from '@/ui/CompanyLogo';
 import { DetailCardSkeleton } from '@/ui/DetailCardSkeleton';
-import { EmptyMark, emptyDetail } from '@/ui/EmptyPanel';
-import { Briefcase01 } from '@/ui/lineIcons';
+import { emptyDetail } from '@/ui/EmptyPanel';
+import { PickHint } from '@/ui/PickHint';
 import { StateView } from '@/ui/StateView';
 import { UnderlineTabs, type UnderlineTab } from '@/ui/UnderlineTabs';
 import { iconButton } from '@/ui/iconButton';
@@ -69,16 +69,18 @@ export function ApplicationDetailPanel({
     return (
       <div className={emptyDetail}>
         {hasAny ? (
-          <StateView
-            art={<EmptyMark icon={Briefcase01} />}
+          <PickHint
+            art="applications"
             title="Select an application"
-            message="Choose one from the list to see where it stands."
+            message="Choose one from the list to see where it stands and what comes next."
+            note="Every reply starts with one application 📨"
           />
         ) : (
-          <StateView
-            art={<EmptyMark icon={Briefcase01} />}
+          <PickHint
+            art="applications"
             title="Nothing to track yet"
             message="Apply to a job and it will show here."
+            note="Every reply starts with one application 📨"
           />
         )}
       </div>
