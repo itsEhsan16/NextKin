@@ -19957,3 +19957,27 @@ seed categories (migration `0063_more_job_categories.sql`; rules copied in
 10. **Leftover test categories are still in the local database.** The `quokka…`/`platform-…`
     test categories and their test users come from the earlier crashed runs noted in §288. They
     were not removed.
+
+## 292. Real jobs on the AWS demo, web and app, 2026-12-14
+
+The owner asked to commit, push and deploy, and to make sure web and app serve real jobs.
+
+1. **Committed on its own branch.** `feat/job-boards-matching` is cut from `origin/main` and holds
+   only the job boards, AI sort, matching and categories work (§287–§291). The old checkout's branch
+   (`fix/upload-hang-and-flow-check`) was already merged as PR #25. It still carries other
+   sessions' uncommitted work (mail, resume edits, mobile UI), which was left where it was.
+2. **`openapi.json` regenerated.** It was already far behind on `main`, missing routes from
+   earlier work such as app version, profile and JD. CI's `openapi:check` would have failed
+   anyway.
+3. **The demo serves board jobs only.** `JOBS_ADAPTER` changed from `fixture` to `providers` in
+   `aws/infra/src/runtime.ts`. `fixture` would have mixed invented sample listings in with the
+   real ones. With `providers`, only the board store answers until Adzuna and JSearch get keys
+   (X-12, D-12). Judgement call. To bring the samples back, set it to `fixture` and run
+   `cdk deploy`.
+4. **Web and app need no change.** The demo's web build already uses the API
+   (`webDataSource` defaults to `http`). The mobile staging and production profiles in `eas.json`
+   use `EXPO_PUBLIC_DATA_SOURCE=http`. Every jobs method calls the server (`JOBS_FALLBACKS` is
+   empty). A phone needs a fresh staging build only if its installed build predates these
+   profiles; the server change reaches existing builds as they are.
+5. **D-12 is still open:** attribution and the terms of the three public board APIs (§288). The
+   demo is internal testing and client demos, not a public launch.

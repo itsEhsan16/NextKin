@@ -109,7 +109,9 @@ export function appEnvironment(
     LLM_ROUTE: 'openrouter',
     AI_DEVELOPER: 'demo',
     AI_DAILY_CAP_USD: '10',
-    JOBS_ADAPTER: 'fixture',
+    // Real jobs only (toreview §292): the job-board store. Adzuna and JSearch need keys (X-12); the
+    // fixture catalogue would mix invented listings in with the real ones.
+    JOBS_ADAPTER: 'providers',
     PAYMENT_ADAPTER: 'fake',
     SECRETS_ADAPTER: 'local',
     APP_ORIGIN: appOrigin,
