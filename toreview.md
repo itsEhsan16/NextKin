@@ -20659,3 +20659,29 @@ The owner asked to commit, push and deploy, and to make sure web and app serve r
 - Back as before: Home, Jobs, Applications, Resumes, Documents, Insights, AI Assistant, Profile and Help keep their titles in the top bar's band from 1280 (`pageFrameInBar`, §87). Settings still starts under the bar. The gaps are as they were too: 24px on Home and Settings, 16px on Jobs, Applications, Resumes, Documents and the Assistant.
 - **Settings moved up too** (owner, same day): `SettingsScreen` uses `pageFrameInBar`, and `TopBar`'s `BY_PATH` lists `/settings`. Its title is now level with the search, at 24px like the others. On scroll the bar takes its background back and the section list sticks under it. Checked at 1650×1100 and 1440×700.
 - **Open:** whether Jobs, Applications, Resumes, Documents and the Assistant should take 24px above their content instead of 16px. Not done.
+
+## 293.13 — The 12-13 demo work restored, with the job boards (owner, 2026-12-14)
+
+- **What went wrong.** The job boards deploy (§292) was built from `main`. The demo had been
+  running `claude/mobile-app-ui-refinements-c93f33` (98ed01c0), which was never merged, so that
+  deploy took the 12-13 work off the demo. The owner saw the tailor flow "back to how it was".
+- **The tailor-in-a-drawer work was never saved.** It had been shown on the mock but not
+  committed, and sat in that worktree along with §293.7–§293.12. It is now commit 81e34e61.
+- **Merged and pushed.** Commit 81e34e61 and the whole branch were merged with the job boards and
+  pushed to `main` as a fast-forward (8446da6e). Checks:
+  - typecheck clean and lint 0 errors;
+  - OpenAPI up to date and images pinned;
+  - unit tests: server 579, shared 560, engines 254, web 974, mobile 1,714;
+  - integration (tailor, generate, jobs, boards, matching, worker): 44 passed.
+- **Deployed 2026-12-14.**
+  - `cdk deploy` took 241 s, then `task migrate` and `task seed-reference`, both exit 0.
+  - Web and worker are on task definition :46, with rollouts COMPLETED.
+  - `health/deep` is ok, and the worker logged no warnings.
+  - The drawer has not been checked on the demo: Chrome's new tab was signed out, and the
+    owner signs in.
+- **Still unmerged, not deployed:**
+  - `claude/app-ui-ux-redesign-1a1793`: 18 commits from 11-09 to 11-11, 9 conflicts with
+    `main`. Parts may be superseded by D-25 and rubric-4. Needs the owner's decision.
+  - `claude/mobile-tailor-flow`: 2 commits from 11-19, 4 conflicts.
+- **Section numbers repeat.** Two sessions both used §290–§292. Code comments cite the job-boards
+  ones (`toreview §288`–`§291`), so neither set was renumbered.
