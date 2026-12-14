@@ -20844,3 +20844,8 @@ The owner saw Home's Top Job Matches full of real board jobs while /jobs said "0
    counts ("All (24)" on the client, "All ()" from the server). It already happened before this change.
 6. **Checked:** typecheck, lint (0 errors), shared 560, server 581, web 984, and the four pages at
    1366×860 on mock data. Not deployed.
+7. **Deployed to the AWS demo (2026-12-15)** with §296 and §298: main at `638239ba`, on top of `ba191ff9`
+   (the previous demo build) plus the other session's `f7628a1a` (one plain page title) and `0bfd87c2`/
+   `b730a10e` (§296). Images only (`cdk deploy`, 466 s); no migrations and no seed. Web and LaTeX had
+   rolled out and `/illustrations/pick/jobs.svg` was served live; the worker and the link reader were
+   still finishing when checked. Not seen signed in.
