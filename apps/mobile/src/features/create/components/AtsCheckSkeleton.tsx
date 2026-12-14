@@ -29,16 +29,16 @@ export function AtsCheckSkeleton() {
         <Skeleton
           width={s(art.w / 0.75)}
           height={s(art.h / 0.75)}
-          radius="cardLg"
+          radius="card"
           style={{ marginBottom: s(art.toTitle / 0.75) }}
         />
         <Skeleton width="55%" height={s(TITLE_H)} />
         <Skeleton width="80%" height={s(LEDE_H)} style={{ marginTop: s(TITLE_TO_LEDE) }} />
       </View>
       <View style={{ marginTop: s(HERO_TO_ROWS), gap: s(ROW_GAP) }}>
-        <Skeleton height={s(FILE_H)} radius="cardLg" />
-        <Skeleton height={s(JOB_H)} radius="cardLg" />
-        <Skeleton height={s(PASTE_H)} radius="cardLg" />
+        <Skeleton height={s(FILE_H)} radius="card" />
+        <Skeleton height={s(JOB_H)} radius="card" />
+        <Skeleton height={s(PASTE_H)} radius="card" />
       </View>
     </View>
   );

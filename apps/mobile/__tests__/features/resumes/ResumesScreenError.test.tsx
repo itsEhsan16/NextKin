@@ -51,7 +51,7 @@ describe('ResumesScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load your documents", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load your documents', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
   }, 30000);

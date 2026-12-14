@@ -33,7 +33,7 @@ export type IconTileGridProps<K extends string = string> = {
 };
 
 /**
- * Row of equal-width icon tiles — the shared shape behind the Home "Quick Start" and shortcut
+ * Row of equal-width icon tiles — the shared shape behind the Home "Quick start" and shortcut
  * cards. A tile is an icon and a label, and nothing else.
  *
  * Labels wrap to two lines, which is what lets them be read at all. A one-line label has to fit

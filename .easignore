@@ -1,0 +1,54 @@
+# EAS Build reads this INSTEAD of .gitignore, and never reads .git/info/exclude, so it repeats
+# both. Without it, agent worktrees under .claude/ (whole repo copies) went into the archive.
+
+node_modules/
+.pnpm-store/
+.expo/
+.expo-shared/
+dist/
+web-build/
+.next/
+.next-*/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+*.log
+.DS_Store
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.env
+.env.*
+!.env.example
+apps/mobile/ios/
+apps/mobile/android/
+
+# Internal specs and planning docs (kept locally, not published)
+doc/
+
+# k6 load-test bearer tokens (pnpm load:users)
+tests/load/.tokens.json
+tests/load/results/
+
+# The LaTeX compile service's local bearer token (written by pnpm stack:up)
+docker/latex/*.token
+docker/link-reader/*.token
+
+# From .git/info/exclude: local agent folders.
+.claude/
+.kilo/
+.kilocode/
+**/.claude/
+
+# Nested .gitignore files stop applying once .easignore exists, so their rules are repeated here.
+aws/infra/cdk.out/
+aws/infra/cdk.context.json.bak
+packages/server/evals/last-report.json
+apps/mobile/.kotlin/
+.metro-health-check*
+*.pem
+.env*.local
+apps/mobile/expo-env.d.ts

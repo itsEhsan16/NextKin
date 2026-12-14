@@ -74,7 +74,7 @@ export function JdReviewForm({
       {banner ? <Section index={0}>{banner}</Section> : null}
 
       <Section index={1}>
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {JD_SOURCE_LABEL[draft.source]}
         </Text>
       </Section>
@@ -115,7 +115,7 @@ export function JdReviewForm({
             onCommit={setDomain}
           />
           <View style={{ gap: spacing[3] }}>
-            <Text variant="groupLabel">Experience level</Text>
+            <Text variant="calloutStrong">Experience level</Text>
             <View style={[styles.chips, { gap: spacing[2] }]}>
               {LEVELS.map((level) => (
                 <FilterChip
@@ -176,7 +176,7 @@ export function JdReviewForm({
 
       <Section index={8}>
         <View style={{ gap: spacing[4] }}>
-          <Text variant="section" accessibilityRole="header">
+          <Text variant="title3" accessibilityRole="header">
             Original text
           </Text>
           <Disclosure
@@ -185,7 +185,7 @@ export function JdReviewForm({
             expanded={showSource}
             onToggle={() => setShowSource((open) => !open)}
           >
-            <Text variant="prose" color="textBody">
+            <Text variant="bodyLg" color="textBody">
               {draft.rawText}
             </Text>
           </Disclosure>

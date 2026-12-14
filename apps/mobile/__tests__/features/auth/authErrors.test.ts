@@ -25,7 +25,7 @@ describe('auth error copy', () => {
     expect(signInErrorMessage({ code: 'RATE_LIMITED' })).toBe(TOO_MANY_TRIES);
   });
 
-  it("a network failure keeps the client's own message; anything else is a plain retry", () => {
+  it('a network failure keeps the client’s own message; anything else is a plain retry', () => {
     expect(signInErrorMessage({ code: 'NETWORK', message: 'Could not reach NextKin.' })).toBe(
       'Could not reach NextKin.',
     );

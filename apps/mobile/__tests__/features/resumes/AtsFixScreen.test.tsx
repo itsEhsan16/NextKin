@@ -115,7 +115,7 @@ describe('AtsFixScreen (V2 §7.8 — no artboard)', () => {
     expect(screen.getByRole('header', { name: 'Fix with AI' })).toBeOnTheScreen();
     expect(
       screen.getByText(
-        "Each fix edits your document and re-scores it. Nothing is added that your profile doesn't back.",
+        "Each fix edits your document and re-scores it. Nothing is added that your profile doesn’t back.",
       ),
     ).toBeOnTheScreen();
 

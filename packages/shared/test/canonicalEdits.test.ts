@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { zeroProgress } from '../src/models/zeroResume';
+import { nextZeroCheck, zeroProgress } from '../src/models/zeroResume';
 import { contentNeedsReview } from '../src/models/resumeContent';
 import { toResumeContent } from '../src/scoring/canonical';
 import { applySection, applySkillFix, applyZeroAnswer, CanonicalEditError } from '../src/scoring/canonicalEdits';
@@ -105,6 +105,36 @@ describe('applyZeroAnswer', () => {
     const content = editor(doc);
     expect(zeroProgress(content)).toEqual({ checked: 5, total: 5, left: 0 });
     expect(content.review!.removedSkills).toEqual(['SQL']);
+  });
+
+  it('asks a guessed project before the skills, and confirms or removes it', () => {
+    const withProject: CanonicalResumeJson = {
+      ...ZERO,
+      projects: [{ factId: 'assumed-p0', name: 'Sales dashboard', tech: 'SQL', bullets: [{ id: 'p0-0', text: 'Charted [N] metrics.', evidence: [], origin: 'assumed' }], assumed: true }],
+      review: { ...ZERO.review!, total: 6, projects: 1 },
+    };
+    expect(canonicalResumeSchema.safeParse(withProject).success).toBe(true);
+    let content = editor(withProject);
+    expect(content.projects[0]).toMatchObject({ name: 'Sales dashboard', tech: 'SQL', needsReview: true });
+    expect(content.review!.projects).toBe(1);
+    expect(zeroProgress(content).left).toBe(6);
+    expect(nextZeroCheck({ ...content, experience: [] })).toMatchObject({ kind: 'project' });
+
+    const doc = applyZeroAnswer(withProject, { kind: 'project', projectId: 'assumed-p0', name: 'Revenue dashboard', tech: '', description: 'Weekly sales in one view' });
+    expect(doc.projects[0]).toEqual({ factId: 'assumed-p0', name: 'Revenue dashboard', description: 'Weekly sales in one view', bullets: [{ id: 'p0-0', text: 'Charted [N] metrics.', evidence: [], origin: 'user' }] });
+    content = editor(doc);
+    expect(content.projects[0]!.needsReview).toBeUndefined();
+    expect(zeroProgress(content).left).toBe(5);
+
+    expect(applyZeroAnswer(withProject, { kind: 'project', projectId: 'assumed-p0', remove: true }).projects).toEqual([]);
+    expect(() => applyZeroAnswer(withProject, { kind: 'project', projectId: 'assumed-p0', name: '[Project Name]', tech: '', description: '' })).toThrow(/real project name/);
+    expect(() => applyZeroAnswer(withProject, { kind: 'project', projectId: 'nope', remove: true })).toThrow(/not on this draft/);
+  });
+
+  it('reads a review written before projects were asked', () => {
+    const content = editor(ZERO);
+    expect(content.review!.projects).toBeUndefined();
+    expect(zeroProgress(content)).toEqual({ checked: 0, total: 5, left: 5 });
   });
 
   it('refuses a blank, verbatim (ZERO_BLANK), and an id that is not on the draft', () => {

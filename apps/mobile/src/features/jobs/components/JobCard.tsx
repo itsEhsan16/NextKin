@@ -38,8 +38,8 @@ export type JobCardProps = {
 };
 
 /** Drawn values over 0.75: a 14 pad, 18 radius, 10 between blocks, a 33 logo 9 from its name. */
-// The 18 radius the board draws is `radii.cardLg` already, so `Card`'s default carries it.
-const CARD = { padding: 18.6667, gap: 13.3333, logo: 44, logoGap: 12, tagGap: 8 };
+// The 18 radius the board draws is `radii.card` already, so `Card`'s default carries it.
+const CARD = { gap: 13.3333, logo: 44, logoGap: 12, tagGap: 8 };
 /** Custom VoiceOver/TalkBack action that reaches the bookmark the card would otherwise swallow. */
 const SAVE_ACTION = 'save';
 const TAILOR_ACTION = 'tailor';
@@ -111,11 +111,11 @@ export const JobCard = memo(function JobCard({
       onPress={() => onPress(job)}
       style={style}
     >
-      <Card padding={s(CARD.padding)} elevated shadow="jobCard" style={{ gap: s(CARD.gap) }}>
+      <Card elevated style={{ gap: s(CARD.gap) }}>
         <View style={styles.header}>
           <View style={styles.company}>
             <LogoTile name={job.company} logoUrl={job.companyLogoUrl} size={s(CARD.logo)} />
-            <Text variant="jobListCompany" numberOfLines={1}>
+            <Text variant="footnoteStrong" numberOfLines={1}>
               {job.company}
             </Text>
           </View>
@@ -126,7 +126,7 @@ export const JobCard = memo(function JobCard({
           ) : null}
         </View>
 
-        <Text variant="jobListTitle" numberOfLines={2}>
+        <Text variant="title3" numberOfLines={2}>
           {job.title}
         </Text>
 

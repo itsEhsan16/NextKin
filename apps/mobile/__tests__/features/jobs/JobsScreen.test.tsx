@@ -73,12 +73,12 @@ describe('JobsScreen (JOBS 01–03)', () => {
       'Job title, company, skill',
     );
     // Discover is the only tab with location chips and a filter count.
-    expect(screen.getByLabelText('Bengaluru, India')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Anywhere in the US')).toBeOnTheScreen();
     expect(screen.getByLabelText('Remote only')).toBeSelected();
     expect(screen.getByLabelText(/^Filters, 3 filters applied/)).toBeOnTheScreen();
 
-    expect(await screen.findByRole('header', { name: "Today's picks" })).toBeOnTheScreen();
-    expect(screen.getByText('Refreshed daily')).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Today’s picks' })).toBeOnTheScreen();
+    expect(screen.queryByText('Refreshed daily')).toBeNull();
     expect(screen.getByRole('header', { name: 'All jobs' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Sort by Relevance')).toBeOnTheScreen();
 
@@ -88,7 +88,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('removes a filter chip and clears them all', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
 
     expect(screen.getByLabelText('Remove filter $25k+')).toBeOnTheScreen();
     fireEvent.press(screen.getByLabelText('Remove filter $25k+'));
@@ -103,7 +103,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('opens the filter sheet from the header instead of routing to a placeholder', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
 
     fireEvent.press(screen.getByLabelText(/^Filters, 3 filters applied/));
 
@@ -117,7 +117,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('switches to Saved: own placeholder, count, sort and filled bookmarks', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
 
     fireEvent.press(screen.getByRole('tab', { name: 'Saved' }));
 
@@ -128,7 +128,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
     expect(screen.getByLabelText('Search jobs')).toHaveProp('placeholder', 'Search saved jobs');
     // Saved drops the Discover-only chrome.
     expect(screen.queryByLabelText('Remote only')).toBeNull();
-    expect(screen.queryByRole('header', { name: "Today's picks" })).toBeNull();
+    expect(screen.queryByRole('header', { name: 'Today’s picks' })).toBeNull();
     expect(screen.queryByRole('header', { name: 'All jobs' })).toBeNull();
 
     expect(await screen.findByText('12 saved jobs')).toBeOnTheScreen();
@@ -138,7 +138,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('re-sorts the saved rows when the saved sort changes', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
 
     fireEvent.press(screen.getByRole('tab', { name: 'Saved' }));
     await screen.findByText('12 saved jobs');
@@ -155,7 +155,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('switches to Applied: status chips, status pills and no bookmarks', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
 
     fireEvent.press(screen.getByRole('tab', { name: 'Applied' }));
 
@@ -184,7 +184,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('builds the redrawn Discover card: tags, a match reason and a tailor button', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
 
     // Every fact about the job is a tag now; the meta line the old card ran under its title is
     // gone, and the salary moved into the row with the rest (Figma 498:14).
@@ -206,7 +206,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('leaves the match reason off the Applied tab, as the board draws it', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
 
     fireEvent.press(screen.getByRole('tab', { name: 'Applied' }));
     await screen.findByLabelText('All · 12');
@@ -218,7 +218,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
 
   it('narrows the Applied list with a status chip', async () => {
     await renderJobs();
-    await screen.findByRole('header', { name: "Today's picks" });
+    await screen.findByRole('header', { name: 'Today’s picks' });
     fireEvent.press(screen.getByRole('tab', { name: 'Applied' }));
     await screen.findByLabelText('All · 12');
 
@@ -234,7 +234,7 @@ describe('JobsScreen (JOBS 01–03)', () => {
   it('renders the error state with retry', async () => {
     await renderJobs('error');
 
-    expect(await screen.findByText("Couldn't load jobs", {}, { timeout: 15000 })).toBeOnTheScreen();
+    expect(await screen.findByText('Couldn’t load jobs', {}, { timeout: 15000 })).toBeOnTheScreen();
     // Both the picks carousel and the list surface their own retry.
     expect(screen.getAllByLabelText('Try again').length).toBeGreaterThan(0);
   }, 25000);

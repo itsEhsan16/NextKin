@@ -9,7 +9,7 @@ import { Text } from '@/ui/Text';
 
 import { ReviewPill } from '../ResumeEntryBits';
 
-export type EntryCardProps = {
+export type SectionEntryCardProps = {
   /** "Role 1", "Project 2" — a stable handle for the delete confirm and the screen reader. */
   title: string;
   /** "Senior UX Designer · Flipkart" under the handle (RESUMES 07 577:8637). */
@@ -38,7 +38,7 @@ const DELETE = 34 / 0.75;
  * The delete confirms inline rather than in a sheet — a sheet raised from inside a scrolling
  * page would be a second modal layer over the one the screen already owns for discarding changes.
  */
-export function EntryCard({
+export function SectionEntryCard({
   title,
   subtitle,
   tileName,
@@ -47,7 +47,7 @@ export function EntryCard({
   confirmMessage,
   onDelete,
   children,
-}: EntryCardProps) {
+}: SectionEntryCardProps) {
   const { colors, spacing, s } = useTheme();
   const styles = useStyles();
   const [confirming, setConfirming] = useState(false);
@@ -57,7 +57,7 @@ export function EntryCard({
       <View style={styles.header}>
         {tileName?.trim() ? <EntryTile tile={{ kind: 'letter', name: tileName }} /> : null}
         <View style={styles.titles}>
-          <Text variant="title" numberOfLines={1}>
+          <Text variant="title3" numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (
@@ -84,7 +84,7 @@ export function EntryCard({
           <ReviewPill />
           {/* The confirm affordance is the typing itself: the repo clears the flag on the section
               it saves, so an entry the reader has edited comes back unflagged. */}
-          <Text variant="caption" color="textSecondary">
+          <Text variant="footnote" color="textSecondary">
             Type over it and save — that is what confirms it.
           </Text>
         </View>
@@ -92,7 +92,7 @@ export function EntryCard({
 
       {confirming ? (
         <View style={{ gap: spacing[3] }}>
-          <Text variant="body" color="textSecondary">
+          <Text variant="callout" color="textSecondary">
             {confirmMessage}
           </Text>
           <View style={[styles.actions, { gap: spacing[3] }]}>

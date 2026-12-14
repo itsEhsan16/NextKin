@@ -68,7 +68,7 @@ export function SheetFabDemo() {
       ]}
     >
       <View style={{ padding: spacing[4] }}>
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           Page content behind the sheet
         </Text>
       </View>
@@ -104,8 +104,8 @@ export function SheetFabDemo() {
             },
           ]}
         />
-        <Text variant="headline">Create</Text>
-        <Text variant="body" color="textSecondary">
+        <Text variant="title3">Create</Text>
+        <Text variant="callout" color="textSecondary">
           springs.sheetIn on open, timings.sheetOut on close.
         </Text>
       </Animated.View>

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/theme';
 import { Skeleton, SkeletonLines } from '@/ui/Skeleton';
 
-/** Loading shape of PROFILE 01: identity row, stats bar, completeness card, plan row, a group. */
+/** Loading shape of PROFILE 01: stats bar, the next-step chips, then a group (UX audit P1). */
 export function ProfileSkeleton() {
   const { s } = useTheme();
 
@@ -11,8 +11,7 @@ export function ProfileSkeleton() {
   return (
     <>
       <Skeleton height={s(84)} radius="card" />
-      <Skeleton height={s(154)} radius="card" />
-      <Skeleton height={s(72)} radius="card" />
+      <Skeleton height={s(44)} radius="full" width="70%" />
       <Skeleton height={s(290)} radius="card" />
     </>
   );

@@ -46,7 +46,7 @@ describe('CompanyScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load this company", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load this company', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     // With no job there is no company name to head the page with.
     expect(screen.getByRole('header', { name: 'Company' })).toBeOnTheScreen();
@@ -63,7 +63,7 @@ describe('CompanyScreen error state', () => {
     // up under full-suite load.
     await waitFor(
       () => {
-        expect(screen.getByText("Couldn't load this company")).toBeOnTheScreen();
+        expect(screen.getByText('Couldn’t load this company')).toBeOnTheScreen();
         // Still recoverable: the page never strands the reader on a dead end.
         expect(screen.getByLabelText('Try again')).toBeOnTheScreen();
       },

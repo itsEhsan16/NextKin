@@ -18847,6 +18847,151 @@ running / 10 min queued, and a Try again button on web.
 - **`/jd` before a listing's run still has no idempotency key.** The client retries
   POSTs that carry one, and the route may not honour it.
 
+## §215 — Landing page v4 (violet), first half, in Figma (owner, 2026-11-17)
+
+Built from the owner's reference image on a new page "🌐 Landing page v4 (violet)" (`506:390`) in
+For-Next-Kin. Board `506:568` (1440 wide), local kit `506:391` (icons, logos, Icon badge, Check row,
+Learn more, Board chip, Feature card, Stat tile). Second half not built yet; it waits for its image.
+
+1. **Fourth rival landing design.** v1 `332:391`, v2 page `452:390`, v3 `464:390` and now v4. Which
+   one ships is still undecided.
+2. **Copy conflicts with D-25 (§211).** The reference says "without claiming a single skill you
+   don't have", "Every Claim Traceable to You", "only writes what your own history supports",
+   "Never adds skills you don't have" and "0 Made-up skills". Under D-25 the platform suggests skills
+   that reach 10/10 and writes in whatever the candidate accepts, so these lines may now promise
+   more than the product does. Copied as drawn; owner to decide whether to reword.
+3. **"3 Free tailored resumes a month" and "₹0 PDF export"** were copied from the image, not checked
+   against the Upgrade variants board `442:581` or the plan limits.
+4. **Placeholders:** the Naukri mark is a drawn "N" stand-in; the LinkedIn mark is the drawn one from
+   v3 (needs the official asset); avatars (dashboard, assistant card) are initials circles, not
+   photos; PDF/DOCX file icons are simple coloured tags. "Ananya · Pro" and all chart numbers are
+   sample values.
+5. **Not done:** no responsive or mobile layout; hatched bar fill from the image is a light gradient
+   instead.
+
+### §215.1 — Second half added (2026-11-17)
+
+Sections 07–12 added to the same board `506:568` (now ~9,300 tall): Real rewrites, Pricing, FAQ,
+Still have questions, CTA band, Connect + footer. New kit components: Rewrite card `511:603`,
+Plan row `511:627`, FAQ item `511:640` (Closed/Open), plus icons and App Store / Google Play glyphs.
+
+1. **More D-25 copy:** "nothing added that you didn't do" (rewrites subhead), and the two open FAQ
+   answers ("Nothing is added that your history doesn't support"; "A skill you don't have shows up
+   as a gap to fix, never as a claim"). Same question as item 2 above.
+2. **Pricing checked (2026-11-17)** against `plansFixture` and `PLAN_FEATURES`
+   (packages/shared) and the Upgrade variants board `442:581`. ₹1,499 monthly, ₹7,999 a year,
+   ₹667/month (7,999 ÷ 12 = 666.58) and every Free/Pro line match the plan table. One fix made:
+   the badge said "Save 56%"; the real saving is 55.5% and `plansFixture` deliberately rounds it
+   down to "Save 55%" so it is never overstated, so v4 now says 55%. Still open:
+   - The Upgrade variants board `442:581` said 56% / −56% in five places; changed to 55% / −55%
+     on the owner's go-ahead (2026-11-17).
+   - The plan table says Pro cover letters are "Unlimited, fair use"; both boards say "Unlimited".
+   - All INR prices are a stand-in. §13.2 prices in USD/EUR/AUD and defers the India band to §6.2.
+3. **Rewrite examples are sample people and numbers** (4.4s → 1.6s, 94% satisfaction, 300 tests).
+   They read as real results; label them as examples or keep them clearly illustrative.
+4. **Placeholders:** the App Store / Google Play glyphs are drawn stand-ins (badges say "Coming
+   soon"); the footer links (Careers, Press, Blog, Resume Examples) point at pages that don't exist.
+5. Closed FAQ items have no answers written yet.
+
+## §216 — Landing v5 (combined): "Show your work" (owner, 2026-11-20)
+
+The owner asked for one cohesive landing page built from the best of v1–v4. It is on a new page,
+"🌐 Landing page v5 (combined)" (`524:390`), board `524:419`, 1440 x ~11,900. The four older boards
+are untouched. Plan: `~/.claude/plans/hey-we-ve-designed-multiple-indexed-abelson.md`.
+
+**Concept.** Every number has a basis, so the page shows its working like a marked-up manuscript.
+- Product widgets are the art.
+- Violet "Basis / Source" annotation tags are pinned to the numbers (new component `524:412`).
+- One headline word per section is set in Instrument Serif Italic.
+- Off-white paper with a single violet accent. The violet gradient appears only on the hero and the
+  final CTA; one deep-indigo band carries the rewrite proof.
+- Local text styles "LP v5/…" were added.
+
+**Sections and sources:**
+1. Hero: v4 dashboard + v3-style phone + v2 serif + a v1/v3 paste-link field.
+2. Boards strip: v4.
+3. Problem: v3, cloned and restyled.
+4. How it works: v2's path, rebuilt with five steps and UI fragments.
+5. Rewrite proof: v4, with the job's own words highlighted.
+6. Score explained: v4.
+7. Facts: v2's voice with v4's tiles.
+8. Toolkit bento: v4, plus a v1 templates row.
+9. Integrations: v3.
+10. Pricing: v4 cards + v3 locked rows.
+11. FAQ: v3 layout with v4 items.
+12. CTA and footer: v4.
+
+**Dropped:** fake testimonials and ratings, stock portraits, the app-download section, and v3's
+newsletter.
+
+**Open:**
+1. **Honesty copy conflicts with D-25, kept by the owner's choice.** Examples: "It never adds a skill
+   you don't have", "0 Made-up skills", "Never adds skills you don't have", and the two open FAQ
+   answers. Step 3 of the path ("Nothing is pre-selected. You choose what goes in.") is the D-25
+   wording; the two messages sit side by side.
+2. **USD pricing, per V2 §13.2, at the owner's choice.**
+   - Free $0; Pro $19 a month or $99 a year (shown as $8.25/mo).
+   - Yearly saving is 56.6%, rounded down to "Save 56%".
+   - The app's plan data (`plansFixture`) is INR, so the page and the app disagree until the
+     §6.2 India band is decided.
+3. **Sample values:**
+   - Dashboard numbers.
+   - "23 of 25 profile fields filled" (the arithmetic for 92%).
+   - Rewrite examples.
+   - "Senior Product Designer · Acme".
+   - The template names; "Bold Impact" marked Pro.
+4. **Images:**
+   - The phone shows v2's real Home screenshot from code (`458:393`).
+   - The hand doodle is from v2.
+   - v3's problem card keeps its own image fill.
+5. **Placeholders:** the email is labelled "(placeholder)"; the Naukri and LinkedIn marks are
+   stand-ins; the store badges say "Coming soon".
+6. **Capitalisation: now sentence case everywhere** (owner, 2026-11-20). 48 strings were changed
+   on the v5 board only; the shared kit and v1–v4 are untouched. Kept as names: "NextKin Score"
+   (the product name), "Senior Product Designer" (a posting's job title), brands, PDF/DOCX/ATS/QA,
+   Pro/Free, App Store, Google Play.
+
+### §216.1 — v5 pricing from the owner's board, and the official logo (2026-11-20)
+
+**Pricing.** Section 10 is rebuilt from NEXKTKIN-PVT `678:2` ("Pricing — choose a plan (web)") in
+v5's tokens (paper, violet `#5543EE`, Plus Jakarta Sans, the serif accent on "career"). New
+section `534:802`; the old one is deleted.
+1. **Three plans now: Free / Pro / Team.** Team is "Custom pricing · Coming soon" with a waitlist.
+   Confirm that Team is a real plan before launch; the plan table (`PLAN_FEATURES`) has no Team.
+2. **Monthly is the default:** Pro $19 per month. The badge says "Save over 45%" as on the board;
+   the real yearly saving is 56.6% ($99 vs $228), so the claim is true but understated.
+3. **Adapted for visitors:** the board is an in-app modal. "Your current plan" became "Start free",
+   and "Maybe later" and the close button were dropped.
+4. **Feature lines are copied from the board.** They match `PLAN_FEATURES`: 3 / 30 ATS checks,
+   10 saved jobs, 20 versions, cover letters "(fair use)".
+
+**Logo.** The official mark from `apps/mobile/assets/brand/mark-composed.svg` (three layers, used
+by the app's `BrandMark`) is now kit component `535:783`. It replaces the old violet-square stand-in
+in the nav, the dashboard sidebar and the footer. On the violet hero there is no tile: the mark
+sits on a soft white glow (a blurred white spread plus a halo around the shape), per the owner
+(2026-11-20). Component `535:784`. The third layer's gradient direction was set by eye; check
+it against the app icon.
+
+**Logo rollout (2026-11-20).** The owner corrected the hero logo by hand and asked for it to be
+used wherever it is needed.
+- v5: the integrations hub's old violet square now holds the official mark.
+- v4 (`506:568`): the nav now uses the glowing mark; the dashboard sidebar and footer use the
+  plain mark.
+- v1–v3 were left alone because they are older reference boards with their own logos.
+
+**Real web dashboard in the hero (2026-11-20).** The owner asked for the real web dashboard.
+- **What it is:** the hero now shows the web Home exactly as the app renders it. It was captured
+  from `apps/web` running on mock data (`pnpm web`, no backend, nothing reseeded) at
+  1440x900 @2x with headless Chromium. Next's dev badge was hidden.
+- **Where:** layer "Screen — web Home, captured from apps/web …" (`539:795`). The drawn dashboard
+  is kept but hidden.
+- **Sample data:** George Smith, the 96% / 92% matches, ATS 17. This is mock data, not user data.
+- **Annotations:** the old basis tags are gone. One new tag points at "96% Match" ("Matched against
+  the job's own requirements").
+- **Re-capture after UI changes:** run the script in the session scratchpad again, or run
+  Playwright against `/` and upload the image to the same layer.
+
+
 ## §259 — A job description that can't be read says why; a long one is read (owner, 2026-11-23)
 
 Branch `fix/jd-reading-errors`, uncommitted. The owner pasted a long QA job description on the
@@ -19303,6 +19448,17 @@ Eight popups rebuilt to the boards: "Where did you use …?", "Add the result", 
 15. `ResumeEditor.test.tsx` failed once in the full `pnpm test` run and passed alone (jest contention under load).
 
 
+## §266 — The demo's AI was down: the OpenRouter key had expired (owner, 2026-11-25)
+
+The owner pasted a JD on app.nextkin.ai before a stakeholder showcase and got the "Reading job descriptions isn't working on our side" line and the "Writing and checking are paused" banner.
+
+1. **Cause:** the worker log showed `ai.failover from=openrouter failure=auth`, then `jd.read_failed reason=service_down`. The owner confirmed the key had expired. There is no second provider, so every AI feature was down. No code was at fault.
+2. **Fix:** the owner put a new key into `nextkin-demo/openrouter-api-key`. Both demo services (`nextkin-demo-web`, `nextkin-demo-worker`) were force-redeployed so they read it.
+3. **Rotate after the showcase:** the new key appears in full in a terminal screenshot shared in the chat, and in the owner's PowerShell history.
+4. **Local `.env` is still expired** (noted since 2026-11-01). Put the new key, or a separate local one, into `OPENROUTER_API_KEY` for local AI.
+5. **Open:** the logs do not say whether an `auth` failure was a 401 (bad or expired key) or a 403 (spending limit). Logging the HTTP status, never the key, would answer it in one look. Also open: a spending or expiry alert on the key.
+
+
 ## §267 — Page fit that adds and removes, and never lowers the score (owner, 2026-11-25)
 
 The owner sent real downloads. Six tailored copies of a graduate's resume all ran two to eight lines onto page 2. A 58-month resume was cut from 34 bullets to 13 to make one page. Instruction: "it should be able to remove and add things", and "don't make things worse" for the score.
@@ -19569,7 +19725,426 @@ The owner's upload failed with "Something went wrong reading your resume", then 
 19. The unfinished answer was not seen again in the two check runs after item 6, so the retry is proven by unit test only, not live.
 20. The timeout line was not looked at in a browser.
 
-## §276 — Mobile UI refinements: ten points from a device pass (owner, 2026-12-10)
+**Deployed to the AWS demo (2026-11-26)**
+21. `main` at da0b4a2 (PR #25 merged) was deployed with `cdk deploy` (633 seconds, no migration or seed needed). `pnpm check:flow -- --quick` passed 18 of 18 locally on that commit first. Health answers 200; web, links, support and ClamAV finished rolling out, worker and LaTeX were running their new task with the rollout still marked in progress when checked.
+22. The worker's first sweep logged `resume_parse.unstuck` twice with outcome `released`: the two reads stuck since 2026-11-25 were started, not failed as item 18 expected (a clean upload is started whatever its age).
+23. Not checked on the demo: no resume was uploaded and no tailor was run there after the deploy.
+
+## §273 — Zero Resume never asked about projects (owner, 2026-11-30)
+
+The owner's screenshot showed a Zero Resume for someone with under a year of experience: the draft made up a job, "Personal Projects (Full Stack Web Application)" at "[Company Name]", and step 3 asked for that job's company. The draft never wrote projects (`zeroStage` set `projects: []`), so projects could only be added later in Edit resume. Owner decisions: the AI guesses projects and step 3 asks each one like a role; web and mobile both; Basics is unchanged.
+
+**What changed**
+1. The `zero.generate` prompt is now version 2. It asks for two or three projects with 0–2 years and at most one above that, never a "personal projects" job, and no roles at all with 0 years. `zeroDraftSchema` takes `projects` (max 3, default `[]`), and each one is stored as an `assumed` project with `[N]` in place of figures.
+2. The review counts projects: an optional `review.projects`, a "Projects" row, and the order roles → projects → skills → education. The summary adds "N projects confirmed/removed". A project answer is a name (it can't stay blank), an optional stack and an optional line; Remove resolves it. The server (`applyZeroAnswer`) and the mock (`applyZeroResolution`) both apply it.
+3. Canonical projects can carry `assumed: true` (a project with no bullets still waits), and `ContentProject` now carries `tech`. The editor's projects section keeps a typed stack.
+4. Web: `ZeroProjectCheckForm.tsx` ("Did you build this project?"). Mobile: `ZeroProjectCheckForm.tsx` plus a PROJECTS block on the small draft preview. The mock drafts one project for "None" and "1–2".
+
+**Judgement calls**
+5. The project question has no dates, though the editor lets a project have dates. This keeps it to the editor's three main fields.
+6. Projects are not copied into the Candidate Profile when the review finishes. Roles, schools and skills still are.
+7. The mobile form uses icons Folder / Code02 / Edit03 and existing primitives only (spec-derived; no board).
+
+**Not verified**
+8. The v2 prompt has not been run live. The owner's stack needs the reference-only seed (`SEED_ADMIN`) to pick it up; never a full reseed.
+9. Neither web nor mobile was looked at in a browser or on a device. `pnpm test:integration` was not run.
+10. Not committed.
+
+**Zero basics brought in line with the job step (owner, 2026-12-01)**
+11. The owner chose Cover letter's job step as the pattern and asked for the wand illustration to go. The basics card now has the heading, then one bordered `panel` holding Name + Role side by side, Years below, and the job step's "Tip:" line in place of the lavender Callout. The side illustration is gone; `public/illustrations/v2/zero.webp` is now unused but was left in place. The header sparkle and the button sparkle stay (not chosen). Not looked at in a browser.
+
+## §274 — Web sidebar: the user shown once, and no upgrade pitch for Pro (owner, 2026-12-02)
+
+1. The owner pointed out that the sidebar's name-and-plan card and the top bar's avatar both said who was signed in, and went to different places (Profile vs the account menu). They chose the top-bar avatar as the one account control. `UserChip` is deleted, so the sidebar now runs from the logo straight to Home. This departs from board 304:497, which draws the card.
+2. A Pro user was told "Upgrade to Pro". `UpgradeCard` now takes the plan. Free still gets the pitch. Pro gets a quiet "Pro plan · Manage" row on a nav row's height, in the paid tokens, linking to Billing & plan. The rail shows the crown alone, named "Pro plan". The row is spec-derived: no board draws it.
+3. Judgement call: the card renders nothing until the subscription loads, so a Pro user never sees the pitch flash first. A Free user sees it a moment later than before.
+4. Hover on the Pro row deepens its border (`action-paid`), because there is no paid hover-surface token, and adding one would be new visual language.
+5. Not looked at in a browser. Not committed. The owner's earlier screenshot still showed the old fuchsia card, so that page was likely a stale build.
+6. Home's "Ask AI Assistant" (2026-12-02, owner): a brand gradient now turns round the pill's border, the same `gradient-ring` + `animate-ring-flow` as the resume drop zone (2.8s a turn). The label went from 14 to 16px (`text-body-l`) on a 48px pill, and the icon from 18 to 20px. Reduced motion leaves a still gradient. It loops forever on Home: if that pulls the eye too much, run it only on hover. Not looked at in a browser.
+7. The assistant's "Try asking" chips (2026-12-02, owner): on web, the welcome's two-by-two chips now start from the left in equal cells, so the sparkles line up down each column (centred content had pushed them to different spots). On mobile, each question gets its own full-width chip, left-aligned. Before, centred chips of different widths left a long question wrapping beside short ones. Mobile now uses web's three-star sparkle (`assets/icons/ai-sparkle-trio.svg`, already used by NoteBar) on these chips and the follow-up chips, in place of Hugeicons' Stars02. That goes beyond the five illustrated-icon places agreed on 2026-11-07, but the owner asked for it. Not checked on a device.
+8. The mobile assistant's welcome now opens with web's robot (`assistant-robot.webp`, copied from `apps/web/public/illustrations/v2/assistant-welcome.webp`, 43 KB) at 112, replacing the purple sparkle circle. The circle still marks the assistant's replies. Web's four topic cards (with their own illustrations) were not brought over, because mobile's welcome has no topic cards and adding them would add new elements. Ask the owner. Not checked on a device.
+9. Two stray scrollbars (2026-12-02, owner screenshots).
+   - Notifications: the filter row (All / Unread / AI results) sits in a flex column. Because it scrolls sideways, it had lost its minimum height, so the list squeezed it and clipped the pills, and a small vertical scrollbar showed. It is now `shrink-0` and `overflow-y-hidden`.
+   - The resume detail tabs: the side-scrolling tab bar showed a vertical scrollbar from a pixel or two of overflow. It is now `overflow-y-hidden`.
+   - Diagnosed from the screenshots and the classes, not reproduced in a browser.
+
+## §275 — Gmail application updates, read on the device (owner, 2026-12-02)
+
+What was asked: connect Gmail so replies from companies update applications, built securely. Plan:
+`C:\Users\ACER\.claude\plans\a-new-feature-we-rosy-deer-of-59782962-b23c-494c-b625-2e769df23232.md`.
+
+**Owner decisions (2026-12-02)**
+- A separate "Connect Gmail" with Google's read-only Gmail scope (`gmail.readonly`), never bundled
+  into Google sign-in, so plain sign-in stays free of Google's restricted-scope review.
+- Everything happens on the device: fetching, filtering, classifying. Gmail tokens, email text and
+  anything derived from it stay off NextKin's servers, logs, analytics and every AI API.
+- The candidate confirms each change on a card ("Acme invited you to interview. Update?"). One tap
+  saves it through the ordinary status call (`PATCH /applications/{id}`, `status` + `interviewAt`,
+  the same body a manual change sends). Nothing is saved automatically: that was the first choice,
+  changed because Google treats derived data as Gmail data.
+- Web first; mobile next on the development build (native Google sign-in can't run in Expo Go).
+- Rules first, a local model later only if rules miss too much. No email forwarding.
+- A Gmail add-on (`gmail.addons.current.message.readonly`, a *sensitive* scope, no CASA) is the
+  fallback if Google requires CASA anyway.
+
+**Partly reverses D-05's "no employer event reaches us."** The server still never sees an email,
+so `packages/server/src/services/notifications.ts`'s wording stays true; no server code changed.
+§30's open copy ("sync your data") is now partly true; still the owner's call. V2 §8.5: Google is
+not a subprocessor, because mail never reaches us. The privacy page needs a Gmail / Limited Use
+section before review (below).
+
+**Built (web, unverified against a real mailbox)**
+1. `packages/shared/src/mail/` (exported as `@nextkin/shared/mail`): pure, phone-safe rules.
+   Matches an email to an application by the company's own domain (from `companyWebsite`, else
+   `applyUrl`), or by the company named in the sender/subject (hiring-system mail must name it);
+   classifies confirmation / assessment / interview / rejection / offer; reads an interview day;
+   offers a status only forward and never out of Offer / Rejected / Withdrawn; one card per
+   application from its newest email. Hiring-system sender domains are internal data, never copy
+   (V2 §7.8). Tests: `packages/shared/test/mailClassify.test.ts` (a 22-email synthetic corpus,
+   all correct, precision/recall printed) and `mailSuggest.test.ts`.
+2. `apps/web/src/features/mail/`: Google Identity Services token client (token in memory only,
+   about an hour, no refresh token), Gmail REST straight from the browser (`credentials: 'omit'`,
+   no referrer, `fields` so attachments are never fetched), searches limited to
+   `from:` the applied companies' domains and hiring systems, at most 150 messages a scan.
+   This browser keeps, per account: the mailbox address, the last scan time, the oldest
+   unanswered card's date, and ids of emails already handled. Never email text.
+3. Settings → Connected accounts: a "Gmail" row (Connect / Disconnect, "Manage access in your
+   Google Account" link). Applications: "Check Gmail", a last-checked line and the cards
+   (Update with an editable interview day / Not right / View in Gmail), or a "Connect Gmail" note.
+   Both hide entirely until `NEXT_PUBLIC_GOOGLE_GMAIL_CLIENT_ID` is set.
+4. Fences: CSP adds accounts.google.com (script, frame) and gmail/oauth2.googleapis.com (connect)
+   only when Gmail is on; ESLint stops `src/features/mail/**` importing queries, repos, auth,
+   the server or the API client (the query barrel carries `track`); a test checks every scan
+   request goes to gmail.googleapis.com and that storage holds no email text.
+
+**Judgement calls (no owner input)**
+1. No board exists. The row and cards are spec-derived from existing primitives (rule 7) and
+   should be replaced when a board is drawn. The Applications "Connect Gmail" note and the cards sit
+   above the search field, which adds elements to a board-drawn page. Ask the owner.
+2. **COOP relaxed when Gmail is on.** Google's consent popup reports back to its opener, which
+   `Cross-Origin-Opener-Policy: same-origin` cuts off; it becomes `same-origin-allow-popups`
+   when the client id is set. Unchanged otherwise.
+3. Scans run on a click (Check Gmail) or, quietly, on opening Applications while this page still
+   holds a token; there is no background sync on the web (Google gives browsers no refresh token).
+4. Planned Web Worker dropped: the rules read 150 short emails in milliseconds on the main thread.
+5. Disconnect revokes the token if the page holds one; otherwise it forgets locally and the row's
+   link sends the person to their Google Account to remove access.
+6. Matching by company name in the subject can misfire for common words as company names
+   ("Box", "Apple" in an unrelated subject). Names under 3 letters never match by name.
+7. Sentry: the web app has no Sentry today, so there was nothing to scrub. Mobile (phase 2) has
+   Sentry and needs a `beforeSend` that drops mail data.
+
+**Owner tasks before anyone outside the 100 test users can use it**
+- [ ] GCP project → enable Gmail API → OAuth consent screen, External, Testing mode → add test
+      users (max 100; Testing grants expire after 7 days; the 100-user cap for unverified apps
+      counts over the project's lifetime).
+- [ ] Web OAuth client with JavaScript origins for localhost:3000 and the demo / nextkin.ai hosts;
+      set `NEXT_PUBLIC_GOOGLE_GMAIL_CLIENT_ID` (it is public, not a secret).
+- [ ] Privacy page: a Gmail section with Google's Limited Use disclosure, saying mail is read on
+      the device and never stored or sent to NextKin.
+- [ ] Demo video of connecting and a card, then the restricted-scope verification submission under
+      "reporting/monitoring for the user". State the client-only design and **ask in writing
+      whether CASA applies** and whether automatic saving would change that. Re-verified yearly.
+
+**Not verified**
+- No run against a real Google account: there is no client id yet. Everything above is checked
+  with mocked Google responses only.
+- The rules have only seen synthetic emails; real recruiter mail will be messier.
+
+### §275.1 — Mobile (phase 2), built 2026-12-02
+
+**What was built** (`apps/mobile/src/features/mail/`, same shared rules in `packages/shared/src/mail`)
+1. `googleAuth.ts`: Google's consent page in the system browser (expo-auth-session, already a
+   dependency), the code flow with PKCE and an installed-app client, no client secret. The refresh
+   token goes to the keychain (expo-secure-store) under `nextkin.gmail.<userId>`; the access token
+   stays in memory. `invalid_grant` on refresh clears the keychain entry and the Applied list says
+   to connect again. Disconnect revokes the grant with Google and deletes the entry.
+2. `mailStore.ts` / `gmailClient.ts` / `deviceMail.ts`: the web app's scan, with a silent refresh in
+   place of the popup. Mailbox, last scan and handled ids live in the app's kv store, never email
+   text. Scans run when the Applied list loads and each time the app returns to the foreground.
+3. UI: Profile → Settings → **Gmail** (`/account/gmail`) to connect or disconnect, and the same
+   suggestion cards at the top of Jobs → Applied (Update / Not right / View in Gmail). Update goes
+   through the ordinary `useUpdateApplicationStatus` call with only `status` and `interviewAt`.
+4. Fences: ESLint stops `src/features/mail/**` importing queries, repos, the uploader, push, the
+   crash reporter or Sentry (the settings screen may read who is signed in). The existing Sentry
+   setup already drops fetch/xhr breadcrumbs, user and request, and the mail module never reports
+   errors, so no Gmail URL, token or text reaches a crash report; no new `beforeSend` was needed.
+5. Tests: `__tests__/features/mail/*` (10) mock Google and Gmail.
+
+**Judgement calls (no owner input)**
+1. No board. The Gmail screen and cards are spec-derived from existing primitives; the cards add an
+   element above the Applied status chips. The Gmail row reuses the "Contact us" illustration, so
+   the two rows share an icon until art is drawn (illustrated icons are allowed in Settings).
+2. Hidden until a client id exists for the platform: `EXPO_PUBLIC_GOOGLE_GMAIL_IOS_CLIENT_ID`,
+   `EXPO_PUBLIC_GOOGLE_GMAIL_ANDROID_CLIENT_ID`. In Expo Go the row shows, but the screen says it
+   needs the store app (Expo Go can't receive Google's redirect).
+3. Mobile has no date picker, so a card shows the interview day it read and saves it; the person
+   corrects it on the application's own screen. An untimed day is kept at local noon, the app's
+   existing convention for interview days.
+4. No undo toast after Update (the app's status changes have none); a failed save shows the usual
+   "couldn't save" toast.
+5. Redirects: iOS answers on the client's reversed id, Android on `com.nextkin.app:/oauthredirect`;
+   both schemes were added to `app.config.ts` next to `nextkin`. The Android OAuth client needs
+   "Custom URI scheme" switched on in Google Cloud (Advanced settings).
+
+**Owner tasks (in addition to the web list)**
+- [ ] Two more OAuth clients in the same GCP project: iOS (bundle `com.nextkin.app`) and Android
+      (package `com.nextkin.app` + the EAS signing SHA-1, custom URI scheme on). Put their ids in the
+      EAS env for the development and release profiles.
+- [ ] A new development build: the scheme change needs native config.
+
+**Not verified**
+- Never run on a phone or against Google: no client ids yet, and no dev build with the new schemes.
+- Whether Google issues a refresh token to the Android client type on this flow is from Google's
+  installed-app docs, not tried.
+
+
+## §276 — Mobile UI/UX audit, Phase 1: hierarchy and layout (owner, 2026-12-05)
+The owner asked for a 10-phase UI/UX audit benchmarked on Mobbin-quality apps. Owner choices this
+session: mobile first; approved changes go into code only and override the boards (Figma is not
+updated); benchmarks are named apps, not Mobbin screenshots. The tracker with every finding, the
+roadmap and the design-system decisions is `doc/ux-audit/mobile-ux-tracker.md`.
+
+**Owner kept (rejected findings):** all four Home shortcut tiles; the slogan "Let's land your next
+role."; "Tailor with AI" on every job card.
+
+**What changed**
+- **One section heading** (`SectionHeader`, title3 + "View all"): `KitSection` now draws through it
+  (Quick Start's link label would have been "See all"); Jobs' "Today's picks" and "All jobs" use it
+  (they were `homeSection`, 20pt, larger than every other section); "Refreshed daily" is gone.
+  `SectionHeader` gained a `trailing` slot for the sort control.
+- **Home:** "Your Resume Progress" heading sits above its card like the other sections. The Home
+  menu drops History and Interview prep (both are shortcut tiles).
+- **Jobs (Discover):** the segments come straight under the search; location, Remote only, the
+  active filters and "Clear all" share one wrapping chip row below them (were two rows, one of
+  them above the segments).
+- **Resumes:** the first run drops "Import from LinkedIn" (it opened the "unavailable" page) and
+  shows Upload (dark) + Start with AI (outlined, keeps its sparkle); the free-plan usage meter moved
+  from above the documents to after them.
+- **Job page:** on `Screen` + `ScreenHeader` like other pushed pages (outline back, share and save
+  pinned at the top; they used to scroll away). The in-page "Tailor your resume to this job" row is
+  gone (the pinned "Tailor resume" opens the same sheet; `TailorResumeCta.tsx` deleted). "Against
+  your preferences" now sits inside the "Why you match" card under a rule (a job without a match
+  card still gets it as its own card). "Compared against your base resume and profile" and the
+  company-size fact chip (the size is on the company line) are gone.
+- **Profile:** the pushed-page header (back, centred "Profile", no bell). The completeness card is
+  now just its next-step chips (the ring shows the percentage). The plan card became the first row
+  of ACCOUNT (`PlanRow.tsx`, was `PlanCard.tsx`).
+- **Assistant welcome:** the lede and the "Try asking" heading are gone; robot, greeting, chips.
+- **Application page:** the job card itself opens the job (chevron); "View the job" is gone, so
+  "No news yet" is the only button. The "NextKin can't see what employers do…" note is a closing
+  caption instead of a `NoteBar`.
+
+**Judgement calls**
+1. Jobs' segments stay in the scrolling part, under the pinned search, rather than moving into the
+   pinned header above it (the plan's order was title → segments → search). Moving them would pin
+   one more row on every segment.
+2. The plan row shows the plan name and "Upgrade" (free plan); the usage line ("2 of 2 resumes · 5
+   AI credits left") is now only read to a screen reader. The plans page and the Resumes meter
+   still show usage. Say if the row should carry it visibly.
+3. `ScreenHeader`'s trailing slot is now at least one button wide instead of exactly one, so Job
+   detail's two buttons stay inside it (outside, Android would not take the tap).
+4. The Create sheet still offers "Import from LinkedIn" to the same "unavailable" page. Not in
+   Phase 1's list; raised for Phase 7.
+
+**Not verified**
+- Not seen on a phone, and not in the web preview: the web bundle fails before any screen loads
+  (`expo-sqlite/web/worker.ts` cannot resolve `./wa-sqlite/wa-sqlite.wasm`, pulled in by
+  `src/lib/storage.ts` → `expo-sqlite/kv-store`). Not caused by this pass; Metro needs `wasm` in its
+  asset extensions for the web preview to work again.
+- Checked: mobile typecheck and lint clean; the full mobile Jest suite passes (235 suites, 1996
+  tests). Repo typecheck clean; web lint has 33 warnings, none in files this pass touched.
+
+## 277. Mobile UI/UX audit, Phase 2 (typography and copy), 2026-12-07
+
+Tracker: `doc/ux-audit/mobile-ux-tracker.md` (Phase 2). Owner choices: one type ramp, sentence case
+everywhere, US English, reword the onboarding apply row. Nothing committed.
+
+**What changed**
+- Type: 64 legacy roles deleted; every reading surface is on one ramp (titles 30/24/20/17, reading
+  16/15/14/13/12, weights as emphasis). New ramp weights: `bodyLgMedium`, `calloutMedium`,
+  `calloutStrong`, `footnoteRegular`, `footnoteStrong`, `microStrong`. `typeRamp.test` now pins the
+  ramp. All sheet and section titles are `title3`; Home sections stay `title2`.
+- Contradictions: support reply promise from `SUPPORT_REPLY_WINDOW` in the Home menu; Applied empty
+  state "Jobs you apply to are tracked here."; "about a minute" is the only time claim; the Create
+  sheet's LinkedIn row removed (route kept for old links); onboarding row "Apply on the employer's
+  site · We open it and track it for you"; the cover-letter setup pill shows the ATS score /100.
+- Copy cuts: ledes on Not found, Email & password, Chats, Quick setup, Build job, the build run,
+  New question set, Summary editor, Role form, More options, ATS job sheet; footnotes "Five
+  categories…", "We only send what you switch on", "Green checks appear…", "Nothing is added…",
+  the Create sheet's template note; the Upgrade hero's restating captions; unused constants
+  (`coverSetupHero`, `ATS_LEDE`, `HERO_CAPTION`, `BILLING_NOTE`, `TRUST_LINE`). `FlowHero`,
+  `AccountHero` and `UpgradeHero` take an optional lede/caption.
+- Curly apostrophes in all mobile copy (267 in 152 files). Sentence case: Home headings and tiles,
+  "AI assistant", "Sign in", "Get started", "Cover letters", Profile group labels, the Tailor
+  sheet's overlines, "NextKin Pro" eyebrow. US spelling: practice/practicing, Finalizing.
+- States: not-found titles read "{Thing} isn't available" with "Back"; Home's error is "Couldn't
+  load your dashboard"; empty states "No history yet", "No notifications yet"; the empty editor
+  "This document is empty".
+
+**Judgement calls**
+1. The ATS score scale. Keyword, review and ATS-check results say "out of 10" (the D-25 "10/10"
+   wording); resume cards and the score page say /100. Only the cover-letter pill moved to /100.
+   Owner: pick one scale and the rest follows.
+2. Kept off the ramp because they sit in a fixed box or are numerals: `badge` (AI / Pro pills),
+   `scoreRingLabel`, `ringCaption`, `badgeCount`, `tabLabel`, `tileLabel`, `shortcutLabel`, the
+   four Home column roles (ramp sizes, box-bound), `microOverline`/`tiny` (miniature resume page).
+3. Size moves: the Profile monogram 28pt (`numberLg`), the Upgrade hero title 24 (was 28), sheet
+   titles 17 (were 16.5–20), card titles 17 (were 16), the generation percent `statLg`.
+4. Notification permission card bodies, the Profile "Only used for matching" caption and the
+   "Nothing is invented" run notes stay: each shows once per screen.
+5. The shared package's assistant answers and fixtures keep UK spellings ("practise",
+   "personalised"); web reads them too, so they were left for a web pass.
+6. Upload review no longer says "Nothing is added to your profile until you press Add." The behaviour
+   V2 §7.4 asks for is unchanged (rows land only on "Add to profile"); if the owner reads §7.4 as
+   needing the sentence on screen, it comes back in one line.
+7. The Sign in header and button now share the name "Sign in"; tests press the button by role.
+8. Decided (owner, 2026-12-07): the ATS score reads out of 100 on every mobile screen. The
+   keyword step, the review hero, the ATS-check result and the cover pill now show whole numbers
+   out of 100; keyword gains read "+N points" (at least +1). Display only: the shared engine and
+   the plan still count on a 10-point scale, and the web app still shows tenths. Item 1 above is
+   closed by this.
+
+**Deferred**
+- M3 (placeholders and helpers that repeat their label), M8 (one verb per action: Tailor,
+  start-from-nothing, upload, Pro, support, export wordings), the profile list "Your roles" headings
+  and the add-card captions (the caption prop is required there).
+
+**Not verified**
+- Not seen on a phone; the web preview still fails on `expo-sqlite` wasm (§276).
+
+## 278. Mobile UI/UX audit, Phase 3 (spacing and density), 2026-12-07
+
+Tracker: `doc/ux-audit/mobile-ux-tracker.md` (Phase 3). Owner choices: 24 between sections, every
+card 16 padding and 16 radius, all screens. Nothing committed.
+
+**What changed**
+- Tokens: `spacing.section` (24 at 390), `spacing.stack` (12), `spacing.heading` (12),
+  `spacing.cardPad` (16), `spacing.cardPadLg` (20); `radii.card` is 16 and `radii.cardLg` is gone
+  (41 call sites now `card`). `scaledSheet` factories get `space` (scaled spacing) and `r` (scaled
+  radii) as third and fourth arguments, since lint forbids the unscaled module exports.
+- `Card` and `FlowCard` pad and round from the tokens. `KitSection` and `RowGroup` keep
+  `spacing.heading` between a heading and its content.
+- Page seams moved onto the tokens on the tabs, Profile, Job detail, Application and the flows
+  (list in the tracker). Jobs' list header now groups segments and chips at `stack` and sets picks
+  and "All jobs" a `section` apart.
+- `u(999)` replaced by the radius token everywhere.
+
+**Judgement calls**
+1. Jobs keeps segments and filter chips 12 apart (one control block) rather than 24.
+2. Interview list: heading → list is `heading` (12), not `section`.
+3. Profile's header → first card is now 24 (was 24 by the old sum; same value, now a token).
+4. Kept off the tokens: the resume grid card's padding (11; a wider pad shrinks the thumbnail),
+   the Home carousels' card gap (16 in snap maths), the Shortcut grid's padding (counters above the
+   icons), the Gmail cards (§275 in flight), sheet option-row radii (13) and note radii (15).
+5. Visible changes to check on a phone: Home sections 15 → 24 apart; Profile groups 28 → 24 and
+   cards 23 → 24; Resumes grid rows 19 → 12 and columns 12; plain cards' padding 12 → 16; flow
+   cards' corners 24 → 16; most cards' corners 15 → 16.
+
+**Not verified**
+- Not seen on a phone. Success criterion "raw geometry down by half" was not met (976 → 959
+  constants): almost all of it is component-internal, so it moves to Phase 5.
+
+## 279. Mobile UI/UX audit, Phase 4 (navigation and flow), 2026-12-07
+
+Owner choices: Profile stays reachable only from Home's greeting (N1 rejected); Home's menu removed (N2); Settings, Support and Account moved to a Settings page behind a gear in Profile's header (N5); one back button everywhere, Sign in and Sign up included (N3). Tracker: doc/ux-audit/mobile-ux-tracker.md, Phase 4.
+
+1. Judgement: the Settings page's first group is called "Preferences" (it was "Settings" on Profile), so the page has no group named after itself.
+2. Judgement: Sign in and Sign up are design-gated (CLAUDE.md rule 7), but the owner chose to include them. Their back button moved from a ghost glyph on the board's glyph position to the outline button on the page gutter. Nothing else on those screens changed.
+3. Judgement: the create sheet's step back is now outline while that sheet's close (and every other sheet's close) is still filled. Close buttons are a Phase 5 item.
+4. Judgement: support is "Contact support" everywhere (Settings row, page title, Help's two links); it was "Contact us", "Contact support" and "Message support".
+5. Judgement: the Settings row for notification settings reads "Notification preferences", the page's title, because "Notifications" is already the inbox's title.
+6. Not asked yet: N4 (one progress style across Tailor, Build and Cover steps) is proposed only.
+7. Deleted: HomeMenuHost, HomeMenuSheetBody and their test, the Home store's menu state, sizes.sheetMenuHeight, ScreenHeader variant="page", TabTitleRow onBack.
+8. Not verified: nothing seen on a phone; Profile to Settings and the Profile sheets opened from Settings are covered by tests only.
+
+## 280. Mobile UI/UX audit, Phase 5 (components), 2026-12-07
+
+Owner choices: one Pill in one size (K1); every close button is the outline button, like Back (K3); the main action is the tall xl button everywhere (K4); the period switch, dead code, bells and tokens included (K5–K8). Tracker: doc/ux-audit/mobile-ux-tracker.md, Phase 5.
+
+1. Judgement: pills are 12pt bold in every place. Job tags ("Full-time", location) were 13pt regular and the score page's band pill 13pt bold; they are smaller and bolder now. The flow kit's pills were uppercase; they are sentence case (Phase 2).
+2. Judgement: "neutral" is one grey; the job cards' two greys (meta #6B7280, tag #4B5563) became one (textBody).
+3. Judgement: the score page's "Fair match" stays red (danger) and Build's "Fair" stays grey (neutral), as each was; the two band maps still disagree. Owner question.
+4. Judgement: Sign in and Sign up lost the arrow inside their main button (the shared Button has none).
+5. Judgement: option rows in sheets (13) and notes (10) now use the 16 card radius; the confirm sheet's gaps moved to 12 and 24, the option sheet's header gaps to 12.
+6. Not merged: Chip (17 callers, a rounded-rectangle tag) is a second static label next to Pill. Owner question whether it becomes a Pill too.
+7. Not merged: the two tappable pills (Tailor's Details/Change, the score page's two links) are small buttons, not status pills, and keep their look.
+8. Audit correction: Zero's "Start from nothing" and First resume's cards were listed as hand-made buttons; they are option cards and were left alone.
+9. Not done: N4 (Phase 4, one progress style across create flows) is still proposed only.
+10. Phase 4's repo check: web has one failing test, the z-index ratchet in apps/web/src/features/home/components/AiPromoCard.tsx, which is someone else's uncommitted web change; not touched.
+11. Not verified: nothing seen on a phone.
+
+## 281. Mobile UI/UX audit, Phase 6 (colour and treatment), 2026-12-07
+
+Owner approved all four recommended options. Judgement calls made while building:
+
+1. The near-blacks are merged onto ink950 (#08090A): textPrimary, textBlack, surfaceInverse and surfaceSelected were #111827 or #0A0A0A. Titles are a hair darker.
+2. The mid greys are merged onto ink520: textTertiary, iconDefault and onboardingBody. Onboarding body text is now AA (was 3.2:1).
+3. Fair and weak score rings and arcs are grey now. The resume list's arcs were red for fair/weak; check this reads right on a phone.
+4. "Good" is amber everywhere. In Tailor, Cover and the ATS check it used to be green.
+5. Brand tints are three (brand50, brand100, brand200). The unread notification wash moved from #F7F6FF to #F4F3FF; its grey time text was re-checked at AA.
+6. Profile cards, interview cards and job cards move from the one-pixel jobCard shadow to the wider soft shadow. Lists of cards will look slightly more lifted.
+7. Dark-scheme values for the new Go Pro tokens (proWashFoot, offerSurface, offerBorder) were chosen without a board; mobile is light only, so they are placeholders.
+8. Not verified: nothing seen on a phone.
+
+## 282. Mobile UI/UX audit, Phase 7 (complexity), 2026-12-07
+
+Owner kept Tailor/Build step 2 as they are (C1, C2), the JD review form (C5) and the filter sheet's Sort position (C6). Built: C3, C4, C7, C8, C9, C10. Judgement calls:
+
+1. Zero skills (C3): every guessed skill starts switched on, as the old form started with the skill filled in. Turning one off removes it, like Delete did. Renaming a skill during the check is gone; it can be renamed in the resume editor afterwards.
+2. Zero skills (C3): the API still takes one skill per call, so one press sends them one after another. If one fails, the ones before it are already saved and the error shows under the list; pressing again saves the rest.
+3. Gap questions (C4): the count is "Question n of m" where m is what was answered this visit plus what is left. Answering one question can also answer another (a skill tagged at a role), so m can shrink by more than one.
+4. Change password (C9): its page has a plain header, no hero art, and the button is the main xl button. Email & password keeps a Password card with a secondary button that opens it.
+5. Upload review (C10): the Add all switch shows only on sections with two or more rows; it is on only when every row in the section is on.
+6. Interview practice (C8): the confident / needs work / to go pills stay on the set card in the Interview list.
+7. Not verified: nothing seen on a phone.
+
+## 283. Mobile UI/UX audit, Phase 8 (interactions and feedback), 2026-12-07
+
+Owner approved all nine findings. Judgement calls:
+
+1. F1 is one shared helper attached at each silent place, not an automatic global handler. TanStack gives the global error hook no way to know whether a screen already shows its own error, so a global toast would double up on the many screens that do. New actions need `onError: showActionFailed` (or their own message).
+2. F1 left three background actions quiet: marking a notification read when it is opened, creating the "did you apply?" ask, and completing a profile next step. The person did not press for these, so a failure toast would come out of nowhere.
+3. F3 on New interview set only asks when the role differs from the one the screen opened with; picking a resume is not treated as typed text.
+4. F5: StateView reads its title and message as one line to a screen reader, so the old separate message text is no longer its own element. The notifications art and the profile lists' art are unchanged; button styles now follow StateView (the profile list's add button is no longer full width with a plus icon).
+5. F7: Share keeps its spinner (see the tracker note); only Settings got a skeleton.
+6. F8: sign-in's green code boxes now hold for 450 ms instead of 900 ms before moving on.
+7. The owner's uncommitted Zero work shares files with this audit's edits: ZeroReview, ZeroRunView and ZeroCheckForms (Phase 7, C3: the skills screen, and the one-skill form removed), ZeroResumeScreen (F8 token) and ZeroRunView (F9 copy). Nothing of the owner's was reverted, but those files now hold both sets of changes; check before committing them separately.
+8. Not verified: nothing seen on a phone.
+
+## 284. Mobile UI/UX audit, Phase 9 (responsiveness and accessibility), 2026-12-07
+
+Built from the owner's Phase 9 answers (44 pt for all, announce on iOS, micro grows to 130%, and the three small fixes). Tracker: `doc/ux-audit/mobile-ux-tracker.md`, Phase 9.
+
+1. A1 uses one fixed slop for text links (`hitSlopLink`: 14 above and below, 8 at the sides) rather than one computed from each link's height. An 18 pt line reaches 46 pt; the sides stay narrow so neighbouring links do not overlap.
+2. A1 could not reach the links inside the legal consent line on sign-up: they are nested text, which takes no hit slop. They stay at their line height until auth gets its design.
+3. A2 announces on iOS only. Android already reads the live regions these places had, and announcing there too would read each line twice.
+4. A2 announces a run turning ready on the run screen as "<kind> ready" (for example "Resume ready", "Interview questions ready"). A failed run is not announced separately; its retry line is already a live region.
+5. A4 lets `micro` grow to the same 130% as body text. Badges and tab labels stay pinned, so their fixed boxes do not clip. Layouts with `micro` inside tight rows have not been checked at 130% on a phone.
+6. A5 made the onboarding "/ 3" the same grey as the onboarding body text, which is darker than the board showed.
+7. A7: the plan figure editor only ever shows one field at a time, so there is nothing to chain; its two single-line fields now say Done.
+8. Not verified: nothing seen on a phone, and VoiceOver and TalkBack have not been run.
+
+## 285. Mobile UI/UX audit, Phase 10 (final polish), 2026-12-07
+
+Built from the owner's Phase 10 answers: "Start with AI", all four wording fixes, N4 deferred to the phone pass, and all four close-out items. Tracker: `doc/ux-audit/mobile-ux-tracker.md`, Phase 10. Phone checklist: `doc/ux-audit/mobile-device-pass.md`.
+
+1. Z1 replaces the Figma wording "Start from nothing" (613:183) and the §238 wording "Start from scratch with AI" with "Start with AI". The boards are not updated (code-only audit).
+2. Z2 gives the Go Pro screen two "Go Pro" titles, the hero and the pinned offer card, because the owner chose "Go Pro now" → "Go Pro". If that reads as a repeat on the phone, the card could name the period instead (for example "Pro, yearly").
+3. Z2 left "Tailor to a job" (from a resume), "Tailor my resume to it" (copied link, owner 2026-10-04), "Tailor with AI" (job cards, owner) and the Zero ready title "Tailor it to the … job" as they were: each starts somewhere different. In-place expanders ("Show all questions", "Show N more") are not section links and keep "Show".
+4. Z3 did not take two controls to 44 pt. Filter chips and the profile city chips wrap in rows 8 apart, and a 14 pt slop would let a tap on one chip land on the chip below, so they keep 8. The sheet rows had a slop they did not need (they are 52 pt tall), and it was removed. `hitSlop8` stays in `lib/a11y.ts` for the chips.
+5. Z4 deleted code that was already unused at HEAD: `NextStepNote.tsx`, `ResumePageTile`, `ReviewHero` and `SkillChips`, with the imports and styles only they used.
+6. Tracker close-out calls: S8 (raw geometry down 50%) is deferred, not done, because what is left is inside components. The M1/M2 leftovers (profile list headings, add-card captions) are deferred to the phone pass. M3 is closed because the audit found no placeholder that repeats its label.
+7. Not verified: nothing seen on a phone. Phases 1–10 all wait on the device pass.
+
+## 286. Staging APK build: `.easignore` added, 2026-12-08
+
+1. The staging APK (`eas build --profile staging`) failed twice: the archive was 2.7 GB, over EAS's 2 GB cap. EAS copies the whole working folder and ignores only by `.gitignore`. It never reads `.git/info/exclude`, where `.claude/` (agent worktrees, whole repo copies) is ignored. Once an `.easignore` exists, the nested `.gitignore` files (`aws/infra/cdk.out/`, mobile's own) stop applying too.
+2. A root `.easignore` now repeats the root `.gitignore`, the agent folders from `.git/info/exclude` and the nested rules. The archive went from 2.7 GB to 44 MB. A rule added to any `.gitignore` must also be added there, or it reaches EAS. `.env` stays excluded, so no local secrets are uploaded.
+3. The installed global eas-cli is 20.1 but `eas.json` asks for 23.x, so the build ran with `npx eas-cli@23`. The `build:apk` script still uses the global one.
+4. The build went up from the uncommitted working tree: it includes all ten audit phases and the owner's in-flight work (Gmail §275, Zero).
+
+## §287 — Mobile UI refinements: ten points from a device pass (owner, 2026-12-10)
 
 Branch `claude/mobile-app-ui-refinements-c93f33`. Owner answers: Discover always opens at its top; photo avatars on the Home card; job fit as a word everywhere (ATS scores stay numbers); one 32px icon box.
 
@@ -19590,9 +20165,9 @@ Branch `claude/mobile-app-ui-refinements-c93f33`. Owner answers: Discover always
 12. Not run on a phone or in Expo Go: scroll behaviour, icon sizes and avatar look are checked by code and tests only.
 13. Not committed.
 
-## §277 — Mobile UI refinements, batch 2: thirteen points from a device pass (owner, 2026-12-11)
+## §288 — Mobile UI refinements, batch 2: thirteen points from a device pass (owner, 2026-12-11)
 
-Branch `claude/mobile-app-ui-refinements-c93f33`, on top of §276. Points 11 (orb), 12 (Android PDF save) and 13 (cover letter after tailoring) were done in their own sessions and are not in this list.
+Branch `claude/mobile-app-ui-refinements-c93f33`, on top of §287. Points 11 (orb), 12 (Android PDF save) and 13 (cover letter after tailoring) were done in their own sessions and are not in this list.
 
 **Judgement calls**
 1. Generation stepper (`GenerationSteps.tsx`): a fixed 72%-wide column centred under the hero, so it doesn't shift sideways when a hint appears. A thin connector between the glyphs fills top to bottom as each step finishes (`durations.slow`), and the active step's hint fades in. Under reduced motion, no animation.
@@ -19614,7 +20189,7 @@ Branch `claude/mobile-app-ui-refinements-c93f33`, on top of §276. Points 11 (or
 12. Not committed.
 
 
-## §278 — A cover letter from "Your resume is ready" failed as unbacked (owner, 2026-12-11)
+## §289 — A cover letter from "Your resume is ready" failed as unbacked (owner, 2026-12-11)
 
 **What the owner saw.** On the phone, after tailoring, "Write a cover letter" from the ready screen
 ended in "Generation failed — We could not write a letter your profile backs". The same letter from
@@ -19650,7 +20225,7 @@ in `letterFacts` (the latest `kind = 'resume'` run whose `resume_id` is the sour
 stay failed; starting a new one picks up the fix.
 
 
-## §273 — "Download PDF" saves to the phone on Android instead of opening the share sheet (owner device pass, point 12, 2026-12-11)
+## §290 — "Download PDF" saves to the phone on Android instead of opening the share sheet (owner device pass, point 12, 2026-12-11)
 
 Number provisional: other sessions are writing toreview entries on other branches at the same time.
 
@@ -19672,7 +20247,7 @@ Number provisional: other sessions are writing toreview entries on other branche
 11. Not committed.
 
 
-## §281 — The web's AI orb on the phone's run screens (owner, 2026-12-11)
+## §291 — The web's AI orb on the phone's run screens (owner, 2026-12-11)
 
 Owner point 11 of 13: the run progress screen (Tailor, Build, Cover, Zero, ATS all share
 `TailorProgress`) shows the web's orb instead of the `job-match.webp` illustration. The owner chose
@@ -19706,7 +20281,7 @@ Skia with the web's own engine over an SVG redraw.
   thread may still be drawing the last one) shows in memory over a long run. Owner to look on
   device in Expo Go.
 
-## §282 — Mobile sweep for the batch-2 issue types (2026-12-11)
+## §292 — Mobile sweep for the batch-2 issue types (2026-12-11)
 
 Owner asked that the batch-2 problems not exist anywhere else. Whole-app search, then fixes. Uncommitted, not tried on a phone.
 
@@ -19996,3 +20571,59 @@ The owner asked to commit, push and deploy, and to make sure web and app serve r
      the admin Job boards page, or the Jobs page as a user whose wanted role is one of the 13
      categories.
    - `main` does not have this until the pull request is merged.
+## §293 — Seven points from the 2026-12-12 staging APK (owner, 2026-12-13)
+
+**Why the menu came back and the APK felt broken (points 1 and 6).** The 2026-12-08 staging APK was built from the main checkout's uncommitted work: the ten-phase audit (§276–§285), Gmail (§275), Zero (§273) and the `.easignore` (§286). This branch started from `main` without any of it, so the 12-12 APK lost all of that, the Home menu's removal included. The main checkout's work was snapshotted into a commit object (`b1e1863f`, parent `da0b4a2b`, `screenshots/` left out; the main checkout itself was not touched) and merged here.
+- 15 conflicts. The owner's later device-pass fixes (§287–§292) won where the two disagreed. The audit's renamed text styles (`calloutStrong`, `bodyLgStrong`, `footnote`…) were applied to the merged code.
+- The audit had deleted `NextStepNote` and `InsightCard`, so their icon-tile edits went with them. `ReviewHero` (unused on both sides) is gone.
+- This branch's toreview sections were renumbered §276–§282 → §287–§292, so the audit keeps its numbers.
+
+**Point 2 — cover letter job list.** The list kept only resumes whose job is a saved job (`linkedJobId`). A resume tailored from a pasted or linked job that was never saved had no `linkedJobId`, so it was left out, the newest one included. Now any ready resume tailored to a job counts (`linkedJobId` or `variant: 'tailored'`). The server already reads that resume's own job description when a letter names no job (`services/generations.ts`). Such a row reads "Role · Company" from the resume, falling back to its title.
+
+**Point 3 — taps that did nothing.** Found one cause that fits: thirteen scroll views (Jobs, Assistant, Notifications, History, Onboarding, Go Pro, the job, cover-letter and tailor sheets, the month picker, `revealOnFocus`…) had no `keyboardShouldPersistTaps`. While the keyboard was up, the first tap only closed it. They now pass taps through (`"handled"`), as `Screen` already did. Also checked: the navigation guard (only drops a second push inside 450 ms; no handler makes two pushes), `Button`, `Pressable`, and the sheet's drag (needs 8 px of vertical travel). **Unverified on a device**: if a specific button still does nothing, name it.
+
+**Point 4 — profile skills.** Both a tailor run (its ticked keywords) and a Build run (BUILD 04c's "yes") wrote the keywords into `profile_skills`. Now they join that run's facts only (`withRunSkills` in `tailorStart.ts`). The profile's skills come from the base resume sync and what the user types. The two integration tests now assert the profile did NOT gain the keyword (not run: they need Postgres). **Not done:** keywords already added to profiles stay. They are stored as `provenance: 'user'`, so they can't be told apart from skills typed by hand. The owner can remove them on the Skills page.
+
+**Point 5 — ATS check.** The picker is the Tailor sheet. It now takes `purpose="check"`: "Which resume should we check?" and "Use this resume", with no sparkle.
+
+**Point 7 — resume options sheet.** The illustrated tile art (Rename, Duplicate, Tailor, Set as base, Download, Share link, Delete) is replaced by plain line icons, all at `iconLg`, coloured like their label: Edit03, Clipboard (there's no copy glyph without the 80 MB Hugeicons download), Stars02, Star01, Download01, Link01, Trash01. The notification row menu (CheckCircle, SlashCircle01, Trash01) and the Rename pane's header get the same treatment. Left as illustrations: the five owner-approved places, plus the hero art on Zero/ATS-fix/rubric/data export and the Tailor sheet's upload row.
+
+**Checked:** mobile typecheck, ESLint and Prettier on the touched files; full mobile Jest; server typecheck and the tailor, cover and review unit tests. **Not checked:** a phone; the server integration suites; the staging server, which still runs the old code (the cover-letter fix from §289 and this skills change need a deploy).
+
+### §293.1 — Rows that do nothing come off (owner, 2026-12-13)
+- **Profile → Job preferences:** Minimum salary and Availability are hidden. Neither feeds matching yet. Desired roles and Locations & remote stay.
+- **Settings → Preferences:** Appearance and Language are hidden. The app is light-only (owner, 2026-10-25) and English-only.
+- Only the rows are removed. Their sheets, store keys and actions stay in `ProfileSheetsHost` / `useProfileActions`, so bringing a row back is one line. The Profile and Settings tests now check that the rows are absent.
+
+### §293.2 — US tech hubs and a quieter notification page (owner, 2026-12-13)
+- **Suggested cities** (`CITY_SUGGESTIONS`, used by Profile → Locations & remote and the Edit profile city field) are now the launch country's tech-hiring hubs: San Francisco Bay Area, New York City, Seattle, Austin, Boston, Los Angeles, Washington DC, Chicago, Denver, Atlanta, Dallas, San Diego, Raleigh-Durham. Plus "Remote" and "Anywhere in the US" (was "Anywhere in India"). **Judgement call:** the owner said "the country we are launching for". V2 plans three markets (US, Germany, Australia), and the company is a US LLC, so the US was chosen. Germany and Australia hubs can be added if wanted.
+- **Not changed:** the Jobs location filter still lists Indian cities (`INDIA_CITIES`, §287, which the owner asked for on 2026-12-10). The job fixtures are Indian too. Ask whether the filter should switch to the US as well.
+- **Notification preferences:** the "Choose what reaches your lock screen…" lede is removed. "Five categories, deliberately…" was already gone with the audit merge (§293); the 12-12 APK still showed it because it was built without the merge.
+
+### §293.3 — Jobs location picker on US cities (owner, 2026-12-13)
+- `US_CITIES` (`packages/shared/src/models/usCities.ts`): 35 metros with a real tech job market. The ten hubs come first (San Francisco, San Jose, New York, Seattle, Austin, Boston, Los Angeles, Washington DC, Chicago, Denver), then the rest A–Z. Each row is shown as "Austin, TX". Search also finds short names and neighbouring cities: "nyc", "bay area", "palo alto", "durham", "plano".
+- The broad answer is "Anywhere in the US" (was "Anywhere in India"). The Discover seed label is "Anywhere in the US" (was the board's "Bengaluru, India"). The picker still only sets the label and doesn't narrow the list (see `LocationSheetHost`).
+- `INDIA_CITIES` stays in shared (a shared test reads it), but the app no longer uses it. **Not changed:** the sample jobs in the mock data are still Indian companies and cities. On staging, the jobs come from the server.
+
+### §293.4 — Build turned a reference resume into "a job"; cover letters still fail on the demo (owner, 2026-12-13)
+- **What happened with Vinod's resume.** It was given to Build as the *job* (the job step's "Upload a file instead"), so it was read as a job description. Build then did what it's built to do: it made the account holder's resume (Mohammad Ehsan's roles, projects and education) aimed at that "job". Vinod's skills became the job's keywords, and the reading also pulled out non-skills such as "Apple Experience" and "Software Development". Writing a resume with another person's name and history is not something Build should do. Starting from a resume of your own is what From → "Upload a resume" is for.
+- **Fix:** `looksLikeAResume` (`packages/server/src/services/resumeLike.ts`) runs on a pasted or uploaded job before the AI reads it. It requires all three cues (contact details in the first 600 characters, three or more resume headings on their own lines, two or more date ranges) and at most one job-posting phrase. When it matches, the reading fails as `not_a_job` with "This looks like a resume, not a job description. Add the description of the job you're applying for." Links are not checked. No migration, since it reuses an existing reason. The phone now shows the server's sentence for `not_a_job` (`jdFailure.ts`); older APKs show their generic "We couldn't find a job description" line. Unit tests: a resume is flagged, and a posting with a recruiter's email, an Education line and dates is not.
+- **Cover letters on the demo:** the worker log shows the `letter` stage failing with StageError on 2026-12-12. The demo still runs `main` at da0b4a2 (task definitions from 2026-11-26), so the §289 fix has never been deployed.
+- **Deploy prepared, not run:** `F:/1. Webcros Project 3/NextKin-deploy-1213` is a detached worktree at da0b4a2 plus only this branch's server fixes: §289 cover letter (`kinds.ts` as of 1eb6488e, `letterFacts.ts`, `generations.ts`), §293 run skills (`tailorStart.ts`, `generations.ts`), and this resume check (`resumeLike.ts`, `jd.ts`). The other session's uncommitted Zero and Gmail server work is left out, so web, links, latex and support images are built from the same code as now. Server typecheck and 502 unit tests pass there; no migration, no seed.
+- **Deployed 2026-12-13** to the AWS demo with `cdk deploy` from the `NextKin-deploy-1213` copy, which is da0b4a2 plus the three server fixes above (712 s, no migration, no seed). Afterwards `/api/v1/health/deep` answered 200 on all four dependencies, and the worker was running task definition :42. **Not checked on the demo:** no cover letter and no job upload were run after the deploy. The deployed code is not committed anywhere; the same files are in this branch's uncommitted work.
+
+### §293.5 — Assistant chat uses the web's icons, and "Try asking" follows the reference (owner, 2026-12-13)
+- **The robot.** The owner's phone showed the old purple circle because its APK was built from 1eb6488e. The merged audit work already greets with the web's robot (`assistantRobot`, the same art as web `assistant-welcome.webp`), so no change was needed.
+- **"Try asking"** (`SuggestedPrompts.tsx`) now matches the web's tailor assistant panel, which is the owner's reference: the sparkle plus a small-caps "TRY ASKING" label (eyebrow, tertiary), then grey pills (`surfaceSubtle`, no border) that wrap from the left. Each pill starts with the same sparkle. The web's `SparkleTipIllustration` was copied in as `assets/icons/sparkle-tip.svg`. This brings back the heading the UX audit (A1) had removed, because the owner asked for it. Follow-up chips under an answer use the same pills.
+- **Chat avatar** (`MessageBubble.tsx` `AssistantAvatar`): the white Stars02 on a solid brand disc is replaced by the web's: the three-colour sparkle (`ai-sparkle-trio.svg`, identical to web `JobAiSparkleIllustration`) on a lavender disc (`brandSurface`) with a `brandBorder` hairline.
+- Typecheck, lint and the assistant tests (18) pass. Not seen on a phone.
+- **Second deploy 2026-12-13**, after the owner noted the web changes weren't live: the whole branch at 2f0a9597 (the merged audit web work, with Connect Gmail off because the demo sets no `NEXT_PUBLIC_GOOGLE_GMAIL_CLIENT_ID`) was deployed with `cdk deploy` (545 s, no migration). Before deploying: web tsc and Jest passed (970 tests, after swapping a raw `-z-10` in `AiPromoCard` for `z-behind`; the parent is `isolate`, so nothing paints differently); server tsc and 502 unit tests passed; shared 560 tests passed. Afterwards web and worker were on task definition :43, deep health returned 200, and nextkin.ai rendered in full in Chrome. The owner saw the landing page broken during the web server swap; it rendered fine once the swap was over. **Not done:** `seed-reference`, so the Zero projects prompt v2 is not active on the demo yet. Zero still works and just writes no projects until it is.
+- New staging APK from f07079d6: https://expo.dev/artifacts/eas/sfOl1Rr6m-aLpZP766aSdtrtAMLi8hQAM4xIdol2OgY.apk
+- **Reference seed run on the demo (2026-12-13, owner's go-ahead):** `pnpm --filter @nextkin/infra task seed-reference` exited 0, and the log says "reference data only … accounts untouched". This loads the `zero.generate` v2 prompt (projects for people starting out). Not yet checked with a Zero run on the demo.
+
+### §293.6 — Web Resumes: the page no longer scrolls under the top bar, and the detail card keeps one size (owner, 2026-12-13)
+- **Cause of the clipped header:** the ATS Score tab's checklist carries `sr-only` labels, which are `position: absolute`. Neither scroller was positioned, so those labels belonged to the page and hung about 600 px below the window. The whole page could then scroll, and the filters and the card's title slid under the top bar. Both scrollers (the list and the card's tab panel) are now `relative`, which keeps the labels inside them.
+- **Card height:** the grid row is now `md:grid-rows-[minmax(0,1fr)]` and the detail panel `flex-1`, so the card fills the column on every tab (746 px at 1440×900 on Preview, Details, ATS Score and Version History alike) and only the tab's content scrolls.
+- **Download button:** its busy label "Preparing PDF…" reserved its own width, which left a gap between the icon and "Download". It is now "Preparing…", about the same width. The other "Preparing PDF…" buttons are a separate "Download PDF" label and were left alone.
+- Checked in the browser at 1440×900 against the mock data: page scroll is 0 on all four tabs. tsc, lint, Prettier and the resumes tests (21) pass. Not deployed.
+- **Deployed 2026-12-13** (98ed01c0, `cdk deploy`, 464 s): web is on task definition :44 with its rollout COMPLETED, deep health returns 200 and nextkin.ai returns 200. The fixed Resumes page was **not** checked on the demo: Chrome there lands on the sign-in page, and we don't sign in for the owner. It was checked locally (see above).

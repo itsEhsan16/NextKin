@@ -23,10 +23,10 @@ export default function TypographyRoute() {
               ]}
             >
               <View style={styles.meta}>
-                <Text variant="captionSemiBold" color="brand">
+                <Text variant="footnoteStrong" color="brand">
                   {name}
                 </Text>
-                <Text variant="captionRegular" color="textTertiary">
+                <Text variant="footnoteRegular" color="textTertiary">
                   {role.fontSize}/{role.lineHeight}
                   {role.letterSpacing ? ` · ${role.letterSpacing}` : ''} ·{' '}
                   {shortFamily(role.fontFamily)}

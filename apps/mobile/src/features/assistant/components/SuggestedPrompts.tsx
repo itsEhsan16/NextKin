@@ -3,16 +3,16 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { a11yButton, useReducedMotion } from '@/lib';
 import { motion, scaledSheet, useTheme } from '@/theme';
-import { Icon } from '@/ui/Icon';
+import { Illustration } from '@/ui/kit';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
+import SparkleTip from '../../../../assets/icons/sparkle-tip.svg';
 import type { StarterPrompt } from '../assistantPrompts';
-import { AssistantAvatar } from './MessageBubble';
 
 /**
- * An empty chat (§188, §198): the assistant's mark, a greeting by name, what it helps with, and
- * "Try asking": four questions made from what this person has, as centred chips. One tap asks.
+ * An empty chat (§188, §198): the assistant's robot, a greeting by name, and four questions made
+ * from what this person has, one full-width chip each. One tap asks.
  */
 export function AssistantWelcome({
   firstName,
@@ -32,20 +32,22 @@ export function AssistantWelcome({
   return (
     <View style={styles.root}>
       <View style={styles.head}>
-        <AssistantAvatar size={56} />
+        {/* Web’s welcome robot, so both apps greet with the same art (owner, 2026-12-02). */}
+        <Illustration name="assistantRobot" size={112} />
         <Text variant="title1" color="ink" align="center" accessibilityRole="header">
           {firstName ? `Hi ${firstName}, how can I help?` : 'How can I help?'}
         </Text>
-        <Text variant="callout" color="textSecondary" align="center" style={styles.lede}>
-          Get clear, practical advice on your resume, ATS score, job search, interview prep and
-          more.
-        </Text>
       </View>
-      {/* "Try asking" as centred chips, one tap asks (owner's reference, §198). */}
+      {/* "Try asking" as the web's assistant panel sets it (owner's reference, 2026-12-13): the
+          sparkle and a small caps label, then grey pills that wrap from the left, each led by
+          the same sparkle. One tap asks. */}
       <View style={styles.tryBlock}>
-        <Text variant="bodyLgStrong" color="ink" align="center" accessibilityRole="header">
-          Try asking
-        </Text>
+        <View style={styles.tryHead} accessibilityRole="header">
+          <TipSparkle width={16} />
+          <Text variant="eyebrow" color="textTertiary">
+            TRY ASKING
+          </Text>
+        </View>
         <View style={styles.chips}>
           {prompts.map((item, index) => (
             <Animated.View
@@ -65,13 +67,10 @@ export function AssistantWelcome({
                 feedback="scale"
                 disabled={disabled}
                 onPress={() => onAsk(item.prompt)}
-                style={[
-                  styles.tryChip,
-                  { backgroundColor: colors.surfaceCard, borderColor: colors.borderDefault },
-                ]}
+                style={[styles.chip, { backgroundColor: colors.surfaceSubtle }]}
               >
-                <Icon name="Stars02" size="xs" color={colors.brand} />
-                <Text variant="callout" color="textBody" style={styles.chipText}>
+                <TipSparkle width={12} />
+                <Text variant="footnote" color="ink" style={styles.chipText}>
                   {item.prompt}
                 </Text>
               </Pressable>
@@ -83,7 +82,7 @@ export function AssistantWelcome({
   );
 }
 
-/** The next questions under a finished answer: one tap asks. */
+/** The next questions under a finished answer, in the same grey pills: one tap asks. */
 export function FollowUpChips({
   prompts,
   onAsk,
@@ -102,10 +101,10 @@ export function FollowUpChips({
           {...a11yButton(`Ask: ${prompt}`)}
           feedback="subtle"
           onPress={() => onAsk(prompt)}
-          style={[styles.chip, { borderColor: colors.brandBorder }]}
+          style={[styles.chip, { backgroundColor: colors.surfaceSubtle }]}
         >
-          <Icon name="Stars02" size="xs" color={colors.brand} />
-          <Text variant="footnote" color="ink" style={styles.grow}>
+          <TipSparkle width={12} />
+          <Text variant="footnote" color="ink" style={styles.chipText}>
             {prompt}
           </Text>
         </Pressable>
@@ -114,34 +113,36 @@ export function FollowUpChips({
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+/** The web's "Try asking" sparkle (`SparkleTipIllustration`), one brand colour. */
+const TIP_RATIO = 14.6929 / 15;
+
+function TipSparkle({ width }: { width: number }) {
+  const { s } = useTheme();
+  return <SparkleTip width={s(width)} height={s(width * TIP_RATIO)} />;
+}
+
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   root: { gap: u(24), paddingTop: u(16) },
   head: { alignItems: 'center', gap: u(10) },
-  lede: { maxWidth: u(320) },
-  tryBlock: { gap: u(12) },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: u(8) },
-  tryChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: u(8),
-    paddingHorizontal: u(14),
-    paddingVertical: u(9),
-    borderRadius: u(999),
-    borderWidth: 1,
-    maxWidth: '100%',
-  },
+  tryBlock: { gap: u(10) },
+  tryHead: { flexDirection: 'row', alignItems: 'center', gap: u(8) },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: u(8) },
   chipWrap: { maxWidth: '100%' },
   chipText: { flexShrink: 1 },
-  grow: { flexShrink: 1 },
-  follow: { gap: u(8), paddingLeft: u(42), alignItems: 'flex-start' },
+  follow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: u(8),
+    paddingLeft: u(42),
+  },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: u(8),
-    paddingHorizontal: u(12),
+    gap: u(6),
+    paddingLeft: u(12),
+    paddingRight: u(14),
     paddingVertical: u(8),
-    borderRadius: u(999),
-    borderWidth: 1,
+    borderRadius: r.full,
     maxWidth: '100%',
   },
 }));

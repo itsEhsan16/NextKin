@@ -103,7 +103,7 @@ export function AtsRunView({ generation }: { generation: Generation }) {
       <StateView
         icon="LineChartUp01"
         title="Your check is done"
-        message="The result is on your resume's score panel."
+        message="The result is on your resume’s score panel."
         actionLabel="See the score"
         onAction={() => actions.openScore(resumeId)}
       />

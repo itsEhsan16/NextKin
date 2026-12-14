@@ -109,7 +109,7 @@ export function DataExportFileCard({ status }: DataExportFileCardProps) {
         <Art art={EXPORT_FILE_ART} width={EXPORT_FILE_ART_W} />
       </View>
       <View style={styles.fileText}>
-        {fileLine ? <Text variant="label">{fileLine}</Text> : null}
+        {fileLine ? <Text variant="bodyLgStrong">{fileLine}</Text> : null}
         {expiry ? (
           <View style={styles.expiry}>
             <Icon name="Clock" size="xs" color={colors.textSecondary} />
@@ -171,7 +171,7 @@ export function DataExportSkeleton() {
         <Skeleton width="80%" height={s(SKELETON_LEDE)} />
       </View>
       <Skeleton width="45%" height={s(SKELETON_HEADING)} />
-      <Skeleton height={s(SKELETON_CARD)} radius="cardLg" />
+      <Skeleton height={s(SKELETON_CARD)} radius="card" />
     </View>
   );
 }

@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useReducedMotion } from '@/lib';
@@ -26,6 +27,10 @@ export function LetterEditor({
   const reduced = useReducedMotion();
   const layout = layoutTransition(reduced);
 
+  // The greeting's Next key lands in the first paragraph (UX audit A7); paragraphs are multiline,
+  // so their return key writes a new line and the chain stops there.
+  const firstParagraph = useRef<TextInputInstance>(null);
+
   const setParagraphs = (paragraphs: string[]) => onChange({ ...value, paragraphs });
 
   return (
@@ -38,10 +43,12 @@ export function LetterEditor({
         onChangeText={(greeting) => onChange({ ...value, greeting })}
         onBlur={() => onBlurField?.('greeting')}
         error={errors.greeting}
+        returnKeyType={value.paragraphs.length > 0 ? 'next' : 'done'}
+        onSubmit={value.paragraphs.length > 0 ? () => firstParagraph.current?.focus() : undefined}
       />
 
       <View style={{ gap: spacing[3] }}>
-        <Text variant="groupLabel">Paragraphs</Text>
+        <Text variant="calloutStrong">Paragraphs</Text>
 
         {value.paragraphs.map((paragraph, index) => (
           <Animated.View
@@ -53,6 +60,7 @@ export function LetterEditor({
             style={[styles.row, { gap: spacing[2] }]}
           >
             <TextField
+              ref={index === 0 ? firstParagraph : undefined}
               value={paragraph}
               onChangeText={(text) => setParagraphs(replaceAt(value.paragraphs, index, text))}
               onBlur={() => onBlurField?.('paragraphs')}
@@ -72,7 +80,7 @@ export function LetterEditor({
         ))}
 
         {errors.paragraphs ? (
-          <Text variant="caption" color="danger" accessibilityLiveRegion="polite">
+          <Text variant="footnote" color="danger" accessibilityLiveRegion="polite">
             {errors.paragraphs}
           </Text>
         ) : null}
@@ -93,6 +101,7 @@ export function LetterEditor({
         onChangeText={(signoff) => onChange({ ...value, signoff })}
         onBlur={() => onBlurField?.('signoff')}
         error={errors.signoff}
+        returnKeyType="done"
       />
     </View>
   );

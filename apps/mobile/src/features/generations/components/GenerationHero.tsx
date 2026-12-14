@@ -63,7 +63,7 @@ function HeroBody({
 
   if (ready && score != null) {
     return (
-      <Card shadow="card" style={[styles.centre, { gap: spacing[4], paddingVertical: spacing[6] }]}>
+      <Card style={[styles.centre, { gap: spacing[4], paddingVertical: spacing[6] }]}>
         <ScoreRing
           score={score}
           memoryKey={`gen:${generation.id}:score`}
@@ -78,7 +78,7 @@ function HeroBody({
           labelColor="textSecondary"
           accessibilityLabel={`${SCORE_LABEL} ${score}`}
         />
-        <Text variant="title" align="center">
+        <Text variant="title3" align="center">
           {hint}
         </Text>
       </Card>
@@ -89,9 +89,9 @@ function HeroBody({
     // Nothing to score — a cover letter or a question set. The run still has to land somewhere
     // that says so, rather than leaving the meter sitting at 100%.
     return (
-      <Card shadow="card" style={[styles.row, { gap: spacing[3] }]}>
+      <Card style={[styles.row, { gap: spacing[3] }]}>
         <SuccessMark size={s(TILE)} variant="tile" radius={radii.lg} animate={justFinished} />
-        <Text variant="title" style={styles.copy}>
+        <Text variant="title3" style={styles.copy}>
           {hint}
         </Text>
       </Card>
@@ -102,7 +102,7 @@ function HeroBody({
   const meterLabel = `${step?.label ?? 'Working'}, ${formatPercent(generation.progress)} complete`;
 
   return (
-    <Card shadow="card" style={{ gap: spacing[4] }}>
+    <Card style={{ gap: spacing[4] }}>
       {/* One summary stop for the whole meter; the steps below announce themselves separately. */}
       <View accessible accessibilityLabel={meterLabel} style={[styles.row, { gap: spacing[3] }]}>
         <View
@@ -116,14 +116,14 @@ function HeroBody({
         >
           <Icon name="Stars02" size="sm" color={colors.brand} />
         </View>
-        <Text variant="title" style={styles.copy} numberOfLines={1}>
+        <Text variant="title3" style={styles.copy} numberOfLines={1}>
           {step?.label ?? ''}
         </Text>
         <AnimatedNumber
           value={generation.progress * 100}
           timing="follow"
           memoryKey={`gen:${generation.id}:pct`}
-          variant="display"
+          variant="statLg"
           color="textPrimary"
           format={percentLabel}
         />

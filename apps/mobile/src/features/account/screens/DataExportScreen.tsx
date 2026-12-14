@@ -182,7 +182,7 @@ export function DataExportScreen(_props: DataExportScreenProps = {}) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't check your export"
+        title="Couldn’t check your export"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void status.refetch()}

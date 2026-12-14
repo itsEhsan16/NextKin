@@ -46,7 +46,7 @@ export function CoverLetterSkeleton() {
         <Skeleton
           width={s(art.w / 0.75)}
           height={s(art.h / 0.75)}
-          radius="cardLg"
+          radius="card"
           style={{ marginBottom: s(art.toTitle / 0.75) }}
         />
         <Skeleton width="60%" height={s(TITLE_H)} />

@@ -12,7 +12,7 @@ const RING = 80;
 const PAD = { vertical: 25, horizontal: 21 } as const;
 
 /**
- * "Your Resume Progress" loading (§196): the resume row traced as its page thumbnail, the title
+ * "Your resume progress" loading (§196): the resume row traced as its page thumbnail, the title
  * and freshness lines with the completeness bar under them, and the ATS ring. `framed` adds the
  * card's own padding and heading, for Home's first paint, where the card itself isn't drawn yet.
  */

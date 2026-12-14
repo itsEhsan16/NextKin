@@ -13,6 +13,8 @@ export const ILLUSTRATIONS = {
   noHistory: require('../../assets/illustrations/redesign/no-history.webp'),
   interview: require('../../assets/illustrations/redesign/interview.webp'),
   assistant: require('../../assets/illustrations/redesign/assistant.webp'),
+  /** The web assistant's welcome robot (owner, 2026-12-02: the same art on both). */
+  assistantRobot: require('../../assets/illustrations/redesign/assistant-robot.webp'),
   pro: require('../../assets/illustrations/redesign/pro.webp'),
   help: require('../../assets/illustrations/redesign/help.webp'),
   offline: require('../../assets/illustrations/redesign/offline.webp'),

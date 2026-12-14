@@ -82,9 +82,8 @@ describe('InterviewPracticeScreen (V2 §7.15, INTERVIEW 04 / 05)', () => {
     if (!first) throw new Error('fixture: empty set');
     expect(screen.getByRole('header', { name: set.title })).toBeOnTheScreen();
     expect(screen.getByText(`Question 1 of ${set.questions.length}`, shown)).toBeOnTheScreen();
-    // The counts are pills under the bar (INTERVIEW 04 577:3877).
-    expect(screen.getByText('2 confident', shown)).toBeOnTheScreen();
-    expect(screen.getByText('1 needs work', shown)).toBeOnTheScreen();
+    // One progress line under the title; the count pills stay on the set card (UX audit C8).
+    expect(screen.queryByText('2 confident', shown)).toBeNull();
     expect(screen.getByText(`3 of ${set.questions.length} marked`, shown)).toBeOnTheScreen();
     expect(screen.getByText(first.prompt, shown)).toBeOnTheScreen();
     // §7.15: the model answer is hidden until asked for.
@@ -116,16 +115,15 @@ describe('InterviewPracticeScreen (V2 §7.15, INTERVIEW 04 / 05)', () => {
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: 'Confident', ...shown })),
     );
-    expect(await screen.findByText('1 confident', shown)).toBeOnTheScreen();
-    expect(screen.getByText('1 needs work', shown)).toBeOnTheScreen();
+    const total = seeded().questions.length;
+    expect(await screen.findByText(`2 of ${total} marked`, shown)).toBeOnTheScreen();
     await settle(NORMAL_MS);
     expect(seeded().questions[0]?.mark).toBe('unmarked');
 
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: 'Needs work', ...shown })),
     );
-    expect(await screen.findByText('2 need work', shown)).toBeOnTheScreen();
-    expect(screen.getByText('1 confident', shown)).toBeOnTheScreen();
+    expect(await screen.findByText(`3 of ${total} marked`, shown)).toBeOnTheScreen();
     await settle(NORMAL_MS);
     // §7.15 acceptance: marks persist — the repo holds it, not the screen.
     expect(seeded().questions[0]?.mark).toBe('needs_work');
@@ -187,7 +185,7 @@ describe('InterviewPracticeScreen (V2 §7.15, INTERVIEW 04 / 05)', () => {
     // The client retries a query once before it settles on the error.
     await settle(NORMAL_MS * 3);
 
-    expect(screen.getByText('That practice set is gone', shown)).toBeOnTheScreen();
+    expect(screen.getByText('This practice set isn’t available', shown)).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByText('Back to Interview prep', shown)));
     expect(mockNavigate).toHaveBeenCalledWith('/interview');
   });

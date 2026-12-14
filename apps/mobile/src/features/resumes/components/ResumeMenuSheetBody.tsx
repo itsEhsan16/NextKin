@@ -1,24 +1,16 @@
-import type { FC } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { SvgProps } from 'react-native-svg';
 
 import type { Resume } from '@/data/models';
 import { a11yButton } from '@/lib';
 import { scaledSheet, useTheme, type ColorToken } from '@/theme';
 import { AiBadge } from '@/ui/AiBadge';
 import { ConfirmSheetBody } from '@/ui/ConfirmSheet';
+import { Icon, type LineIconName } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
 import { docSubtitle } from '../docMeta';
 import type { ResumeMenuStep } from '../resumesStore';
-import DeleteIcon from '../../../../assets/icons/doc-menu/delete.svg';
-import DownloadIcon from '../../../../assets/icons/doc-menu/download.svg';
-import RenameIcon from '../../../../assets/icons/doc-menu/rename.svg';
-import SetBaseIcon from '../../../../assets/icons/doc-menu/set-base.svg';
-import ShareIcon from '../../../../assets/icons/doc-menu/share.svg';
-import DuplicateIcon from '../../../../assets/icons/create/new-resume.svg';
-import TailorIcon from '../../../../assets/icons/create/tailor.svg';
 import { RenameSheetPane } from './RenameSheetPane';
 import { ResumeThumbnail } from './ResumeThumbnail';
 
@@ -45,29 +37,26 @@ export type ResumeMenuSheetBodyProps = {
 
 const THUMB = { width: 48, height: 62 } as const;
 /**
- * Each row leads with a 39-wide multi-tone icon, tile drawn in (Figma 497:17 … 497:132), on a
- * 52 pitch at 390 — 52 and 69⅓ in artboard units. `h` is the icon's own drawn height over 0.75;
- * Rename is a touch shorter than square and none is stretched to match.
+ * Each row leads with a plain line icon, all one size and with no tile behind it (owner,
+ * 2026-12-13: no icon has a background, and every icon in a list is the same size). The row keeps
+ * the board's 52 pitch at 390.
  */
-const ICON = 52;
 const ROW_PAD = (52 - 39) / 2 / 0.75;
 /** Dividers 95:2234 / 95:2257 sit ~9.5 off the neighbouring rows at 390. */
 const DIVIDER_GAP = 12;
 
-type MenuIcon = { Icon: FC<SvgProps>; h: number };
-
 const ICONS = {
-  rename: { Icon: RenameIcon, h: 38.16 / 0.75 },
-  duplicate: { Icon: DuplicateIcon, h: 38.907 / 0.75 },
-  tailor: { Icon: TailorIcon, h: 38.9951 / 0.75 },
-  setBase: { Icon: SetBaseIcon, h: ICON },
-  download: { Icon: DownloadIcon, h: ICON },
-  share: { Icon: ShareIcon, h: ICON },
-  delete: { Icon: DeleteIcon, h: ICON },
-} satisfies Record<string, MenuIcon>;
+  rename: 'Edit03',
+  duplicate: 'Clipboard',
+  tailor: 'Stars02',
+  setBase: 'Star01',
+  download: 'Download01',
+  share: 'Link01',
+  delete: 'Trash01',
+} satisfies Record<string, LineIconName>;
 
 type MenuRowProps = {
-  icon: MenuIcon;
+  icon: LineIconName;
   label: string;
   /** Muted right-hand caption ("PDF · DOCX", "Asks to confirm"). */
   detail?: string;
@@ -78,7 +67,7 @@ type MenuRowProps = {
 };
 
 function MenuRow({ icon, label, detail, tone = 'default', ai, hint, onPress }: MenuRowProps) {
-  const { sizes, spacing, s } = useTheme();
+  const { colors, sizes, spacing, s } = useTheme();
   const styles = useStyles();
   const labelColor: ColorToken =
     tone === 'brand' ? 'brand' : tone === 'danger' ? 'danger' : 'textPrimary';
@@ -94,16 +83,14 @@ function MenuRow({ icon, label, detail, tone = 'default', ai, hint, onPress }: M
         { minHeight: sizes.listRow, paddingVertical: s(ROW_PAD), gap: spacing[4] },
       ]}
     >
-      <View style={styles.iconSlot}>
-        <icon.Icon width={s(ICON)} height={s(icon.h)} />
-      </View>
-      <Text variant="menuRow" color={labelColor} numberOfLines={1}>
+      <Icon name={icon} size="lg" color={colors[labelColor]} />
+      <Text variant="bodyLgMedium" color={labelColor} numberOfLines={1}>
         {label}
       </Text>
       {ai ? <AiBadge /> : null}
       <View style={styles.spacer} />
       {detail ? (
-        <Text variant="caption" color={tone === 'danger' ? 'textTertiary' : 'textSecondary'}>
+        <Text variant="footnote" color={tone === 'danger' ? 'textTertiary' : 'textSecondary'}>
           {detail}
         </Text>
       ) : null}
@@ -181,10 +168,10 @@ export function ResumeMenuSheetBody({
           <ResumeThumbnail style={StyleSheet.absoluteFill} />
         </View>
         <View style={styles.headerText}>
-          <Text variant="title" numberOfLines={1}>
+          <Text variant="title3" numberOfLines={1}>
             {resume.title}
           </Text>
-          <Text variant="rowDescription" color="textSecondary" numberOfLines={1}>
+          <Text variant="footnote" color="textSecondary" numberOfLines={1}>
             {docSubtitle(resume)}
           </Text>
         </View>
@@ -243,6 +230,5 @@ const useStyles = scaledSheet((s) => ({
   headerText: { flex: 1, gap: s(2) },
   divider: { height: StyleSheet.hairlineWidth },
   row: { flexDirection: 'row', alignItems: 'center' },
-  iconSlot: { width: s(ICON), alignItems: 'center', justifyContent: 'center' },
   spacer: { flex: 1 },
 }));

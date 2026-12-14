@@ -25,13 +25,28 @@ const EMBEDDED_FONTS = [
   // The app's tsconfig has React Native's `require`, not Node's; this file runs in Node.
 ].map((font) => (require as unknown as { resolve: (id: string) => string }).resolve(font));
 
+/**
+ * Gmail on the phone (§275): Google sends the person back to the app on the iOS client's reversed
+ * id, and on Android to the package name. Both are registered here; the iOS one only when that
+ * client exists.
+ */
+const GMAIL_IOS_CLIENT = process.env.EXPO_PUBLIC_GOOGLE_GMAIL_IOS_CLIENT_ID ?? '';
+const GMAIL_SCHEMES = [
+  'com.nextkin.app',
+  ...(GMAIL_IOS_CLIENT
+    ? [
+        `com.googleusercontent.apps.${GMAIL_IOS_CLIENT.replace(/\.apps\.googleusercontent\.com$/, '')}`,
+      ]
+    : []),
+];
+
 const config: ExpoConfig = {
   name: 'NextKin',
   slug: 'nextkin',
   owner: 'nextkin-edu',
   // The store version name; the build number (versionCode) is EAS's, auto-incremented (eas.json).
   version: '1.0.0',
-  scheme: 'nextkin',
+  scheme: ['nextkin', ...GMAIL_SCHEMES],
   orientation: 'portrait',
   icon: './assets/icon.png',
   // Light only: the app has no dark mode, so the phone's dark theme must not reach it.
@@ -82,6 +97,9 @@ const config: ExpoConfig = {
         android: {
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
+          // A staging APK goes onto test phones only, all 64-bit, so it builds for arm64 alone.
+          // Building Skia's native code for more CPUs ran EAS's 16 GB builder out of memory.
+          ...(process.env.EXPO_PUBLIC_APP_ENV === 'staging' ? { buildArchs: ['arm64-v8a'] } : {}),
         },
       },
     ],

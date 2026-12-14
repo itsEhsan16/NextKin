@@ -110,8 +110,8 @@ describe('a tailored run (toreview §110.3)', () => {
     expect(doc.headline).toBe('Senior Backend Engineer');
     expect(doc.skills.map((s) => s.name)).toEqual(['Go', 'PostgreSQL', 'Terraform', 'Python']);
     expect(allText(doc)).not.toMatch(/Kubernetes|Redis/);
-    // The tick is on the profile too; the base resume gained no version.
-    expect(saved.skills.map((s) => s.raw_name)).toContain('Terraform');
+    // The tick stays on this resume, not the profile; the base resume gained no version.
+    expect(saved.skills.map((s) => s.raw_name)).not.toContain('Terraform');
     expect(saved.base).toHaveLength(1);
     // The ready screen's numbers are the saved version's.
     expect(generation.tailor?.score).toBe(Number(saved.report.total_bps) / 100);

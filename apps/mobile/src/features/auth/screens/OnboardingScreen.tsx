@@ -44,7 +44,7 @@ const CARDS_TOP = 19.98862;
 const SLIDES = [
   {
     title: 'Create a resume\nthat stands out.',
-    lead: 'Use AI to create a professional,\ntailored resume in minutes.',
+    lead: 'Use AI to create a professional,\ntailored resume in about a minute.',
   },
   {
     title: 'Discover jobs\nthat match you.',
@@ -92,6 +92,7 @@ export function OnboardingScreen() {
   return (
     <Screen edges={[]} padded={false}>
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         ref={scroller}
         testID="onboarding-pager"
         horizontal
@@ -117,7 +118,7 @@ export function OnboardingScreen() {
               <ResumeDesk width={s(board(DESK.width))} height={s(board(DESK.height))} />
             ) : null}
             {slide === 1 ? <JobCardStack /> : null}
-            {/* Two children, so the slot's `space-between` can hold the drawing on the floor. */}
+            {/* Two children, so the slot’s `space-between` can hold the drawing on the floor. */}
             {slide === 2 ? <FeatureRows /> : null}
             {slide === 2 ? <BrighterAhead /> : null}
           </OnboardingSlide>
@@ -140,7 +141,7 @@ export function OnboardingScreen() {
         {last ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Get Started"
+            accessibilityLabel="Get started"
             onPress={finish}
             style={[
               styles.cta,
@@ -155,9 +156,9 @@ export function OnboardingScreen() {
             ]}
           >
             <Text variant="buttonLabel" color="textOnDark">
-              Get Started
+              Get started
             </Text>
-            {/* 309:8 is the same drawn glyph as the round button's — DM Sans Light 41 in a 31
+            {/* 309:8 is the same drawn glyph as the round button’s — DM Sans Light 41 in a 31
                 box — so it takes the same 26 `NextFab` renders it at. FontAwesome carries every
                 other arrow in the app; a text node sized like an icon is not worth introducing. */}
             <Icon

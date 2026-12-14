@@ -101,7 +101,7 @@ export function JdReviewScreen({ draftId }: JdReviewScreenProps) {
       header={<ScreenHeader title="Job details" onBack={actions.goBack} />}
       headerStyle={{ paddingBottom: spacing[4] }}
       footer={footer}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[6] }}
+      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
     >
       {children}
     </Screen>
@@ -122,7 +122,7 @@ export function JdReviewScreen({ draftId }: JdReviewScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load this job description"
+        title="Couldn’t load this job description"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void draft.refetch()}
@@ -136,7 +136,7 @@ export function JdReviewScreen({ draftId }: JdReviewScreenProps) {
     return body(
       <StateView
         icon="File06"
-        title="We couldn't find that job description"
+        title="We couldn’t find that job description"
         message="It may have been removed."
         actionLabel="Start a new one"
         onAction={actions.openTailor}
@@ -170,7 +170,7 @@ export function JdReviewScreen({ draftId }: JdReviewScreenProps) {
       )}
 
       {/*
-        Sibling of `Screen`, not a child of its scroller: the sheet's root is an absolute fill,
+        Sibling of `Screen`, not a child of its scroller: the sheet’s root is an absolute fill,
         which inside the scroll content box would cover the content rather than the page.
       */}
       <JdSkillMenuSheet

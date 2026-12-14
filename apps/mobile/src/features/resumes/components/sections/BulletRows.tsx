@@ -61,7 +61,7 @@ function AddBullet({ entryName, onPress }: { entryName: string; onPress: () => v
       >
         <Icon name="Plus" size="md" color={colors.textOnDark} />
       </View>
-      <Text variant="bodySemiBold">Add bullet</Text>
+      <Text variant="calloutStrong">Add bullet</Text>
     </Pressable>
   );
 }
@@ -94,7 +94,7 @@ export function BulletRows({
 
   return (
     <View style={styles.list}>
-      <Text variant="groupLabel">What you did</Text>
+      <Text variant="calloutStrong">What you did</Text>
 
       {bullets.map((bullet, index) => {
         const key = `${entryId}.bullet.${index}`;

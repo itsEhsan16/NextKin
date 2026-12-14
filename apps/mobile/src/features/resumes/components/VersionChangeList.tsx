@@ -30,7 +30,7 @@ function ChangeRow({ change }: { change: VersionChange }) {
       <Text variant="micro" color="textTertiary">
         {change.where}
       </Text>
-      <Text variant="caption" color="textBody">
+      <Text variant="footnote" color="textBody">
         {change.text}
       </Text>
       {change.before ? (
@@ -51,7 +51,7 @@ function Group({ title, changes }: { title: string; changes: readonly VersionCha
   if (changes.length === 0) return null;
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="captionSemiBold">{title}</Text>
+      <Text variant="footnoteStrong">{title}</Text>
       {changes.map((change, index) => (
         <Fragment key={`${change.where}:${change.text}`}>
           {index > 0 ? <View style={[styles.rule, { backgroundColor: colors.divider }]} /> : null}
@@ -82,7 +82,7 @@ export function VersionChangeList({ resumeId, versionId }: VersionChangeListProp
   if (!changes.data) {
     return (
       <View style={{ gap: spacing[2] }}>
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           We couldn’t load what changed. Check your connection and try again.
         </Text>
         <Button label="Try again" variant="ghost" onPress={() => void changes.refetch()} />
@@ -92,7 +92,7 @@ export function VersionChangeList({ resumeId, versionId }: VersionChangeListProp
 
   if (changes.data.length === 0) {
     return (
-      <Text variant="caption" color="textSecondary">
+      <Text variant="footnote" color="textSecondary">
         No lines changed in this version.
       </Text>
     );

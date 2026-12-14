@@ -8,50 +8,34 @@ import ClosingIcon from '../../../../assets/icons/notifications/arrive-closing.s
 import MatchesIcon from '../../../../assets/icons/notifications/arrive-matches.svg';
 import EmptyBellIcon from '../../../../assets/icons/notifications/empty-bell.svg';
 import CaughtUpIllustration from '../../../../assets/illustrations/notifications-caught-up.svg';
-import { a11yButton, a11yHeader } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { Pressable } from '@/ui/Pressable';
+import { StateView } from '@/ui/StateView';
 import { Text } from '@/ui/Text';
 
 /** NOTIF 05's illustration (Figma 395:1409), drawn 289.5 × 221.25 at 390. */
 const CAUGHT_UP_ART = { w: 289.5 / 0.75, h: 221.25 / 0.75 } as const;
-/** Respaced board (toreview.md 38.1): art → title 14.75 at 390, lede → CTA 28.5. */
-const CAUGHT_UP_TITLE_TOP = 14.75 / 0.75;
-const CAUGHT_UP_CTA_EXTRA = 28.5 / 0.75;
 
 /**
  * NOTIF 05 (Figma 95:2967) — the feed with nothing left to show under the active filter. Centred
  * in the space under the filters, as the board draws it.
  */
 export function NotificationsCaughtUp({ onExplore }: { onExplore: () => void }) {
-  const { spacing, s } = useTheme();
+  const { s } = useTheme();
   const styles = useStyles();
 
+  // The shared empty state (UX audit F5), with the board's own illustration in its art slot.
   return (
-    <View style={[styles.center, styles.fill, { paddingVertical: spacing[6], gap: spacing[3] }]}>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        // The column's gap is part of the seam, so the margin carries only the rest of it.
-        style={{ marginBottom: s(CAUGHT_UP_TITLE_TOP) - spacing[3] }}
-      >
-        <CaughtUpIllustration width={s(CAUGHT_UP_ART.w)} height={s(CAUGHT_UP_ART.h)} />
-      </View>
-      <Text {...a11yHeader()} variant="headline" align="center">
-        {"You're all caught up"}
-      </Text>
-      <Text variant="body" color="textSecondary" align="center" style={styles.lede}>
-        New matches, application updates and AI results will land here.
-      </Text>
-      <Button
-        label="Explore today's matches"
-        icon="Briefcase01"
-        size="xl"
-        onPress={onExplore}
-        // Centred as a full pill (§198); the Button's default hugs the left edge.
-        style={{ marginTop: s(CAUGHT_UP_CTA_EXTRA) - spacing[3], alignSelf: 'center' }}
+    <View style={[styles.fill, styles.center]}>
+      <StateView
+        illustration={
+          <CaughtUpIllustration width={s(CAUGHT_UP_ART.w)} height={s(CAUGHT_UP_ART.h)} />
+        }
+        title="You’re all caught up"
+        message="New matches, application updates and AI results will land here."
+        actionLabel="Explore today’s matches"
+        onAction={onExplore}
       />
     </View>
   );
@@ -105,50 +89,29 @@ const ARRIVALS: readonly ArrivalRow[] = [
   },
 ] as const;
 
-/** The empty bell (505:70): an 80 box at 390 holding 80 × 61.48 of art. */
-const BELL_BOX = 80 / 0.75;
+/** The empty bell (505:70): 80 × 61.48 of art at 390. */
 const BELL_ART = { w: 80 / 0.75, h: 61.4829 / 0.75 } as const;
 /**
- * Respaced board, at 390: bell box → title 24, title → lede 8.5, lede → card 32.75, card → CTA
- * 28, CTA → footnote 23. The column's own gap is part of each of the last three.
+ * Respaced board, at 390: lede → card 32.75, card → CTA 28. The column's own gap is part of each.
  */
-const BELL_BOTTOM = 24 / 0.75;
-const LEDE_TOP = 8.5 / 0.75;
 const CARD_TOP = 32.75 / 0.75;
 const CTA_TOP = 28 / 0.75;
-const FOOTNOTE_TOP = 23 / 0.75;
 
 /** NOTIF 06 (Figma 95:2989) — the feed before anything has ever arrived. */
 export function NotificationsFirstUse({ onPreferences }: { onPreferences: () => void }) {
-  const { colors, radii, sizes, spacing, s } = useTheme();
+  const { colors, spacing, s } = useTheme();
   const styles = useStyles();
   const gap = spacing[3];
 
   return (
     <View style={{ paddingVertical: spacing[6], gap }}>
-      <View style={styles.center}>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={[
-            styles.center,
-            { height: s(BELL_BOX), justifyContent: 'center', marginBottom: s(BELL_BOTTOM) },
-          ]}
-        >
-          <EmptyBellIcon width={s(BELL_ART.w)} height={s(BELL_ART.h)} />
-        </View>
-        <Text {...a11yHeader()} variant="displaySemiBold" align="center">
-          Nothing here yet
-        </Text>
-        <Text
-          variant="body"
-          color="textSecondary"
-          align="center"
-          style={{ marginTop: s(LEDE_TOP) }}
-        >
-          This is what NextKin will tell you about:
-        </Text>
-      </View>
+      {/* The shared empty state (UX audit F5); the card of what arrives stays under it. */}
+      <StateView
+        illustration={<EmptyBellIcon width={s(BELL_ART.w)} height={s(BELL_ART.h)} />}
+        title="No notifications yet"
+        message="This is what NextKin will tell you about:"
+        style={{ paddingVertical: 0 }}
+      />
 
       <Card radius="card" padding={0} style={{ marginTop: s(CARD_TOP) - gap }}>
         {ARRIVALS.map((row, index) => (
@@ -177,8 +140,8 @@ export function NotificationsFirstUse({ onPreferences }: { onPreferences: () => 
               <row.Icon width={s(ARRIVAL_ICON)} height={s(row.h)} />
             </View>
             <View style={styles.arrivalText}>
-              <Text variant="titleSm">{row.title}</Text>
-              <Text variant="captionSm" color="textSecondary">
+              <Text variant="calloutStrong">{row.title}</Text>
+              <Text variant="footnote" color="textSecondary">
                 {row.caption}
               </Text>
             </View>
@@ -186,34 +149,14 @@ export function NotificationsFirstUse({ onPreferences }: { onPreferences: () => 
         ))}
       </Card>
 
-      <Pressable
-        {...a11yButton('Choose what you get notified about')}
-        feedback="scale"
+      <Button
+        label="Choose what you get notified about"
+        variant="secondary"
+        size="xl"
+        block
         onPress={onPreferences}
-        style={[
-          styles.prefsCta,
-          {
-            // The control height every full-width CTA uses; a flat s(56) was 42 on a phone.
-            height: sizes.buttonLg,
-            borderRadius: radii.xl,
-            borderColor: colors.borderDefault,
-            backgroundColor: colors.surfaceCard,
-            marginTop: s(CTA_TOP) - gap,
-          },
-        ]}
-      >
-        <Text variant="bodySemiBold" align="center">
-          Choose what you get notified about
-        </Text>
-      </Pressable>
-      <Text
-        variant="caption"
-        color="textSecondary"
-        align="center"
-        style={{ marginTop: s(FOOTNOTE_TOP) - gap }}
-      >
-        We only send what you switch on.
-      </Text>
+        style={{ marginTop: s(CTA_TOP) - gap }}
+      />
     </View>
   );
 }
@@ -221,9 +164,7 @@ export function NotificationsFirstUse({ onPreferences }: { onPreferences: () => 
 const useStyles = scaledSheet((s) => ({
   center: { alignItems: 'center' },
   fill: { flex: 1, justifyContent: 'center' },
-  lede: { maxWidth: s(320) },
   arrival: { flexDirection: 'row', alignItems: 'center' },
   arrivalDivider: { position: 'absolute', top: 0, right: 0, height: StyleSheet.hairlineWidth },
   arrivalText: { flex: 1, gap: s(1) },
-  prefsCta: { borderWidth: s(1), alignItems: 'center', justifyContent: 'center' },
 }));

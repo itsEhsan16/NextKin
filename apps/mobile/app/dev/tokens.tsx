@@ -34,8 +34,8 @@ export default function TokensRoute() {
                 }}
               />
               <View style={styles.grow}>
-                <Text variant="bodyMedium">{name}</Text>
-                <Text variant="captionRegular" color="textSecondary">
+                <Text variant="calloutMedium">{name}</Text>
+                <Text variant="footnoteRegular" color="textSecondary">
                   {value}
                 </Text>
               </View>
@@ -48,7 +48,7 @@ export default function TokensRoute() {
         <View style={{ gap: spacing[2] }}>
           {spacingEntries.map(([name, value]) => (
             <View key={name} style={[styles.row, { gap: spacing[3] }]}>
-              <Text variant="caption" color="textSecondary" style={styles.key}>
+              <Text variant="footnote" color="textSecondary" style={styles.key}>
                 {name}
               </Text>
               <View
@@ -59,7 +59,7 @@ export default function TokensRoute() {
                   backgroundColor: colors.brand,
                 }}
               />
-              <Text variant="captionRegular" color="textTertiary">
+              <Text variant="footnoteRegular" color="textTertiary">
                 {value}
               </Text>
             </View>
@@ -104,7 +104,7 @@ export default function TokensRoute() {
                 style,
               ]}
             >
-              <Text variant="bodyMedium">{name}</Text>
+              <Text variant="calloutMedium">{name}</Text>
             </View>
           ))}
         </View>
@@ -114,10 +114,10 @@ export default function TokensRoute() {
         <View style={{ gap: spacing[1] }}>
           {(Object.entries(sizes) as [string, number][]).map(([name, value]) => (
             <View key={name} style={[styles.row, styles.between]}>
-              <Text variant="captionRegular" color="textBody">
+              <Text variant="footnoteRegular" color="textBody">
                 {name}
               </Text>
-              <Text variant="caption" color="textSecondary">
+              <Text variant="footnote" color="textSecondary">
                 {value}
               </Text>
             </View>

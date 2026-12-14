@@ -1,4 +1,5 @@
-import type { AccessibilityProps, Insets } from 'react-native';
+import { useEffect } from 'react';
+import { AccessibilityInfo, Platform, type AccessibilityProps, type Insets } from 'react-native';
 
 /**
  * Expands small controls to the 44pt minimum hit target without changing layout.
@@ -15,6 +16,12 @@ export const hitSlopFor = (size: number): Insets => {
 };
 
 export const hitSlop8: Insets = { top: 8, bottom: 8, left: 8, right: 8 };
+
+/**
+ * Text links and small pills (drawn 18–40 tall): 14 above and below takes an 18 pt line to 46,
+ * past the 44 pt floor, without changing how it looks (UX audit A1).
+ */
+export const hitSlopLink: Insets = { top: 14, bottom: 14, left: 8, right: 8 };
 
 export const a11yButton = (label: string, hint?: string): AccessibilityProps => ({
   accessible: true,
@@ -49,3 +56,15 @@ export const maxFontScale = {
   chrome: 1,
   body: 1.3,
 } as const;
+
+/**
+ * Speaks a status line to VoiceOver when it changes (UX audit A2). Android already reads
+ * `accessibilityLiveRegion`; iOS ignores it, so a toast, a stall line or a finished run was silent
+ * there. Pass `null` when there is nothing to say; the same text is never spoken twice in a row.
+ */
+export function useAnnounce(message: string | null | undefined): void {
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || !message) return;
+    AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
+}

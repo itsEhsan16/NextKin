@@ -44,10 +44,10 @@ export function LineSourceBody({ line, source, loading, failed }: LineSourceBody
   return (
     <View style={[styles.body, { paddingHorizontal: spacing.gutter, gap: spacing[4] }]}>
       <View style={{ gap: spacing[2] }}>
-        <Text {...a11yHeader()} variant="title">
+        <Text {...a11yHeader()} variant="title3">
           Where this came from
         </Text>
-        <Text variant="body" color="textBody">
+        <Text variant="callout" color="textBody">
           {`“${line}”`}
         </Text>
       </View>
@@ -56,13 +56,13 @@ export function LineSourceBody({ line, source, loading, failed }: LineSourceBody
         <>
           <View style={{ gap: spacing[2] }}>
             <Pill label={origin.label} tone={origin.tone} style={styles.pill} />
-            <Text variant="caption" color="textSecondary">
+            <Text variant="footnote" color="textSecondary">
               {origin.note}
             </Text>
           </View>
           {source.facts.length > 0 ? (
             <View style={{ gap: spacing[2] }}>
-              <Text variant="captionSemiBold">It rests on</Text>
+              <Text variant="footnoteStrong">It rests on</Text>
               {source.facts.map((fact) => (
                 <JobBullet key={fact} label={fact} />
               ))}
@@ -70,8 +70,8 @@ export function LineSourceBody({ line, source, loading, failed }: LineSourceBody
           ) : null}
           {source.before ? (
             <View style={{ gap: spacing[2] }}>
-              <Text variant="captionSemiBold">Your line before</Text>
-              <Text variant="caption" color="textSecondary">
+              <Text variant="footnoteStrong">Your line before</Text>
+              <Text variant="footnote" color="textSecondary">
                 {`“${source.before}”`}
               </Text>
             </View>
@@ -83,7 +83,7 @@ export function LineSourceBody({ line, source, loading, failed }: LineSourceBody
           <Skeleton height={s(18)} />
         </View>
       ) : (
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {failed
             ? 'We couldn’t load this. Check your connection and try again.'
             : 'This line has no source yet. It may have just changed.'}

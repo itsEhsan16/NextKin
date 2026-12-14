@@ -172,7 +172,7 @@ describe('JdReviewScreen (V2 §7.5)', () => {
 
     // A disabled query never leaves "pending", so this must not sit on the skeleton forever.
     expect(
-      await screen.findByText("We couldn't find that job description", {}, { timeout: 15000 }),
+      await screen.findByText('We couldn’t find that job description', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Start a new one')).toBeOnTheScreen();
   }, 30000);

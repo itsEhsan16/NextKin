@@ -29,19 +29,6 @@ export const DEFAULT_COVER_LETTER_TONE: CoverLetterTone = 'professional';
 export const COVER_LETTER_CTA = 'Write my cover letter';
 
 /**
- * COVER 01's title and lede (644:30 / 644:31). A resume tailored for no job (opened from the
- * resume menu) has no job details to promise, so the copy says only what the letter is made from.
- */
-export function coverSetupHero(hasJob: boolean): { title: string; lede: string } {
-  return hasJob
-    ? {
-        title: 'Cover letter for this job',
-        lede: 'We’ll use your resume and the job details to create a tailored cover letter.',
-      }
-    : { title: 'Cover letter', lede: 'We’ll use your resume to create a cover letter.' };
-}
-
-/**
  * "1 of 1 cover letter left this month" (COVER 01 644:80) — the cap on the bar, over the button
  * that spends it, in `UsageBanner`'s wording so it reads the same as every other create screen.
  */
@@ -72,7 +59,7 @@ export function coverResumeMeta(resume: Resume): string {
  * stays live so a second press is the retry.
  */
 export const COVER_LETTER_START_FAILED =
-  "We couldn't start it. Check your connection and try again.";
+  'We couldn’t start it. Check your connection and try again.';
 
 /**
  * What the bar says once the allowance is gone. Free grants exactly one, so the count leads with
@@ -81,22 +68,27 @@ export const COVER_LETTER_START_FAILED =
  */
 export const coverLetterSpentNote = (limit: number): string =>
   limit > 0
-    ? `You've used this month's ${pluralize(limit, 'cover letter')}. Pro raises the monthly cap.`
+    ? `You’ve used this month’s ${pluralize(limit, 'cover letter')}. Pro raises the monthly cap.`
     : 'Your plan has no cover letters this month. Pro raises the monthly cap.';
 
 /**
  * The documents a letter can be written from.
  *
- * §7.10 writes a letter against a resume VERSION and the job it was tailored to, so all three
- * conditions are load-bearing: a cover letter is not a source for another cover letter, a resume
- * with no linked job leaves the letter nothing to address, and a run still in flight has no
- * finished version to read. Order is the library's own (most recently updated first), so the
- * document the user just worked on is the one the screen preselects.
+ * §7.10 writes a letter against a resume VERSION and the job it was tailored to: a cover letter is
+ * not a source for another cover letter, a resume made for no job leaves the letter nothing to
+ * address, and a run still in flight has no finished version to read. "Made for a job" is either
+ * a saved job (`linkedJobId`) or a job description pasted or linked without saving the job
+ * (`variant: 'tailored'`): the server reads that resume's own job description when the letter
+ * names no job (owner, 2026-12-13: every resume tailored so far belongs in the list, the newest
+ * included). Order is the library's own (most recently updated first), so the document the user
+ * just worked on is the one the screen preselects.
  */
 export function coverLetterSources(resumes: readonly Resume[]): Resume[] {
   return resumes.filter(
     (resume) =>
-      resume.docType === 'resume' && resume.linkedJobId != null && resume.status === 'ready',
+      resume.docType === 'resume' &&
+      resume.status === 'ready' &&
+      (resume.linkedJobId != null || resume.variant === 'tailored'),
   );
 }
 

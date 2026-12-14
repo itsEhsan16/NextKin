@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { a11yButton, hitSlop8, useReducedMotion, withReducedMotion } from '@/lib';
+import { a11yButton, useReducedMotion, withReducedMotion, hitSlopLink } from '@/lib';
 import { useTheme } from '@/theme';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
@@ -34,7 +34,7 @@ export function JobBullet({ label }: { label: string }) {
           backgroundColor: colors.iconMuted,
         }}
       />
-      <Text variant="bulletBody" color="textBody" style={styles.bulletLabel}>
+      <Text variant="bodyLg" color="textBody" style={styles.bulletLabel}>
         {label}
       </Text>
     </View>
@@ -80,11 +80,11 @@ export function JobAboutSection({
   return (
     <Animated.View layout={layoutTransition(reduced)} style={{ gap: spacing[4] }}>
       {bare ? null : (
-        <Text variant="section" accessibilityRole="header">
+        <Text variant="title3" accessibilityRole="header">
           About the role
         </Text>
       )}
-      <Text variant="prose" color="textBody">
+      <Text variant="bodyLg" color="textBody">
         {description}
       </Text>
 
@@ -96,8 +96,8 @@ export function JobAboutSection({
 
       {expanded && requirements.length > 0 ? (
         <View style={{ gap: spacing[3] }}>
-          <Text variant="label" accessibilityRole="header">
-            {"What we're looking for"}
+          <Text variant="bodyLgStrong" accessibilityRole="header">
+            {'What we’re looking for'}
           </Text>
           {requirements.map((label) => (
             <JobBullet key={label} label={label} />
@@ -110,11 +110,11 @@ export function JobAboutSection({
           {...a11yButton(expanded ? 'Show less' : 'Show more')}
           accessibilityState={{ expanded }}
           feedback="subtle"
-          hitSlop={hitSlop8}
+          hitSlop={hitSlopLink}
           onPress={() => setExpanded((current) => !current)}
           style={[styles.toggle, { gap: spacing[2] - 2 }]}
         >
-          <Text variant="captionSemiBold">{expanded ? 'Show less' : 'Show more'}</Text>
+          <Text variant="footnoteStrong">{expanded ? 'Show less' : 'Show more'}</Text>
           <Animated.View style={chevronStyle}>
             <Icon name="ChevronDown" size="xs" color={colors.textPrimary} />
           </Animated.View>

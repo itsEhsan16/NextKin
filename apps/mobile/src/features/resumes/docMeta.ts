@@ -1,6 +1,6 @@
 import { atsBandFor, type AtsBand, type Resume } from '@/data/models';
 import { pluralize } from '@/lib';
-import type { ColorToken } from '@/theme';
+import { BAND_COLOR, type ColorToken } from '@/theme';
 
 /** The document-type pill's three looks (Figma 1:1422 / 1:1450 / 1:1496). */
 export type DocPillTone = 'base' | 'tailored' | 'cover';
@@ -37,14 +37,9 @@ export function docSubtitle(resume: Resume): string {
   return ['Tailored', resume.targetCompany, resume.targetRole].filter(Boolean).join(' · ');
 }
 
-/**
- * Arc colour by band (RESUMES 01 draws 92/88 green, 84/81/76 amber, 69 red). `fair` and `weak`
- * share the red — the artboard has no fourth colour.
- */
+/** Arc colour by band: the app's one band map (UX audit V1). */
 export function atsBandColor(band: AtsBand): ColorToken {
-  if (band === 'strong') return 'success';
-  if (band === 'good') return 'warningAccent';
-  return 'danger';
+  return BAND_COLOR[band];
 }
 
 /** Same mapping keyed off the raw 0–100 value, for spots that only have the number. */

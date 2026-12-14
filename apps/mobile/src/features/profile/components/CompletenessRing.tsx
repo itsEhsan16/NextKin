@@ -231,7 +231,7 @@ export function CompletenessRing({
             </Defs>
             <Rect width="100%" height="100%" fill={`url(#badge${id})`} />
           </Svg>
-          {/* The ring's shared value runs 0 → completeness, so ×100 IS the percentage. */}
+          {/* The ring’s shared value runs 0 → completeness, so ×100 IS the percentage. */}
           <AnimatedNumber
             value={100}
             progress={progress}

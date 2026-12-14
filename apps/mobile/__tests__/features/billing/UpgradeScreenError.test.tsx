@@ -46,7 +46,7 @@ describe('UpgradeScreen error state', () => {
     );
 
     expect(
-      await screen.findByText("Couldn't load the plans", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load the plans', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
     // §13.1 — a price that could not be read is unknown, not free: nothing is offered for sale
     // and no cap is stated behind a failed load.
@@ -60,7 +60,7 @@ describe('UpgradeScreen error state', () => {
     // Let both refetches fail before the suite tears down, so no mock latency timer outlives it.
     await waitFor(() => expect(queryClient.isFetching()).toBe(0), { timeout: 15000 });
     expect(
-      await screen.findByText("Couldn't load the plans", {}, { timeout: 15000 }),
+      await screen.findByText('Couldn’t load the plans', {}, { timeout: 15000 }),
     ).toBeOnTheScreen();
   }, 60000);
 });

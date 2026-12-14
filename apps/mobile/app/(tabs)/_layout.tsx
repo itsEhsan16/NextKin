@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { memo, type ComponentProps, type PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CopiedLinkHost, FirstResumeHost, HomeMenuHost, useHomeStore } from '@/features/home';
+import { CopiedLinkHost, FirstResumeHost, useHomeStore } from '@/features/home';
 import {
   FiltersSheetHost,
   JobSortSheetHost,
@@ -43,7 +43,6 @@ function useChromeSheetOpen(): boolean {
   const resumeSortOpen = useResumesStore((state) => state.sortOpen);
   const exportOpen = useResumesStore((state) => state.exportOpen);
   const profileSheetOpen = useProfileStore((state) => state.sheetOpen);
-  const menuOpen = useHomeStore((state) => state.menuOpen);
   const copiedLinkOpen = useHomeStore((state) => state.copiedLinkPhase === 'open');
   return (
     createOpen ||
@@ -54,7 +53,6 @@ function useChromeSheetOpen(): boolean {
     resumeSortOpen ||
     exportOpen ||
     profileSheetOpen ||
-    menuOpen ||
     copiedLinkOpen
   );
 }
@@ -176,7 +174,7 @@ export default function TabsLayout() {
         <Fab />
       </ChromeLayer>
       {/* The create sheet joins them (2026-10-04): the centre button is the assistant now, not
-          this sheet's ✕, so nothing of the chrome needs to paint over it. */}
+          this sheet’s ✕, so nothing of the chrome needs to paint over it. */}
       <CreateSheetHost />
       {/* Last, so their scrims cover the pill and the FAB — the z-order JOBS 04 and
           RESUMES 03 draw. Only one of these can be open at a time (each is raised from its
@@ -187,12 +185,11 @@ export default function TabsLayout() {
       <LocationSheetHost />
       <ResumeMenuHost />
       <ResumeSortSheetHost />
-      <HomeMenuHost />
-      {/* Home's first-resume pop-up (§185): over the bar, like the menu. */}
+      {/* Home’s first-resume pop-up (§185): over the bar, like the sheets. */}
       <FirstResumeHost />
-      {/* TAILOR 00c's dialog dims the chrome too, as its board draws the nav under the scrim. */}
+      {/* TAILOR 00c’s dialog dims the chrome too, as its board draws the nav under the scrim. */}
       <CopiedLinkHost />
-      {/* Raised from the same menu, so it shares that z-order; it also owns the library's
+      {/* Raised from the same menu, so it shares that z-order; it also owns the library’s
           toast, which has to sit above the sheets rather than behind them. */}
       <ResumeExportHost />
       <ProfileSheetsHost />

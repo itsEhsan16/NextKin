@@ -62,7 +62,7 @@ export function DateField({
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <Text variant="caption" color="danger" accessibilityLiveRegion="polite">
+    <Text variant="footnote" color="danger" accessibilityLiveRegion="polite">
       {message}
     </Text>
   );

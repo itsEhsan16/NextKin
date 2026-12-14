@@ -1,48 +1,25 @@
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { Resume } from '@/data/models';
-import { scaledSheet, useTheme } from '@/theme';
-import { Text } from '@/ui/Text';
+import { Pill, type PillTone } from '@/ui/Pill';
 
-import { docPillLabel, docPillTone } from '../docMeta';
-import { Icon } from '@/ui/Icon';
+import { docPillLabel, docPillTone, type DocPillTone } from '../docMeta';
 
 export type DocTypePillProps = {
   resume: Resume;
   style?: StyleProp<ViewStyle>;
 };
 
+const TONE: Record<DocPillTone, PillTone> = { base: 'solid', cover: 'brand', tailored: 'neutral' };
+
 /**
- * "Base" (ink), "Tailored · Stripe" (grey) or "Cover letter" (brand tint) — the type pill in
+ * "Base" (filled), "Tailored · Stripe" (grey) or "Cover letter" (brand tint) — the type pill in
  * every card footer (Figma 1:1422 / 1:1450 / 1:1496). Decorative: the card folds its copy into
- * the card-level accessibility label.
+ * the card-level accessibility label. The shared `Pill` (UX audit K1).
  */
 export function DocTypePill({ resume, style }: DocTypePillProps) {
-  const { colors, radii } = useTheme();
-  const styles = useStyles();
-  const tone = docPillTone(resume);
-
-  const surface =
-    tone === 'base'
-      ? colors.surfaceSelected
-      : tone === 'cover'
-        ? colors.brandSurface
-        : colors.surfaceSubtle;
-
   return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[styles.pill, { borderRadius: radii.full, backgroundColor: surface }, style]}
-    >
-      <Text
-        variant={tone === 'base' ? 'microBadge' : 'micro'}
-        color={tone === 'base' ? 'textOnBrand' : tone === 'cover' ? 'brand' : 'textBody'}
-        numberOfLines={1}
-      >
-        {docPillLabel(resume)}
-      </Text>
-    </View>
+    <Pill label={docPillLabel(resume)} tone={TONE[docPillTone(resume)]} decorative style={style} />
   );
 }
 
@@ -59,36 +36,13 @@ export function UpdateAvailablePill({
   announce?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors, radii, spacing } = useTheme();
-  const styles = useStyles();
   return (
-    <View
-      accessibilityElementsHidden={!announce}
-      importantForAccessibility={announce ? 'auto' : 'no-hide-descendants'}
-      style={[
-        styles.pill,
-        {
-          gap: spacing[1] + 1,
-          borderRadius: radii.full,
-          backgroundColor: colors.warningSurface,
-        },
-        style,
-      ]}
-    >
-      <Icon name="RefreshCw01" size="xs" color={colors.warningStrong} />
-      <Text variant="microBadge" color="warningStrong" numberOfLines={1}>
-        Update available
-      </Text>
-    </View>
+    <Pill
+      label="Update available"
+      tone="warning"
+      icon="RefreshCw01"
+      decorative={!announce}
+      style={style}
+    />
   );
 }
-
-const useStyles = scaledSheet((s) => ({
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    paddingHorizontal: s(10),
-    paddingVertical: s(5),
-  },
-}));

@@ -73,7 +73,7 @@ describe('GenerationScreen (V2 §7.6)', () => {
 
     expect(
       screen.getByText(
-        "You can leave this screen — we'll keep going and tell you when it's ready.",
+        "You can leave this screen — we’ll keep going and tell you when it’s ready.",
       ),
     ).toBeOnTheScreen();
   });
@@ -92,7 +92,7 @@ describe('GenerationScreen (V2 §7.6)', () => {
     expect(screen.getByText('Your resume is ready to review')).toBeOnTheScreen();
     expect(
       screen.queryByText(
-        "You can leave this screen — we'll keep going and tell you when it's ready.",
+        "You can leave this screen — we’ll keep going and tell you when it’s ready.",
       ),
     ).toBeNull();
 

@@ -37,14 +37,14 @@ export function ProfileIdentity({ user, profile, onEdit }: ProfileIdentityProps)
           ring reads as a progress meter rather than as a frame around a face. The Home header
           (1:6) and Edit profile (577:5353) show the photo. Each follows its own artboard. */}
       <CompletenessRing completeness={profile.completeness} geometry={PROFILE_RING}>
-        <Text variant="displayLg" color="textPrimary">
+        <Text variant="numberLg" color="textPrimary">
           {`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()}
         </Text>
       </CompletenessRing>
 
       <View style={[styles.details, { gap: s(DETAILS_GAP) }]}>
         <View style={[styles.nameRow, { gap: spacing[3] }]}>
-          <Text variant="displaySemiBold" numberOfLines={1} style={styles.name}>
+          <Text variant="title2" numberOfLines={1} style={styles.name}>
             {`${user.firstName} ${user.lastName}`}
           </Text>
           <Pressable
@@ -59,11 +59,11 @@ export function ProfileIdentity({ user, profile, onEdit }: ProfileIdentityProps)
               paddingVertical: spacing[2] + 1,
             }}
           >
-            <Text variant="bodySemiBold">Edit</Text>
+            <Text variant="calloutStrong">Edit</Text>
           </Pressable>
         </View>
         {profile.headline ? (
-          <Text variant="bodyMedium" color="textSecondary" numberOfLines={1}>
+          <Text variant="calloutMedium" color="textSecondary" numberOfLines={1}>
             {[profile.headline, profile.location].filter(Boolean).join(' · ')}
           </Text>
         ) : null}
@@ -91,7 +91,7 @@ export function ProfileIdentity({ user, profile, onEdit }: ProfileIdentityProps)
                 backgroundColor: colors.success,
               }}
             />
-            <Text variant="pillStrong" color="success">
+            <Text variant="footnoteStrong" color="success">
               {AVAILABILITY_LABEL[availability]}
             </Text>
           </View>

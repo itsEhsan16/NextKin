@@ -108,7 +108,7 @@ describe('sharing a job in (toreview §147.4)', () => {
       .mockResolvedValue(DRAFT);
     await mount('https://jobs.lever.co/acme/1');
     await settle();
-    expect(screen.getByText("Couldn't read that job")).toBeOnTheScreen();
+    expect(screen.getByText("Couldn’t read that job")).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByLabelText('Try again', shown)));
     await settle();
     expect(extract).toHaveBeenCalledTimes(2);

@@ -4,6 +4,8 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { SUPPORT_TOPIC_LABEL, SUPPORT_TOPIC_ORDER, type SupportTopic } from '@/data/models';
 import { useCurrentUser, useSubmitTicket } from '@/data/queries';
 import { PROFILE_ROW_ART } from '@/features/profile/profileRowArt';
+import { useUnsavedGuard } from '@/navigation';
+import { DiscardSheet } from '@/ui/ConfirmSheet';
 import { useTheme } from '@/theme';
 import { OptionSheet, type SheetOption } from '@/ui/OptionSheet';
 import { Screen } from '@/ui/Screen';
@@ -98,13 +100,18 @@ export function ContactScreen({ topic }: ContactScreenProps) {
   // The hero stands in every state — the header row leaves its title slot empty — but the reply
   // window under it is only said while there is a form: the sent state says it in its own words,
   // and a page that cannot read the account must not promise a reply to it.
+  // A written message is never dropped by Back without a question (UX audit F3).
+  const typed = message.trim().length > 0 && !submit.isSuccess;
+  const guard = useUnsavedGuard(typed && !submit.isPending);
+  const back = () => (typed ? guard.ask(goBack) : goBack());
+
   const page = (children: ReactNode, footer?: ReactNode, lede = true) => (
     <View style={styles.root}>
       <Screen
         keyboard
         scroll
         edges={['top', 'bottom']}
-        header={<ScreenHeader title={CONTACT_TITLE} showTitle={false} onBack={goBack} />}
+        header={<ScreenHeader title={CONTACT_TITLE} showTitle={false} onBack={back} />}
         headerStyle={{ paddingBottom: s(HEADER_TO_HERO) }}
         contentContainerStyle={{ paddingBottom: spacing[8] }}
         footer={footer}
@@ -117,7 +124,7 @@ export function ContactScreen({ topic }: ContactScreenProps) {
         >
           {lede ? (
             <Text
-              variant="captionRegular"
+              variant="footnoteRegular"
               color="textSecondary"
               align="center"
               style={{ marginTop: s(TITLE_TO_LEDE) }}
@@ -144,6 +151,7 @@ export function ContactScreen({ topic }: ContactScreenProps) {
         }}
         onClose={() => setSheetOpen(false)}
       />
+      <DiscardSheet open={guard.open} onConfirm={guard.confirm} onCancel={guard.cancel} />
     </View>
   );
 

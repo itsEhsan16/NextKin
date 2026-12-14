@@ -40,13 +40,12 @@ export function AssistantHistorySheet({
       accessibilityLabel="Chats"
       contentStyle={styles.pad}
     >
-      <OptionSheetHeader
-        variant="card"
-        title="Chats"
-        subtitle="Pick up where you left off."
-        onClose={onClose}
-      />
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
+      <OptionSheetHeader variant="card" title="Chats" onClose={onClose} />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+        contentContainerStyle={styles.list}
+      >
         {threads.isPending ? (
           <>
             <SkeletonListRow height={u(64)} thumb={0} trailing divider />

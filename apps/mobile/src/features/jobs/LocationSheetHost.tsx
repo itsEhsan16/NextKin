@@ -21,6 +21,9 @@ import { useJobsStore } from './jobsStore';
  * need `filters.locations` and the label written in one action so they cannot disagree, a
  * `locations` case in `appliedFilterChips` so the filter is removable, and `clearFilters`
  * resetting the label with it. Logged in `toreview.md` rather than guessed at.
+ *
+ * Since 2026-12-13 the list is US cities and the seed is "Anywhere in the US" (owner: the launch
+ * country, not India; toreview §293.3). The board's "Bengaluru, India" is history.
  */
 export function LocationSheetHost() {
   const { sizes } = useTheme();

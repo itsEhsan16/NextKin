@@ -167,14 +167,14 @@ describe('citySuggestions', () => {
   });
 
   it('matches case-insensitively, anywhere in the name', () => {
-    expect(citySuggestions('beng')).toEqual(['Bengaluru']);
-    expect(citySuggestions('DEL')).toEqual(['Delhi NCR']);
+    expect(citySuggestions('sea')).toEqual(['Seattle']);
+    expect(citySuggestions('DEN')).toEqual(['Denver']);
     expect(citySuggestions('a')).toHaveLength(4);
   });
 
   it('stops offering a city the field already says', () => {
-    expect(citySuggestions('Bengaluru')).toEqual([]);
-    expect(citySuggestions('bengaluru')).toEqual([]);
+    expect(citySuggestions('Seattle')).toEqual([]);
+    expect(citySuggestions('seattle')).toEqual([]);
   });
 
   it('offers nothing for a city it does not know', () => {

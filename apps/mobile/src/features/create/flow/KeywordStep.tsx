@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { atsBandFor, type TailorComparison } from '@/data/models';
 import { tickKeyword, type CustomizeChoices } from '@/data/models/customize';
 import { keywordRowsOf, type KeywordRow } from '@/data/models/keywordRows';
-import { scaledSheet, useTheme } from '@/theme';
+import { scaledSheet, useTheme, BAND_COLOR, BAND_TONE } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
@@ -12,7 +12,8 @@ import { ScoreRing } from '@/ui/Progress';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Text } from '@/ui/Text';
 
-import { FlowCard, FlowDivider, StatusPill } from './FlowKit';
+import { FlowCard, FlowDivider } from './FlowKit';
+import { Pill } from '@/ui/Pill';
 
 /**
  * TAILOR "2 of 3 · Choose Keywords" (owner's mockup, 2026-11-18): the web's "Choose keywords to
@@ -27,10 +28,9 @@ export const BAND_LABEL = {
   fair: 'Fair match',
   weak: 'Weak match',
 } as const;
-const BAND_TONE = { strong: 'success', good: 'success', fair: 'warning', weak: 'warning' } as const;
 
-const outOf10 = (n: number) => n.toFixed(1);
-const points = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
+// The plan scores on a 10-point scale; every screen shows the score out of 100 (UX audit C6).
+const points = (onTen: number) => `+${Math.max(1, Math.round(onTen * 10))}`;
 
 /**
  * The job, and the resume the run starts from; a tap changes the resume. Kept on step 2 because
@@ -57,7 +57,7 @@ export function JobResumeRow({
   const body = (
     <>
       <View style={styles.flex}>
-        <Text variant="bodySemiBold" color="ink" numberOfLines={1}>
+        <Text variant="calloutStrong" color="ink" numberOfLines={1}>
           {job}
         </Text>
         <Text variant="footnote" color="textSecondary" numberOfLines={1}>
@@ -65,7 +65,7 @@ export function JobResumeRow({
         </Text>
       </View>
       {onPress ? (
-        <Text variant="bodySemiBold" color="brand">
+        <Text variant="calloutStrong" color="brand">
           {action}
         </Text>
       ) : null}
@@ -103,14 +103,14 @@ export function AtsEstimateCard({
   scored: boolean;
   /** The line when nothing ticked adds a measured gain. */
   emptyLine?: string;
-  /** Points out of 10 the candidate's own answers add. */
+  /** What the candidate’s own answers add, on the plan’s 10-point scale (shown out of 100). */
   gain: number;
   ticked: number;
 }) {
   const { u } = useTheme();
   const styles = useStyles();
   const band = atsBandFor(score);
-  const now = outOf10(Math.round(score) / 10);
+  const now = String(Math.round(score));
   return (
     <FlowCard style={styles.atsCard}>
       <ScoreRing
@@ -119,11 +119,11 @@ export function AtsEstimateCard({
         size={u(96)}
         strokeWidth={u(8)}
         numberVariant="title1"
-        ringColor={band === 'strong' || band === 'good' ? 'success' : 'warningAccent'}
-        accessibilityLabel={scored ? `ATS score ${now} out of 10` : 'Not enough to score'}
+        ringColor={BAND_COLOR[band]}
+        accessibilityLabel={scored ? `ATS score ${now} out of 100` : 'Not enough to score'}
       />
       <View style={[styles.flex, styles.atsText]}>
-        {scored ? <StatusPill label={BAND_LABEL[band]} tone={BAND_TONE[band]} /> : null}
+        {scored ? <Pill label={BAND_LABEL[band]} tone={BAND_TONE[band]} /> : null}
         {gain > 0 ? (
           <>
             <Text variant="title3" color="success" accessibilityLiveRegion="polite">
@@ -243,7 +243,7 @@ export function KeywordChooser({
                 style={styles.headLink}
               >
                 <Checkbox checked={allTicked} />
-                <Text variant="bodySemiBold" color="ink">
+                <Text variant="calloutStrong" color="ink">
                   Select all
                 </Text>
               </Pressable>
@@ -274,7 +274,7 @@ export function KeywordChooser({
               onPress={() => setExpanded((v) => !v)}
               style={styles.more}
             >
-              <Text variant="bodySemiBold" color="brand">
+              <Text variant="calloutStrong" color="brand">
                 {expanded
                   ? 'Show fewer keywords'
                   : `Show ${list.length - KEYWORDS_SHOWN} more keywords`}
@@ -367,11 +367,11 @@ function KeywordLine({
         </Text>
         <View style={styles.tags}>
           {locked ? (
-            <StatusPill label={lockedLabel} tone="neutral" />
+            <Pill label={lockedLabel} tone="neutral" />
           ) : (
             <>
-              {tag ? <StatusPill label={tag} tone="brand" /> : null}
-              {yours ? <StatusPill label="In your profile" tone="success" /> : null}
+              {tag ? <Pill label={tag} tone="brand" /> : null}
+              {yours ? <Pill label="In your profile" tone="success" /> : null}
             </>
           )}
         </View>
@@ -408,7 +408,9 @@ function KeywordLine({
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={label}
-      accessibilityHint={worth ? `Adds about ${worth.toFixed(1)} points` : undefined}
+      accessibilityHint={
+        worth ? `Adds about ${Math.max(1, Math.round(worth * 10))} points` : undefined
+      }
       onPress={() => onToggle(!checked)}
       style={styles.line}
     >

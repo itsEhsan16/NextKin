@@ -35,6 +35,12 @@ export type TailorResumeSheetProps = {
   onCompare: (resumeId: string) => void;
   /** ZERO 00b's second way in when the library is empty: Zero Resume for this job. */
   onStartFromNothing?: () => void;
+  /**
+   * What the pick is for. "tailor" (the default) asks which resume to tailor; "check" is the ATS
+   * check's picker, which only chooses the resume to score (owner, 2026-12-13: "Which resume
+   * should we tailor?" on an ATS check was confusing).
+   */
+  purpose?: 'tailor' | 'check';
 };
 
 // TAILOR 01 at 390 (606:142), in artboard units.
@@ -58,6 +64,8 @@ const LIST_MAX_SHARE = 0.5;
 const SKELETON_ROWS = 3;
 
 const TITLE = 'Which resume should we tailor?';
+const CHECK_TITLE = 'Which resume should we check?';
+const CHECK_CTA = 'Use this resume';
 
 type Upload =
   | { file: PickedDocument; status: 'reading' | 'unreadable' | 'failed' }
@@ -82,7 +90,9 @@ export function TailorResumeSheetBody({
   onClose,
   onCompare,
   onStartFromNothing,
+  purpose = 'tailor',
 }: BodyProps) {
+  const checking = purpose === 'check';
   const { motion, spacing, s } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const reduced = useReducedMotion();
@@ -120,7 +130,7 @@ export function TailorResumeSheetBody({
   const layout = layoutTransition(reduced);
 
   const overline = (label: string) => (
-    <Text variant="overline" color="textSecondary" accessibilityRole="header">
+    <Text variant="eyebrow" color="textSecondary" accessibilityRole="header">
       {label}
     </Text>
   );
@@ -136,7 +146,7 @@ export function TailorResumeSheetBody({
         compact
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your resumes"
+        title="Couldn’t load your resumes"
         message="You can still upload one from your phone."
         actionLabel="Try again"
         onAction={() => void resumes.refetch()}
@@ -158,7 +168,7 @@ export function TailorResumeSheetBody({
   const nextKinGroup =
     nextKinRows == null ? null : (
       <Animated.View key="nextkin" layout={layout} style={{ gap: s(OVERLINE_TO_ROWS) }}>
-        {overline('ON NEXTKIN')}
+        {overline('On NextKin')}
         <View accessibilityRole="radiogroup" style={{ gap: s(ROW_GAP) }}>
           {nextKinRows}
         </View>
@@ -168,7 +178,7 @@ export function TailorResumeSheetBody({
   const refused = upload?.status === 'unreadable' || upload?.status === 'failed';
   const phoneGroup = (
     <Animated.View key="phone" layout={layout} style={{ gap: s(OVERLINE_TO_ROWS) }}>
-      {overline('FROM YOUR PHONE')}
+      {overline('From your phone')}
       {upload ? (
         <Animated.View entering={reduced ? undefined : FadeIn.duration(motion.durations.base)}>
           <PhoneFileRow
@@ -232,12 +242,13 @@ export function TailorResumeSheetBody({
     >
       <OptionSheetHeader
         variant="card"
-        title={TITLE}
+        title={checking ? CHECK_TITLE : TITLE}
         subtitle={job.company ? `For ${job.title} at ${job.company}` : `For ${job.title}`}
         onClose={onClose}
       />
 
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         style={{ flexGrow: 0, maxHeight: windowHeight * LIST_MAX_SHARE }}
         contentContainerStyle={{ paddingTop: s(HEADER_TO_GROUP), gap: s(firstGap) }}
         showsVerticalScrollIndicator={false}
@@ -246,8 +257,8 @@ export function TailorResumeSheetBody({
       </ScrollView>
 
       <Button
-        label="Compare with this job"
-        leading={<SparkleIcon width={s(SPARKLE_W)} height={s(SPARKLE_H)} />}
+        label={checking ? CHECK_CTA : 'Compare with this job'}
+        leading={checking ? undefined : <SparkleIcon width={s(SPARKLE_W)} height={s(SPARKLE_H)} />}
         block
         disabled={compareId == null}
         onPress={() => {
@@ -270,7 +281,7 @@ export function TailorResumeSheet({ open, ...body }: TailorResumeSheetProps): JS
       // The list scrolls once it is long; a dismiss pan would fight it for the gesture. The ✕,
       // the scrim and Android back all still close the sheet.
       swipeToDismiss={false}
-      accessibilityLabel={TITLE}
+      accessibilityLabel={body.purpose === 'check' ? CHECK_TITLE : TITLE}
     >
       <TailorResumeSheetBody {...body} />
     </Sheet>

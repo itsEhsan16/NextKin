@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { a11yButton, a11yHeader, hitSlopFor } from '@/lib';
@@ -8,20 +9,23 @@ import { Text } from '@/ui/Text';
 
 export type SectionHeaderProps = {
   title: string;
-  /** Figma mixes weights per section; default is the 19px regular used by "Top Job Matches". */
-  variant?: Extract<TypographyRole, 'section' | 'homeSection'>;
+  /** Kept for callers; every section heading reads as title3 (UX audit DS-1). */
+  variant?: Extract<TypographyRole, 'title3' | 'title2'>;
   /** Trailing link ("View all"). Rendered only when `onAction` is set. */
   actionLabel?: string;
   onAction?: () => void;
+  /** A control in the link's place (a sort button). Ignored when `onAction` is set. */
+  trailing?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
 /** Section title row with an optional trailing text link. */
 export function SectionHeader({
   title,
-  variant = 'section',
+  variant = 'title3',
   actionLabel = 'View all',
   onAction,
+  trailing,
   style,
 }: SectionHeaderProps) {
   const { colors, spacing, s } = useTheme();
@@ -37,7 +41,7 @@ export function SectionHeader({
         style,
       ]}
     >
-      {/* Every section reads as the redesign's title3 (§176); `variant` is kept for callers. */}
+      {/* Every section reads as the redesign’s title3 (§176); `variant` is kept for callers. */}
       <Text {...a11yHeader(title)} variant="title3" numberOfLines={1} style={{ flexShrink: 1 }}>
         {title}
       </Text>
@@ -56,7 +60,9 @@ export function SectionHeader({
             <Icon name="ChevronRight" size={s(14)} color={colors.brand} />
           </View>
         </Pressable>
-      ) : null}
+      ) : (
+        (trailing ?? null)
+      )}
     </View>
   );
 }

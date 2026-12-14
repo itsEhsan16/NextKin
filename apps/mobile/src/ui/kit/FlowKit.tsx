@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { scaledSheet, useTheme, type ColorToken } from '@/theme';
+import { scaledSheet, useTheme } from '@/theme';
 import { Button, type ButtonVariant } from '@/ui/Button';
 import { Icon, type LineIconName } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
@@ -27,16 +27,16 @@ export function FlowCard({
   /** The brand outline of the card being worked on. */
   highlight?: boolean;
 }) {
-  const { colors, shadows, sizes, u } = useTheme();
+  const { colors, radii, shadows, sizes, spacing } = useTheme();
   return (
     <View
       style={[
         {
           backgroundColor: colors.surfaceCard,
-          borderRadius: u(24),
+          borderRadius: radii.card,
           borderWidth: highlight ? sizes.border * 1.5 : sizes.border,
           borderColor: highlight ? colors.brand : colors.borderSoft,
-          padding: u(16),
+          padding: spacing.cardPad,
         },
         flat ? null : shadows.soft,
         style,
@@ -82,45 +82,6 @@ export function IconTile({
   );
 }
 
-export function StatusPill({
-  label,
-  tone = 'success',
-  icon,
-}: {
-  label: string;
-  tone?: 'success' | 'warning' | 'brand' | 'neutral';
-  icon?: LineIconName;
-}) {
-  const { colors, u } = useTheme();
-  const look: Record<'success' | 'warning' | 'brand' | 'neutral', [string, ColorToken]> = {
-    success: [colors.successSurface, 'success'],
-    warning: [colors.warningSurface, 'warningStrong'],
-    brand: [colors.brandSurface, 'brand'],
-    neutral: [colors.surfaceSubtle, 'textSecondary'],
-  };
-  const [bg, fg] = look[tone];
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        alignSelf: 'flex-start',
-        gap: u(4),
-        paddingHorizontal: u(10),
-        paddingVertical: u(4),
-        borderRadius: u(999),
-        backgroundColor: bg,
-      }}
-    >
-      {icon ? <Icon name={icon} size={u(14)} color={colors[fg]} /> : null}
-      <Text variant="eyebrow" color={fg}>
-        {label.toUpperCase()}
-      </Text>
-    </View>
-  );
-}
-
-/** A row in a card: icon tile, title, one line, and a trailing piece (chevron by default). */
 export function FlowRow({
   icon,
   title,

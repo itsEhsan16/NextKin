@@ -128,7 +128,7 @@ function withProjects(doc: CanonicalResumeJson, projects: readonly ContentProjec
         factId,
         name: p.name.trim() || old?.name || 'Project',
         ...(p.description.trim() ? { description: p.description.trim() } : {}),
-        ...(old?.tech ? { tech: old.tech } : {}),
+        ...((p.tech ?? old?.tech)?.trim() ? { tech: (p.tech ?? old?.tech)!.trim() } : {}),
         ...(old?.start !== undefined ? { start: old.start } : {}),
         ...(old?.end !== undefined ? { end: old.end } : {}),
         bullets: mergeLines(old?.bullets ?? [], p.bullets, () => mint(`${factId}-u`), true),
@@ -229,6 +229,23 @@ export function applyZeroAnswer(doc: CanonicalResumeJson, answer: ZeroResolution
       if (!name) refuseBlank('skill');
       const duplicate = doc.skills.some((s) => s !== skill && s.name.toLowerCase() === name.toLowerCase());
       return { ...doc, skills: duplicate ? doc.skills.filter((s) => s !== skill) : doc.skills.map((s) => (s === skill ? { ...s, name, origin: 'user' as const } : s)) };
+    }
+    case 'project': {
+      const project = doc.projects.find((p) => p.factId === answer.projectId);
+      if (!project) throw new CanonicalEditError('NOT_FOUND', 'That project is not on this draft.');
+      if (answer.remove) return { ...doc, projects: doc.projects.filter((p) => p !== project) };
+      if (isBlank(answer.name)) refuseBlank('project name');
+      const { assumed: _answered, tech: _tech, description: _description, ...rest } = project;
+      const tech = answer.tech.trim();
+      const description = answer.description.trim();
+      return {
+        ...doc,
+        projects: doc.projects.map((p) =>
+          p === project
+            ? { ...rest, name: answer.name.trim(), ...(tech ? { tech } : {}), ...(description ? { description } : {}), bullets: p.bullets.map((b) => (b.origin === 'assumed' ? { ...b, origin: 'user' as const } : b)) }
+            : p,
+        ),
+      };
     }
     case 'education': {
       const entry = doc.education.find((e) => e.factId === answer.entryId);

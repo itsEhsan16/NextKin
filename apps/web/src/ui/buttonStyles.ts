@@ -27,7 +27,7 @@ export const BUTTON_VARIANT = {
   danger: `${BASE} bg-action-danger text-text-on-brand not-disabled:not-aria-disabled:hover:bg-action-danger-hover not-disabled:not-aria-disabled:active:bg-action-danger-pressed focus-visible:outline-focus-ring-danger disabled:opacity-60`,
   /** A red outline: a destructive action offered, not yet confirmed. */
   'danger-secondary': `${BASE} border border-border-danger bg-surface-card text-danger-600 not-disabled:not-aria-disabled:hover:bg-danger-50 not-disabled:not-aria-disabled:hover:text-danger-text focus-visible:outline-focus-ring-danger disabled:opacity-60`,
-  /** Fuchsia: Pro and upgrade only (owner, 2026-11-12). Never a product action. */
+  /** Purple: Pro and upgrade only (owner, 2026-11-12). Never a product action. */
   paid: `${BASE} bg-action-paid text-text-on-brand not-disabled:not-aria-disabled:hover:bg-action-paid-hover not-disabled:not-aria-disabled:active:bg-action-paid-pressed focus-visible:outline-action-paid disabled:opacity-60`,
   /** Ink: reserved for a flow's final commit, so the end of a flow looks different. */
   inverse: `${BASE} bg-action-inverse text-text-inverse not-disabled:not-aria-disabled:hover:bg-action-inverse-hover not-disabled:not-aria-disabled:active:bg-action-inverse-pressed focus-visible:outline-focus-ring disabled:opacity-60`,

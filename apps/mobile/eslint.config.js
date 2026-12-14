@@ -76,6 +76,31 @@ const MOCK_IMPORTS = {
   message: 'Import data through @/data/queries hooks, not mock fixtures.',
 };
 
+const MAIL_FENCE_MESSAGE =
+  'Gmail data never leaves the phone (§275): the mail module may not import the API, repos, ' +
+  'events or the crash reporter.';
+const MAIL_FENCE = [
+  { group: ['@/data/queries', '@/data/queries/*'], message: MAIL_FENCE_MESSAGE },
+  {
+    group: [
+      '@/data/repos',
+      '@/data/repos/*',
+      '@/data/clerkSession',
+      '@/data/uploader',
+      '@/data/pushDevice',
+      '@/lib/crashReports',
+      '@nextkin/shared/queries',
+      '@nextkin/shared/queries/*',
+      '@nextkin/shared/repos',
+      '@nextkin/shared/repos/*',
+      '@nextkin/shared/auth',
+      '@nextkin/shared/auth/*',
+      '@sentry/*',
+    ],
+    message: MAIL_FENCE_MESSAGE,
+  },
+];
+
 module.exports = defineConfig([
   expoConfig,
   prettierConfig,
@@ -132,6 +157,35 @@ module.exports = defineConfig([
   {
     files: ['src/navigation/**', 'src/ui/dev/**'],
     rules: { 'no-restricted-imports': ['error', { patterns: [MOCK_IMPORTS] }] },
+  },
+  {
+    // Gmail on the phone (§275): mail, tokens and anything derived from them stay on the device.
+    // The mail module may not reach NextKin's API, the crash reporter or the mock data; a status
+    // change goes out only through the screen's own status call. Its settings screen may read who
+    // is signed in.
+    files: ['src/features/mail/**'],
+    ignores: ['src/features/mail/screens/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [HAPTICS_ONLY_IN_NAV],
+          patterns: [MOCK_IMPORTS, ...MAIL_FENCE],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/features/mail/screens/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [HAPTICS_ONLY_IN_NAV],
+          patterns: [MOCK_IMPORTS, ...MAIL_FENCE.slice(1)],
+        },
+      ],
+    },
   },
   {
     // Plain Node tooling: the TypeScript parser's scope never reaches these .js/.cjs files.

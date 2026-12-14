@@ -20,9 +20,9 @@ export function LegalSkeleton() {
 
   return (
     <View accessible accessibilityLabel="Loading document" style={{ gap: s(CARD_GAP) }}>
-      <Skeleton height={s(CONTENTS)} radius="cardLg" />
+      <Skeleton height={s(CONTENTS)} radius="card" />
       {SECTIONS.map((height, index) => (
-        <Skeleton key={`legal_skeleton_${index}`} height={s(height)} radius="cardLg" />
+        <Skeleton key={`legal_skeleton_${index}`} height={s(height)} radius="card" />
       ))}
     </View>
   );

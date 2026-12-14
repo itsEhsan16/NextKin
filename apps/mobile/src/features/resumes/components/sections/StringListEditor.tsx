@@ -57,7 +57,7 @@ function EntryChip({
         },
       ]}
     >
-      <Text variant="caption" color="textBody" numberOfLines={1}>
+      <Text variant="footnote" color="textBody" numberOfLines={1}>
         {label}
       </Text>
       <Icon name="XClose" size="xs" color={colors.iconMuted} />
@@ -111,7 +111,7 @@ export function StringListEditor({
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text variant="groupLabel">{label}</Text>
+      <Text variant="calloutStrong">{label}</Text>
 
       <Animated.View layout={layout} style={[styles.addRow, { gap: spacing[3] }]}>
         <TextField
@@ -141,7 +141,7 @@ export function StringListEditor({
         <SuggestionChips noun={noun} items={offered} onAdd={(item) => add(item)} />
       ) : null}
 
-      <Text variant="caption" color="textSecondary">
+      <Text variant="footnote" color="textSecondary">
         {value.length === 0 ? `No ${noun}s yet` : pluralize(value.length, noun)}
       </Text>
       {value.length > 0 ? (

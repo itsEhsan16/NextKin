@@ -71,7 +71,7 @@ export function CertificationFields({
         <DateField
           label="Expires"
           value={draft.expiresOn}
-          emptyValue="Doesn't expire"
+          emptyValue="Doesn’t expire"
           open={picking === 'expiresOn'}
           onPress={() => onPickDate('expiresOn')}
         />

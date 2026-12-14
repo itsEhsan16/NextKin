@@ -21,11 +21,11 @@ export const EXPORT_SAVED_PDF = 'Saved as PDF';
 export const EXPORT_SAVED_TEXT = 'Saved as text';
 export const EXPORT_SAVED_DOCX = 'Saved as Word (DOCX)';
 /** Mock mode only: DOCX has no on-device renderer in Expo Go, so the reader is told what they got. */
-export const EXPORT_DOCX_AS_TEXT = "DOCX isn't ready on mobile yet — saved as plain text.";
+export const EXPORT_DOCX_AS_TEXT = 'DOCX isn’t ready on mobile yet — saved as plain text.';
 /** Writing or downloading the file failed — the export itself succeeded, so this is retryable. */
-export const EXPORT_BUILD_FAILED = "We couldn't build that file. Try again.";
+export const EXPORT_BUILD_FAILED = 'We couldn’t build that file. Try again.';
 /** No share sheet on this runtime, so the file exists but nothing can receive it. */
-export const EXPORT_SHARE_UNAVAILABLE = "This device can't share files right now.";
+export const EXPORT_SHARE_UNAVAILABLE = 'This device can’t share files right now.';
 /** The export request itself rejected. */
 export const EXPORT_FAILED = 'The download failed. Check your connection and try again.';
 

@@ -13,6 +13,8 @@ const mockReplace = jest.fn();
 const clients: QueryClient[] = [];
 
 jest.mock('expo-router', () => ({
+  // The unsaved-text guard (UX audit F3): back is driven by the chevron in these tests.
+  usePreventRemove: () => () => undefined,
   useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: jest.fn(), replace: mockReplace }),
   Link: ({ children }: PropsWithChildren) => children,
 }));

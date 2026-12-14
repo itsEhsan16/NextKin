@@ -39,7 +39,7 @@ export function SalaryRangeGroup({ value, onChange }: SalaryRangeGroupProps) {
   return (
     <View style={{ gap: spacing[3] }}>
       <View style={styles.headingRow}>
-        <Text variant="groupLabel" accessibilityRole="header">
+        <Text variant="calloutStrong" accessibilityRole="header">
           Salary range
         </Text>
         <RangeValueLabel bounds={{ low, high }} value={value} format={formatBound} />
@@ -59,10 +59,10 @@ export function SalaryRangeGroup({ value, onChange }: SalaryRangeGroupProps) {
 
       {/* The thumbs already announce the range, so the static ends are decoration. */}
       <View style={styles.headingRow} importantForAccessibility="no-hide-descendants">
-        <Text variant="captionSm" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {formatSalaryStep(SALARY_SCALE.min)}
         </Text>
-        <Text variant="captionSm" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {formatSalaryStep(SALARY_SCALE.max, { plus: true })}
         </Text>
       </View>

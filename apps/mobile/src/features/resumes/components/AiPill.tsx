@@ -1,19 +1,14 @@
-import { View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import SparkleIcon from '../../../../assets/icons/ai-sparkle-trio.svg';
 import { a11yButton, hitSlopFor } from '@/lib';
-import { scaledSheet, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
+import { Pill } from '@/ui/Pill';
 import { Pressable } from '@/ui/Pressable';
-import { Text } from '@/ui/Text';
 import { useLoop } from '@/ui/motion';
 
 // The "✦ AI" pill at 390 (RESUMES 06 577:6987, RESUMES 09 577:9469), in artboard units.
 const HEIGHT = 23 / 0.75;
-const GAP = 5 / 0.75;
-const PAD_LEFT = 9 / 0.75;
-const PAD_RIGHT = 10 / 0.75;
-const PAD_Y = 4 / 0.75;
 const SPARKLE_W = 12 / 0.75;
 const SPARKLE_H = 11.7543 / 0.75;
 
@@ -32,39 +27,29 @@ export type AiPillProps = {
   working?: boolean;
 };
 
-/** The brand-tinted "✦ AI" pill the redesigned resume boards draw on AI actions. */
+/** The brand-tinted "✦ AI" pill the redesigned resume boards draw on AI actions: the shared `Pill` (UX audit K1). */
 export function AiPill({ actionLabel, onPress, disabled = false, working = false }: AiPillProps) {
-  const { colors, motion, opacity, radii, s } = useTheme();
-  const styles = useStyles();
+  const { motion, opacity, s } = useTheme();
   const beat = useLoop(working, motion.loops.twinkle);
   const grow = motion.scales.twinkle - 1;
   const swell = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + Math.sin(Math.PI * beat.value) * grow }],
   }));
 
-  const content = (
-    <>
-      <Animated.View style={swell}>
-        <SparkleIcon width={s(SPARKLE_W)} height={s(SPARKLE_H)} />
-      </Animated.View>
-      <Text variant="microBadge" color="brand">
-        AI
-      </Text>
-    </>
+  const pill = (
+    <Pill
+      label="AI"
+      tone="brand"
+      decorative
+      leading={
+        <Animated.View style={swell}>
+          <SparkleIcon width={s(SPARKLE_W)} height={s(SPARKLE_H)} />
+        </Animated.View>
+      }
+    />
   );
-  const look = [styles.pill, { borderRadius: radii.full, backgroundColor: colors.brandSurface }];
 
-  if (!onPress) {
-    return (
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={look}
-      >
-        {content}
-      </View>
-    );
-  }
+  if (!onPress) return pill;
 
   return (
     <Pressable
@@ -74,21 +59,12 @@ export function AiPill({ actionLabel, onPress, disabled = false, working = false
       hitSlop={hitSlopFor(s(HEIGHT))}
       disabled={disabled}
       onPress={onPress}
-      style={[look, disabled && !working ? { opacity: opacity.disabled } : null]}
+      style={[
+        { alignSelf: 'flex-start' },
+        disabled && !working ? { opacity: opacity.disabled } : null,
+      ]}
     >
-      {content}
+      {pill}
     </Pressable>
   );
 }
-
-const useStyles = scaledSheet((s) => ({
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: s(GAP),
-    paddingLeft: s(PAD_LEFT),
-    paddingRight: s(PAD_RIGHT),
-    paddingVertical: s(PAD_Y),
-  },
-}));

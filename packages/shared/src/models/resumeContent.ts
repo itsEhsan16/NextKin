@@ -94,6 +94,8 @@ export type ContentProject = {
   id: string;
   name: string;
   description: string;
+  /** The stack line as printed: "React, TypeScript, SQL". */
+  tech?: string;
   bullets: string[];
   /** Same review gate as a role: an assumed project blocks download until confirmed (V2 §7.9). */
   needsReview?: boolean;

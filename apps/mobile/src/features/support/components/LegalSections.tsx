@@ -41,7 +41,7 @@ export function SectionNumber({ value }: { value: number }) {
       accessibilityElementsHidden
       style={[styles.badge, { borderRadius: radii.full, backgroundColor: colors.brandSurface }]}
     >
-      <Text variant="microBadge" color="brand" align="center">
+      <Text variant="microStrong" color="brand" align="center">
         {String(value)}
       </Text>
     </View>
@@ -74,14 +74,14 @@ export function LegalSections({ sections, onSectionLayout }: LegalSectionsProps)
           <ProfileCard style={[styles.card, { padding: spacing[5] }]}>
             <View style={styles.heading}>
               <SectionNumber value={index + 1} />
-              <Text {...a11yHeader(section.heading)} variant="title" style={styles.fill}>
+              <Text {...a11yHeader(section.heading)} variant="title3" style={styles.fill}>
                 {section.heading}
               </Text>
             </View>
             {legalParagraphs(section.body).map((paragraph, paragraphIndex) => (
               <Text
                 key={`${section.id}_p${paragraphIndex}`}
-                variant="prose"
+                variant="bodyLg"
                 color="textBody"
                 selectable
               >

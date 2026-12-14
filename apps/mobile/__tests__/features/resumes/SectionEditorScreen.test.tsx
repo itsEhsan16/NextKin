@@ -134,7 +134,7 @@ describe('SectionEditorScreen (V2 §7.11 / §7.10 — no artboard)', () => {
   it('says so when the route names a section this document does not have', async () => {
     await renderSection('res_base', undefined);
 
-    expect(screen.getByText("That section isn't part of this document")).toBeOnTheScreen();
+    expect(screen.getByText('That section isn’t part of this document')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Save')).toBeNull();
 
     await act(async () => fireEvent.press(screen.getByLabelText('Back to the document')));
@@ -145,6 +145,6 @@ describe('SectionEditorScreen (V2 §7.11 / §7.10 — no artboard)', () => {
     await renderSection('res_cover_stripe', 'experience');
     await settle();
 
-    expect(screen.getByText("That section isn't part of this document")).toBeOnTheScreen();
+    expect(screen.getByText('That section isn’t part of this document')).toBeOnTheScreen();
   }, 60000);
 });

@@ -7,7 +7,6 @@ import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { StateView } from '@/ui/StateView';
 import { StickyActionBar } from '@/ui/StickyActionBar';
-import { Text } from '@/ui/Text';
 
 import { ImportRowGroups } from '../components/ImportRowGroups';
 import { useCreateActions } from '../hooks/useCreateActions';
@@ -22,7 +21,7 @@ import {
 } from '../importDraft';
 import { useImportStore } from '../importStore';
 
-const ADD_FAILED = "We couldn't add those to your profile. Nothing changed — try again.";
+const ADD_FAILED = 'We couldn’t add those to your profile. Nothing changed — try again.';
 
 /**
  * CREATE — review what an upload parsed (V2 §7.4). The second half of the upload flow.
@@ -65,7 +64,7 @@ export function UploadReviewScreen() {
       edges={['top', 'bottom']}
       header={<ScreenHeader title="Check what we found" onBack={actions.goBack} />}
       headerStyle={{ paddingBottom: spacing[4] }}
-      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[6] }}
+      contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.section }}
       footer={footer}
     >
       {children}
@@ -98,7 +97,7 @@ export function UploadReviewScreen() {
     return page(
       <StateView
         icon="File06"
-        title="We couldn't find anything to add"
+        title="We couldn’t find anything to add"
         // The action opens the DOCUMENT, not the profile, so the manual route has to be named:
         // without it this state is a profile dead end that offers no way to a profile at all.
         message="It’s saved in your library. Add roles and skills by hand instead."
@@ -116,6 +115,16 @@ export function UploadReviewScreen() {
       return next;
     });
 
+  const toggleAll = (keys: readonly string[], value: boolean) =>
+    setAccepted((current) => {
+      const next = new Set(current);
+      for (const key of keys) {
+        if (value) next.add(key);
+        else next.delete(key);
+      }
+      return next;
+    });
+
   const selection = acceptedDraft(draft, accepted);
   const summary = addedSummary(selection);
 
@@ -125,11 +134,12 @@ export function UploadReviewScreen() {
 
   return page(
     <>
-      <Text variant="body" color="textSecondary">
-        Nothing is added to your profile until you press Add.
-      </Text>
-
-      <ImportRowGroups groups={facts} accepted={accepted} onToggle={toggle} />
+      <ImportRowGroups
+        groups={facts}
+        accepted={accepted}
+        onToggle={toggle}
+        onToggleAll={toggleAll}
+      />
       {others.length > 0 ? (
         <Disclosure
           mode="row"
@@ -137,7 +147,12 @@ export function UploadReviewScreen() {
           expanded={showOthers}
           onToggle={() => setShowOthers((shown) => !shown)}
         >
-          <ImportRowGroups groups={others} accepted={accepted} onToggle={toggle} />
+          <ImportRowGroups
+            groups={others}
+            accepted={accepted}
+            onToggle={toggle}
+            onToggleAll={toggleAll}
+          />
         </Disclosure>
       ) : null}
     </>,

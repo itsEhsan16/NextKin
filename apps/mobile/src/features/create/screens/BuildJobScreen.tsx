@@ -42,7 +42,6 @@ import { stepName } from '../flow/ResumeSteps';
 
 export const BUILD_STEPS = 3;
 export const BUILD_JOB_TITLE = 'Which job is it for?';
-const LEDE = 'Paste a job, or pick one you saved.';
 const READ_FAILED = 'We couldn’t read that job. Try again.';
 const BLOCKED = 'That site blocks reading. Paste the job description instead.';
 const CLOSED = `${JD_CLOSED_TITLE}. ${JD_CLOSED_NOTE}`;
@@ -235,7 +234,6 @@ export function BuildJobScreen({ resumeId: requested, paste, notice }: BuildJobS
       total={BUILD_STEPS}
       stepName={stepName(1)}
       title={BUILD_JOB_TITLE}
-      subtitle={LEDE}
       onBack={actions.goBack}
       aside={
         profileSource ? (
@@ -256,7 +254,7 @@ export function BuildJobScreen({ resumeId: requested, paste, notice }: BuildJobS
       footer={
         input ? (
           <Animated.View entering={reduced ? undefined : FadeIn.duration(motion.durations.fast)}>
-            {/* The web's staged Continue (toreview §235): the pill fills while the job is read. */}
+            {/* The web’s staged Continue (toreview §235): the pill fills while the job is read. */}
             <ProgressButton
               label={closedId ? 'Continue anyway' : 'Continue'}
               working={reading || readId !== undefined}
@@ -357,7 +355,7 @@ export function BuildJobScreen({ resumeId: requested, paste, notice }: BuildJobS
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   fill: { flex: 1 },
   file: {
     flexDirection: 'row',
@@ -377,6 +375,6 @@ const useStyles = scaledSheet((_s, u) => ({
   rule: { flex: 1, height: 1 },
   search: { marginTop: u(12) },
   list: { marginTop: u(12) },
-  empty: { alignItems: 'center', gap: u(12), padding: u(20), borderRadius: u(20) },
+  empty: { alignItems: 'center', gap: u(12), padding: u(20), borderRadius: r.card },
   none: { paddingVertical: u(16) },
 }));

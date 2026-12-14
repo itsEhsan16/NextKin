@@ -91,7 +91,9 @@ describe('AtsCheckScreen (ATS 01 / 01b, 645:3 / 645:49)', () => {
 
     expect(screen.getByRole('header', { name: 'Check your resume' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Step 1 of 2')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Resume: Product Designer. Change', shown)).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Resume: Product Designer. Change or upload', shown),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Job: .+, Stripe\. Change$/, shown)).toBeOnTheScreen();
     expect(screen.getByText('2 of 3 checks left this month')).toBeOnTheScreen();
   });
@@ -114,9 +116,9 @@ describe('AtsCheckScreen (ATS 01 / 01b, 645:3 / 645:49)', () => {
     });
   });
 
-  it('opens the resume sheet, with upload, from Or upload a PDF', async () => {
+  it('opens the resume sheet, with upload, from the resume card (UX audit C7)', async () => {
     await renderAts();
-    await press('Upload a resume instead');
+    await press('Resume: Product Designer. Change or upload');
     await settle(NORMAL_MS);
     expect(screen.getByLabelText('Upload a resume', shown)).toBeOnTheScreen();
   });

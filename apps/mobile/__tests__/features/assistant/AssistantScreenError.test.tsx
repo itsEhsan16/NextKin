@@ -46,7 +46,7 @@ describe('AssistantScreen error state', () => {
     );
 
     const retry = await screen.findByText('Try again', {}, { timeout: 15000 });
-    expect(screen.getByText("Couldn't load the conversation")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load the conversation')).toBeOnTheScreen();
     // No composer over an unknown thread: a message sent blind could not be metered.
     expect(screen.queryByLabelText('Message')).toBeNull();
 
@@ -56,7 +56,7 @@ describe('AssistantScreen error state', () => {
     await waitFor(
       () => {
         expect(screen.getByLabelText('Send')).toBeOnTheScreen();
-        expect(screen.queryByText("Couldn't load the conversation")).toBeNull();
+        expect(screen.queryByText('Couldn’t load the conversation')).toBeNull();
       },
       { timeout: 15000 },
     );

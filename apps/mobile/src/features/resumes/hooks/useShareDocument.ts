@@ -8,8 +8,8 @@ import { useResumesStore, type ResumeSurface } from '../resumesStore';
 /** Said when the OS sheet never appeared and the link went to the clipboard instead. */
 export const SHARE_COPIED = 'Link copied';
 /** Said when neither the share sheet nor the clipboard was reachable. */
-export const SHARE_UNAVAILABLE = "This device can't share right now";
-export const SHARE_FAILED = "We couldn't make a link. Try again.";
+export const SHARE_UNAVAILABLE = 'This device can’t share right now';
+export const SHARE_FAILED = 'We couldn’t make a link. Try again.';
 
 /**
  * V2 §7.12's view-only link. There is no screen: the repo mints the URL, the OS sheet takes it,

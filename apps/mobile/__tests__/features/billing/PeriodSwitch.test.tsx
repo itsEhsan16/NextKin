@@ -16,17 +16,10 @@ function Harness() {
 describe('PeriodSwitch', () => {
   it('marks the picked period and moves to the other one on a tap', async () => {
     await render(<Harness />);
-    expect(screen.getByRole('tab', { name: 'Yearly', selected: true })).toBeOnTheScreen();
-    expect(screen.getByTestId('period-pill')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Yearly −55%', selected: true })).toBeOnTheScreen();
 
     await act(async () => fireEvent.press(screen.getByRole('tab', { name: 'Monthly' })));
     expect(screen.getByRole('tab', { name: 'Monthly', selected: true })).toBeOnTheScreen();
-    expect(screen.getByRole('tab', { name: 'Yearly', selected: false })).toBeOnTheScreen();
-  });
-
-  it('keeps each label as two cross-fading copies, ink and white', async () => {
-    await render(<Harness />);
-    expect(screen.getAllByText('Monthly')).toHaveLength(2);
-    expect(screen.getAllByText('−55%')).toHaveLength(2);
+    expect(screen.getByRole('tab', { name: 'Yearly −55%', selected: false })).toBeOnTheScreen();
   });
 });

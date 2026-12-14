@@ -7,7 +7,7 @@ import { SheetRow } from '@/ui/SheetRow';
 import { Text } from '@/ui/Text';
 
 export type NoResumeCardProps = {
-  /** "Upload your resume": the TAILOR 01 sheet, which reads the file and compares it. */
+  /** "Upload a resume": the TAILOR 01 sheet, which reads the file and compares it. */
   onUpload: () => void;
   /** Set when the profile has roles: build one from it for this job (BUILD 04b/04c). */
   onBuild?: () => void;
@@ -23,14 +23,14 @@ export function NoResumeCard({ onUpload, onBuild, onStartFromNothing }: NoResume
   const { spacing } = useTheme();
   return (
     <View style={{ gap: spacing[3] }}>
-      <Text {...a11yHeader()} variant="title">
+      <Text {...a11yHeader()} variant="title3">
         First, a resume to work from
       </Text>
       <ProfileCard>
         <View style={{ padding: spacing[4], gap: spacing[4] }}>
           <SheetRow
             icon="UploadCloud02"
-            label="Upload your resume"
+            label="Upload a resume"
             description="PDF or DOCX. We compare it with this job."
             onPress={onUpload}
           />
@@ -46,7 +46,7 @@ export function NoResumeCard({ onUpload, onBuild, onStartFromNothing }: NoResume
           {onStartFromNothing ? (
             <SheetRow
               icon="Stars02"
-              label="Start from nothing"
+              label="Start with AI"
               description="Three questions, and we draft the rest."
               ai
               onPress={onStartFromNothing}

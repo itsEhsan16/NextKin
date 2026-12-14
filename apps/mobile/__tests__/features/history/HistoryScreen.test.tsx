@@ -140,6 +140,6 @@ describe('History feed (the audit trail, phase 9I)', () => {
     expect(
       await screen.findByRole('header', { name: 'Not finished' }, { timeout: 10000 }),
     ).toBeOnTheScreen();
-    expect(screen.queryByText('Nothing here yet')).toBeNull();
+    expect(screen.queryByText('No history yet')).toBeNull();
   }, 60000);
 });

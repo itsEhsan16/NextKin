@@ -50,7 +50,7 @@ export const NotificationRow = memo(function NotificationRow({
   onMarkRead,
   onMore,
 }: NotificationRowProps) {
-  const { colors, sizes, spacing, shadows, s, u } = useTheme();
+  const { colors, radii, sizes, spacing, shadows, s, u } = useTheme();
   const styles = useStyles();
   const unread = !notification.read;
 
@@ -121,7 +121,7 @@ export const NotificationRow = memo(function NotificationRow({
           // On the card itself, so the shadow travels with it when the row is swiped.
           shadows.soft,
           {
-            borderRadius: u(20),
+            borderRadius: radii.card,
             borderWidth: sizes.border,
             borderColor: unread ? colors.unreadBorder : colors.borderSoft,
             backgroundColor: unread ? colors.surfaceUnread : colors.surfaceCard,
@@ -205,12 +205,12 @@ export const NotificationRow = memo(function NotificationRow({
               {/* The card itself opens the matches, so this reads as a link but is not a second
                   target (toreview.md 59). */}
               <Text
-                variant="captionSemiBold"
+                variant="footnoteStrong"
                 color="brand"
                 // 6 of padding on top of the row's 6 gap (619:34).
                 style={[styles.showAll, { marginLeft: s(STACK_GAP) }]}
               >
-                Show all
+                View all
               </Text>
             </View>
           ) : null}

@@ -30,7 +30,7 @@ export function JdSourceQuotes({ quotes, label }: { quotes: readonly JdQuote[]; 
         onPress={() => setOpen((v) => !v)}
         style={{ alignSelf: 'flex-start' }}
       >
-        <Text variant="captionSemiBold" color="brand">
+        <Text variant="footnoteStrong" color="brand">
           {open ? 'Hide source' : 'Source'}
         </Text>
       </Pressable>

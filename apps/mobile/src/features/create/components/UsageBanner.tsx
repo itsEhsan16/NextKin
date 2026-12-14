@@ -45,7 +45,7 @@ export function UsageBanner({ used, limit, noun, period = 'month', style }: Usag
   return (
     <Card radius="card" style={style}>
       <View style={{ gap: spacing[3] }}>
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnote" color="textSecondary">
           {line}
         </Text>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

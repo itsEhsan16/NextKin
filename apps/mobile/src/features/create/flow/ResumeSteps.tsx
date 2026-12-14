@@ -31,7 +31,7 @@ const HELP: Record<ResumeStep, { title: string; lines: string[] }> = {
     lines: [
       'These are the words this job asks for that your resume doesn’t show yet.',
       'Tick only what you really have. We add what you tick, and interviewers may ask about any of it.',
-      'Each keyword shows roughly what it adds to your ATS score, out of 10.',
+      'Each keyword shows roughly what it adds to your ATS score, out of 100.',
     ],
   },
   3: {

@@ -11,7 +11,7 @@ import { OnboardingFrame } from '../components/OnboardingFrame';
 
 export const FIRST_RESUME_TITLE = 'Add your resume';
 export const FIRST_RESUME_LEDE = 'Start from yours, or let AI draft one.';
-export const FIRST_RESUME_UPLOAD = 'Upload my resume';
+export const FIRST_RESUME_UPLOAD = 'Upload a resume';
 export const FIRST_RESUME_NONE = 'Start from scratch';
 
 const FIRST_RESUME_ART = {
@@ -113,14 +113,14 @@ export function FirstResumeScreen() {
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   options: { gap: u(14) },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: u(14),
     padding: u(14),
-    borderRadius: u(24),
+    borderRadius: r.card,
     borderWidth: 1,
   },
   art: {
@@ -136,7 +136,7 @@ const useStyles = scaledSheet((_s, u) => ({
     alignSelf: 'flex-start',
     paddingHorizontal: u(8),
     paddingVertical: u(2),
-    borderRadius: u(999),
+    borderRadius: r.full,
     marginBottom: u(2),
   },
 }));

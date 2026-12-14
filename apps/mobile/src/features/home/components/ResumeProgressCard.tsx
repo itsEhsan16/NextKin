@@ -66,120 +66,119 @@ export function ResumeProgressCard({
   );
 
   return (
-    <Card
-      loading={status === 'pending'}
-      style={{ paddingVertical: s(25), paddingHorizontal: s(21), gap: spacing[4] }}
-    >
-      <SectionHeader title="Your Resume Progress" onAction={onViewAll} />
-
-      {status === 'pending' ? (
-        // The row's silhouette: thumbnail, lines, ring (§196).
-        <ResumeProgressSkeleton />
-      ) : status === 'error' ? (
-        <StateView
-          compact
-          tone="danger"
-          icon="AlertTriangle"
-          title="Couldn't load your resumes"
-          actionLabel="Try again"
-          onAction={onRetry}
-        />
-      ) : !resume ? (
-        <StateView
-          compact
-          icon="File06"
-          title="No resume yet"
-          message="Generate your first JD-tailored resume in under a minute."
-          actionLabel="Create resume"
-          onAction={onCreateResume}
-        />
-      ) : (
-        <>
-          <Pressable
-            {...a11yButton(resumeSummary(resume))}
-            feedback="subtle"
-            onPress={() => onPressResume(resume)}
-            style={[styles.row, { gap: spacing[4] }]}
-          >
-            <View
-              style={{
-                width: thumb.width,
-                height: thumb.height,
-                borderRadius: radii.xs,
-                borderWidth: s(1),
-                borderColor: colors.borderDefault,
-                overflow: 'hidden',
-                backgroundColor: colors.surfaceSubtle,
-              }}
+    // The heading sits above the card like every other Home section (UX audit H2, DS-1).
+    <View style={{ gap: spacing.heading }}>
+      <SectionHeader title="Your resume progress" onAction={onViewAll} />
+      <Card loading={status === 'pending'} padding={spacing.cardPadLg} style={{ gap: spacing[4] }}>
+        {status === 'pending' ? (
+          // The row's silhouette: thumbnail, lines, ring (§196).
+          <ResumeProgressSkeleton />
+        ) : status === 'error' ? (
+          <StateView
+            compact
+            tone="danger"
+            icon="AlertTriangle"
+            title="Couldn’t load your resumes"
+            actionLabel="Try again"
+            onAction={onRetry}
+          />
+        ) : !resume ? (
+          <StateView
+            compact
+            icon="File06"
+            title="No resume yet"
+            message="Tailor your first resume to a job in about a minute."
+            actionLabel="Create resume"
+            onAction={onCreateResume}
+          />
+        ) : (
+          <>
+            <Pressable
+              {...a11yButton(resumeSummary(resume))}
+              feedback="subtle"
+              onPress={() => onPressResume(resume)}
+              style={[styles.row, { gap: spacing[4] }]}
             >
-              {thumbSource ? (
-                <Image
-                  source={thumbSource}
-                  style={StyleSheet.absoluteFill}
-                  contentFit="cover"
-                  recyclingKey={resume.thumbnailUrl}
-                  transition={motion.durations.imageFade}
-                  cachePolicy="memory-disk"
+              <View
+                style={{
+                  width: thumb.width,
+                  height: thumb.height,
+                  borderRadius: radii.xs,
+                  borderWidth: s(1),
+                  borderColor: colors.borderDefault,
+                  overflow: 'hidden',
+                  backgroundColor: colors.surfaceSubtle,
+                }}
+              >
+                {thumbSource ? (
+                  <Image
+                    source={thumbSource}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                    recyclingKey={resume.thumbnailUrl}
+                    transition={motion.durations.imageFade}
+                    cachePolicy="memory-disk"
+                  />
+                ) : null}
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyLgStrong" color="ink" numberOfLines={1}>
+                  {resume.title}
+                </Text>
+                <Text variant="footnote" color="textSecondary" numberOfLines={1}>
+                  Last updated {formatRelativeTimeLong(resume.updatedAt)}
+                </Text>
+                <ProgressBar
+                  value={resume.completeness ?? 0}
+                  memoryKey={`completeness:${resume.id}`}
+                  accessibilityLabel="Resume completeness"
+                  style={{ marginTop: s(13) }}
+                />
+              </View>
+
+              {resume.atsScore != null ? (
+                // `ringCaption` is sized to clear the ring stroke and tracks it down; the shared
+                // small roles run right up against it. See src/theme/typography.ts.
+                <ScoreRing
+                  score={resume.atsScore}
+                  memoryKey={`ats:${resume.id}`}
+                  label="ATS Score"
+                  size={ring}
+                  labelVariant="ringCaption"
+                  numberVariant="homeRingValue"
                 />
               ) : null}
-            </View>
+            </Pressable>
 
-            <View style={{ flex: 1 }}>
-              <Text variant="bodyLgStrong" color="ink" numberOfLines={1}>
-                {resume.title}
-              </Text>
-              <Text variant="footnote" color="textSecondary" numberOfLines={1}>
-                Last updated {formatRelativeTimeLong(resume.updatedAt)}
-              </Text>
-              <ProgressBar
-                value={resume.completeness ?? 0}
-                memoryKey={`completeness:${resume.id}`}
-                accessibilityLabel="Resume completeness"
-                style={{ marginTop: s(13) }}
-              />
-            </View>
-
-            {resume.atsScore != null ? (
-              // `ringCaption` is sized to clear the ring stroke and tracks it down; the shared
-              // small roles run right up against it. See src/theme/typography.ts.
-              <ScoreRing
-                score={resume.atsScore}
-                memoryKey={`ats:${resume.id}`}
-                label="ATS Score"
-                size={ring}
-                labelVariant="ringCaption"
-                numberVariant="homeRingValue"
-              />
+            {resume.validation ? (
+              <View style={[styles.checks, { gap: spacing[4] }]}>
+                {CHECKS.map(({ key, label }) => {
+                  const ok = resume.validation?.[key] ?? false;
+                  return (
+                    <View
+                      key={key}
+                      accessible
+                      accessibilityLabel={`${label}: ${ok ? 'passed' : 'pending'}`}
+                      style={[styles.row, { gap: s(4) }]}
+                    >
+                      <Icon
+                        name={ok ? 'CheckCircle' : 'Circle'}
+                        size="xs"
+                        color={ok ? colors.successIcon : colors.iconMuted}
+                      />
+                      <Text variant="footnote" color="textSecondary">
+                        {label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
             ) : null}
-          </Pressable>
-
-          {resume.validation ? (
-            <View style={[styles.checks, { gap: spacing[4] }]}>
-              {CHECKS.map(({ key, label }) => {
-                const ok = resume.validation?.[key] ?? false;
-                return (
-                  <View
-                    key={key}
-                    accessible
-                    accessibilityLabel={`${label}: ${ok ? 'passed' : 'pending'}`}
-                    style={[styles.row, { gap: s(4) }]}
-                  >
-                    <Icon
-                      name={ok ? 'CheckCircle' : 'Circle'}
-                      size="xs"
-                      color={ok ? colors.successIcon : colors.iconMuted}
-                    />
-                    <Text variant="footnote" color="textSecondary">
-                      {label}
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          ) : null}
-        </>
-      )}
-    </Card>
+          </>
+        )}
+      </Card>
+    </View>
   );
 }
 

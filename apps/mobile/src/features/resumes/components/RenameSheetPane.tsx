@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import RenameIcon from '../../../../assets/icons/doc-menu/rename.svg';
 import type { Resume } from '@/data/models';
 import { a11yHeader } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
+import { Icon } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 
@@ -16,8 +16,6 @@ const TITLE_MAX = 80;
 const TOP = 16 / 0.75; // handle → header: the board's 30 less the handle and its margin
 const BOTTOM = 30 / 0.75;
 const HEADER_GAP = 12 / 0.75;
-const ICON_W = 42 / 0.75;
-const ICON_H = 41.0954 / 0.75;
 const HEADER_TO_FIELD = 18 / 0.75;
 const FIELD_TO_SAVE = 20 / 0.75;
 const BUTTON_GAP = 10 / 0.75;
@@ -51,7 +49,7 @@ export type RenameSheetPaneProps = {
  * state; an effect keyed on the id would have to race the user's own typing to do the same job.
  */
 export function RenameSheetPane({ resume, renaming, onSubmit, onCancel }: RenameSheetPaneProps) {
-  const { spacing, s } = useTheme();
+  const { colors, spacing } = useTheme();
   const styles = useStyles();
   const [draft, setDraft] = useState(resume.title);
   const [attempted, setAttempted] = useState(false);
@@ -72,8 +70,8 @@ export function RenameSheetPane({ resume, renaming, onSubmit, onCancel }: Rename
   return (
     <View style={[styles.body, { paddingHorizontal: spacing.gutter }]}>
       <View style={styles.header}>
-        <RenameIcon width={s(ICON_W)} height={s(ICON_H)} />
-        <Text {...a11yHeader()} variant="confirmTitle" style={styles.title}>
+        <Icon name="Edit03" size="lg" color={colors.textPrimary} />
+        <Text {...a11yHeader()} variant="title3" style={styles.title}>
           {resume.docType === 'cover_letter' ? 'Rename this cover letter' : 'Rename this resume'}
         </Text>
       </View>
@@ -100,13 +98,13 @@ export function RenameSheetPane({ resume, renaming, onSubmit, onCancel }: Rename
         */}
         <Button
           label="Save"
-          size="lg"
+          size="xl"
           loading={renaming}
           disabled={unchanged}
           onPress={submit}
           block
         />
-        <Button label="Cancel" variant="ghost" size="lg" onPress={onCancel} block />
+        <Button label="Cancel" variant="ghost" size="xl" onPress={onCancel} block />
       </View>
     </View>
   );

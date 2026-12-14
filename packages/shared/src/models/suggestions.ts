@@ -69,22 +69,26 @@ export const ROLE_SUGGESTIONS: readonly string[] = [
 ];
 
 /**
- * Offered under "Locations" (V2 §7.3). The Indian metros the job fixtures hire in, plus the two
- * non-city answers people actually give.
+ * Offered under "Locations" (V2 §7.3) and the profile's city field: the launch country's biggest
+ * tech-hiring hubs, plus the two non-city answers people actually give. The US leads the launch
+ * (owner, 2026-12-13: no Indian cities; the country we launch in, and cities with tech jobs).
  */
 export const CITY_SUGGESTIONS: readonly string[] = [
-  'Bengaluru',
-  'Hyderabad',
-  'Pune',
-  'Mumbai',
-  'Chennai',
-  'Delhi NCR',
-  'Gurugram',
-  'Noida',
-  'Kolkata',
-  'Ahmedabad',
+  'San Francisco Bay Area',
+  'New York City',
+  'Seattle',
+  'Austin',
+  'Boston',
+  'Los Angeles',
+  'Washington, DC',
+  'Chicago',
+  'Denver',
+  'Atlanta',
+  'Dallas',
+  'San Diego',
+  'Raleigh-Durham',
   'Remote',
-  'Anywhere in India',
+  'Anywhere in the US',
 ];
 
 /**

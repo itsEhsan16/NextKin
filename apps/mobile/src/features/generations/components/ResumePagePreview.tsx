@@ -57,11 +57,11 @@ function PageBody({ content, name }: { content: ResumeContent; name: string }) {
 
   return (
     <>
-      <Text variant="pageTitle" numberOfLines={1}>
+      <Text variant="title1" numberOfLines={1}>
         {name}
       </Text>
       {content.headline ? (
-        <Text variant="microBadge" color="brand" numberOfLines={1}>
+        <Text variant="microStrong" color="brand" numberOfLines={1}>
           {content.headline}
         </Text>
       ) : null}
@@ -90,7 +90,7 @@ function PageBody({ content, name }: { content: ResumeContent; name: string }) {
       ) : null}
       {roles.map((role, index) => (
         <View key={role.id} style={styles.role}>
-          <Text variant="microBadge" numberOfLines={1}>
+          <Text variant="microStrong" numberOfLines={1}>
             {`${role.title} · ${role.company}`}
           </Text>
           <Text variant="tiny" color="textSecondary">

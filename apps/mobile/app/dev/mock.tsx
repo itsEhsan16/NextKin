@@ -34,10 +34,10 @@ function StatusLine({ label, query }: { label: string; query: QueryState }) {
   return (
     <View style={[styles.row, { gap: spacing[2] }]}>
       {query.isPending || query.isFetching ? <ActivityIndicator color={colors.brand} /> : null}
-      <Text variant="caption" color="textSecondary">
+      <Text variant="footnote" color="textSecondary">
         {label}:
       </Text>
-      <Text variant="captionSemiBold" color={color} style={styles.grow} numberOfLines={2}>
+      <Text variant="footnoteStrong" color={color} style={styles.grow} numberOfLines={2}>
         {status}
       </Text>
     </View>
@@ -86,14 +86,19 @@ export default function MockRoute() {
           <StatusLine label="status" query={resumes} />
           {resumes.data ? (
             resumes.data.length === 0 ? (
-              <Text variant="body" color="textSecondary">
+              <Text variant="callout" color="textSecondary">
                 No resumes yet (empty state).
               </Text>
             ) : (
               <View style={{ gap: spacing[1] }}>
-                <Text variant="bodySemiBold">{pluralize(resumes.data.length, 'resume')}</Text>
+                <Text variant="calloutStrong">{pluralize(resumes.data.length, 'resume')}</Text>
                 {resumes.data.slice(0, 3).map((resume) => (
-                  <Text key={resume.id} variant="captionRegular" color="textBody" numberOfLines={1}>
+                  <Text
+                    key={resume.id}
+                    variant="footnoteRegular"
+                    color="textBody"
+                    numberOfLines={1}
+                  >
                     {'•'} {resume.title}
                     {resume.atsScore != null ? ` · ATS ${resume.atsScore}` : ''}
                   </Text>
@@ -115,7 +120,7 @@ export default function MockRoute() {
         >
           <StatusLine label="status" query={notifications} />
           {notifications.data ? (
-            <Text variant="bodySemiBold">
+            <Text variant="calloutStrong">
               {pluralize(notifications.data.length, 'notification')} · {unread.data ?? 0} unread
             </Text>
           ) : null}

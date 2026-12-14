@@ -152,7 +152,7 @@ describe('GenerationScreen — job-first tailoring run (TAILOR 04–06)', () => 
     const generation = mockStore.state.generations.find((g) => g.id === id);
     const score = mockStore.state.resumes.find((r) => r.id === generation?.resumeId)?.atsScore;
     expect(score).toBeGreaterThan(72);
-    expect(screen.getByText('SAVED TO RESUMES')).toBeOnTheScreen();
+    expect(screen.getByText('Saved to Resumes')).toBeOnTheScreen();
     // The score rides on the preview's ring; the screen ends with the cover letter (§237).
     expect(screen.queryByLabelText('See what changed')).toBeNull();
     expect(screen.getByLabelText('Make a cover letter')).toBeOnTheScreen();

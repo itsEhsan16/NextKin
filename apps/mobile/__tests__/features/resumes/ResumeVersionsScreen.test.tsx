@@ -108,6 +108,6 @@ describe('ResumeVersionsScreen (what changed and why)', () => {
     useMockModeStore.setState({ mode: 'error' });
     await renderScreen();
     await settle(8000);
-    expect(screen.getByText("Couldn't load your versions")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t load your versions')).toBeOnTheScreen();
   });
 });

@@ -26,7 +26,7 @@ import { reserveRun } from "./quotas";
 import { requireAiConsent } from "./consent";
 import { asOfNow } from "./tailorBase";
 import { letterFacts } from "./letterFacts";
-import { addProfileSkills, prepareTailor } from "./tailorStart";
+import { prepareTailor, withRunSkills } from "./tailorStart";
 
 /**
  * Generations (spec §11 `/api/v1/generations`; ImBackendImplementationPlan P6-05, P6-15).
@@ -109,8 +109,6 @@ export async function startGeneration(
     if (existing) return { generation: snapshotOf(existing), created: false };
     await requireAiConsent(tx, identity.userId); // P12-12: no AI stage without consent
 
-    // BUILD 04c: skills the user said are true go on the profile first, so the run's facts have them.
-    await addProfileSkills(tx, identity.userId, input.build?.added ?? []);
     // An interview set or a cover letter about a resume reads the JD that resume was made for
     // (P11-08; toreview §125: Home's Cover Letter starts from the resume alone).
     if (
@@ -140,11 +138,15 @@ export async function startGeneration(
       : null;
     // A letter cites the ids its source resume cites: a tailored or uploaded resume's come from a
     // document, not the profile (toreview §278).
+    // BUILD 04c: skills the user said are true join this run's facts, not the profile.
     const snapshot =
       tailored?.snapshot ??
       (input.kind === "cover_letter" && input.sourceResumeId
         ? await letterFacts(tx, identity.userId, input.sourceResumeId)
-        : await loadFacts(tx, identity.userId));
+        : withRunSkills(
+            await loadFacts(tx, identity.userId),
+            input.build?.added ?? [],
+          ));
 
     const inserted = await tx
       .insertInto("generations")

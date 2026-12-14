@@ -5,10 +5,10 @@
  * The list is static — it never loads and never fails — so the sheet has no loading or error
  * state; see the note in `LocationSheetBody`.
  */
-import { INDIA_CITIES } from '@/data/models';
+import { US_CITIES, type UsCity } from '@/data/models';
 
 export type LocationOptionKind =
-  /** "Anywhere in India" / "Remote only" — answers that are not a place at all. */
+  /** "Anywhere in the US" / "Remote only" — answers that are not a place at all. */
   | 'broad'
   /** One of the metros the listings hire in. */
   | 'city';
@@ -19,19 +19,18 @@ export type LocationOption = {
   kind: LocationOptionKind;
 };
 
-export const ANYWHERE_IN_INDIA = 'Anywhere in India';
+export const ANYWHERE_IN_US = 'Anywhere in the US';
 export const REMOTE_ONLY = 'Remote only';
 
 /**
- * The store seeds `location` as "Bengaluru, India", and that string is what the header chip
- * shows, so the picker has to offer it verbatim or the seeded choice would come up unmarked.
- * Every city in the list is Indian, so the country is the same for all of them.
+ * What the store records and the header chip shows for a city: "Austin, TX". The launch country
+ * is the US (owner, 2026-12-13), so the state, not the country, tells two cities apart.
  */
-export const cityLocationLabel = (city: string): string => `${city}, India`;
+export const cityLocationLabel = (city: UsCity): string => `${city.name}, ${city.state}`;
 
 /** The two broad answers, always offered — no search term can rule them out. */
 export const BROAD_LOCATION_OPTIONS: readonly LocationOption[] = [
-  { value: ANYWHERE_IN_INDIA, kind: 'broad' },
+  { value: ANYWHERE_IN_US, kind: 'broad' },
   { value: REMOTE_ONLY, kind: 'broad' },
 ];
 
@@ -40,16 +39,16 @@ function normalise(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-/** Every city in `INDIA_CITIES`, the hiring metros first. */
-export const CITY_LOCATION_OPTIONS: readonly LocationOption[] = INDIA_CITIES.map((city) => ({
-  value: cityLocationLabel(city.name),
+/** Every city in `US_CITIES`, the tech-hiring hubs first. */
+export const CITY_LOCATION_OPTIONS: readonly LocationOption[] = US_CITIES.map((city) => ({
+  value: cityLocationLabel(city),
   kind: 'city' as const,
 }));
 
 /** What each city row answers to: its name and its other spellings, normalised once. */
 const CITY_TERMS: ReadonlyMap<string, readonly string[]> = new Map(
-  INDIA_CITIES.map((city) => [
-    cityLocationLabel(city.name),
+  US_CITIES.map((city) => [
+    cityLocationLabel(city),
     [city.name, ...(city.aliases ?? [])].map((term) => normalise(term)),
   ]),
 );

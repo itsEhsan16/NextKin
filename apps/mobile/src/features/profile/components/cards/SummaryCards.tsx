@@ -39,7 +39,7 @@ export function SummaryCard({ art, artWidth = 58, title, lede, progress }: Summa
         <Art art={art} width={artWidth} />
       </View>
       <View style={styles.text}>
-        <Text variant="title">{title}</Text>
+        <Text variant="title3">{title}</Text>
         {lede ? (
           <Text variant="micro" color="textSecondary">
             {lede}
@@ -83,13 +83,13 @@ export function IdentityCard({ tile, title, lines }: IdentityCardProps) {
     <ProfileCard style={styles.card}>
       <EntryTile tile={tile} size="lg" />
       <View style={[styles.text, styles.identityText]}>
-        <Text variant="cardTitle" numberOfLines={2}>
+        <Text variant="title3" numberOfLines={2}>
           {title}
         </Text>
         {lines.map((line, index) => (
           <Text
             key={line}
-            variant={index === 0 ? 'caption' : 'micro'}
+            variant={index === 0 ? 'footnote' : 'micro'}
             color="textSecondary"
             numberOfLines={1}
           >

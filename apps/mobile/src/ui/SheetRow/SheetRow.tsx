@@ -34,7 +34,6 @@ export type SheetRowProps = {
 
 const TILE = 52;
 /** Figma: tile at x=24, label at x=92 → a 16px gutter after the 52px tile. */
-const GUTTER = 16;
 
 /**
  * Action row inside the create sheet (Figma 1:1170–1:1195): a 52px rounded icon tile, a
@@ -66,7 +65,7 @@ export function SheetRow({
       {...a11yButton(a11yLabel, description)}
       feedback="subtle"
       onPress={onPress}
-      style={[styles.row, { gap: s(GUTTER) }, style]}
+      style={[styles.row, { gap: spacing.stack }, style]}
     >
       {art ? (
         <View style={[styles.art, { width: s(TILE) }]}>{art}</View>
@@ -85,7 +84,7 @@ export function SheetRow({
 
       <View style={styles.text}>
         <View style={[styles.labelRow, { gap: spacing[2] }]}>
-          <Text variant="title" numberOfLines={1} style={styles.label}>
+          <Text variant="title3" numberOfLines={1} style={styles.label}>
             {label}
           </Text>
           {ai ? <AiBadge /> : null}
@@ -96,7 +95,7 @@ export function SheetRow({
             </View>
           ) : null}
         </View>
-        <Text variant="rowDescription" color="textSecondary" numberOfLines={2}>
+        <Text variant="footnote" color="textSecondary" numberOfLines={2}>
           {description}
         </Text>
       </View>

@@ -141,7 +141,11 @@ function LocationRow({
         },
       ]}
     >
-      <Text variant={selected ? 'label' : 'menuRow'} numberOfLines={1} style={styles.label}>
+      <Text
+        variant={selected ? 'bodyLgStrong' : 'bodyLgMedium'}
+        numberOfLines={1}
+        style={styles.label}
+      >
         {option.value}
       </Text>
       {selected ? (

@@ -8,7 +8,7 @@ import { Toast } from '@/ui/Toast';
 import { COPIED_LINK_TITLE, CopiedLinkDialogBody } from './components/CopiedLinkDialogBody';
 import { useHomeStore } from './homeStore';
 
-export const ADD_FAILED = "We couldn't add that job. Check your connection and try again.";
+export const ADD_FAILED = 'We couldn’t add that job. Check your connection and try again.';
 export const SAVED_NOTICE = 'Saved to your jobs';
 
 /**

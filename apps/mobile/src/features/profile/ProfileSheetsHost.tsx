@@ -27,11 +27,11 @@ import type { LineIconName } from '@/ui/Icon';
  * The pickers close on the tap and write optimistically, so a refused write flips the choice back
  * after the sheet has gone. It used to do that without a word; now it says so (§85).
  */
-export const PREFERENCE_REVERTED = "Couldn't save — changed back";
+export const PREFERENCE_REVERTED = 'Couldn’t save — changed back';
 
 /** V2 §7.6 forbids a silent failure. The sheet stays up, so pressing Delete again is the retry. */
 export const DELETE_ACCOUNT_FAILED =
-  "We couldn't delete your account. Check your connection and try again.";
+  'We couldn’t delete your account. Check your connection and try again.';
 
 const glyph = (icon: LineIconName) => <EntryTile tile={{ kind: 'glyph', icon }} size="sm" />;
 
@@ -201,7 +201,7 @@ export function ProfileSheetsHost() {
         <ConfirmSheet
           open={open}
           title="Sign out?"
-          message="You'll need to sign back in to keep tailoring resumes and tracking applications."
+          message="You’ll need to sign back in to keep tailoring resumes and tracking applications."
           art={<ConfirmArt kind="signOut" />}
           artGap={0}
           confirmLabel="Sign out"

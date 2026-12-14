@@ -39,7 +39,7 @@ export function RangeValueLabel({
   value,
   format,
   separator = ' – ',
-  variant = 'bodySemiBold',
+  variant = 'calloutStrong',
   color = 'textPrimary',
   style,
 }: RangeValueLabelProps) {

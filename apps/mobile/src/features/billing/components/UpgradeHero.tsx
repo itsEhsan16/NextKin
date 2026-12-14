@@ -20,7 +20,7 @@ const SPARKLE_MARK: ListRowArt = { Icon: PlanMarkIcon, w: 39, h: 40.5294 };
  * The page's own title: the sparkle mark, "NextKin Pro" and one line on what the page is for.
  * The board's IL-B1 illustration slot (577:9172) now holds the redesign's Pro illustration (§176).
  */
-export function UpgradeHero({ title, caption }: { title: string; caption: string }) {
+export function UpgradeHero({ title, caption }: { title: string; caption?: string }) {
   const styles = useStyles();
 
   return (
@@ -32,13 +32,15 @@ export function UpgradeHero({ title, caption }: { title: string; caption: string
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Art art={SPARKLE_MARK} width={MARK_W} />
         </View>
-        <Text {...a11yHeader(title)} variant="displayLg" numberOfLines={1} style={styles.title}>
+        <Text {...a11yHeader(title)} variant="title1" numberOfLines={1} style={styles.title}>
           {title}
         </Text>
       </View>
-      <Text variant="bodyLg" color="textSecondary" style={styles.caption}>
-        {caption}
-      </Text>
+      {caption ? (
+        <Text variant="bodyLg" color="textSecondary" style={styles.caption}>
+          {caption}
+        </Text>
+      ) : null}
     </View>
   );
 }

@@ -49,11 +49,8 @@ describe('Notification preferences (NOTIF 04 — 1:2711)', () => {
     expect(
       await screen.findByRole('header', { name: 'Notification preferences' }, { timeout: 10000 }),
     ).toBeOnTheScreen();
-    expect(
-      screen.getByText(
-        'Choose what reaches your lock screen. Everything else still appears in the in-app feed.',
-      ),
-    ).toBeOnTheScreen();
+    // The lede is gone (owner, 2026-12-13).
+    expect(screen.queryByText(/Choose what reaches your lock screen/)).toBeNull();
 
     // — Categories (Figma 1:2717), with the artboard captions —
     expect(await screen.findByText('Job matches', {}, { timeout: 10000 })).toBeOnTheScreen();
@@ -66,9 +63,6 @@ describe('Notification preferences (NOTIF 04 — 1:2711)', () => {
     expect(screen.getByText('Scores, cover letters, tailoring')).toBeOnTheScreen();
     expect(screen.getByText('Plan & billing')).toBeOnTheScreen();
     expect(screen.getByText('Renewals, credits, receipts')).toBeOnTheScreen();
-    expect(
-      screen.getByText('Five categories, deliberately. Nothing else can be turned into a push.'),
-    ).toBeOnTheScreen();
 
     // Switch states mirror the fixture: everything on except Plan & billing.
     expect(screen.getByLabelText('Job matches')).toBeChecked();
@@ -81,11 +75,7 @@ describe('Notification preferences (NOTIF 04 — 1:2711)', () => {
     expect(screen.getByText('Anything you missed, Sunday 9am')).toBeOnTheScreen();
 
     // — The system-permission line reflects the (mocked, never-asked) state —
-    expect(
-      await screen.findByText(
-        "You haven't allowed notifications yet.",
-      ),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('You haven’t allowed notifications yet.')).toBeOnTheScreen();
 
     // — Flips write through the repo —
     fireEvent.press(screen.getByLabelText('Plan & billing'));

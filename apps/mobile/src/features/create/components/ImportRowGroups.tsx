@@ -15,6 +15,8 @@ export type ImportRowGroupsProps = {
   /** Row keys currently switched on. Everything else is rejected. */
   accepted: ReadonlySet<string>;
   onToggle: (key: string, value: boolean) => void;
+  /** Switches every row of one section at once (UX audit C10). */
+  onToggleAll: (keys: readonly string[], value: boolean) => void;
 };
 
 /** The prefs-card row metrics (NOTIF 04), so an accepted row lines up with every other row. */
@@ -49,11 +51,11 @@ function AcceptRow({ row, value, divider, onChange }: RowProps) {
         ]}
       >
         <View style={styles.text}>
-          <Text variant="label" numberOfLines={2}>
+          <Text variant="bodyLgStrong" numberOfLines={2}>
             {row.title}
           </Text>
           {row.caption ? (
-            <Text variant="rowDescription" color="textSecondary" numberOfLines={2}>
+            <Text variant="footnote" color="textSecondary" numberOfLines={2}>
               {row.caption}
             </Text>
           ) : null}
@@ -78,8 +80,9 @@ function AcceptRow({ row, value, divider, onChange }: RowProps) {
  * screen above owns the acceptance set and is the only thing that can commit it, because a draft
  * that is half-committed by a scroll is exactly what §7.4 forbids.
  */
-export function ImportRowGroups({ groups, accepted, onToggle }: ImportRowGroupsProps) {
+export function ImportRowGroups({ groups, accepted, onToggle, onToggleAll }: ImportRowGroupsProps) {
   const { motion, spacing } = useTheme();
+  const styles = useStyles();
   const reduced = useReducedMotion();
 
   let index = 0;
@@ -88,9 +91,29 @@ export function ImportRowGroups({ groups, accepted, onToggle }: ImportRowGroupsP
     <View style={{ gap: spacing[6] }}>
       {groups.map((group) => (
         <View key={group.key} style={{ gap: spacing[3] }}>
-          <Text variant="overline" color="textSecondary" accessibilityRole="header">
-            {group.title}
-          </Text>
+          <View style={styles.head}>
+            <Text variant="eyebrow" color="textSecondary" accessibilityRole="header">
+              {group.title}
+            </Text>
+            {/* One switch for the section, so a long resume is not 30 separate decisions. */}
+            {group.rows.length > 1 ? (
+              <View style={styles.all}>
+                <Text variant="footnote" color="textSecondary">
+                  Add all
+                </Text>
+                <Toggle
+                  value={group.rows.every((row) => accepted.has(row.key))}
+                  onChange={(value) =>
+                    onToggleAll(
+                      group.rows.map((row) => row.key),
+                      value,
+                    )
+                  }
+                  label={`Add all ${group.title.toLowerCase()}`}
+                />
+              </View>
+            ) : null}
+          </View>
           <Card radius="card" padding={0}>
             {group.rows.map((row, rowIndex) => {
               const delay = Math.min(index++, motion.stagger.maxItems) * motion.stagger.row;
@@ -120,4 +143,6 @@ export function ImportRowGroups({ groups, accepted, onToggle }: ImportRowGroupsP
 const useStyles = scaledSheet((s) => ({
   row: { flexDirection: 'row', alignItems: 'center' },
   text: { flex: 1, gap: s(2) },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  all: { flexDirection: 'row', alignItems: 'center', gap: s(8) },
 }));

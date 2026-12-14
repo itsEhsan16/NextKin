@@ -1,9 +1,15 @@
 'use client';
 
 import type { ApplicationStatus, ApplicationWithJob } from '@nextkin/shared/models';
-import { queryPhase, useApplications, useUpdateApplicationStatus } from '@nextkin/shared/queries';
+import {
+  queryPhase,
+  useApplications,
+  useCurrentUser,
+  useUpdateApplicationStatus,
+} from '@nextkin/shared/queries';
 import { useDeferredValue, useMemo, useState } from 'react';
 
+import { GmailUpdates } from '@/features/mail/components/GmailUpdates';
 import { cn } from '@/lib/cn';
 import { showToast } from '@/lib/toast';
 import { PageHeader } from '@/navigation/PageHeader';
@@ -55,6 +61,7 @@ export function ApplicationsScreen({ initialId }: { initialId?: string } = {}) {
   const query = useDeferredValue(search).trim().toLowerCase();
 
   const applications = useApplications();
+  const userId = useCurrentUser().data?.id;
   const updateStatus = useUpdateApplicationStatus();
 
   const all = applications.data ?? NONE;
@@ -96,17 +103,23 @@ export function ApplicationsScreen({ initialId }: { initialId?: string } = {}) {
     filters.remote.length > 0;
 
   // Where it moved, with the way back; a failure says so and the badge goes back (AP-08).
-  const changeStatus = (row: ApplicationWithJob, status: ApplicationStatus) => {
+  // A Gmail card's Update comes through here too, with the interview day the person confirmed.
+  const changeStatus = (
+    row: ApplicationWithJob,
+    status: ApplicationStatus,
+    interviewAt?: string,
+  ) => {
     const before = row.application.status;
+    const beforeAt = row.application.interviewAt ?? null;
     const id = row.application.id;
     updateStatus.mutate(
-      { id, status },
+      { id, status, ...(interviewAt ? { interviewAt } : {}) },
       {
         onSuccess: () =>
           showToast(`Moved to ${STAGE_LABEL[status]}`, {
             action: {
               label: 'Undo',
-              onClick: () => updateStatus.mutate({ id, status: before }),
+              onClick: () => updateStatus.mutate({ id, status: before, interviewAt: beforeAt }),
             },
           }),
         onError: () => showToast('We couldn’t update the status. Try again.', { tone: 'error' }),
@@ -137,6 +150,7 @@ export function ApplicationsScreen({ initialId }: { initialId?: string } = {}) {
       ) : (
         <div className="mt-4 grid min-h-0 flex-1 gap-6 md:grid-cols-[56fr_44fr]">
           <div className="flex min-h-0 min-w-0 flex-col gap-4">
+            <GmailUpdates userId={userId} rows={all} onApply={changeStatus} />
             <SearchField
               value={search}
               onChange={setSearch}

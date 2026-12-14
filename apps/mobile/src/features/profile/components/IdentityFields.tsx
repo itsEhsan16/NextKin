@@ -39,6 +39,7 @@ export function IdentityFields({ draft, errors, onChange, onBlurField }: Identit
   // than dismissing itself between every field.
   const lastNameRef = useRef<TextInputInstance>(null);
   const headlineRef = useRef<TextInputInstance>(null);
+  const yearsRef = useRef<TextInputInstance>(null);
 
   const cities = citySuggestions(draft.location);
 
@@ -86,9 +87,12 @@ export function IdentityFields({ draft, errors, onChange, onBlurField }: Identit
           error={errors.headline}
           maxLength={HEADLINE_MAX}
           showCount
+          returnKeyType="next"
+          onSubmit={() => yearsRef.current?.focus()}
         />
 
         <TextField
+          ref={yearsRef}
           label="Years of experience"
           // "Optional" carries what the cut helper carried: the validator only speaks after a bad
           // value is typed, so nothing else says this one may be left blank.
@@ -101,6 +105,7 @@ export function IdentityFields({ draft, errors, onChange, onBlurField }: Identit
           error={errors.yearsExperience}
           keyboardType="number-pad"
           maxLength={3}
+          returnKeyType="done"
         />
       </SectionCard>
 
@@ -126,6 +131,8 @@ export function IdentityFields({ draft, errors, onChange, onBlurField }: Identit
                 key={city}
                 {...a11yButton(`Use ${city}`)}
                 feedback="scale"
+                // 8, not 44: chips wrap 8 apart; a taller slop takes the next
+                // row's taps (UX audit Z3).
                 hitSlop={hitSlop8}
                 onPress={() => onChange('location', city)}
               >

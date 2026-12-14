@@ -27,3 +27,12 @@ export const useAppToast = create<AppToastState>((set) => ({
 /** Raise the app-wide toast from anywhere (a mutation's callback, an action hook). */
 export const showAppToast = (message: string, tone?: ToastTone) =>
   useAppToast.getState().show(message, tone);
+
+/** The one line for an action that failed and has no message of its own (UX audit F1). */
+export const ACTION_FAILED = 'Couldn’t save that. Try again.';
+
+/**
+ * Pass as a mutation's `onError` where the screen shows no error itself, so a failed tap never
+ * looks like it worked (UX audit F1, owner 2026-12-07).
+ */
+export const showActionFailed = () => showAppToast(ACTION_FAILED, 'error');

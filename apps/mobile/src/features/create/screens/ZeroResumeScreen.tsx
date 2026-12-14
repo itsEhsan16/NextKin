@@ -62,9 +62,6 @@ const COPY: Record<Step, { title: string; subtitle: string }> = {
 const yearsLabel = (band: ZeroYears): string =>
   band === 'none' ? 'None yet' : `${ZERO_YEARS_LABEL[band]} years`;
 
-/** A tapped experience band moves on by itself, after the chip has shown it picked. */
-const ADVANCE_MS = 280;
-
 /**
  * Zero Resume's start, one question per screen (§175, replacing ZERO 01's three-field card): the
  * name to print, how long you have worked, and the role you want. Each answer that is already
@@ -185,7 +182,7 @@ export function ZeroResumeScreen({ jobId, role }: ZeroResumeScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your plan"
+        title="Couldn’t load your plan"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void subscription.refetch()}
@@ -219,7 +216,7 @@ export function ZeroResumeScreen({ jobId, role }: ZeroResumeScreenProps) {
     setAbout((now) => ({ ...now, years: band }));
     setRefused(false);
     if (advance.current) clearTimeout(advance.current);
-    advance.current = setTimeout(() => setStep(STEPS.indexOf('role')), ADVANCE_MS);
+    advance.current = setTimeout(() => setStep(STEPS.indexOf('role')), motion.durations.advance);
   };
 
   const question =

@@ -60,10 +60,10 @@ function mount() {
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={queryClient}>
         <CreateSheetProvider>
-          {/* The tabs mount and the editor's own copy, exactly as the app hosts them. */}
+          {/* The tabs mount and the editor’s own copy, exactly as the app hosts them. */}
           <ResumeExportHost />
           <ResumeExportHost surface="editor" />
-          {/* The root's accuracy confirmation (V2 §15 risk 2), as app/_layout mounts it. */}
+          {/* The root’s accuracy confirmation (V2 §15 risk 2), as app/_layout mounts it. */}
           <AccuracyConfirmHost />
         </CreateSheetProvider>
       </QueryClientProvider>
@@ -178,7 +178,7 @@ describe('ResumeExportHost (V2 §7.12 / §13.5 wiring)', () => {
     expect(mockWriteTextFile.mock.calls[0]?.[0]).toMatch(/\.txt$/);
     expect(mockSaveToDevice.mock.calls[0]?.[1]).toMatchObject({ mimeType: 'text/plain' });
     expect(
-      await screen.findByText("DOCX isn't ready on mobile yet — saved as plain text.", hidden, {
+      await screen.findByText('DOCX isn’t ready on mobile yet — saved as plain text.', hidden, {
         timeout: 10000,
       }),
     ).toBeOnTheScreen();

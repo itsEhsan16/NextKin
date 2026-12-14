@@ -26,10 +26,10 @@ describe('accountForms — email (V2 §7.1)', () => {
       'Add the address you want to use.',
     );
     expect(errorsOf(validateNewEmail('george', CURRENT)).email).toBe(
-      "That doesn't look like an email address.",
+      'That doesn’t look like an email address.',
     );
     expect(errorsOf(validateNewEmail('george@nextkin', CURRENT)).email).toBe(
-      "That doesn't look like an email address.",
+      'That doesn’t look like an email address.',
     );
   });
 
@@ -95,7 +95,7 @@ describe('accountForms — password (V2 §7.1, §8.4)', () => {
       draft({ current: 'old-one-here', next: 'new-one-here', confirm: 'new-one-heer' }),
     );
     expect(mismatch.ok).toBe(false);
-    if (!mismatch.ok) expect(mismatch.errors.confirm).toBe("The two new passwords don't match.");
+    if (!mismatch.ok) expect(mismatch.errors.confirm).toBe('The two new passwords don’t match.');
   });
 
   /**

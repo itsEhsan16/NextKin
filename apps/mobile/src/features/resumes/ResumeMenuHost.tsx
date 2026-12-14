@@ -11,6 +11,7 @@ import { ResumeMenuSheetBody } from './components/ResumeMenuSheetBody';
 import { useResumesActions } from './hooks/useResumesActions';
 import { useShareDocument } from './hooks/useShareDocument';
 import { useResumesStore, type ResumeSurface } from './resumesStore';
+import { ACTION_FAILED } from '@/ui/Toast';
 
 export type ResumeMenuHostProps = {
   /**
@@ -33,6 +34,9 @@ export type ResumeMenuHostProps = {
  * Rename is a step of this sheet rather than a screen of its own (V2 §7.11 — it is a title edit).
  * That step holds the sheet's one text field, so the sheet rises with the keyboard on iOS.
  */
+const DUPLICATED = 'Duplicated';
+const SET_AS_BASE = 'Set as your base resume';
+
 export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
   const { sizes } = useTheme();
 
@@ -41,6 +45,7 @@ export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
   const step = useResumesStore((state) => state.menuStep);
   const menuSurface = useResumesStore((state) => state.menuSurface);
   const closeMenu = useResumesStore((state) => state.closeMenu);
+  const showToast = useResumesStore((state) => state.showToast);
   const requestRename = useResumesStore((state) => state.requestRename);
   const cancelRename = useResumesStore((state) => state.cancelRename);
   const requestDelete = useResumesStore((state) => state.requestDelete);
@@ -91,12 +96,19 @@ export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
         }}
         onCancelRename={cancelRename}
         onDuplicate={() => {
-          duplicate.mutate(resume.id);
+          // Said either way (UX audit F1, F2): the copy lands at the top of the list, unseen.
+          duplicate.mutate(resume.id, {
+            onSuccess: () => showToast(DUPLICATED, menuSurface),
+            onError: () => showToast(ACTION_FAILED, menuSurface, 'error'),
+          });
           closeMenu();
         }}
         onTailor={closeAnd(() => actions.tailorResume(resume))}
         onSetAsBase={() => {
-          setAsBase.mutate(resume.id);
+          setAsBase.mutate(resume.id, {
+            onSuccess: () => showToast(SET_AS_BASE, menuSurface),
+            onError: () => showToast(ACTION_FAILED, menuSurface, 'error'),
+          });
           closeMenu();
         }}
         onDownload={closeAnd(() => actions.downloadResume(resume, menuSurface))}

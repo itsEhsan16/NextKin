@@ -309,7 +309,7 @@ function ActionPanel({ action, first, width, gap, radius, armed, onPress }: Acti
         style={[styles.action, { width }]}
       >
         <Icon name={action.icon} size="sm" color={colors[look.fg]} />
-        <Text variant="microBadge" color={look.fg} align="center">
+        <Text variant="microStrong" color={look.fg} align="center">
           {action.label}
         </Text>
       </Pressable>

@@ -36,7 +36,7 @@ type Spec = {
 const SPECS: readonly Spec[] = [
   {
     key: 'build-resume',
-    label: 'Build Resume',
+    label: 'Build resume',
     hint: 'For a specific job',
     render: (props) => <BuildResumeIcon {...props} />,
     // 45.8564 x 48.75 drawn. The only one of the four the redraw merely recoloured, so it keeps
@@ -46,7 +46,7 @@ const SPECS: readonly Spec[] = [
   },
   {
     key: 'zero-resume',
-    label: 'Zero Resume',
+    label: 'Zero resume',
     hint: 'Build from scratch',
     render: (props) => <ZeroResumeIcon {...props} />,
     // 41 x 41.4563 drawn.
@@ -55,7 +55,7 @@ const SPECS: readonly Spec[] = [
   },
   {
     key: 'cover-letter',
-    label: 'Cover Letter',
+    label: 'Cover letter',
     hint: 'Tailored to JD',
     render: (props) => <CoverLetterIcon {...props} />,
     // 41 x 42.8996 drawn — the metaphor changed with it, a document to an open envelope.
@@ -64,7 +64,7 @@ const SPECS: readonly Spec[] = [
   },
   {
     key: 'ats-check',
-    label: 'ATS Check',
+    label: 'ATS check',
     hint: 'Check your score',
     render: (props) => <AtsCheckIcon {...props} />,
     // 41 x 48.5277 drawn — the tallest of the three redrawn, and now nearly the row's height.
@@ -100,8 +100,8 @@ export function QuickStartCard({ onAction }: QuickStartCardProps) {
   return (
     // The illustrated icons stay exactly as they are (owner, 2026-11-07); the card and its heading
     // take the redesign's section style (§176).
-    <KitSection title="Quick Start">
-      <Card style={{ paddingVertical: s(20), paddingHorizontal: s(16), gap: spacing[4] }}>
+    <KitSection title="Quick start">
+      <Card style={{ gap: spacing[4] }}>
         <IconTileGrid
           items={items}
           onPress={onAction}

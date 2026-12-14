@@ -147,7 +147,7 @@ describe('SignUpScreen', () => {
   it('sends both ways out to the routes the board points at', async () => {
     await renderScreen();
 
-    await act(async () => fireEvent.press(screen.getByLabelText('Go back')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Back')));
     expect(mockBack).toHaveBeenCalledTimes(1);
 
     await act(async () =>

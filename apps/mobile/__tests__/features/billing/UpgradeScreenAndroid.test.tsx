@@ -77,7 +77,7 @@ describe('UpgradeScreen on Android (Play Payments policy)', () => {
 
     expect(screen.getByText(REASON_LINE.docx, HIDDEN)).toBeOnTheScreen();
     expect(screen.getByText(STORE_FREE_NOTE)).toBeOnTheScreen();
-    expect(screen.queryByText('Start Pro', HIDDEN)).toBeNull();
+    expect(screen.queryByText('Upgrade to Pro', HIDDEN)).toBeNull();
     expect(screen.queryByText('Manage on the web', HIDDEN)).toBeNull();
     expect(screen.queryByText(/nextkin\.ai/, HIDDEN)).toBeNull();
 

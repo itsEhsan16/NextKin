@@ -83,7 +83,9 @@ describe('OnboardingScreen', () => {
 
     // The rows carry their own labels; the drawing is one decorative node beneath them, and it
     // is the piece the redraw added — the slide had empty space there before.
-    expect(screen.getByLabelText('Apply to jobs. With a single click', shown)).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Apply on the employer’s site. We open it and track it for you', shown),
+    ).toBeOnTheScreen();
     expect(
       screen.getByLabelText('Track your progress. Stay on top of your applications', shown),
     ).toBeOnTheScreen();
@@ -97,11 +99,11 @@ describe('OnboardingScreen', () => {
     await renderScreen();
 
     expect(screen.getByLabelText('Next, slide 2 of 3')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Get Started')).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText('Get started')).not.toBeOnTheScreen();
 
     await swipeTo(2);
 
-    expect(screen.getByLabelText('Get Started')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Get started')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Next, slide 4 of 3')).not.toBeOnTheScreen();
     expect(screen.getByLabelText('Slide 3 of 3')).toBeOnTheScreen();
   });
@@ -127,7 +129,7 @@ describe('OnboardingScreen', () => {
     await renderScreen();
     await swipeTo(2);
 
-    await act(async () => fireEvent.press(screen.getByLabelText('Get Started')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Get started')));
 
     expect(useOnboardingStore.getState().seen).toBe(true);
     expect(mockReplace).toHaveBeenCalledWith('/(auth)/get-started');

@@ -88,7 +88,7 @@ describe('ResumesScreen (RESUMES 01/02)', () => {
       'Search resumes and letters',
     );
     expect(screen.getByLabelText('All')).toBeSelected();
-    expect(screen.getByLabelText('Cover Letters')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Cover letters')).toBeOnTheScreen();
     expect(screen.getByLabelText('Sort by Last edited')).toBeOnTheScreen();
 
     // Usage meter (Figma 1:1388) from the subscription fixture.
@@ -164,7 +164,7 @@ describe('ResumesScreen (RESUMES 01/02)', () => {
     expect(storage.get('prefs.resumesView')).toBe('list');
 
     // — Type pills and search, with a way back from a dead end —
-    fireEvent.press(screen.getByLabelText('Cover Letters'));
+    fireEvent.press(screen.getByLabelText('Cover letters'));
     await waitFor(() => expect(screen.queryByText('Product Designer')).toBeNull());
     expect(screen.getByText('Stripe cover letter')).toBeOnTheScreen();
 

@@ -43,7 +43,7 @@ describe('footers clear the navigation bar', () => {
     expect(bottomPadAbove('Continue')).toBe(theme.u(8) + 48);
   });
 
-  it("OnboardingFrame's footer pads the bottom inset", async () => {
+  it('OnboardingFrame’s footer pads the bottom inset', async () => {
     await wrap(
       <OnboardingFrame
         step={1}

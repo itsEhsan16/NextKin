@@ -97,7 +97,7 @@ export function CoverJobSheetBody({
         compact
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your resumes"
+        title="Couldn’t load your resumes"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void resumes.refetch()}
@@ -135,6 +135,7 @@ export function CoverJobSheetBody({
       <OptionSheetHeader variant="card" title={TITLE} subtitle={SUBTITLE} onClose={onClose} />
 
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         style={{ flexGrow: 0, maxHeight: windowHeight * LIST_MAX_SHARE }}
         contentContainerStyle={{ paddingTop: s(HEADER_TO_ROWS) }}
         showsVerticalScrollIndicator={false}

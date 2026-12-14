@@ -47,7 +47,7 @@ export function JobCardFooter({
 
   return (
     <View style={styles.row}>
-      <Text variant="caption" color={noteColor} numberOfLines={1}>
+      <Text variant="footnote" color={noteColor} numberOfLines={1}>
         {note}
       </Text>
 

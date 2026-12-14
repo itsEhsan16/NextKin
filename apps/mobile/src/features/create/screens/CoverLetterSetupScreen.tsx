@@ -41,7 +41,8 @@ import {
   DEFAULT_COVER_LETTER_TONE,
   pickCoverLetterSource,
 } from '../coverLetterSetup';
-import { FlowCard, FlowDivider, FlowFooter, FlowSection, StatusPill } from '../flow/FlowKit';
+import { FlowCard, FlowDivider, FlowFooter, FlowSection } from '../flow/FlowKit';
+import { Pill } from '@/ui/Pill';
 import { useCreateActions } from '../hooks/useCreateActions';
 
 export type CoverLetterSetupScreenProps = { resumeId?: string };
@@ -102,7 +103,7 @@ function CoverSourceCard({
           {resume.title}
         </Text>
         {resume.atsScore != null ? (
-          <StatusPill label={`ATS ${(Math.round(resume.atsScore) / 10).toFixed(1)}`} />
+          <Pill label={`ATS ${Math.round(resume.atsScore)}`} tone="success" />
         ) : null}
       </View>
     </FlowCard>
@@ -296,9 +297,9 @@ export function CoverLetterSetupScreen({ resumeId }: CoverLetterSetupScreenProps
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, space, r) => ({
   root: { flex: 1 },
-  stack: { gap: u(24) },
+  stack: { gap: space.section },
   flex: { flex: 1, gap: u(2) },
   shrink: { flexShrink: 1 },
   sourceCard: { gap: u(14) },
@@ -310,7 +311,7 @@ const useStyles = scaledSheet((_s, u) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  change: { paddingHorizontal: u(14), paddingVertical: u(7), borderRadius: u(999) },
+  change: { paddingHorizontal: u(14), paddingVertical: u(7), borderRadius: r.full },
   usingRow: { flexDirection: 'row', alignItems: 'center', gap: u(8) },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: u(8) },
   hint: { marginTop: u(10) },

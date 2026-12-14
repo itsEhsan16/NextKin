@@ -38,7 +38,7 @@ export function JobCompanyCard({ job, onPress }: JobCompanyCardProps) {
       feedback="subtle"
       onPress={() => onPress(job)}
     >
-      <Card shadow="jobCard" padding={s(19)}>
+      <Card>
         <View style={[styles.row, { gap: s(COMPANY.gap) }]}>
           <LogoTile
             name={job.company}
@@ -47,26 +47,26 @@ export function JobCompanyCard({ job, onPress }: JobCompanyCardProps) {
             radius={s(COMPANY.logoRadius)}
           />
           <View style={styles.copy}>
-            <Text variant="title" numberOfLines={1}>
+            <Text variant="title3" numberOfLines={1}>
               {job.company}
             </Text>
             {tagline ? (
-              <Text variant="jobMeta" color="textSecondary" numberOfLines={2}>
+              <Text variant="footnote" color="textSecondary" numberOfLines={2}>
                 {tagline}
               </Text>
             ) : null}
-            {/* Folded into the card's own label above, so it is not a second focus stop. */}
+            {/* Folded into the card’s own label above, so it is not a second focus stop. */}
             <View
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               style={[styles.meta, { gap: s(COMPANY.linkGap) }]}
             >
               {job.companySize ? (
-                <Text variant="caption" color="textSecondary">
+                <Text variant="footnote" color="textSecondary">
                   {`${job.companySize}  ·`}
                 </Text>
               ) : null}
-              <Text variant="captionSemiBold">{job.companyWebsite}</Text>
+              <Text variant="footnoteStrong">{job.companyWebsite}</Text>
               <Icon name="LinkExternal01" size="xs" color={colors.textPrimary} />
             </View>
           </View>

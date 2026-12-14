@@ -76,7 +76,7 @@ export function VsRow({
         <Text variant="micro" color="textSecondary" numberOfLines={1}>
           {eyebrow}
         </Text>
-        <Text variant="titleSm" numberOfLines={1}>
+        <Text variant="calloutStrong" numberOfLines={1}>
           {title}
         </Text>
         <Text variant="micro" color="textSecondary" numberOfLines={1}>
@@ -122,7 +122,7 @@ export function VsPill({
       onPress={onPress}
       style={[styles.change, { borderRadius: radii.full, backgroundColor: colors.surfaceSubtle }]}
     >
-      <Text variant="captionSemiBold">{label}</Text>
+      <Text variant="footnoteStrong">{label}</Text>
     </Pressable>
   );
 }

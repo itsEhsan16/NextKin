@@ -71,12 +71,12 @@ export function JdResponsibilities({ lines, onChange }: JdResponsibilitiesProps)
 
   return (
     <View style={{ gap: spacing[4] }}>
-      <Text variant="section" accessibilityRole="header">
+      <Text variant="title3" accessibilityRole="header">
         Responsibilities
       </Text>
 
       {lines.length === 0 ? (
-        <Text variant="body" color="textSecondary">
+        <Text variant="callout" color="textSecondary">
           None found.
         </Text>
       ) : (

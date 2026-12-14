@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 
+import { hitSlopLink } from '@/lib';
 import { useConfirmSignUp, useResendSignUpCode } from '@/data/queries';
-import { scaledSheet, useTheme } from '@/theme';
+import { motion, scaledSheet, useTheme } from '@/theme';
 import { Icon } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
 import { CODE_LENGTH, codeComplete, confirmErrorMessage } from '../authForms';
 import { CodeBoxes } from './CodeBoxes';
+import { showActionFailed } from '@/ui/Toast';
 
 const RESEND_AFTER_S = 30;
-/** How long the green boxes show before the app moves on. */
-const SUCCESS_HOLD_MS = 900;
 
 export type CodeStepProps = {
   email: string;
@@ -59,7 +59,7 @@ export function CodeStep({ email, password, onDone, onChangeEmail }: CodeStepPro
           setSuccess(true);
           AccessibilityInfo.announceForAccessibility('Email confirmed.');
           const newAccount = result?.newAccount ?? true;
-          done.current = setTimeout(() => onDone(newAccount), SUCCESS_HOLD_MS);
+          done.current = setTimeout(() => onDone(newAccount), motion.durations.successHold);
         },
         onError: (failure) => {
           const text = confirmErrorMessage(failure);
@@ -124,8 +124,10 @@ export function CodeStep({ email, password, onDone, onChangeEmail }: CodeStepPro
                   setWait(RESEND_AFTER_S);
                   AccessibilityInfo.announceForAccessibility('We sent a new code.');
                 },
+                onError: showActionFailed,
               })
             }
+            hitSlop={hitSlopLink}
             style={styles.link}
           >
             <Text variant="callout" color={wait > 0 ? 'textTertiary' : 'brand'}>
@@ -137,6 +139,7 @@ export function CodeStep({ email, password, onDone, onChangeEmail }: CodeStepPro
             accessibilityRole="button"
             accessibilityLabel="Use a different email"
             onPress={onChangeEmail}
+            hitSlop={hitSlopLink}
             style={styles.link}
           >
             <Text variant="callout" color="brand">

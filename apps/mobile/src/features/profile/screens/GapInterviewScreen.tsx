@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 
 import type { GapQuestion } from '@/data/models';
 import { queryPhase, useAnswerGap, useGapQuestions, useResume } from '@/data/queries';
-import { pluralize } from '@/lib';
 import { useTheme } from '@/theme';
 import { MonthYearSheet } from '@/ui/MonthYearSheet';
 import { Screen } from '@/ui/Screen';
@@ -33,6 +32,9 @@ export type GapInterviewScreenProps = {
  *
  * Answers don't change a finished resume's score: it belongs to that version. So once the last
  * question is answered, it offers once to make the resume again (owner, toreview §148.1).
+ *
+ * One question at a time with its place in the set (UX audit C4), as Zero's intake asks: the
+ * server drops a question once it is answered or skipped, so the next one is simply the first.
  */
 export function GapInterviewScreen({ resumeId }: GapInterviewScreenProps) {
   const { spacing, s } = useTheme();
@@ -43,10 +45,17 @@ export function GapInterviewScreen({ resumeId }: GapInterviewScreenProps) {
   const resume = useResume(resumeId ?? '');
   // Answers saved on this visit; skips don't count, because they add nothing to the profile.
   const [answered, setAnswered] = useState(0);
+  // Answered or skipped on this visit: the place in the set, "2 of 5".
+  const [done, setDone] = useState(0);
   const save = (id: string, next: Parameters<typeof answer.mutate>[0]['answer']) =>
     answer.mutate(
       { id, answer: next },
-      { onSuccess: () => next.kind !== 'skip' && setAnswered((count) => count + 1) },
+      {
+        onSuccess: () => {
+          setDone((count) => count + 1);
+          if (next.kind !== 'skip') setAnswered((count) => count + 1);
+        },
+      },
     );
   // The role whose end is being picked, in the page's sheet.
   const [dating, setDating] = useState<GapQuestion | null>(null);
@@ -60,7 +69,7 @@ export function GapInterviewScreen({ resumeId }: GapInterviewScreenProps) {
         edges={['top', 'bottom']}
         header={<ScreenHeader title="Quick questions" onBack={actions.goBack} />}
         headerStyle={{ paddingBottom: spacing[4] }}
-        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing[4] }}
+        contentContainerStyle={{ paddingBottom: spacing[8], gap: spacing.stack }}
       >
         {children}
       </Screen>
@@ -84,9 +93,7 @@ export function GapInterviewScreen({ resumeId }: GapInterviewScreenProps) {
   if (status === 'pending') {
     return page(
       <View accessible accessibilityLabel="Loading your questions" style={{ gap: spacing[3] }}>
-        {[0, 1].map((key) => (
-          <Skeleton key={key} height={s(180)} radius="card" />
-        ))}
+        <Skeleton height={s(180)} radius="card" />
       </View>,
     );
   }
@@ -96,7 +103,7 @@ export function GapInterviewScreen({ resumeId }: GapInterviewScreenProps) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your questions"
+        title="Couldn’t load your questions"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void questions.refetch()}
@@ -134,28 +141,30 @@ export function GapInterviewScreen({ resumeId }: GapInterviewScreenProps) {
     );
   }
 
+  const current = list[0];
+
   return page(
     <>
       <View style={{ gap: spacing[1] }}>
-        <Text variant="captionSemiBold">{`${pluralize(list.length, 'question')} left`}</Text>
-        <Text variant="caption" color="textSecondary">
+        <Text variant="footnoteStrong">{`Question ${done + 1} of ${done + list.length}`}</Text>
+        <Text variant="footnote" color="textSecondary">
           {LEDE}
         </Text>
       </View>
       {answer.isError ? (
-        <Text variant="caption" color="danger" accessibilityLiveRegion="polite">
+        <Text variant="footnote" color="danger" accessibilityLiveRegion="polite">
           We couldn’t save that. Check your connection and try again.
         </Text>
       ) : null}
-      {list.map((question) => (
+      {current ? (
         <GapQuestionCard
-          key={question.id}
-          question={question}
-          busy={answer.isPending && answer.variables?.id === question.id}
-          onAnswer={(next) => save(question.id, next)}
-          onPickDate={() => setDating(question)}
+          key={current.id}
+          question={current}
+          busy={answer.isPending && answer.variables?.id === current.id}
+          onAnswer={(next) => save(current.id, next)}
+          onPickDate={() => setDating(current)}
         />
-      ))}
+      ) : null}
     </>,
   );
 }

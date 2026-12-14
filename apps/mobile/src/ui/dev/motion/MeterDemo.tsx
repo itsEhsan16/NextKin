@@ -43,7 +43,7 @@ export function MeterDemo() {
   return (
     <View style={{ gap: spacing[3] }}>
       <View style={styles.header}>
-        <Text variant="title">Match score</Text>
+        <Text variant="title3">Match score</Text>
         <AnimatedTextInput
           editable={false}
           underlineColorAndroid="transparent"

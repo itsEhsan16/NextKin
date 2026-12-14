@@ -63,7 +63,7 @@ export function SegmentedPillDemo() {
               borderRadius: radii.md,
               backgroundColor: colors.surfaceCard,
             },
-            shadows.card,
+            shadows.segmentPill,
             pillStyle,
           ]}
         />
@@ -77,7 +77,7 @@ export function SegmentedPillDemo() {
           style={[styles.segment, { height: s(SEGMENT_HEIGHT) }]}
         >
           <Text
-            variant={i === index ? 'captionSemiBold' : 'caption'}
+            variant={i === index ? 'footnoteStrong' : 'footnote'}
             color={i === index ? 'textPrimary' : 'textSecondary'}
           >
             {label}

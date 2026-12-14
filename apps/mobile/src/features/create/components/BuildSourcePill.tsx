@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { a11yButton } from '@/lib';
+import { a11yButton, hitSlopLink } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Icon } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
@@ -35,6 +35,7 @@ export function BuildSourcePill({
       {...a11yButton(`Built from ${shortLabel(source)}. Change`)}
       feedback="subtle"
       onPress={onPress}
+      hitSlop={hitSlopLink}
       style={[
         styles.pill,
         { backgroundColor: colors.surfaceCard, borderColor: colors.borderDefault },
@@ -60,7 +61,7 @@ export function BuildSourcePill({
   );
 }
 
-const useStyles = scaledSheet((_s, u) => ({
+const useStyles = scaledSheet((_s, u, _space, r) => ({
   pill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
@@ -68,7 +69,7 @@ const useStyles = scaledSheet((_s, u) => ({
     gap: u(6),
     height: u(36),
     paddingHorizontal: u(12),
-    borderRadius: u(999),
+    borderRadius: r.full,
     borderWidth: 1,
     maxWidth: '100%',
   },

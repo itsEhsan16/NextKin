@@ -12,6 +12,7 @@ import {
 } from '@/data/models';
 import { createMockRepos, GENERATION_TICK_MS, type Repos } from '@/data/repos';
 import { createMockStore, type MockStore } from '@/data/repos/state';
+import { applyZeroResolution } from '@nextkin/shared/repos/zeroReviewRepo';
 
 /** Resolves a repo promise by flushing mock latency under fake timers. */
 async function flush<T>(promise: Promise<T>): Promise<T> {
@@ -54,7 +55,7 @@ describe('Zero Resume draft (ZERO 03, V2 §7.9)', () => {
     ]);
   });
 
-  it('drafts no roles for someone starting out', () => {
+  it('drafts no roles but a project for someone starting out', () => {
     const content = buildZeroDraft({
       resumeId: 'res_z',
       versionId: 'ver_z',
@@ -62,8 +63,38 @@ describe('Zero Resume draft (ZERO 03, V2 §7.9)', () => {
       year: 2026,
     });
     expect(content.experience).toEqual([]);
-    expect(zeroProgress(content).total).toBe(3);
-    expect(zeroCheckRows(content).map((row) => row.group)).toEqual(['skills', 'education']);
+    expect(content.projects.map((p) => [p.name, p.needsReview])).toEqual([
+      ['Portfolio case study', true],
+    ]);
+    expect(zeroProgress(content).total).toBe(4);
+    expect(zeroCheckRows(content).map((row) => row.group)).toEqual([
+      'projects',
+      'skills',
+      'education',
+    ]);
+    // The project is asked first, before the skills.
+    expect(nextZeroCheck(content)).toMatchObject({ kind: 'project' });
+    const confirmed = applyZeroResolution(content, {
+      kind: 'project',
+      projectId: content.projects[0]!.id,
+      name: 'Recipe app redesign',
+      tech: 'Figma',
+      description: 'Reworked the checkout of a recipe app',
+    });
+    expect(confirmed.projects[0]).toMatchObject({
+      name: 'Recipe app redesign',
+      tech: 'Figma',
+      needsReview: false,
+    });
+    expect(zeroProgress(confirmed)).toMatchObject({ checked: 1, left: 3 });
+    expect(nextZeroCheck(confirmed)).toMatchObject({ kind: 'skill' });
+    const removed = applyZeroResolution(content, {
+      kind: 'project',
+      projectId: content.projects[0]!.id,
+      remove: true,
+    });
+    expect(zeroProgress(removed)).toMatchObject({ checked: 1, left: 3 });
+    expect(zeroSummary(removed)).toContain('1 project removed');
   });
 
   it('reads its own spans back for the check sheet', () => {

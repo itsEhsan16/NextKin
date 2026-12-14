@@ -134,7 +134,7 @@ export async function restoreVersion(db: Database, identity: Identity, id: strin
   });
 }
 
-const ZERO_NOTE: Record<ZeroResolution['kind'], string> = { role: 'Checked a role', skill: 'Checked a skill', education: 'Checked education' };
+const ZERO_NOTE: Record<ZeroResolution['kind'], string> = { role: 'Checked a role', project: 'Checked a project', skill: 'Checked a skill', education: 'Checked education' };
 
 const dayOf = (iso: string | null | undefined) => (iso ? `${iso.length === 4 ? `${iso}-01` : iso}-01` : undefined);
 

@@ -124,9 +124,9 @@ describe('the apps’ HTTP repositories (P9-08)', () => {
     const score = await repos.resumes.getScore(started.resumeId!);
     expect(score.report?.provenance.rubric).toBe('rubric-4');
     expect(resume.atsScore).toBe(score.total);
-    // BUILD 04c's answer joined the profile before the run read it.
+    // BUILD 04c's answer joined the run's facts only: the profile's skills stay the base's and the user's.
     const skills = await h.db.withUser({ userId: user.id, role: 'user' }, (tx) => tx.selectFrom('profile_skills').select('raw_name').where('user_id', '=', user.id).execute());
-    expect(skills.map((s) => s.raw_name)).toContain('Docker');
+    expect(skills.map((s) => s.raw_name)).not.toContain('Docker');
 
     // 4. Interview practice on that resume runs on the server too (P11-08), and its marks persist.
     const practice = await repos.generations.start({ kind: 'interview', sourceResumeId: started.resumeId! });

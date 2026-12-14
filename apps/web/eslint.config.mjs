@@ -82,6 +82,44 @@ const config = [
     },
   },
 
+  // Gmail (toreview §275): mail is read on this device and must never reach NextKin. The mail
+  // module may not import anything that talks to the API or records events (repositories, query
+  // hooks, which carry `track`); a status change goes through the screen's own status call.
+  {
+    files: ['src/features/mail/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@nextkin/shared/mock', '@nextkin/shared/mock/*'],
+              message: 'Import data through @nextkin/shared/queries hooks, not mock fixtures.',
+              allowTypeImports: true,
+            },
+            {
+              group: [
+                '@nextkin/server',
+                '@nextkin/server/*',
+                '@nextkin/shared/queries',
+                '@nextkin/shared/queries/*',
+                '@nextkin/shared/repos',
+                '@nextkin/shared/repos/*',
+                '@nextkin/shared/auth',
+                '@nextkin/shared/auth/*',
+                '@/lib/http*',
+                '@/lib/analytics*',
+              ],
+              message:
+                'Gmail data stays on the device: the mail module takes what it needs as props and never imports API, query or event code.',
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // The one file allowed through the fixture fence: it is the host wiring that hands the shared
   // mock-mode store somewhere to persist, which is the whole point of the adapter.
   {

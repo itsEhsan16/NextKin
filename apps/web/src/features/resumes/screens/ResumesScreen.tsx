@@ -130,7 +130,9 @@ export function ResumesScreen({ initialId }: { initialId?: string } = {}) {
           />
         </div>
       ) : (
-        <div className="mt-4 grid min-h-0 flex-1 gap-6 md:grid-cols-[53fr_47fr]">
+        <div className="mt-4 grid min-h-0 flex-1 gap-6 md:grid-cols-[53fr_47fr] md:grid-rows-[minmax(0,1fr)]">
+          {/* One row the height of the window (owner, 2026-12-13): neither column can push the
+            page past it, so the header and filters never slide under the top bar. */}
           <div className="flex min-h-0 min-w-0 flex-col gap-4">
             <ResumeSearchBar search={search} onSearchChange={setSearch} />
             <PillTabs
@@ -159,7 +161,7 @@ export function ResumesScreen({ initialId }: { initialId?: string } = {}) {
 
             {/* The page's one scroller, 8px wider than the column either side so the selected
               row's ring and shadow aren't clipped. */}
-            <div className="-mx-2 -mt-1 min-h-0 flex-1 overflow-y-auto px-2 pb-5 pt-1">
+            <div className="relative -mx-2 -mt-1 min-h-0 flex-1 overflow-y-auto px-2 pb-5 pt-1">
               <h2 className="sr-only">Your resumes</h2>
               <ResumeList
                 resumes={visible}
@@ -177,7 +179,10 @@ export function ResumesScreen({ initialId }: { initialId?: string } = {}) {
           <div className="relative flex min-h-0 min-w-0 flex-col pb-5">
             {/* The panel starts level with the list, as on the other lists: the character moved
               into its empty states and "Create New Resume" into the top bar (toreview §254). */}
+            {/* The card fills the column whatever the tab holds, so it keeps one size from Preview
+              to Version History; only the tab's content scrolls (owner, 2026-12-13). */}
             <ResumeDetailPanel
+              className="flex-1"
               resume={selected}
               status={detailStatus}
               hasAny={all.length > 0}

@@ -8,20 +8,20 @@ import { cn } from '@/lib/cn';
 import { cardSurface } from '@/ui/Card';
 import { iconButton } from '@/ui/iconButton';
 import { ChevronRight, ShieldTick } from '@/ui/lineIcons';
-import { SparkleIllustration } from '@/ui/illustrations';
+import { JobAiSparkleIllustration } from '@/ui/illustrations';
 
 import { FlowSteps } from '../components/FlowSteps';
 
 export { backButton, finalButton, primaryButton, upgradeButton } from '@/ui/FlowFooter';
 
-/** The brand tile with the sparkle that leads the header before a job is picked (849:155). */
+/** The lavender tile with the brand sparkle that leads the header before a job is picked. */
 export function SparkleTile() {
   return (
     <span
       aria-hidden
       className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand-50"
     >
-      <SparkleIllustration className="h-auto w-5" />
+      <JobAiSparkleIllustration className="h-auto w-5" />
     </span>
   );
 }

@@ -28,7 +28,6 @@ export type QuestionCardProps = {
 };
 
 // INTERVIEW 04 at 390 (577:3887), in artboard units.
-const PAD = 18;
 const GAP = 16;
 const TAG_GAP = 6;
 const MARK_GAP = 9;
@@ -73,7 +72,7 @@ export const QuestionCard = memo(function QuestionCard({
   };
 
   return (
-    <Card radius="cardLg" shadow="jobCard" padding={s(PAD / 0.75)} style={styles.card}>
+    <Card radius="card" style={styles.card}>
       <View style={styles.tags}>
         <Pill label={INTERVIEW_QUESTION_KIND_LABEL[question.kind]} />
         {question.skill ? <Pill label={question.skill} tone="brand" /> : null}
@@ -85,7 +84,7 @@ export const QuestionCard = memo(function QuestionCard({
         {generic ? <Pill label={INTERVIEW_GENERIC_LABEL} /> : null}
       </View>
 
-      <Text {...a11yHeader()} variant="headlineLg">
+      <Text {...a11yHeader()} variant="title1">
         {question.prompt}
       </Text>
 

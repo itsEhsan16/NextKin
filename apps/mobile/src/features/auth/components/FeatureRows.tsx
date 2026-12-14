@@ -25,8 +25,8 @@ const COPY = { left: 82.4512, gap: 4.68468 };
  */
 const FEATURES = [
   {
-    title: 'Apply to jobs',
-    caption: 'With a single click',
+    title: 'Apply on the employer’s site',
+    caption: 'We open it and track it for you',
     render: (props: SvgProps) => <ApplyIcon {...props} />,
     w: 38.22082,
     h: 37.47747,
@@ -84,7 +84,7 @@ export function FeatureRows() {
           accessibilityLabel={`${title}. ${caption}`}
           style={[
             styles.row,
-            artboardShadows.onboardingFeatureCard,
+            artboardShadows.soft,
             {
               // At least the drawn height; taller when large text wraps the line.
               minHeight: s(board(ROW.height)),

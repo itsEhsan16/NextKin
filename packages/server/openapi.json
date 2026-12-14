@@ -68608,6 +68608,72 @@
                       "kind": {
                         "type": "string",
                         "enum": [
+                          "project"
+                        ]
+                      },
+                      "projectId": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "remove": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "projectId",
+                      "remove"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "project"
+                        ]
+                      },
+                      "projectId": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "remove": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "tech": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 1000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "projectId",
+                      "name",
+                      "tech",
+                      "description"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
                           "education"
                         ]
                       },

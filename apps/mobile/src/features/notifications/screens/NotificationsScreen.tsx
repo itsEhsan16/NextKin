@@ -11,6 +11,7 @@ import {
   matchesNotificationFilter,
   type AgedFeedItem,
   type Notification,
+  categoryMeta,
 } from '@/data/models';
 import {
   queryPhase,
@@ -21,7 +22,7 @@ import {
   useRemoveNotification,
   useSetNotificationPrefs,
 } from '@/data/queries';
-import { a11yButton, hitSlop8, pluralize, useReducedMotion } from '@/lib';
+import { a11yButton, hitSlopLink, pluralize, useReducedMotion } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { FilterChip } from '@/ui/Chip';
 import { Icon } from '@/ui/Icon';
@@ -42,6 +43,7 @@ import { RowMenuSheetBody } from '../components/RowMenuSheetBody';
 import { NotificationsCaughtUp, NotificationsFirstUse } from '../components/NotificationsStates';
 import { useNotificationsActions } from '../hooks/useNotificationsActions';
 import { useNotificationsStore } from '../notificationsStore';
+import { showActionFailed, showAppToast } from '@/ui/Toast';
 
 type FeedItem = AgedFeedItem<Notification>;
 
@@ -134,7 +136,7 @@ export function NotificationsScreen() {
                 paddingTop: item.group === firstGroup ? spacing[6] : s(LABEL_TOP),
               }}
             >
-              <Text variant="overline" color="textSecondary" accessibilityRole="header">
+              <Text variant="eyebrow" color="textSecondary" accessibilityRole="header">
                 {NOTIFICATION_GROUP_LABEL[item.group]}
               </Text>
             </View>
@@ -194,8 +196,9 @@ export function NotificationsScreen() {
           <Pressable
             {...a11yButton('Mark all read')}
             feedback="scale"
-            hitSlop={hitSlop8}
-            onPress={() => markAllRead.mutate(undefined)}
+            hitSlop={hitSlopLink}
+            disabled={markAllRead.isPending}
+            onPress={() => markAllRead.mutate(undefined, { onError: showActionFailed })}
             style={[styles.markAll, { backgroundColor: colors.brandSurface }]}
           >
             <Icon name="CheckCircle" size="xs" color={colors.brand} />
@@ -251,13 +254,14 @@ export function NotificationsScreen() {
           <StateView
             tone="danger"
             icon="AlertTriangle"
-            title="Couldn't load notifications"
+            title="Couldn’t load notifications"
             message="Check your connection and try again."
             actionLabel="Try again"
             onAction={() => void notifications.refetch()}
           />
         ) : firstUse ? (
           <ScrollView
+            keyboardShouldPersistTaps="handled"
             style={styles.root}
             contentContainerStyle={{
               paddingHorizontal: spacing.gutter,
@@ -271,6 +275,7 @@ export function NotificationsScreen() {
           <NotificationsCaughtUp onExplore={actions.exploreMatches} />
         ) : (
           <FlashList
+            keyboardShouldPersistTaps="handled"
             data={items}
             renderItem={renderItem}
             keyExtractor={feedKey}
@@ -299,15 +304,25 @@ export function NotificationsScreen() {
             }}
             onMuteCategory={() => {
               if (prefs.data) {
-                setPrefs.mutate({
-                  ...prefs.data,
-                  categories: { ...prefs.data.categories, [menuNotification.category]: false },
-                });
+                setPrefs.mutate(
+                  {
+                    ...prefs.data,
+                    categories: { ...prefs.data.categories, [menuNotification.category]: false },
+                  },
+                  {
+                    // Said, because the row stays and nothing else on screen changes (UX audit F2).
+                    onSuccess: () =>
+                      showAppToast(
+                        `Turned off ${categoryMeta(menuNotification.category).keepName}`,
+                      ),
+                    onError: showActionFailed,
+                  },
+                );
               }
               closeMenu();
             }}
             onDelete={() => {
-              remove.mutate(menuNotification.id);
+              remove.mutate(menuNotification.id, { onError: showActionFailed });
               closeMenu();
             }}
           />

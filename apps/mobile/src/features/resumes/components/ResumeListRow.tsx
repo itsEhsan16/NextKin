@@ -22,7 +22,6 @@ export type ResumeListRowProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const PAD = 15;
 const THUMB = { width: 64, height: 94 } as const;
 const MENU_ICON = 14;
 /**
@@ -62,7 +61,7 @@ export const ResumeListRow = memo(function ResumeListRow({
   ) : null;
 
   return (
-    <Card radius="card" shadow="jobCard" padding={s(PAD)} style={style}>
+    <Card radius="card" style={style}>
       <Pressable
         {...a11yButton(summarize(resume))}
         feedback="subtle"
@@ -84,7 +83,7 @@ export const ResumeListRow = memo(function ResumeListRow({
         </View>
 
         <View style={styles.body}>
-          <Text variant="label" numberOfLines={1}>
+          <Text variant="bodyLgStrong" numberOfLines={1}>
             {resume.title}
           </Text>
           {/*
@@ -93,7 +92,7 @@ export const ResumeListRow = memo(function ResumeListRow({
             ragged. Figma answers with a second frame, RESUMES 02b (151:2), that clamps the
             subtitle and puts every row back on 126. This is that frame.
           */}
-          <Text variant="rowDescription" color="textSecondary" numberOfLines={1}>
+          <Text variant="footnote" color="textSecondary" numberOfLines={1}>
             {docSubtitle(resume)}
           </Text>
           <View style={[styles.footer, { gap: spacing[2] + s(2), marginTop: s(FOOTER_TOP) }]}>
@@ -102,11 +101,11 @@ export const ResumeListRow = memo(function ResumeListRow({
               `flexShrink` explicitly, because RN defaults it to 0 and this strip has no room to
               spare: at 320 the pill plus "Edited just now" is 13.45dp wider than the body column,
               and with neither child able to shrink the caption simply ran past it. The caption is
-              the half that yields — "Update available" is the pill's whole meaning, and an
+              the half that yields — "Update available" is the pill’s whole meaning, and an
               ellipsis on a freshness stamp costs nothing. From 360 up there is slack and this
               changes nothing.
             */}
-            <Text variant="captionSm" color="textTertiary" numberOfLines={1} style={styles.edited}>
+            <Text variant="footnote" color="textTertiary" numberOfLines={1} style={styles.edited}>
               {`Edited ${formatRelativeTime(resume.updatedAt)}`}
             </Text>
           </View>

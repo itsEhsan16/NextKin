@@ -17,7 +17,7 @@ export default function MotionRoute() {
   return (
     <Screen scroll edges={[]}>
       {reduced ? (
-        <Text variant="caption" color="warning">
+        <Text variant="footnote" color="warning">
           Reduce Motion is on: decorative animations collapse to instant.
         </Text>
       ) : null}

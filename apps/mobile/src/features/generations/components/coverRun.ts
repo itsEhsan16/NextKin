@@ -61,7 +61,7 @@ export function coverProgressRows(generation: Generation): TailorProgressRow[] {
     'Picked your strongest points',
     `Writing in a ${COVER_LETTER_TONE_LABEL[runTone(generation)].toLowerCase()} tone`,
     hasJob ? 'Fitting it to the role and company' : 'Fitting it to the role',
-    'Finalising your cover letter',
+    'Finalizing your cover letter',
   ];
   const current = currentRow(generation);
   return labels.map((label, index) => ({

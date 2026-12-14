@@ -74,7 +74,7 @@ describe('GenerationScreen — an interview run (V2 §7.15)', () => {
     await settle(NORMAL_MS);
 
     // Still running: no destination is offered yet, and none of them is a resume.
-    expect(screen.queryByLabelText('Start practising')).toBeNull();
+    expect(screen.queryByLabelText('Start practicing')).toBeNull();
     expect(screen.queryByLabelText('Open resume')).toBeNull();
 
     await settle(TO_READY);
@@ -87,11 +87,11 @@ describe('GenerationScreen — an interview run (V2 §7.15)', () => {
     expect(set?.resumeId).toBe('res_1');
     expect(set?.questions.length).toBeGreaterThanOrEqual(10);
 
-    expect(screen.getByLabelText('Start practising')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Start practicing')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Open resume')).toBeNull();
     expect(screen.queryByLabelText('View score')).toBeNull();
 
-    await act(async () => fireEvent.press(screen.getByLabelText('Start practising')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Start practicing')));
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/interview/[id]',
       params: { id: set?.id },
@@ -104,7 +104,7 @@ describe('GenerationScreen — an interview run (V2 §7.15)', () => {
     await settle(NORMAL_MS);
     await settle(TO_READY);
     await settle(NORMAL_MS);
-    expect(screen.getByLabelText('Start practising')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Start practicing')).toBeOnTheScreen();
 
     // Deleted between the run finishing and the reader coming back to this screen — a fresh
     // mount with a fresh cache, the way a return from the library would be.
@@ -119,7 +119,7 @@ describe('GenerationScreen — an interview run (V2 §7.15)', () => {
     await settle(NORMAL_MS * 2);
     await settle(NORMAL_MS * 2);
 
-    expect(screen.queryByLabelText('Start practising')).toBeNull();
+    expect(screen.queryByLabelText('Start practicing')).toBeNull();
     await act(async () => fireEvent.press(screen.getByLabelText('Back to Interview prep')));
     expect(mockReplace).toHaveBeenCalledWith('/interview');
   });

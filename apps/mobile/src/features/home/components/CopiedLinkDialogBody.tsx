@@ -43,7 +43,6 @@ const ART: FlowArt = {
 const PAD_X = 20 / 0.75;
 const PAD_TOP = 16 / 0.75;
 const PAD_BOTTOM = 18 / 0.75;
-const CLOSE = 30 / 0.75; // 634:635
 const ART_UNDER_CLOSE = 4 / 0.75; // the art starts 4 above the ✕ row's foot (661:46 vs 634:634)
 const HERO_TO_LINK = 16 / 0.75; // 634:645
 const LINK_RADIUS = 15 / 0.75; // 634:646
@@ -82,14 +81,7 @@ export function CopiedLinkDialogBody({
   return (
     <View style={styles.body}>
       <View style={styles.closeRow}>
-        <IconButton
-          icon="XClose"
-          label="Close"
-          variant="filled"
-          size={s(CLOSE)}
-          iconColor="textPrimary"
-          onPress={onDismiss}
-        />
+        <IconButton icon="XClose" label="Close" onPress={onDismiss} variant="outline" />
       </View>
 
       <View style={styles.hero}>
@@ -110,10 +102,10 @@ export function CopiedLinkDialogBody({
       >
         <EntryTile tile={{ kind: 'letter', name: preview.company }} size="md" />
         <View style={styles.linkText}>
-          <Text variant="label" numberOfLines={1}>
+          <Text variant="bodyLgStrong" numberOfLines={1}>
             {preview.title}
           </Text>
-          <Text variant="caption" color="textSecondary" numberOfLines={1}>
+          <Text variant="footnote" color="textSecondary" numberOfLines={1}>
             {link}
           </Text>
         </View>
@@ -123,7 +115,7 @@ export function CopiedLinkDialogBody({
       <View style={styles.ctas}>
         <Button
           label="Tailor my resume to it"
-          size="lg"
+          size="xl"
           block
           leading={<SparkleIcon width={s(SPARKLE_W)} height={s(SPARKLE_H)} />}
           loading={busy === 'tailor'}
@@ -133,7 +125,7 @@ export function CopiedLinkDialogBody({
         <Button
           label="Just save the job"
           variant="ghost"
-          size="lg"
+          size="xl"
           block
           leading={<Icon name="Bookmark" size="sm" color={colors.textPrimary} />}
           loading={busy === 'save'}
@@ -149,7 +141,7 @@ export function CopiedLinkDialogBody({
         onPress={onDismiss}
         style={styles.notNow}
       >
-        <Text variant="captionSemiBold" color="textSecondary" align="center">
+        <Text variant="footnoteStrong" color="textSecondary" align="center">
           Not now
         </Text>
       </Pressable>

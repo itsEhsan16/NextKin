@@ -56,8 +56,8 @@ export function StaggerDemo() {
                 },
               ]}
             >
-              <Text variant="title">{label}</Text>
-              <Text variant="caption" color="textTertiary">
+              <Text variant="title3">{label}</Text>
+              <Text variant="footnote" color="textTertiary">
                 +{i * motion.stagger.row}ms
               </Text>
             </Animated.View>

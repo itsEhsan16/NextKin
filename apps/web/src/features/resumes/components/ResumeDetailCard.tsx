@@ -82,7 +82,7 @@ export function ResumeDetailCard({
         label="Resume detail"
         idBase={panel}
         // Narrower than the four tabs (a 768 window), the bar scrolls sideways inside the card.
-        className="mt-6 shrink-0 overflow-x-auto"
+        className="mt-6 shrink-0 overflow-x-auto overflow-y-hidden"
       />
 
       {/* Keyed by tab: after the first switch, each tab's content fades in (`toreview.md` §84). */}
@@ -92,8 +92,10 @@ export function ResumeDetailCard({
         role="tabpanel"
         aria-labelledby={tabId(panel, tab)}
         // The card's one scroller; 8px wider either side so the preview's shadow isn't clipped.
+        // `relative` holds the tabs' sr-only labels (absolute) inside it: without it they hung
+        // below the window and scrolled the whole page, header and all (owner, 2026-12-13).
         className={cn(
-          '-mx-2 min-h-0 flex-1 overflow-y-auto px-2 pt-5',
+          'relative -mx-2 min-h-0 flex-1 overflow-y-auto px-2 pt-5',
           switched && 'animate-reveal',
         )}
       >

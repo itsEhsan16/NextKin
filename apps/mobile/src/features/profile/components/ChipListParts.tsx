@@ -65,7 +65,7 @@ export function EditorChip({
       ]}
     >
       {chosen ? null : <Icon name="Plus" size="sm" color={colors.brand} />}
-      <Text variant="caption" color={chosen ? 'textPrimary' : 'textBody'} numberOfLines={1}>
+      <Text variant="footnote" color={chosen ? 'textPrimary' : 'textBody'} numberOfLines={1}>
         {label}
       </Text>
       {chosen ? <Icon name="XClose" size="sm" color={colors.textSecondary} /> : null}
@@ -91,7 +91,7 @@ export function ChipListSkeleton() {
     <View style={{ gap: spacing[4] }}>
       {/* One strip for the chips (§191): two rows of them, as five usually wrap. */}
       <Skeleton height={s(CHIP_HEIGHT) * 2 + s(ROW_GAP)} radius="lg" />
-      {/* The add field's real height, so nothing jumps on load. */}
+      {/* The add field’s real height, so nothing jumps on load. */}
       <Skeleton height={sizes.searchField} radius="xl" />
     </View>
   );
@@ -152,7 +152,7 @@ export function ChipField({
     <>
       {items.length === 0 ? (
         emptyMessage ? (
-          <Text variant="body" color="textSecondary">
+          <Text variant="callout" color="textSecondary">
             {emptyMessage}
           </Text>
         ) : null
@@ -240,7 +240,7 @@ export function SuggestionChips({
 /** "Suggested", when the suggestions share a card with the list (573:270). */
 export function SuggestedLabel() {
   return (
-    <Text variant="microBadge" color="textSecondary">
+    <Text variant="microStrong" color="textSecondary">
       Suggested
     </Text>
   );

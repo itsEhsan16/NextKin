@@ -52,7 +52,7 @@ export type ProfileFormShellProps = {
 };
 
 /** V2 §7.6 forbids a silent failure; the reason goes on the bar that started the work. */
-export const DELETE_FAILED = "We couldn't delete that. Check your connection and try again.";
+export const DELETE_FAILED = 'We couldn’t delete that. Check your connection and try again.';
 
 /** The note the bar carries: a failure first, then whatever is still wrong on the form. */
 export function formError(
@@ -125,7 +125,7 @@ export function ProfileFormShell({
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your profile"
+        title="Couldn’t load your profile"
         message="Check your connection and try again."
         actionLabel="Try again"
         onAction={onRetry}
@@ -133,7 +133,7 @@ export function ProfileFormShell({
     ) : status === 'missing' ? (
       <StateView
         icon="Folder"
-        title="That entry no longer exists"
+        title="This entry isn’t available"
         actionLabel={`Back to ${listLabel}`}
         onAction={onLeave}
       />
@@ -148,7 +148,7 @@ export function ProfileFormShell({
             label={remove.label}
             icon="Trash01"
             variant="dangerOutline"
-            size="lg"
+            size="xl"
             block
             onPress={() => setRemoveOpen(true)}
             style={{ marginTop: s(DELETE_TOP) }}

@@ -17,15 +17,22 @@ import type { TailorRunInput } from '../pipeline/stages/tailorMerge';
 import { findRow, toDraft } from './jdDraft';
 import { measureBase, readBase } from './tailorBase';
 
-/** Skills the user says are true go on the profile first (BUILD 04c; W-TAILOR 02's ticks). */
-export async function addProfileSkills(tx: Tx, userId: string, names: readonly string[]): Promise<void> {
-  for (const skill of names) {
-    await tx
-      .insertInto('profile_skills')
-      .values({ user_id: userId, raw_name: skill.slice(0, 120), provenance: 'user' })
-      .onConflict((oc) => oc.columns(['user_id', 'raw_name']).doNothing())
-      .execute();
+/**
+ * Skills the user says are true for one run (BUILD 04c; W-TAILOR 02's ticks) join that run's facts
+ * only. They no longer go on the profile: the profile's skills come from the base resume and from
+ * what the user types there (owner, 2026-12-13: a profile gaining every job's keywords stops
+ * saying what the person has).
+ */
+export function withRunSkills(snapshot: FactsSnapshot, names: readonly string[]): FactsSnapshot {
+  const have = new Set(snapshot.facts.skills.map((s) => s.trim().toLowerCase()));
+  const extra: string[] = [];
+  for (const raw of names) {
+    const name = raw.trim().slice(0, 120);
+    if (!name || have.has(name.toLowerCase())) continue;
+    have.add(name.toLowerCase());
+    extra.push(name);
   }
+  return extra.length ? { ...snapshot, facts: { ...snapshot.facts, skills: [...snapshot.facts.skills, ...extra] } } : snapshot;
 }
 
 /**
@@ -33,7 +40,7 @@ export async function addProfileSkills(tx: Tx, userId: string, names: readonly s
  * user picked, ask about each missing keyword, then build from that resume plus what they ticked.
  * - The JD must be read (409) and the resume the user's own (404).
  * - The run's facts are that resume's own lines (`factsOfDocument`), contact-redacted, with the
- *   ticked keywords as listed skills; the ticks also go on the profile, as a build's do.
+ *   ticked keywords as listed skills. The ticks stay on this run; the profile is not changed.
  * - The base version, the baseline score (measured exactly as W-TAILOR 01 measured it) and the
  *   keywords left out are pinned on the run, so a retry tailors the same lines to the same rules.
  */
@@ -86,7 +93,6 @@ export async function prepareTailor(
   const checks = new Map(headerChecksFor(base.doc.header, { title: draft.title, location: draft.location ?? null }).map((c) => [c.index, c]));
   const header = (args.tailoring.header ?? []).filter((c) => checks.has(c.index) && (c.action === 'remove' || c.text));
   const projected = projectionOf({ source, facts, contact: base.contact, draft, ticked, confirmed, fixes: args.tailoring.fixes, asOf: args.asOf });
-  await addProfileSkills(tx, userId, ticked);
   return {
     // Ticked keywords no place was given for are listed in the skills (toreview §159).
     snapshot: { facts, contact: base.contact },

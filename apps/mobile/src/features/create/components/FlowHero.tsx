@@ -158,7 +158,8 @@ const TITLE_TO_LEDE = 8 / 0.75;
 
 export type FlowHeroProps = {
   title: string;
-  lede: string;
+  /** Only when it adds a fact the title lacks (UX audit M1). */
+  lede?: string;
   /** COVER 03 and ZERO 03 draw none, so the title leads. */
   art?: FlowArt;
   /**
@@ -232,21 +233,23 @@ export function FlowHero({
         </View>
       ) : null}
       <Text
-        variant="headlineLg"
+        variant="title1"
         align="center"
         style={[styles.text, titleWidth != null ? narrow(s(titleWidth / 0.75)) : null]}
         {...a11yHeader(title)}
       >
         {title}
       </Text>
-      <Text
-        variant="captionRegular"
-        color="textSecondary"
-        align="center"
-        style={[styles.lede, ledeWidth != null ? narrow(s(ledeWidth / 0.75)) : null]}
-      >
-        {lede}
-      </Text>
+      {lede ? (
+        <Text
+          variant="footnoteRegular"
+          color="textSecondary"
+          align="center"
+          style={[styles.lede, ledeWidth != null ? narrow(s(ledeWidth / 0.75)) : null]}
+        >
+          {lede}
+        </Text>
+      ) : null}
     </View>
   );
 }

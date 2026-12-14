@@ -18,8 +18,13 @@ const FAILED_LEDE: Partial<Record<JdFailureReason, string>> = {
   internal: 'Something went wrong on our side while reading this.',
 };
 
-/** The line for a failed reading: its reason's, else the server's own sentence, else a plain one. */
+/**
+ * The line for a failed reading: its reason's, else the server's own sentence, else a plain one.
+ * "Not a job" says what the text was instead in the server's sentence ("This looks like a resume,
+ * not a job description…", owner 2026-12-13), so that one is believed first.
+ */
 export const jdFailedLede = (draft: Pick<JdDraft, 'failureReason' | 'error'>): string =>
+  (draft.failureReason === 'not_a_job' ? draft.error : undefined) ??
   (draft.failureReason ? FAILED_LEDE[draft.failureReason] : undefined) ??
   draft.error ??
   'We couldn’t read this job description.';

@@ -3,26 +3,30 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import {
   matchBasisCaption,
+  type FitLabel,
   type MatchBand,
   type MatchBasis,
   type MatchCriterion,
   type MatchCriterionState,
 } from '@/data/models';
-import { a11yButton, hitSlop8, useReducedMotion } from '@/lib';
+import { a11yButton, useReducedMotion, hitSlopLink } from '@/lib';
 import { useTheme, type ColorToken } from '@/theme';
 import { Card } from '@/ui/Card';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
+import { FitLabelRows } from './FitLabels';
 import { MatchPill } from './JobPills';
 import { Icon, type LineIconName } from '@/ui/Icon';
 
-export type JobMatchCardProps = {
+export type MatchReasonsCardProps = {
   band: MatchBand;
   criteria: MatchCriterion[];
   /** What the band rests on (G16); spec-derived until an artboard draws it (toreview §105.18). */
   basis?: MatchBasis;
   onSeeFullCriteria: () => void;
+  /** How the job sits with the candidate's preferences, drawn under a rule (UX audit D2). */
+  fit?: FitLabel[];
 };
 
 // The drawing beside the criteria (Figma 443:120) was removed at the owner's request (§182).
@@ -47,23 +51,27 @@ const CRITERION_A11Y: Record<MatchCriterionState, string> = {
  * "Why you match" (Figma 1:851, redrawn as 443:23 with the illustration and a glyph on the pill). Criteria stagger in on first paint per the motion spec; each row
  * is one accessibility element so the state is announced with its label rather than as a bare icon.
  */
-export function JobMatchCard({ band, criteria, basis, onSeeFullCriteria }: JobMatchCardProps) {
-  const { colors, spacing, motion, s } = useTheme();
+export function MatchReasonsCard({
+  band,
+  criteria,
+  basis,
+  onSeeFullCriteria,
+  fit,
+}: MatchReasonsCardProps) {
+  const { colors, spacing, motion } = useTheme();
   const reduced = useReducedMotion();
 
   return (
-    <Card padding={s(19)} style={{ gap: spacing[3] }}>
+    <Card style={{ gap: spacing[3] }}>
       <View style={styles.headerRow}>
         <Text variant="title3" color="ink" accessibilityRole="header">
           Why you match
         </Text>
         <MatchPill band={band} icon="BarChart07" />
       </View>
-      <Text variant="jobMeta" color="textSecondary">
-        Compared against your base resume and profile
-      </Text>
+      {/* One line under the title: what the band rests on (G16). UX audit D5. */}
       {basis ? (
-        <Text variant="microRegular" color="textSecondary">
+        <Text variant="micro" color="textSecondary">
           {matchBasisCaption(basis)}
         </Text>
       ) : null}
@@ -78,7 +86,7 @@ export function JobMatchCard({ band, criteria, basis, onSeeFullCriteria }: JobMa
               style={[styles.criterion, { gap: spacing[3] }]}
             >
               <Icon name={icon.name} size="sm" color={colors[icon.color]} />
-              <Text variant="rowLabel" color="textBody" style={styles.criterionLabel}>
+              <Text variant="calloutMedium" color="textBody" style={styles.criterionLabel}>
                 {criterion.label}
               </Text>
             </View>
@@ -102,13 +110,26 @@ export function JobMatchCard({ band, criteria, basis, onSeeFullCriteria }: JobMa
       <Pressable
         {...a11yButton('See full criteria', 'Opens the complete match breakdown')}
         feedback="subtle"
-        hitSlop={hitSlop8}
+        hitSlop={hitSlopLink}
         onPress={onSeeFullCriteria}
         style={[styles.link, { gap: spacing[2] - 2 }]}
       >
-        <Text variant="captionSemiBold">See full criteria</Text>
+        <Text variant="footnoteStrong">See full criteria</Text>
         <Icon name="ChevronRight" size="xs" color={colors.textPrimary} />
       </Pressable>
+
+      {fit && fit.length > 0 ? (
+        <View
+          style={{
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: colors.divider,
+            paddingTop: spacing[4],
+            marginTop: spacing[1],
+          }}
+        >
+          <FitLabelRows labels={fit} />
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -118,5 +139,4 @@ const styles = StyleSheet.create({
   criterion: { flexDirection: 'row', alignItems: 'flex-start' },
   criterionLabel: { flex: 1 },
   link: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start' },
-  art: { position: 'absolute', top: 0 },
 });

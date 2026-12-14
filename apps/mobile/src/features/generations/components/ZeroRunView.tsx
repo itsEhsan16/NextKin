@@ -52,7 +52,7 @@ const STEPS_TO_RESUME = 4 / 0.75;
 /** ZERO 05's Edit is 100 wide (613:708). */
 
 export const ZERO_SAVED_NOTICE = 'Resume saved as PDF';
-const SAVE_FAILED = "We couldn't save that. Check your connection and try again.";
+const SAVE_FAILED = 'We couldn’t save that. Check your connection and try again.';
 
 const resumeBody = (content: DocumentContent | undefined): ResumeContent | undefined =>
   content?.kind === 'resume' ? content : undefined;
@@ -101,6 +101,16 @@ export function ZeroRunView({ generation }: { generation: Generation }) {
       onSuccess: () => undefined,
       onError: (error) => setSheetError(messageOf(error)),
     });
+  };
+
+  // The skills screen saves every skill in one press, one resolution after another (UX audit C3).
+  const answerAll = async (resolutions: ZeroResolution[]) => {
+    setSheetError(undefined);
+    try {
+      for (const resolution of resolutions) await resolve.mutateAsync(resolution);
+    } catch (error) {
+      setSheetError(messageOf(error));
+    }
   };
 
   const phase = !ready ? 'writing' : done ? 'done' : 'check';
@@ -155,8 +165,8 @@ export function ZeroRunView({ generation }: { generation: Generation }) {
       <StateView
         tone="danger"
         icon="AlertTriangle"
-        title="Couldn't load your draft"
-        message="It is saved in Resumes. Check your connection and try again."
+        title="Couldn’t load your draft"
+        message="It’s saved in Resumes. Check your connection and try again."
         actionLabel="Try again"
         onAction={() => void content.refetch()}
       />
@@ -198,6 +208,8 @@ export function ZeroRunView({ generation }: { generation: Generation }) {
         busy={resolve.isPending}
         error={sheetError}
         onResolve={answer}
+        skills={body?.review?.pendingSkills ?? []}
+        onResolveAll={(resolutions) => void answerAll(resolutions)}
       />
     );
     // No bar while checking: each guess carries its own Save and Delete (§175).
