@@ -29,7 +29,8 @@ const devicesLoaded = () =>
 
 const card = (name: string) => screen.getByRole('region', { name });
 
-const pageTitle = (name: string) => screen.getByRole('heading', { level: 1, name });
+/** The open section: the page's title is "Settings", and the list beside it names the section. */
+const pageTitle = (name: string) => screen.getByRole('tab', { name, selected: true });
 
 /** The value beside a label in one of the cards' rows (`dt` → `dd`). */
 const valueOf = (region: HTMLElement, label: string) =>
@@ -43,12 +44,8 @@ describe('SettingsScreen', () => {
   it('renders the board copy and its eight sections', () => {
     renderWithQuery(<SettingsScreen />);
 
-    expect(pageTitle('Account settings')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Manage your account, security, and preferences to keep your NextKin experience safe and personalized.',
-      ),
-    ).toBeInTheDocument();
+    expect(pageTitle('Account')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
     for (const name of SECTIONS) expect(screen.getByRole('tab', { name })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Account', selected: true })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Security' })).toHaveAccessibleDescription(
@@ -143,7 +140,7 @@ describe('SettingsScreen', () => {
     expect(screen.queryByRole('region', { name: 'Account information' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Account' }));
-    expect(pageTitle('Account settings')).toBeInTheDocument();
+    expect(pageTitle('Account')).toBeInTheDocument();
     expect(card('Account information')).toBeInTheDocument();
   });
 
@@ -153,9 +150,6 @@ describe('SettingsScreen', () => {
     await devicesLoaded();
 
     expect(screen.getByRole('tab', { name: 'Security', selected: true })).toBeInTheDocument();
-    expect(
-      screen.getByText("Manage your password, two-factor sign-in, and where you're signed in."),
-    ).toBeInTheDocument();
     const checkup = card('Security checkup');
     // The password (Jan 14, 2024) is over a year old: one to review. Two-factor is off but can't
     // be turned on yet, so it isn't counted (ST-18).

@@ -47,10 +47,7 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
   it("renders the board's header, its channels and its topics", async () => {
     renderWithQuery(<SettingsScreen initialSection="notifications" />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Notifications' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Manage what you receive and stay updated on what matters most.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Notifications', selected: true })).toBeInTheDocument();
     const card = await settle();
 
     expect(

@@ -73,11 +73,8 @@ export function DocumentsScreen() {
 
   return (
     <div className={cn(pageFrameInBar, pageFillInBar, 'flex flex-col')}>
-      <PageHeader
-        eyebrow="Documents"
-        title="Keep everything in one place"
-        subtitle="Organize your important career documents and access them anytime."
-      />
+      {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
+      <PageHeader title="Documents" />
 
       {/* A list that never loaded is one error with one retry, not one per column; the user query
           no longer gates the page (redesign R6d). */}

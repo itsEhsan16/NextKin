@@ -18,7 +18,6 @@ import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 import { EmptyStateArt } from '@/ui/illustrations';
 import {
-  InsightsHeroIllustration,
   NavInterviewPrepIllustration,
   ProfilePaperPlaneIllustration,
   ProfileTermsIllustration,
@@ -193,21 +192,9 @@ export function InsightsScreen() {
   return (
     <div className={cn(pageFrameInBar, 'flex flex-col gap-6 pb-10')}>
       <PageHeader
-        eyebrow="Insights"
-        title="Your Career Insights"
-        subtitle={
-          // Two lines, as the board sets it, so the header is tall enough for its art.
-          <span className="block max-w-[520px]">
-            Track your progress, understand your strengths, and get AI-powered recommendations to
-            land your next big opportunity.
-          </span>
-        }
+        title="Insights"
         aside={
           <div className="flex shrink-0 items-end gap-10">
-            <InsightsHeroIllustration
-              aria-hidden
-              className="pointer-events-none hidden h-[72px] w-auto translate-y-3 lg:block"
-            />
             <SelectField
               label="Insights window"
               value={range}

@@ -58,10 +58,7 @@ describe('ApplicationsScreen', () => {
   it('renders the board copy', () => {
     renderWithQuery(<ApplicationsScreen />);
 
-    expect(screen.getByRole('heading', { name: 'Track your progress' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Stay organized, follow up, and never miss an opportunity.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Applications' })).toBeInTheDocument();
     for (const label of ['Time period', 'Job type', 'Company', 'Location', 'More filters']) {
       expect(screen.getByRole('button', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
     }

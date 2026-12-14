@@ -18,10 +18,7 @@ describe('SettingsScreen — Delete account (467:3)', () => {
   it("draws the board's warning, losses and alternative", () => {
     renderWithQuery(<SettingsScreen initialSection="delete" />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Delete account' })).toBeInTheDocument();
-    expect(
-      screen.getByText("We're sorry to see you go. Please read the information below carefully."),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Delete account', selected: true })).toBeInTheDocument();
     expect(within(section()).getByText('This action cannot be undone')).toBeInTheDocument();
     const losses = within(section()).getAllByRole('listitem');
     expect(losses.map((item) => item.querySelector('span > span')?.textContent)).toEqual([

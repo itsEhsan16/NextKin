@@ -66,11 +66,8 @@ export function HelpScreen() {
 
   return (
     <div className={cn(pageFrameInBar, 'flex flex-col gap-6 pb-10')}>
-      <PageHeader
-        eyebrow="Help & support"
-        title="How can we help?"
-        subtitle="Search the answers below, or message support if you're still stuck."
-      />
+      {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
+      <PageHeader title="Help & support" />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-6">

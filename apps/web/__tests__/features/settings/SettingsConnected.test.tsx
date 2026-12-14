@@ -39,12 +39,7 @@ describe('SettingsScreen — Connected accounts (from the mockup, Google only)',
     renderWithQuery(<SettingsScreen initialSection="connected" />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Connected accounts' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Connect your accounts to import data, automate your profile, and get a better experience.',
-      ),
+      screen.getByRole('tab', { name: 'Connected accounts', selected: true }),
     ).toBeInTheDocument();
     const section = await settle();
 

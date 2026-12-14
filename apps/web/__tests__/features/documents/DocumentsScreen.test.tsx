@@ -41,12 +41,7 @@ describe('DocumentsScreen', () => {
   it('renders the board copy', () => {
     renderWithQuery(<DocumentsScreen />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Keep everything in one place' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Organize your important career documents and access them anytime.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Documents' })).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search documents' })).toBeInTheDocument();
     // One sort control, the results bar's (redesign R6d, DC-03).
     expect(screen.queryByRole('button', { name: /^Sort documents/ })).toBeNull();

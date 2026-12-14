@@ -113,11 +113,8 @@ export function ResumesScreen({ initialId }: { initialId?: string } = {}) {
 
   return (
     <div className={cn(pageFrameInBar, pageFillInBar, 'flex flex-col')}>
-      <PageHeader
-        eyebrow="Resumes"
-        title="Build a resume that gets you hired"
-        subtitle="Create, customize, and manage your resumes for every opportunity."
-      />
+      {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
+      <PageHeader title="Resumes" />
 
       {failed ? (
         <div className="mt-6 flex flex-1 items-center justify-center">

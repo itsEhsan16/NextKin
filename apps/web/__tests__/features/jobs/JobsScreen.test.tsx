@@ -86,12 +86,7 @@ describe('JobsScreen', () => {
   it('renders the board copy', async () => {
     renderWithQuery(<JobsScreen />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Find the right opportunities' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Discover jobs that match your skills and career goals.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Jobs' })).toBeInTheDocument();
     // The header's character and its caption are gone (owner, 2026-11-13).
     expect(screen.queryByText('“Better Opportunities Ahead”')).toBeNull();
     expect(screen.getByPlaceholderText('Job title, company, or keyword…')).toBeInTheDocument();

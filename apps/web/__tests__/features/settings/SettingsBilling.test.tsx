@@ -20,7 +20,7 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
     renderWithQuery(<SettingsScreen initialSection="billing" />);
     await settle();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Billing & plan' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Billing & plan', selected: true })).toBeInTheDocument();
     const current = region('Current plan');
     expect(within(current).getByRole('heading', { name: 'Free plan' })).toBeInTheDocument();
     expect(within(current).getByText('3 resume generations a month')).toBeInTheDocument();

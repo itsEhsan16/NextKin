@@ -40,10 +40,7 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
   it("renders the mockup's header and its three cards", async () => {
     renderWithQuery(<SettingsScreen initialSection="privacy" />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Privacy & data' })).toBeInTheDocument();
-    expect(
-      screen.getByText('Control your personal information, data usage, and privacy preferences.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Privacy & data', selected: true })).toBeInTheDocument();
     const privacy = await settle();
 
     expect(

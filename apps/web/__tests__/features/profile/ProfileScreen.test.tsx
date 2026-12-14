@@ -37,12 +37,7 @@ describe('ProfileScreen', () => {
   it('renders the board copy', () => {
     renderWithQuery(<ProfileScreen />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Your profile' })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Showcase your skills, experience, and aspirations. A stronger profile leads to better opportunities.',
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument();
     for (const name of TABS) expect(screen.getByRole('tab', { name })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Overview', selected: true })).toBeInTheDocument();
   });

@@ -76,11 +76,8 @@ export function ProfileScreen({ initialTab = 'overview' }: ProfileScreenProps) {
 
   return (
     <div className={cn(pageFrameInBar, 'flex flex-col gap-6 pb-10')}>
-      <PageHeader
-        eyebrow="Profile"
-        title="Your profile"
-        subtitle="Showcase your skills, experience, and aspirations. A stronger profile leads to better opportunities."
-      />
+      {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
+      <PageHeader title="Profile" />
 
       <ProfileTabs active={tab} onChange={setTab} />
 

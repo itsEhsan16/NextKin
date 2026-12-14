@@ -164,11 +164,8 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
 
   return (
     <div className={cn(pageFrameInBar, pageFillInBar, 'flex flex-col')}>
-      <PageHeader
-        eyebrow="Jobs"
-        title="Find the right opportunities"
-        subtitle="Discover jobs that match your skills and career goals."
-      />
+      {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
+      <PageHeader title="Jobs" />
 
       {/* Two columns from 1024; below, the list is the page and a card opens the job's own page
           (redesign R5a, audit JB-01: two ~110px columns at 390). */}

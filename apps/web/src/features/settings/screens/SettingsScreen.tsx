@@ -31,7 +31,7 @@ import { SecurityLinkCard } from '../components/SecurityLinkCard';
 import { SessionsCard } from '../components/SessionsCard';
 import { SETTINGS_PANEL_ID, SettingsNav, settingsTabId } from '../components/SettingsNav';
 import { TwoFactorCard } from '../components/TwoFactorCard';
-import { sectionHeading, type SettingsSection } from '../settingsLibrary';
+import type { SettingsSection } from '../settingsLibrary';
 
 export type SettingsScreenProps = {
   /** The section to open on arrival: `/settings?tab=security`. Account otherwise, as drawn. */
@@ -102,7 +102,6 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
   const mine = profile.data;
   const safety = security.data;
   const settings = appSettings.data;
-  const heading = sectionHeading(section);
 
   let body: ReactNode;
   if (section === 'account') {
@@ -193,7 +192,8 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
 
   return (
     <div className={cn(pageFrameInBar, 'flex flex-col pb-10')}>
-      <PageHeader eyebrow="Settings" title={heading.title} subtitle={heading.subtitle} />
+      {/* The section is named in the list beside it and on its card (owner, 2026-12-14). */}
+      <PageHeader title="Settings" />
 
       {/* Two columns from 768; stacked below, so a phone never scrolls sideways (redesign R4). */}
       <div className="mt-6 grid items-start gap-6 md:grid-cols-[272px_minmax(0,1fr)]">

@@ -20389,3 +20389,14 @@ Owner asked that the batch-2 problems not exist anywhere else. Whole-app search,
 - Back as before: Home, Jobs, Applications, Resumes, Documents, Insights, AI Assistant, Profile and Help keep their titles in the top bar's band from 1280 (`pageFrameInBar`, §87). Settings still starts under the bar. The gaps are as they were too: 24px on Home and Settings, 16px on Jobs, Applications, Resumes, Documents and the Assistant.
 - **Settings moved up too** (owner, same day): `SettingsScreen` uses `pageFrameInBar`, and `TopBar`'s `BY_PATH` lists `/settings`. Its title is now level with the search, at 24px like the others. On scroll the bar takes its background back and the section list sticks under it. Checked at 1650×1100 and 1440×700.
 - **Open:** whether Jobs, Applications, Resumes, Documents and the Assistant should take 24px above their content instead of 16px. Not done.
+
+### §293.13 — Web page headers: one plain title (owner, 2026-12-14)
+
+The owner asked whether the headers over-explained. They did: a small label, a headline and a sentence each said the same thing, and the label repeated the sidebar.
+
+- **Now:** Jobs, Applications, Resumes, Documents, Insights, Profile, Help & support and Settings show only the page's name as the title (`PageHeader title="…"`, no eyebrow or subtitle). The AI Assistant already did.
+- **Home is unchanged:** "Hi George," + "Build better. Land faster." + its line. It is the welcome page.
+- **Insights:** the hero illustration went with the sentence, since it was sized for a three-line header (judgement call). The date range picker stays beside the title.
+- **Settings:** the title is "Settings". The open section is named by the selected item in the section list and by its own card, so `sectionHeading` and the eight section sentences were removed.
+- **Not done:** the removed sentences were not moved to empty states. That was suggested, not built.
+- Tests updated to the new titles. The ratchet went 421 → 419. All 968 web tests pass. Checked Jobs, Insights and Settings at 1650×1000.

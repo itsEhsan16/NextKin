@@ -129,11 +129,8 @@ export function ApplicationsScreen({ initialId }: { initialId?: string } = {}) {
 
   return (
     <div className={cn(pageFrameInBar, pageFillInBar, 'flex flex-col')}>
-      <PageHeader
-        eyebrow="Applications"
-        title="Track your progress"
-        subtitle="Stay organized, follow up, and never miss an opportunity."
-      />
+      {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
+      <PageHeader title="Applications" />
 
       {/* A list that never loaded is one error with one retry, not one per column; the user query
           no longer gates the page (redesign R6d). */}

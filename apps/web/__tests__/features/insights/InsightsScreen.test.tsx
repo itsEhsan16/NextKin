@@ -15,9 +15,7 @@ describe('InsightsScreen (461:14)', () => {
 
   it('draws the board’s thirty days', async () => {
     renderWithQuery(<InsightsScreen />);
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Your Career Insights' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Insights' })).toBeInTheDocument();
 
     const jobs = await screen.findByRole('region', { name: 'Jobs Analyzed' }, wait);
     expect(within(jobs).getByText('24')).toBeInTheDocument();

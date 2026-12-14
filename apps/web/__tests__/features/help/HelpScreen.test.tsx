@@ -20,7 +20,7 @@ describe('HelpScreen (563:4)', () => {
 
   it('draws the five topics with their answers, the score answer open as drawn', async () => {
     renderWithQuery(<HelpScreen />);
-    expect(screen.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Help & support' })).toBeInTheDocument();
     await settle();
 
     expect(screen.getByText('14 answers')).toBeInTheDocument();

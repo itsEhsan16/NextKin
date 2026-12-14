@@ -24,12 +24,7 @@ describe('SettingsScreen — Preferences (356:2)', () => {
   it("renders the board's header, its cards and the column beside them", async () => {
     renderWithQuery(<SettingsScreen initialSection="preferences" />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Preferences' })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Customize your NextKin experience to match your goals, workflow, and style.',
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Preferences', selected: true })).toBeInTheDocument();
     await settle();
 
     expect(card('App settings')).toBeInTheDocument();

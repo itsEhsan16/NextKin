@@ -57,12 +57,7 @@ describe('ResumesScreen', () => {
   it('renders the board copy', () => {
     renderWithQuery(<ResumesScreen />);
 
-    expect(
-      screen.getByRole('heading', { name: 'Build a resume that gets you hired' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Create, customize, and manage your resumes for every opportunity.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Resumes' })).toBeInTheDocument();
     for (const label of ['Resume type', 'Last updated', 'Target role', 'Status']) {
       expect(screen.getByRole('button', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
     }
