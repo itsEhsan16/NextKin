@@ -11,8 +11,8 @@ export const REMOTE_TYPE_LABEL: Record<RemoteType, string> = {
   onsite: 'On-site',
 };
 
-/** Where a listing came from. `fixture` is the local synthetic catalogue (refused in production). */
-export type JobSource = 'adzuna' | 'jsearch' | 'manual' | 'fixture';
+/** Where a listing came from. `fixture` is the local synthetic catalogue (refused in production); `boards` is our own store of public company-board jobs. */
+export type JobSource = 'adzuna' | 'jsearch' | 'manual' | 'fixture' | 'boards';
 
 /** `weak` joined with C-10: a match under 40% says little, and the card says so. */
 export type MatchBand = 'strong' | 'good' | 'fair' | 'weak';
@@ -42,7 +42,7 @@ export type MatchBasis = {
   requiredTotal: number;
   preferredMet: number;
   preferredTotal: number;
-  /** The versioned method that produced it, e.g. `jobmatch-1`. */
+  /** The versioned method that produced it, e.g. `jobmatch-2`. */
   method: string;
 };
 

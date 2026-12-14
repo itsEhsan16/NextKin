@@ -33,3 +33,6 @@ tests/load/results/
 # The LaTeX compile service's local bearer token (written by pnpm stack:up)
 docker/latex/*.token
 docker/link-reader/*.token
+
+# Board fetch test output: job texts belong to the employers (packages/server/evals/boards)
+packages/server/evals/boards/out/

@@ -178,6 +178,79 @@ export interface BillingAccounts {
   updated_at: Generated<Timestamp>;
 }
 
+export interface BoardFetchRuns {
+  boards: number;
+  failed_boards: number;
+  finished_at: Timestamp;
+  id: Generated<string>;
+  jobs_closed: number;
+  jobs_seen: number;
+  jobs_stored: number;
+  started_at: Timestamp;
+}
+
+export interface BoardJobCandidates {
+  apply_url: string;
+  apply_url_hash: string;
+  batch_id: string | null;
+  categories: Generated<string[]>;
+  company_id: string;
+  country: string | null;
+  decided_at: Timestamp | null;
+  department: string | null;
+  description: string;
+  employment_type: Generated<string>;
+  first_seen_at: Generated<Timestamp>;
+  id: Generated<string>;
+  last_seen_at: Generated<Timestamp>;
+  location: Generated<string>;
+  posted_at: Timestamp | null;
+  prompt_version: number | null;
+  remote: boolean | null;
+  source_job_id: string;
+  status: Generated<string>;
+  title: string;
+}
+
+export interface BoardJobs {
+  added_at: Generated<Timestamp>;
+  apply_url: string;
+  apply_url_hash: string;
+  categories: string[];
+  closed_at: Timestamp | null;
+  company_id: string;
+  country: string | null;
+  department: string | null;
+  description: string;
+  employment_type: Generated<string>;
+  first_seen_at: Generated<Timestamp>;
+  id: Generated<string>;
+  last_seen_at: Generated<Timestamp>;
+  location: Generated<string>;
+  match_requirements: Json | null;
+  match_requirements_version: number | null;
+  posted_at: Timestamp | null;
+  remote: boolean | null;
+  source_job_id: string;
+  title: string;
+}
+
+export interface BoardSortRuns {
+  batch_id: string | null;
+  cache_read_tokens: Generated<Int8>;
+  cache_write_tokens: Generated<Int8>;
+  ended_at: Timestamp | null;
+  failed: Generated<number>;
+  id: Generated<string>;
+  input_tokens: Generated<Int8>;
+  jobs: Generated<number>;
+  mode: string;
+  none: Generated<number>;
+  output_tokens: Generated<Int8>;
+  sorted: Generated<number>;
+  submitted_at: Generated<Timestamp>;
+}
+
 export interface Certifications {
   created_at: Generated<Timestamp>;
   credential_url: string | null;
@@ -405,6 +478,36 @@ export interface InterviewQuestionSets {
   title: string;
   updated_at: Generated<Timestamp>;
   user_id: string;
+}
+
+export interface JobBoardCompanies {
+  created_at: Generated<Timestamp>;
+  disabled_reason: string | null;
+  enabled: Generated<boolean>;
+  failures: Generated<number>;
+  id: Generated<string>;
+  last_error: string | null;
+  last_fetched_at: Timestamp | null;
+  last_job_count: number | null;
+  last_status: string | null;
+  name: string;
+  next_fetch_at: Generated<Timestamp>;
+  origin: string;
+  source: string;
+  token: string;
+  updated_at: Generated<Timestamp>;
+}
+
+export interface JobCategories {
+  created_at: Generated<Timestamp>;
+  enabled: Generated<boolean>;
+  id: Generated<string>;
+  label: string;
+  origin: string;
+  rules: Json;
+  slug: string;
+  updated_at: Generated<Timestamp>;
+  users_wanting: Generated<number>;
 }
 
 export interface JobDescriptions {
@@ -990,6 +1093,28 @@ export interface UsageCounters {
   user_id: string;
 }
 
+export interface UserJobMatches {
+  band: string | null;
+  board_job_id: string;
+  computed_at: Generated<Timestamp>;
+  required_met: Generated<number>;
+  required_total: Generated<number>;
+  score: number | null;
+  sort_key: number;
+  user_id: string;
+}
+
+export interface UserMatchState {
+  categories: Generated<string[]>;
+  due_at: Generated<Timestamp>;
+  fingerprint: string;
+  full_at: Generated<Timestamp>;
+  jobs_scored: Generated<number>;
+  matched_at: Generated<Timestamp>;
+  user_id: string;
+  watermark: Timestamp | null;
+}
+
 export interface Users {
   avatar_key: string | null;
   created_at: Generated<Timestamp>;
@@ -1040,6 +1165,10 @@ export interface DB {
   ats_reports: AtsReports;
   audit_logs: AuditLogs;
   billing_accounts: BillingAccounts;
+  board_fetch_runs: BoardFetchRuns;
+  board_job_candidates: BoardJobCandidates;
+  board_jobs: BoardJobs;
+  board_sort_runs: BoardSortRuns;
   certifications: Certifications;
   chat_messages: ChatMessages;
   chat_sessions: ChatSessions;
@@ -1056,6 +1185,8 @@ export interface DB {
   generations: Generations;
   idempotency_keys: IdempotencyKeys;
   interview_question_sets: InterviewQuestionSets;
+  job_board_companies: JobBoardCompanies;
+  job_categories: JobCategories;
   job_descriptions: JobDescriptions;
   job_provider_calls: JobProviderCalls;
   job_provider_configs: JobProviderConfigs;
@@ -1103,6 +1234,8 @@ export interface DB {
   technology_relations: TechnologyRelations;
   uploads: Uploads;
   usage_counters: UsageCounters;
+  user_job_matches: UserJobMatches;
+  user_match_state: UserMatchState;
   user_settings: UserSettings;
   users: Users;
   webhook_events: WebhookEvents;

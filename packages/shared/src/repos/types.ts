@@ -577,6 +577,7 @@ import type { AdminPeopleRepo } from './adminPeopleRepo';
 import type { AdminContentRepo } from './adminContentRepo';
 import type { AdminBusinessRepo } from './adminBusinessRepo';
 import type { AdminTrustRepo } from './adminTrustRepo';
+import type { AdminJobBoardsRepo } from './adminJobBoardsRepo';
 
 export type Repos = {
   user: UserRepo;
@@ -597,4 +598,5 @@ export type Repos = {
   adminContent: AdminContentRepo;
   adminBusiness: AdminBusinessRepo;
   adminTrust: AdminTrustRepo;
+  adminJobBoards: AdminJobBoardsRepo;
 };

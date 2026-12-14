@@ -19725,3 +19725,235 @@ Owner asked that the batch-2 problems not exist anywhere else. Whole-app search,
 - Chips and stat cards that hold an icon with text (job facts, Pro pill, ATS stats).
 - `ShareScreen` (a job shared in from another app) still shows a plain spinner with "Reading the job…"; it is a whole page, not the pill.
 - `UploadProgress` steps stay left-aligned inside their card, beside the file name and bar.
+
+## 287. Board fetch test (D-12 input), 2026-12-14
+
+`pnpm --filter @nextkin/server eval:boards` (`packages/server/evals/boards/`) fetches 50 public company boards (30 Greenhouse, 7 Lever, 13 Ashby), sorts every job by type and writes `evals/boards/out/report.md`. The output is gitignored and easignored, because the job texts belong to the employers. It is an experiment only: no `JobProvider`, no database, nothing in either app.
+
+1. **Result (2026-12-14):** 10,643 jobs in about 15 s, with 0 failed boards and 100% full descriptions. Full stack 121, Java full stack 14, frontend 54. That leaves 3,303 other engineering jobs and 7,151 non-engineering ones. 28 of the 50 companies had at least one match. OpenAI, Affirm, Stripe, Databricks and Okta gave the most.
+2. **Judgement calls:**
+   - Sorting is by rules, not the model. The title decides first. A full stack title whose description lists Java/Spring *and* a frontend framework counts as Java full stack. 12 of the 14 Java full stack jobs come from that description rule, and only 2 say Java in the title, so this is the weakest bucket.
+   - Chip and hardware "frontend" titles are left out.
+   - The same title posted in several cities counts once per posting.
+3. **The company list was picked by hand.** It is large US tech and startup boards, so it says nothing about India or Germany. Most companies tried on Lever had moved elsewhere (Netflix, Spotify, Plaid and others returned 0), so Lever is thin.
+4. **Rough scale-up (DECIDE at D-12):** these 50 are big boards, about 2.4 full stack and 1.1 frontend jobs per company. For about 300 per type you need roughly 250–600 companies for full stack and frontend. Java full stack is rare on these boards (0.3 per company), so it needs Adzuna or JSearch, or Workday/iCIMS-heavy employers that have no public feed like these.
+5. **Open:** how to find board names at scale (public lists, links users paste, sitemaps), and how often a board goes stale.
+6. **Unrelated, seen while verifying:** `apps/web` `__tests__/theme/sourceTokens.test.ts` fails on `src/features/home/components/AiPromoCard.tsx`, which is in-flight web work from another session. Typecheck, lint and every other suite are green.
+
+## 288. Job boards: the internal fetch system, 2026-12-14
+
+Built from the §287 test, using the owner's choices: categories come automatically from users' roles, we store only jobs in an active category, rules now with AI later, and admin screens are included. Board jobs reach search, the job board and job alerts as a new provider, `boards`, which reads our own store (`packages/server/src/jobs/boards/`). Migrations 0058/0059. Admin page `/admin/job-boards`.
+
+1. **Schedule (judgement call).** `board_fetch` runs every minute with a 30 s budget and picks `ceil(enabled ÷ (12 h × 60)) + 2` due boards. That spreads one fetch of each board across a 12-hour cycle (twice a day). It runs every minute, not hourly, because the maintenance queue runs one job at a time with a 120 s visibility timeout, so a long hourly run would hold up `push_send`. There is a 500 ms gap per source host and at most 2 boards at once. The worker sets `BOARD_FETCH` (on unless `APP_ENV=test`), and the three API hosts go on the worker's egress allowlist only when it is on.
+2. **Closing.** A job that leaves its board closes at that board's next *successful* fetch. A failed fetch closes nothing, and a job that comes back reopens. After 5 failures in a row, or a 404, the board switches off with its reason. Failures back off an hour each.
+3. **Automatic categories (DECIDE the threshold).** Once a day, the desired roles of users active in the last 30 days are counted. Seniority words are dropped and synonyms folded, so "front-end" and "frontend" count as one role, as do "developer" and "engineer". A role wanted by at least `jobs.boards.categoryMinUsers` users (default **2**, in `app_settings`) that no category covers becomes an `auto` category, with no review, as the owner chose. At most 10 are made per day. Too-general roles ("Engineer", "Lead") never become one. A new category fills as each board comes round, so it has its full set after one 12-hour cycle.
+   - **Not audited:** discovery runs as the system role, which cannot write `audit_logs`. It logs `boards.category_created` instead. Staff changes are audited.
+4. **A job sits in every category it matches.** A Java full stack job is also full stack. Board jobs are worldwide, so a location the reader can't place gets country **`ZZ`**. The launch-market check on `jobs_cache` now exempts `boards`, as it does `fixture`. The user's location filter does the narrowing.
+5. **Starting data lives in the migration, not the seed.** The 50 companies and 3 seed categories are inserted in 0058 before row security goes on, so no stack needs a reseed. The `boards` provider row (priority 5, above fixture) and the `jobs.boards` setting are reference data. On an existing stack, run `pnpm seed --reference-only`, which leaves accounts alone. It was run on the owner's local stack. **AWS demo/staging need it after migrating.**
+6. **Companies from pasted links.** When a candidate reads a job link on Greenhouse, Lever or Ashby, that company's board is added switched off. The next run test-fetches it and switches it on only if it has jobs; otherwise it stays off with the reason. Nothing about the candidate is stored with it.
+7. **AI step for vague titles: deferred** (owner: rules now). Titles like "Software Engineer" go to frontend only when the description opens with frontend work.
+8. **Admin page has no Figma board.** It is built from the admin kit, the same parts as Job providers: stat cards, a button group, tables, switches and dialogs. It covers companies (add, on/off, fetch now), categories (add from a role, on/off) and roles with no category ("Make a category"). Rule editing exists in the API (`PATCH …/categories/{id}` with `rules`) but not on screen. **Needs a board** if the owner wants one.
+9. **Not done / unverified.**
+   - The attribution and terms check for the three public board APIs still goes to D-12.
+   - The worker was not run against the live schedule. The fetch path was run live against the real boards: 9 boards, 47 jobs stored, search returned them. Integration tests stub the fetch.
+   - `packages/server/openapi.json` was regenerated. The committed copy was already behind several existing routes (e.g. `/app/version`), so the diff is large and not all of it is this work.
+   - `pnpm eval:boards` now uses the server's own sorter: 10,643 jobs, full stack 116 · Java full stack 14 · frontend 60. That is slightly different from §287's 121/14/54, because the rules were tightened against chip-design titles and generic titles now need a frontend lead.
+
+## 289. Job boards: AI sort of generic titles (Haiku 5.5), 2026-12-14
+
+Owner's choices: build it into the system, and test it live through the existing OpenRouter key.
+Titles that don't say what kind of engineering the job is ("Senior Software Engineer, Payments")
+are held aside. Claude Haiku 5.5 reads each one once, and code keeps only enabled categories.
+
+1. **What was measured.**
+   - `pnpm eval:boards` now counts these: **792 of 10,641 jobs** have a generic title no rule sorted.
+     They are written to `out/unsorted.jsonl`.
+   - `pnpm eval:boards:ai` ran 150 of them live (Haiku 5.5 via OpenRouter, effort low, thinking off).
+     Results: full stack 36, frontend 1, none 114, failed 0.
+   - Cache: the instructions and tool (1,167 tokens) are written once and then read: 175,050 cached
+     tokens were read in the run.
+   - Cost: $0.022 for the 150 at list prices; as a batch, about **$0.73 per 10,000 jobs**.
+   - Answers checked by eye in `out/ai-sort.md`, which is gitignored. The borderline ones held up:
+     Zoox's student role really is end-to-end web tools, and Dropbox's principal role is strategy.
+     **DECIDE:** the owner should skim that table. No hand-labelled set exists, so accuracy is not a
+     number yet.
+2. **Which titles go to the AI** (`isAiCandidate`). A software title ("Software Engineer", "Product
+   Engineer", "Forward Deployed Engineer", "Member of Technical Staff", "Java Developer"), or a bare
+   level plus "Engineer". Titles naming other work are left out: data, ML, mobile, infra, security,
+   test, sales, GRC, account, logistics and so on. The first cut let "Account Engineer" and
+   "Logistics Engineer" through, which took the count from 1,082 to 792 once tightened.
+3. **Schedule.** The `board_ai_sort` maintenance job runs **hourly**, not every 15 minutes as the
+   plan said, because the scheduler has no 15-minute step.
+   - Batch mode polls the open batch, or sends all pending jobs (at most 5,000) once a day.
+   - Direct mode does up to 40 jobs per run within 30 s.
+4. **Off unless switched on.** Set `BOARD_AI_SORT=true`.
+   - `LLM_ROUTE=claudeDirect` batches at half price; `openrouter` sends one job at a time.
+   - It is off on `recorded`/`fake` and on AWS until Claude Platform on AWS (X-10) gives it a
+     batch route.
+   - The direct path calls the provider itself, not the AI gateway, so the developer key's daily cap
+     doesn't count these calls. **DECIDE** whether to route it through the gateway: that needs a new
+     routing stage and a routing version bump.
+5. **The prompt lives in code** (`src/jobs/boards/aiSort.ts`, version 1), not in `seed/prompts.ts`,
+   which has another session's uncommitted changes. Seed categories have written meanings; a
+   category made later is described only by its label.
+6. **Read once.**
+   - `none` and `failed` are never sent again, even when a new category is added later. **DECIDE**
+     whether a new category should re-open old `none` decisions (costs tokens).
+   - A filed job is stored with its saved categories, narrowed to those still enabled.
+   - A held-aside job that leaves its board is deleted, after a successful fetch only.
+7. **Admin page.** A fifth stat card, "AI sorting", shows jobs filed, waiting, fit none and the
+   30-day cost (`board_sort_runs` tokens at Haiku list prices, halved for batches). It does not
+   know whether the switch is on: with no runs it says "no run yet". No Figma board exists for it.
+8. **Not done / unverified.**
+   - The real Message Batches path is untested live: there is no Anthropic key, and OpenRouter has
+     no batch API. Unit tests cover it with a stub SDK client; integration tests with a stand-in
+     batch.
+   - The worker was not run with `BOARD_AI_SORT=true`.
+   - Migration 0060 was applied locally only.
+
+## 290. Per-user job matching over board jobs, 2026-12-14
+
+Owner: "build it, production level". Each active user's matches are now drawn from every open board
+job in their categories, scored by the existing `jobmatch-1`, stored, and kept current. Before,
+Home picks and Today's picks scored page 1 of the providers, which for boards meant the 20 newest
+jobs whatever the category. Learning from saves and hides (step 6) is not built.
+
+1. **How it works.**
+   - Migration 0061 adds two things.
+     - The user-independent half of the score, stored on the board job once
+       (`board_jobs.match_requirements`, versioned).
+     - `user_job_matches` and `user_match_state`. Users read their own rows and can't write them,
+       and the rows are deleted with the account or the job.
+   - Migration 0062 indexes board jobs by app job id.
+   - The `job_matching` maintenance job runs every minute with a 30 s budget. Code:
+     `src/jobs/matching/run.ts`.
+     - Each run first reads up to 500 unread jobs.
+     - It then rescores the users who are due. A user is due when they were active in the last
+       30 days, their account is active, and their last run was at least an hour ago.
+   - Full or incremental: a full rescore happens when the profile, years, categories or matcher
+     changes, and at least daily. Otherwise only jobs added since the user's watermark are scored.
+     The watermark never moves past a job still waiting to be read.
+   - The best 300 open jobs are kept per user. Each user is scored in their own transaction, and a
+     failure pushes that user back 15 minutes.
+   - No model calls.
+2. **Which jobs a user is compared with.**
+   - Their wanted roles, with seniority removed, run through the category title rules, the same way
+     category discovery reads them.
+   - With no wanted role, the latest role's title is used instead.
+   - With no category, no board jobs are matched, and picks work as before for that user.
+   - **Location and remote are not filtered here.** `splitPicks` still hides clashes at serving
+     time and says how many it hid: one rule, in one place.
+   - With more than 2,000 open jobs in a user's categories, the newest 2,000 are scored.
+3. **Serving.**
+   - Home picks and Today's picks take the user's top 60 stored matches plus the live provider
+     result, with one copy of each job. They are rescored for the card's exact criteria, then
+     limited to **2 per company** before preferences are applied.
+   - Providers are now called before the transaction opens, so no DB connection waits on the
+     network.
+   - The job page opens a board job by id even when nobody searched for it.
+   - The daily alert also reads new strong or good stored matches.
+4. **Admin.** A sixth "Matching" card shows users with matches, matches stored, and users waiting.
+   No Figma board exists for it. The stat grid is now 3 wide at medium widths and up, instead of 5
+   wide at extra-large.
+5. **Measured locally.**
+   - All 50 real boards were fetched: 188 open jobs, each read once in about 1 s total.
+   - The pro test profile was scored read-only with a wanted role passed in, so the account was not
+     changed:
+     - "Full Stack Developer": 135 jobs in 28 ms, 7 strong, 5 good;
+     - "Senior Frontend Engineer": 59 jobs, 2 strong, 10 good.
+   - The top picks were sensible: Roblox, ClickHouse, Okta, Anthropic and Toast.
+6. **Thin readings are no longer rated (owner, 2026-12-14: "damp them"; method `jobmatch-2`).**
+   Under jobmatch-1, a job where the reader found almost nothing scored as if it had read a lot:
+   two OpenAI postings ranked first at 1.00 on one or three preferred skills.
+   - **The rule:** a job is thin if fewer than 3 skills were read, or fewer than 5 when none is
+     marked required.
+   - **Why two thresholds:** most company boards have no "required" heading. Locally, 115 of the
+     188 open jobs had no required skill, so their scores rest on preferred skills alone.
+   - **What a thin job shows:** no number and no band, as a snippet listing already doesn't. The
+     job page shows "Not scored yet" with the Tailor link. The basis and the "Matches …" line stay.
+   - **How it ranks:** by its score scaled by how much of the minimum was read. One preferred skill
+     of the five needed ranks at 0.2.
+   - **Reach:** this applies everywhere the match score is used: job cards, pasted job
+     descriptions, picks and alerts. Thin jobs never start an alert.
+   - **Rollout:** the method name moved to `jobmatch-2`, which changes every user's fingerprint, so
+     everyone is fully rescored on their next run.
+   - **Measured locally:** 19 of the 188 open board jobs are thin.
+   - **Open:** the thresholds 3 and 5 are a judgement call. A short pasted job description that
+     names only 2 skills now gets no number either.
+7. **DECIDE: profile edits** reach matches within an hour, through the fingerprint. Marking a user
+   due when they save their profile would make it instant.
+8. **Test data.** Two leftover test boards ("Acme dafa4c40" and "Acme 5993347a",
+   `nkttest-gone-*` / `nkttest-acme-*`), with jobs, are in the local database from §288 board-test
+   runs that crashed before cleanup. They show up in local picks. Delete them through the admin
+   page or SQL. The new matching test cleans up after itself.
+9. **Not done / unverified.**
+   - The worker was not run with the schedule live. The run was exercised by the integration test,
+     8 cases on Postgres.
+   - Adzuna and JSearch jobs are still matched live, since they aren't stored durably.
+   - Matches are derived data: they are not in the privacy export.
+   - `worker.int.test.ts`'s schedule list was behind §288/§289's jobs; it now lists all of them.
+   - On a busy machine, the full `pnpm test` hit two flaky failures unrelated to this work: the
+     server parsing test and the web ResumeEditor test. Both pass when run alone. The web
+     `sourceTokens` failure (`AiPromoCard.tsx` z-index, another session's work) remains.
+
+## 291. Ten more job categories, from the owner's role list, 2026-12-14
+
+The owner asked for these roles to be included: AI / ML engineer, cloud / solutions architect,
+cybersecurity, data scientist, data / big data engineer, software / full-stack engineer, DevOps /
+platform engineer, AI / technical product manager, data analyst, and UI / UX designer. They are now
+seed categories (migration `0063_more_job_categories.sql`; rules copied in
+`src/jobs/boards/seedCategories.ts`). Uncommitted, like §288–§290.
+
+1. **Results on the 50 real boards** (`pnpm eval:boards`, which now prints every category and
+   writes sample titles to `evals/boards/out/categories.md`):
+   - Before: 254 jobs kept out of 10,641.
+   - After: 3,683 kept.
+   - Per category: software engineer 1,916, DevOps / platform 507, AI / ML 484, product manager
+     368, cloud / solutions architect 350, cybersecurity 305, data scientist 158, data engineer
+     153, full stack 137, UI / UX 124, frontend 63, data analyst 36, Java full stack 14.
+   - A job can be in several categories.
+   - The local database was refreshed from all 50 boards and holds the same counts.
+2. **Judgement calls on what a category takes** (check the samples in `categories.md`):
+   - "Software / Full-Stack" kept the existing full stack, Java full stack and frontend
+     categories. It added a broad `software-engineer` category: backend, product engineer, member
+     of technical staff, and generic "Software Engineer" titles.
+   - "AI / Technical Product Manager" takes every product manager title, not only ones that say
+     technical or AI. Titles rarely say so. Directors, heads and VPs are left out.
+   - "Cloud / Solutions Architect" includes solutions architects, many of whom do presales work.
+     Managers of architects are left out.
+   - "Data Scientist" includes research and applied scientists. "AI / ML" includes research
+     engineers. A job can be in both.
+   - "Data analyst" leaves out security, financial, risk and recruiting analysts.
+   - Leaders, support, sales and recruiting titles stay out of every category.
+3. **Generic titles are now shown at once.** "Software Engineer II" used to wait unseen for the AI
+   sort. It is now stored under the broad category straight away and still goes to the AI sort,
+   which may add full stack or frontend. The AI's answer joins the same row, so there is never a
+   second copy, both from the AI run and on the next fetch.
+4. **A user is compared in the narrowest category that fits.** The broad software category is
+   used only when nothing narrower matches the role. A frontend engineer sees frontend jobs, not
+   all 1,916 software jobs.
+5. **AI sort prompt v2 is not tested live.** It describes the ten new categories to the AI.
+   Unit-tested only; a live run costs a little and needs the OpenRouter key. `BOARD_AI_SORT` is
+   still off by default.
+6. **Designers and product managers may score less meaningfully.** The match score counts skills
+   through the shared taxonomy, which is built for engineering. Design and PM skills (Figma,
+   research, roadmaps) may be read poorly. Read-only check of the seeded profile (an engineer):
+   - UX designer gave 124 jobs, mostly weak, as expected.
+   - Product manager gave 368 jobs.
+   - Machine learning engineer gave 484 jobs: 12 strong, 37 good.
+   - Data analyst gave 36 jobs.
+   - Senior software engineer gave 1,916 jobs, scored in 177 ms.
+   Worth a check with a real designer's resume before relying on these bands.
+7. **The broad pool is near the cap.** A user compared only in `software-engineer` is scored
+   against the newest 2,000 open jobs (`POOL_MAX`). It holds 1,916 today, so as boards grow,
+   older broad jobs drop out of a broad-only user's pool.
+8. **Thin coverage for some roles.** The 50 boards are US tech companies: 36 data analyst jobs
+   and 14 Java full stack. Analytics, consulting, banking and retail employers' boards would widen
+   them.
+9. **Migration 0063 lifts forced row security for its own transaction.** It does this to insert
+   as the owner, because only the staff policy may write `job_categories`, and turns it back on at
+   the end. A slug that already exists is left alone. Locally it was applied, undone (its ten rows
+   and its record only) and applied again with tightened rules before anyone else had it.
+10. **Leftover test categories are still in the local database.** The `quokka…`/`platform-…`
+    test categories and their test users come from the earlier crashed runs noted in §288. They
+    were not removed.

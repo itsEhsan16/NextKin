@@ -37,7 +37,7 @@ const basis = (kind: 'full' | 'snippet') => ({
   requiredTotal: 4,
   preferredMet: 0,
   preferredTotal: 0,
-  method: 'jobmatch-1',
+  method: 'jobmatch-2',
 });
 
 describe('MatchCard', () => {

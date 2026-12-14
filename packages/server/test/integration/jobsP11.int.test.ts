@@ -83,7 +83,7 @@ describe('search over the fixture catalogue (P11-01, P11-05)', () => {
     const userId = await backendUser(db, users);
     const page = await jobs.searchJobs(fixtureDeps(), as(userId), EMPTY_JOB_FILTERS, 'relevance');
     for (const job of page.items) {
-      if (job.matchBand || job.matchScore !== undefined) expect(job.matchBasis).toMatchObject({ method: 'jobmatch-1' });
+      if (job.matchBand || job.matchScore !== undefined) expect(job.matchBasis).toMatchObject({ method: 'jobmatch-2' });
       if (job.matchScore !== undefined) expect(job.matchBasis?.kind).toBe('full');
       expect(job.attribution).toMatchObject({ provider: 'fixture' });
       expect(job.companyVerified).toBeUndefined();

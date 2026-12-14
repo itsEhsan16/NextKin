@@ -6,7 +6,7 @@ import { z } from 'zod';
  * in the shared cache, only its snippet), and the apps' `Job` is built from it per user.
  */
 
-export const PROVIDERS = ['adzuna', 'jsearch', 'fixture'] as const;
+export const PROVIDERS = ['adzuna', 'jsearch', 'fixture', 'boards'] as const;
 export type ProviderName = (typeof PROVIDERS)[number];
 
 const salary = z.object({
@@ -28,7 +28,7 @@ export const normalizedJobSchema = z.object({
   title: z.string().min(1).max(300),
   company: z.string().min(1).max(200),
   location: z.string().max(200),
-  /** ISO 3166 alpha-2. Real providers serve US, DE and AU; the fixture catalogue is Indian too. */
+  /** ISO 3166 alpha-2. Real providers serve US, DE and AU; the fixture catalogue is Indian too; `boards` serves any, and ZZ when the board's location names no country we know. */
   country: z.string().length(2),
   remote: z.enum(['remote', 'hybrid', 'onsite']),
   /** A provider that doesn't say: `remote` is then only a default, and can't count against the job. */

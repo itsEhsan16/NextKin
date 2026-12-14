@@ -3,6 +3,7 @@ import { resetAdminMocks } from './adminMockReset';
 import { createMockAdminPeopleRepo } from './adminPeopleRepo';
 import { createMockAdminContentRepo } from './adminContentRepo';
 import { createMockAdminBusinessRepo } from './adminBusinessRepo';
+import { createMockAdminJobBoardsRepo } from './adminJobBoardsRepo';
 import { createMockAdminTrustRepo } from './adminTrustRepo';
 import { createMockAssistantRepo } from './assistantRepo';
 import { adoptDocument, adoptJob } from './adopt';
@@ -76,6 +77,7 @@ export function createMockRepos(store: MockStore = createMockStore()): Repos {
     adminContent,
     adminBusiness,
     adminTrust,
+    adminJobBoards: createMockAdminJobBoardsRepo(),
   };
 }
 
