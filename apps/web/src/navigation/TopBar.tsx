@@ -35,7 +35,8 @@ const BUILD_RESUME: UploadAction = { label: 'Build Resume', href: '/create/build
 /**
  * What the bar says on particular pages; the rest of it is the same everywhere.
  * - Documents' board names its action "Upload New Document", and nothing is behind it yet (§19).
- * - Home, Jobs, Applications, Resumes, Documents, Profile, Help, the AI Assistant and Insights
+ * - Home, Jobs, Applications, Resumes, Documents, Profile, Help, the AI Assistant, Insights and
+ *   Settings (owner, 2026-12-14)
  *   put their titles
  *   in the bar's band (`pageFrameInBar`), so the bar draws no background there and lets clicks
  *   through everywhere but its controls (§87). Those that scroll take the bar's background back
@@ -54,8 +55,7 @@ const BY_PATH: Record<string, { upload?: UploadAction; inBar?: boolean }> = {
   '/help': { inBar: true },
   '/assistant': { inBar: true },
   '/insights': { inBar: true },
-  // One page frame for every built page (redesign R7a, audit NT-01).
-  '/notifications': { inBar: true },
+  '/settings': { inBar: true },
 };
 
 const IN_BAR: { upload?: UploadAction; inBar?: boolean } = { inBar: true };

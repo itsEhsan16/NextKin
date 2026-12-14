@@ -33,8 +33,16 @@ export function FilterDropdown({ trigger, children, align = 'start' }: FilterDro
         <Dropdown.Content
           align={align}
           sideOffset={8}
+          // Never past the window (owner, 2026-12-13: a long Location list ran off the page): the
+          // list is as tall and wide as the room Radix measures beside the trigger, less a margin,
+          // and scrolls inside. A short list is unchanged.
+          collisionPadding={12}
+          style={{
+            maxHeight: 'var(--radix-dropdown-menu-content-available-height)',
+            maxWidth: 'var(--radix-dropdown-menu-content-available-width)',
+          }}
           className={cn(
-            'z-dropdown min-w-[220px] rounded-lg border border-border-subtle bg-surface-card p-1.5 shadow-popover outline-none',
+            'z-dropdown min-w-[220px] overflow-y-auto overscroll-contain rounded-lg border border-border-subtle bg-surface-card p-1.5 shadow-popover outline-none',
             menuSurfaceMotion,
           )}
         >

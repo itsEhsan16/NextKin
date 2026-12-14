@@ -51,7 +51,8 @@ export function FlowHeader({
   stepHrefs?: readonly (Route | undefined)[];
 }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-8 gap-y-4">
+    // In a drawer (Tailor with AI on Jobs) the step line stops short of the drawer's close button.
+    <header className="flex flex-wrap items-center gap-x-8 gap-y-4 in-data-drawer:pr-12">
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
         <Link
           href={backHref}

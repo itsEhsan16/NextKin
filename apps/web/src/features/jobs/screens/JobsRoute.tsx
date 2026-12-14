@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 
+import { TailorJobDrawer } from '../components/TailorJobDrawer';
 import { JobsScreen } from './JobsScreen';
 
 /**
@@ -16,5 +17,11 @@ export function JobsRoute() {
   const job = params.get('job');
   // `?q=` is the top bar's search (redesign R4). A new search starts the page afresh.
   const q = params.get('q') ?? '';
-  return <JobsScreen key={q} initialJobId={job ?? undefined} initialQuery={q || undefined} />;
+  return (
+    <>
+      <JobsScreen key={q} initialJobId={job ?? undefined} initialQuery={q || undefined} />
+      {/* `?tailor=<id>`: "Tailor with AI" in a drawer over the list (owner, 2026-12-13). */}
+      <TailorJobDrawer />
+    </>
+  );
 }

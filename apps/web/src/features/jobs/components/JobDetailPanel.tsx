@@ -19,7 +19,8 @@ import { StateView } from '@/ui/StateView';
 import { tabId, UnderlineTabs } from '@/ui/UnderlineTabs';
 
 import { JOB_DETAIL_TABS, type JobDetailTab } from '../jobDetailTabs';
-import { jobPageHref, tailorHref } from '../jobPageLibrary';
+import { jobPageHref } from '../jobPageLibrary';
+import { useJobsTailorHref } from '../jobTailorHref';
 import { BulletList } from './BulletList';
 import { JobAboutTab } from './JobAboutTab';
 import { JobDetailActions } from './JobDetailActions';
@@ -114,6 +115,7 @@ function JobDetailBody({
   savePending,
 }: JobDetailBodyProps) {
   const [tab, setTab] = useState<JobDetailTab>('overview');
+  const tailorHref = useJobsTailorHref();
   const switched = useReveal(true, tab);
   const panelId = `job-${job.id}-panel`;
 

@@ -15,7 +15,8 @@ import { useMemo, useState } from 'react';
 
 import { showToast } from '@/lib/toast';
 
-import { tailorPath, type TailorTargetRef } from '../tailorTarget';
+import { useTailorLinks } from '../tailorLinks';
+import type { TailorTargetRef } from '../tailorTarget';
 
 /**
  * Build Resume on the tailor screen (toreview §126): the profile against this job (mobile BUILD
@@ -24,6 +25,7 @@ import { tailorPath, type TailorTargetRef } from '../tailorTarget';
  */
 export function useBuildFlow(target: TailorTargetRef, on: boolean) {
   const router = useRouter();
+  const links = useTailorLinks();
   const profile = useProfile();
   const listingJd = useJobJd(on && target.kind === 'job' ? target.id : '');
   const pasted = useJdDraft(on && target.kind === 'jd' ? target.id : '');
@@ -54,7 +56,7 @@ export function useBuildFlow(target: TailorTargetRef, on: boolean) {
       {
         onSuccess: (generation) => {
           setLeaving(true);
-          router.replace(tailorPath(target, { run: generation.id, mode: 'build' }));
+          router.replace(links.path(target, { run: generation.id, mode: 'build' }));
         },
         // Consent has its own dialog; every other refusal says what it was.
         onError: (error) => {

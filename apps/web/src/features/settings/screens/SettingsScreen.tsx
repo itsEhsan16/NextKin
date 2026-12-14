@@ -14,7 +14,7 @@ import { replaceQuery } from '@/lib/replaceQuery';
 import { useReveal } from '@/lib/useReveal';
 import { Reveal } from '@/ui/Reveal';
 import { PageHeader } from '@/navigation/PageHeader';
-import { pageFillMin, pageFrame, stickyBelowTopBar } from '@/ui/pageFrame';
+import { pageFillMin, pageFrameInBar, stickyBelowTopBar } from '@/ui/pageFrame';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
@@ -23,14 +23,12 @@ import { BillingSection } from '../components/BillingSection';
 import { ConnectedAccountsSection } from '../components/ConnectedAccountsSection';
 import { DeleteAccountSection } from '../components/DeleteAccountSection';
 import { NotificationPreferences } from '../components/NotificationPreferences';
-import { NotificationsIllustration } from '../components/NotificationsIllustration';
 import { PasswordCard } from '../components/PasswordCard';
 import { PreferencesSection } from '../components/PreferencesSection';
 import { PrivacySection } from '../components/PrivacySection';
 import { SecurityCheckupCard } from '../components/SecurityCheckupCard';
 import { SecurityLinkCard } from '../components/SecurityLinkCard';
 import { SessionsCard } from '../components/SessionsCard';
-import { SettingsIllustration } from '../components/SettingsIllustration';
 import { SETTINGS_PANEL_ID, SettingsNav, settingsTabId } from '../components/SettingsNav';
 import { TwoFactorCard } from '../components/TwoFactorCard';
 import { sectionHeading, type SettingsSection } from '../settingsLibrary';
@@ -194,13 +192,8 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
   }
 
   return (
-    <div className={cn(pageFrame, 'flex flex-col pb-10')}>
-      <PageHeader
-        className="md:pr-80"
-        eyebrow="Settings"
-        title={heading.title}
-        subtitle={heading.subtitle}
-      />
+    <div className={cn(pageFrameInBar, 'flex flex-col pb-10')}>
+      <PageHeader eyebrow="Settings" title={heading.title} subtitle={heading.subtitle} />
 
       {/* Two columns from 768; stacked below, so a phone never scrolls sideways (redesign R4). */}
       <div className="mt-6 grid items-start gap-6 md:grid-cols-[272px_minmax(0,1fr)]">
@@ -216,20 +209,6 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
           aria-labelledby={settingsTabId(section)}
           className="@container relative flex min-w-0 flex-col gap-6"
         >
-          {/* Account's character stands on the first card of every redrawn section but
-              Preferences and Notifications (466:58, 554:3548, 470:4, 467:4). */}
-          {(section === 'account' ||
-            section === 'privacy' ||
-            section === 'connected' ||
-            section === 'security' ||
-            section === 'billing' ||
-            section === 'delete') && (
-            // From 1280 only: narrower, it covers the subtitle (ST-16).
-            <SettingsIllustration className="absolute bottom-full right-2.5 hidden animate-reveal xl:block" />
-          )}
-          {section === 'notifications' && (
-            <NotificationsIllustration className="absolute bottom-full right-[16%] hidden animate-reveal xl:block" />
-          )}
           {/* Keyed by section: after the first switch, each section fades in (`toreview.md` §84). */}
           <div key={section} className={cn('flex flex-col gap-6', switched && 'animate-reveal')}>
             {body}

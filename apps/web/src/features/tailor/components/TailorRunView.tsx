@@ -18,7 +18,8 @@ import { cardSurface } from '@/ui/Card';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
-import { tailorPath, targetPageHref, type TailorTargetRef } from '../tailorTarget';
+import { useTailorLinks } from '../tailorLinks';
+import type { TailorTargetRef } from '../tailorTarget';
 import { ReviewStep } from './ReviewStep';
 import { TailoringStep } from './TailoringStep';
 
@@ -41,6 +42,7 @@ export function TailorRunView({
   user: User | undefined;
 }) {
   const router = useRouter();
+  const links = useTailorLinks();
   const retry = useRetryGeneration();
   const watch = useGenerationWatchProblem(run?.id ?? '');
   if (!run || !job) return <Skeleton className="h-110 w-full flex-1 rounded-xl" />;
@@ -48,8 +50,8 @@ export function TailorRunView({
   // Back to the step the choices were made on, in the same mode: a build run's keywords, a
   // tailored run's resume and its Enhance choices.
   const choicesHref = build
-    ? tailorPath(target, { step: 'enhance', mode: 'build' })
-    : tailorPath(target, {
+    ? links.path(target, { step: 'enhance', mode: 'build' })
+    : links.path(target, {
         step: 'enhance',
         ...(run.tailor?.sourceResumeId ? { resumeId: run.tailor.sourceResumeId } : {}),
       });
@@ -102,7 +104,7 @@ export function TailorRunView({
     );
   }
   if (run.status === 'ready')
-    return <ReviewStep job={job} generation={run} user={user} backHref={targetPageHref(target)} />;
+    return <ReviewStep job={job} generation={run} user={user} backHref={links.page(target)} />;
   return (
     <TailoringStep
       job={job}
@@ -114,12 +116,12 @@ export function TailorRunView({
           router,
           {
             runId: run.id,
-            href: tailorPath(target, { run: run.id, ...(resumeId ? { resumeId } : {}) }),
+            href: links.path(target, { run: run.id, ...(resumeId ? { resumeId } : {}) }),
             readyMessage: 'Your tailored resume is ready.',
             failedMessage: 'Tailoring didn’t finish. Nothing was charged.',
           },
           'Tailoring carries on. We’ll let you know here when it’s ready.',
-          targetPageHref(target),
+          links.page(target),
         );
       }}
     />

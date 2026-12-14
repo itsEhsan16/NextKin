@@ -32,13 +32,8 @@ import { EnhanceStep } from '../flow/EnhanceStep';
 import { MethodStep } from '../flow/MethodStep';
 import { UploadRow } from '../flow/ResumeStep';
 import { useBuildFlow } from '../flow/useBuildFlow';
-import {
-  tailorPath,
-  targetPageHref,
-  useTailorTarget,
-  type TailorStep,
-  type TailorTargetRef,
-} from '../tailorTarget';
+import { useTailorLinks } from '../tailorLinks';
+import { useTailorTarget, type TailorStep, type TailorTargetRef } from '../tailorTarget';
 import { useTailorChoices, useTailorRun } from '../useTailorRun';
 
 // The owner's mockup (2026-11-11): picking the job and the resume is one step, the keywords the
@@ -71,6 +66,7 @@ export function TailorScreen({
   step: asked,
 }: TailorScreenProps) {
   const router = useGuardedRouter();
+  const links = useTailorLinks();
   const user = useCurrentUser();
   const resumes = useResumes();
   const subscription = useSubscription();
@@ -155,7 +151,7 @@ export function TailorScreen({
           }
           actionLabel="Try again"
           {...(runMissing
-            ? { actionHref: tailorPath(target, {}), actionLabel: 'Start again' }
+            ? { actionHref: links.path(target, {}), actionLabel: 'Start again' }
             : {})}
           onAction={() => {
             refetch();
@@ -191,19 +187,19 @@ export function TailorScreen({
         jobHref={jobFlowHref('build')}
         zeroHref={zeroHref}
         onChangeResume={() => setChoosing(true)}
-        onTailor={() => router.push(tailorPath(target, { step: 'enhance', resumeId }))}
+        onTailor={() => router.push(links.path(target, { step: 'enhance', resumeId }))}
         onProfile={() =>
           router.push(
             hasRoles
-              ? tailorPath(target, { step: 'enhance', mode: 'build' })
+              ? links.path(target, { step: 'enhance', mode: 'build' })
               : ('/profile' as Route),
           )
         }
-        onUploaded={(id) => router.push(tailorPath(target, { step: 'enhance', resumeId: id }))}
+        onUploaded={(id) => router.push(links.path(target, { step: 'enhance', resumeId: id }))}
       />
     );
   } else if (build) {
-    const back = tailorPath(target, { step: 'resume', mode: 'build' });
+    const back = links.path(target, { step: 'resume', mode: 'build' });
     if (!builder.comparison) body = wait;
     else
       body = (
@@ -221,7 +217,7 @@ export function TailorScreen({
       );
   } else if (comparison.data) {
     const measured = comparison.data;
-    const back = tailorPath(target, { step: 'resume', resumeId });
+    const back = links.path(target, { step: 'resume', resumeId });
     body = (
       <EnhanceStep
         job={job}
@@ -243,15 +239,15 @@ export function TailorScreen({
   const mode = build ? ({ mode: 'build' } as const) : {};
   const kept = resumeId && !build ? { resumeId } : {};
   const stepHrefs = [
-    tailorPath(target, { step: 'resume', ...kept, ...mode }),
-    tailorPath(target, { step: 'enhance', ...kept, ...mode }),
+    links.path(target, { step: 'resume', ...kept, ...mode }),
+    links.path(target, { step: 'enhance', ...kept, ...mode }),
   ];
   return (
     <div className={cn(pageFrame, flowPage)}>
       {/* The finished resume needs no step line (owner, toreview §120): its toolbar has the way back. */}
       {done ? null : job ? (
         <FlowHeader
-          backHref={targetPageHref(target)}
+          backHref={links.page(target)}
           backLabel="Back to the job"
           eyebrow={build ? 'Building for' : 'Tailoring for'}
           title={job.company ? `${job.title} · ${job.company}` : job.title}

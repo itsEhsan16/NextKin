@@ -206,15 +206,17 @@
   --color-info-400: #38bdf8;
   --color-info-700: #0369a1;
   --color-info-950: #082f49;
-  --color-paid-50: #faf5ff;
-  --color-paid-100: #f3e8ff;
-  --color-paid-200: #e9d5ff;
-  --color-paid-300: #d8b4fe;
-  --color-paid-500: #a855f7;
-  --color-paid-600: #9333ea;
-  --color-paid-700: #7e22ce;
-  --color-paid-800: #6b21a8;
-  --color-paid-950: #3b0764;
+  /* Pro and upgrade surfaces wear the brand indigo (owner, 2026-12-13: "make it our theme,
+     not pink"). The values are the brand ramp's; the names stay so those surfaces can part again later. */
+  --color-paid-50: #eef2ff;
+  --color-paid-100: #e0e7ff;
+  --color-paid-200: #c7d2fe;
+  --color-paid-300: #a5b4fc;
+  --color-paid-500: #6366f1;
+  --color-paid-600: #4f46e5;
+  --color-paid-700: #4338ca;
+  --color-paid-800: #3730a3;
+  --color-paid-950: #1e1b4b;
 
   /* R2 semantic tier: a purpose, pointing at a foundation. Screens use these, never a
      ramp step, once their component exists. Dark overrides only this tier. */

@@ -11,7 +11,7 @@ import {
 import * as Radix from '@radix-ui/react-dialog';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { useGuardedRouter } from '@/navigation/guardedRouter';
 import { cn } from '@/lib/cn';
@@ -21,35 +21,23 @@ import { showToast } from '@/lib/toast';
 import { FilterChip } from '@/ui/FilterChip';
 import { iconButton } from '@/ui/iconButton';
 import { EmptyStateArt } from '@/ui/illustrations';
-import {
-  ArrowRight,
-  Briefcase01,
-  Calendar,
-  Check,
-  File06,
-  Settings01,
-  Stars02,
-  XClose,
-  Zap,
-} from '@/ui/lineIcons';
+import { Check, Settings01, XClose } from '@/ui/lineIcons';
 import { pressable } from '@/ui/pressable';
 import { SkeletonListRow } from '@/ui/SkeletonShapes';
 import { textLink } from '@/ui/textLink';
 
+import { notificationIcon } from '../notificationIcon';
 import { webHrefOf } from '../webHref';
 
 type Filter = 'all' | 'unread' | NotificationCategory;
 
-/** Each kind's own tile: a glyph in its tint, so the feed reads at a glance. */
-const KIND: Record<
-  NotificationCategory,
-  { label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; tone: string }
-> = {
-  matches: { label: 'Matches', icon: Stars02, tone: 'bg-brand-50 text-text-brand' },
-  closing: { label: 'Closing soon', icon: Calendar, tone: 'bg-warning-50 text-warning-text' },
-  applications: { label: 'Applications', icon: Briefcase01, tone: 'bg-info-50 text-info-600' },
-  ai: { label: 'AI results', icon: Zap, tone: 'bg-success-50 text-success-600' },
-  billing: { label: 'Billing', icon: File06, tone: 'bg-surface-muted text-text-secondary' },
+/** Each kind's name, for its filter and the line under a card. */
+const KIND: Record<NotificationCategory, { label: string }> = {
+  matches: { label: 'Matches' },
+  closing: { label: 'Closing soon' },
+  applications: { label: 'Applications' },
+  ai: { label: 'AI results' },
+  billing: { label: 'Billing' },
 };
 const ORDER: readonly NotificationCategory[] = [
   'matches',
@@ -93,8 +81,9 @@ const headlineOf = (row: Notification) =>
  * same"). Jobright opens a wide centred box with an empty inbox column; this drops from the bell
  * as a narrow panel over the page, so the page stays in view. It sorts the feed by kind (Unread,
  * Matches, Closing soon, Applications, AI results, Billing; a kind with none is left out) and by
- * day, gives each row its kind's tile, and does the everyday things in place: open, mark read,
- * remove, mark all read. The full page and the preferences are a click away.
+ * day, gives each row the phone's icon for its kind (bare, no tile), and does the everyday things in
+ * place: open, mark read, remove, mark all read. It is the only notifications view on the web
+ * (owner, 2026-12-13: no dedicated page); the preferences are a click away.
  */
 export function NotificationsPanel({
   open,
@@ -277,20 +266,6 @@ export function NotificationsPanel({
               ))
             )}
           </div>
-
-          <footer className="border-t border-border-subtle px-5 py-3">
-            <Link
-              href={'/notifications' as Route}
-              onClick={close}
-              className={cn(
-                textLink,
-                'flex items-center justify-center gap-1.5 text-body-m font-semibold text-text-brand',
-              )}
-            >
-              See all notifications
-              <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          </footer>
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>
@@ -310,7 +285,7 @@ function Quiet({ title, line, action }: { title: string; line: string; action?: 
 }
 
 /**
- * One notification: its kind's tile, the headline (bold runs kept), the line under it and when.
+ * One notification: its kind's icon, the headline (bold runs kept), the line under it and when.
  * Unread shows as a dot and a heavier headline. Mark read and Remove appear on hover or focus.
  */
 function Row({
@@ -325,21 +300,20 @@ function Row({
   onRemove: () => void;
 }) {
   const kind = KIND[row.category];
-  const Icon = kind.icon;
+  const { Icon, tone } = notificationIcon(row);
   const headline = headlineOf(row);
   const href = webHrefOf(row.deepLink);
   return (
     <li className="group relative flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors duration-fast ease-standard hover:bg-neutral-50 has-focus-visible:bg-neutral-50">
-      <span
-        aria-hidden
-        className={cn('flex size-10 shrink-0 items-center justify-center rounded-md', kind.tone)}
-      >
+      {/* The phone's icon for this kind of news, bare: no tile behind it (owner, 2026-12-13). A
+          company's news keeps its initial, drawn the same way. */}
+      <span aria-hidden className={cn('flex size-8 shrink-0 items-center justify-center', tone)}>
         {row.visual.kind === 'logo' ? (
-          <span className="text-body-l font-bold">
+          <span className="text-title-l font-bold">
             {row.visual.company.charAt(0).toUpperCase()}
           </span>
         ) : (
-          <Icon className="size-5" />
+          <Icon className="size-6" />
         )}
       </span>
       <button
