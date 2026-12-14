@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
       { source: '/account', destination: '/profile', permanent: false },
       { source: '/create/tailor', destination: '/create/build', permanent: false },
       { source: '/upload-jd', destination: '/create/build', permanent: false },
+      // No notifications page (owner, 2026-12-13): the bell's panel is the only view.
+      { source: '/notifications', destination: '/', permanent: false },
     ];
   },
 

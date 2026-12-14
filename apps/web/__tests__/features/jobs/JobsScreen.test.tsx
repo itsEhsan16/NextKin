@@ -40,7 +40,10 @@ const cardName = (base: string) => new RegExp(`^${escapeRegExp(base)}(?:,|$)`);
  * simulated latency, so this waits past both rather than the default `findBy` second.
  */
 const push = jest.fn();
-jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 /** Lets the mock layer's calls land for a while, inside `act`, since they update the screen. */
 const settle = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
@@ -77,7 +80,7 @@ describe('JobsScreen', () => {
     expect(screen.getByText('Posted 1 day ago')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Tailor your resume for Sr. UX Designer at Adobe with AI' }),
-    ).toHaveAttribute('href', '/jobs/job_adobe/tailor');
+    ).toHaveAttribute('href', '/jobs?tailor=job_adobe');
   });
 
   it('renders the board copy', async () => {
@@ -161,7 +164,7 @@ describe('JobsScreen', () => {
     expect(within(panel).getByText('98% Match')).toBeInTheDocument();
     expect(
       within(panel).getByRole('link', { name: /Tailor your resume for this job/ }),
-    ).toHaveAttribute('href', '/jobs/job_google/tailor');
+    ).toHaveAttribute('href', '/jobs?tailor=job_google');
     expect(
       within(panel).getByRole('tab', { name: 'Overview', selected: true }),
     ).toBeInTheDocument();

@@ -13,6 +13,7 @@ export function webHrefOf(deepLink: string | undefined): Route | null {
   // A run's own page is the phone's; on the web a finished run is found in the library.
   if (/^\/generations\/[^/?#]+$/.test(deepLink)) return '/resumes' as Route;
   if (/^\/jobs(\/[^/?#]+)?$/.test(deepLink)) return deepLink as Route;
-  if (deepLink === '/upgrade' || deepLink === '/notifications') return deepLink as Route;
+  // "/notifications" has no page on the web: the bell's panel is where the feed lives.
+  if (deepLink === '/upgrade') return deepLink as Route;
   return null;
 }

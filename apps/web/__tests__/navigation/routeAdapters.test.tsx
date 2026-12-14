@@ -20,6 +20,8 @@ function mockProbe(name: string) {
   };
 }
 jest.mock('@/features/jobs/screens/JobsScreen', () => ({ JobsScreen: mockProbe('jobs') }));
+// The tailor drawer reads its own part of the address; these tests are about the screen's props.
+jest.mock('@/features/jobs/components/TailorJobDrawer', () => ({ TailorJobDrawer: () => null }));
 jest.mock('@/features/profile/screens/ProfileScreen', () => ({
   ProfileScreen: mockProbe('profile'),
 }));

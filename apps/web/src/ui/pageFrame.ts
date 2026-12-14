@@ -32,7 +32,8 @@ export const stickyBelowTopBarLg = 'lg:top-below-topbar';
 
 /**
  * A page that starts inside the top bar's band, its title level with the bar's controls: every
- * built page but Settings, as the owner moved them up (2026-10-09, `toreview.md` §87). `TopBar`'s
+ * built page, as the owner moved them up (2026-10-09, `toreview.md` §87; Settings since
+ * 2026-12-14). `TopBar`'s
  * `BY_PATH` lists them. The bar draws no background on such a page (`TopBar`'s `inBar`) until the
  * page scrolls under it.
  *

@@ -22,7 +22,8 @@ import { useState } from 'react';
 
 import { showToast } from '@/lib/toast';
 
-import { tailorPath, type TailorTargetRef } from './tailorTarget';
+import { useTailorLinks } from './tailorLinks';
+import type { TailorTargetRef } from './tailorTarget';
 
 export type { KeywordPlace };
 
@@ -95,6 +96,7 @@ export type TailorChoices = ReturnType<typeof useTailorChoices>;
  */
 export function useTailorRun(target: TailorTargetRef) {
   const router = useRouter();
+  const links = useTailorLinks();
   const start = useStartGeneration();
   // Held from the press until the run's page opens: `isPending` ends when the server answers, a
   // moment before the navigation lands, and a second press in that gap started a second run.
@@ -112,7 +114,7 @@ export function useTailorRun(target: TailorTargetRef) {
       {
         onSuccess: (generation) => {
           setLeaving(true);
-          router.replace(tailorPath(target, { run: generation.id, resumeId: comparison.resumeId }));
+          router.replace(links.path(target, { run: generation.id, resumeId: comparison.resumeId }));
         },
         // A refused request names the part that was refused, and each other cause says what it is.
         // Consent has its own dialog (queries/client.ts), so no second message over it.

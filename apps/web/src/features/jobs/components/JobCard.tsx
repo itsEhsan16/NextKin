@@ -11,7 +11,8 @@ import { cardFaceHover, cardFaceMotion } from '@/ui/pressable';
 import { JobFactPills } from './JobFactPills';
 import { MatchPill } from './MatchPill';
 import { SaveButton } from './SaveButton';
-import { reasonsFromCriteria, tailorHref } from '../jobPageLibrary';
+import { reasonsFromCriteria } from '../jobPageLibrary';
+import { useJobsTailorHref } from '../jobTailorHref';
 
 export type JobCardProps = {
   job: Job;
@@ -44,6 +45,7 @@ export type JobCardProps = {
  */
 export function JobCard({ job, selected, onSelect, onToggleSave, savePending }: JobCardProps) {
   const age = formatPostedAge(job.postedAt);
+  const tailorHref = useJobsTailorHref();
   // Why it matches, in the board's one line beside the AI sparkle (719:2; owner, 2026-11-13: "the
   // upper part same as the design"). The listing's own sentence when it has one; otherwise what the
   // engine found met, so the line never claims a match the criteria don't show (audit JB-04).
@@ -107,9 +109,11 @@ export function JobCard({ job, selected, onSelect, onToggleSave, savePending }: 
             Posted {age === 'Just now' ? 'just now' : age}
           </span>
           {/* The detail card's "Tailor your resume for this job" goes to the same place: the
-              three-step tailor flow for this job (734:2, `toreview.md` §103). */}
+              three-step tailor flow for this job (734:2, `toreview.md` §103), in a drawer over Jobs
+              (owner, 2026-12-13). */}
           <Link
             href={tailorHref(job.id)}
+            scroll={false}
             aria-label={`Tailor your resume for ${job.title} at ${job.company} with AI`}
             className="pointer-events-auto relative isolate flex shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-border-brand bg-surface-brand-strong py-1.5 pl-3 pr-3.5 text-body-m font-semibold text-text-brand transition-colors duration-press ease-standard hover:bg-border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >

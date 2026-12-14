@@ -53,7 +53,8 @@ export function ReviewHeader({
   const fit = useFitToOnePage(resumeId);
   const raiseApplyAsk = useRaiseApplyAsk();
   return (
-    <header className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
+    // In a drawer (Tailor with AI on Jobs) the buttons stop short of its close button.
+    <header className="flex flex-wrap items-center gap-x-3.5 gap-y-3 in-data-drawer:pr-12">
       {backHref && (
         <Link
           href={backHref}
