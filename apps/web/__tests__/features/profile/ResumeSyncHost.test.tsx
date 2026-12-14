@@ -74,7 +74,9 @@ describe('ResumeSyncHost', () => {
     const user = userEvent.setup();
     current = status('changed');
     renderWithQuery(<ResumeSyncHost />);
-    const dialog = await screen.findByRole('dialog', { name: 'Add your resume updates to your profile?' });
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Add your resume updates to your profile?',
+    });
     expect(dialog).toHaveTextContent('Mohammad Resume');
     expect(dialog).toHaveTextContent('2 new roles');
     expect(dialog).toHaveTextContent('Nothing you’ve typed is changed');

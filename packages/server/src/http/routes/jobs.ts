@@ -51,8 +51,7 @@ export function jobRoutes(deps: JobRouteDeps): OpenAPIHono<ApiEnv> {
   app.openapi(
     createRoute({ method: 'get', path: '/jobs/count', tags: ['jobs'], summary: 'How many listings match a filter set (the filter sheet’s live count).', request: { query: jobFiltersQuerySchema }, responses: { 200: ok('The count.', jobCountSchema), ...errs } }),
     async (c) => {
-      requireAuth(c);
-      return c.json(checked(jobCountSchema, { count: await jobs.countJobs(d, c.req.valid('query')) }), 200);
+      return c.json(checked(jobCountSchema, { count: await jobs.countJobs(d, requireAuth(c).identity, c.req.valid('query')) }), 200);
     },
   );
 

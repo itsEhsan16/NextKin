@@ -2,6 +2,12 @@ import { sql } from 'kysely';
 import type { AiGateway } from '../ai/gateway';
 import { runFollowUps, runInterviewReminders } from '../services/applications';
 import { runMatchAlerts } from '../services/jobAlerts';
+import { runCategoryDiscovery } from '../jobs/boards/discover';
+import type { BoardSorter } from '../jobs/boards/aiSort';
+import { runJobMatching } from '../jobs/matching/run';
+import { runBoardAiSort } from '../jobs/boards/aiSortRun';
+import { runBoardFetch } from '../jobs/boards/fetchRun';
+import type { BoardFetch } from '../jobs/boards/sources';
 import { purgePushMessages, runWeeklyDigest, sendDuePushes } from '../services/push';
 import { runKbCandidates } from '../services/kbCandidates';
 import { purgeEvents } from '../services/events';
@@ -44,6 +50,10 @@ export interface JobDeps {
   auditBucket?: string;
   /** Null where push is off: what's due is closed as `off`, so it doesn't wait for ever. */
   push?: PushPort | null;
+  /** Job boards (toreview §288): the board fetch. Without it the fetch does nothing (BOARD_FETCH off). */
+  boards?: { fetchBoard: BoardFetch } | null;
+  /** The AI sort of generic-title board jobs (toreview §289); null where BOARD_AI_SORT is off. */
+  boardSorter?: BoardSorter | null;
   /** The clock, injectable so the 30-day boundary can be tested (day 29 kept, day 31 gone). */
   now?: () => Date;
 }
@@ -115,6 +125,15 @@ export async function runMaintenanceJob(job: MaintenanceJob, deps: JobDeps): Pro
       const privacyDeps = { db, storage: deps.documents.storage, exportsBucket: deps.documents.exportsBucket, uploadsBucket: deps.uploads.bucket, log };
       return (await purgeDeletedAccounts(privacyDeps)) + (await purgeExpiredExports(privacyDeps));
     }
+    case 'board_fetch':
+      return deps.boards ? runBoardFetch({ db, log, fetchBoard: deps.boards.fetchBoard }) : 0;
+    case 'job_matching':
+      // toreview §290: stored per-user matches over board jobs; no model call, so it runs everywhere.
+      return runJobMatching({ db, log, ...(deps.now ? { now: deps.now() } : {}) });
+    case 'board_ai_sort':
+      return deps.boardSorter ? runBoardAiSort({ db, log, sorter: deps.boardSorter }) : 0;
+    case 'category_discovery':
+      return runCategoryDiscovery(db, log, deps.now?.());
     case 'trending':
       // §7.14: anonymous aggregates only, each at or above the threshold (P11-07).
       return computeSkillTrends(db);

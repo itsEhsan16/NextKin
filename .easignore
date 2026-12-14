@@ -52,3 +52,6 @@ apps/mobile/.kotlin/
 *.pem
 .env*.local
 apps/mobile/expo-env.d.ts
+
+# Board fetch test output (packages/server/evals/boards)
+packages/server/evals/boards/out/

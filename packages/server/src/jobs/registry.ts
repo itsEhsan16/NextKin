@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import type { Database } from '../db/database';
 import type { Logger } from '../observability/logger';
+import { createBoardsProvider } from './boards/provider';
 import { createFixtureProvider } from './providers/fixture';
 import { createRecordedProvider } from './providers/recorded';
 import type { JobProvider, ProviderName } from './types';
@@ -35,11 +36,16 @@ export interface ProviderRegistry {
   refresh(): void;
 }
 
-/** The providers each adapter can build. Real Adzuna and JSearch adapters arrive with X-12. */
-export function buildProviders(adapter: JobsAdapter): Partial<Record<ProviderName, JobProvider>> {
-  if (adapter === 'fixture') return { fixture: createFixtureProvider() };
-  if (adapter === 'recorded') return { adzuna: createRecordedProvider('adzuna'), jsearch: createRecordedProvider('jsearch') };
-  return {};
+/**
+ * The providers each adapter can build. Real Adzuna and JSearch adapters arrive with X-12. `boards`
+ * (toreview §288) reads our own store, so every adapter has it once a database is given; whether it
+ * serves is `job_provider_configs`, like the rest.
+ */
+export function buildProviders(adapter: JobsAdapter, db?: Database): Partial<Record<ProviderName, JobProvider>> {
+  const boards = db ? { boards: createBoardsProvider(db) } : {};
+  if (adapter === 'fixture') return { fixture: createFixtureProvider(), ...boards };
+  if (adapter === 'recorded') return { adzuna: createRecordedProvider('adzuna'), jsearch: createRecordedProvider('jsearch'), ...boards };
+  return boards;
 }
 
 export function createProviderRegistry(deps: { db: Database; providers: Partial<Record<ProviderName, JobProvider>>; log: Logger; ttlMs?: number }): ProviderRegistry {

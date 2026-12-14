@@ -1,11 +1,12 @@
+import type { Route } from 'next';
+import Link from 'next/link';
 import { useId, type ComponentType, type ReactNode, type SVGProps } from 'react';
 
 import { cn } from '@/lib/cn';
-import { ArrowRightIcon, EditIcon } from '@/ui/icons';
+import { EditIcon } from '@/ui/icons';
 import { pressable } from '@/ui/pressable';
 import { buttonClass } from '@/ui/Button';
 import { cardPad, cardSurface } from '@/ui/Card';
-import { Soon, soonControl } from '@/ui/Soon';
 
 export type ProfileCardProps = {
   title: string;
@@ -13,70 +14,82 @@ export type ProfileCardProps = {
   Art?: ComponentType<SVGProps<SVGSVGElement>>;
   /** The line under the title: Profile information's "This information is used across…". */
   description?: string;
-  /**
-   * The header's action: "Edit" (476:658), inert until there is an edit form, as Account's was
-   * (`toreview.md` §20); or "View all" (476:691), which opens the card's own tab.
-   */
-  action?: { kind: 'edit' } | { kind: 'viewAll'; onClick: () => void };
+  /** The header's "Edit": opens the card's editor (toreview §294.7), or a page that edits it. */
+  action?: { kind: 'edit'; onClick: () => void } | { kind: 'editAt'; href: Route };
+  /** More header buttons, drawn before Edit: Experience's "Add". */
+  actions?: ReactNode;
+  /** How many the section holds, beside its title: "Skills 14". */
+  count?: number;
+  /** The section's anchor, which the page's section nav scrolls to (toreview §295). */
+  id?: string;
   children: ReactNode;
   className?: string;
 };
 
 /**
- * One of the Profile page's cards (476:645-1014): a duotone glyph and a title on the left, Edit
- * or View all on the right, and the section under them.
+ * One section of the Profile page (476:645-1014, reworked in toreview §295): a duotone glyph and a
+ * title on the left, its buttons on the right, and the section under them. Its top clears the
+ * pinned top bar when the section nav scrolls to it.
  */
 export function ProfileCard({
   title,
   Art,
   description,
   action,
+  actions,
+  count,
+  id,
   children,
   className,
 }: ProfileCardProps) {
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className={cn(cardSurface, cardPad, className)}>
+    <section
+      id={id}
+      aria-labelledby={titleId}
+      className={cn(cardSurface, cardPad, 'scroll-mt-below-topbar', className)}
+    >
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h2 id={titleId} className="flex items-center gap-3 text-title-l text-text-primary">
             {Art && <Art aria-hidden className="h-auto w-8 shrink-0" />}
             {title}
+            {count !== undefined && count > 0 && (
+              <span
+                aria-hidden
+                className="rounded-full bg-surface-muted px-2 py-0.5 text-body-s font-semibold text-text-tertiary"
+              >
+                {count}
+              </span>
+            )}
           </h2>
           {description && <p className="mt-1 text-body-s text-text-tertiary">{description}</p>}
         </div>
-        {action?.kind === 'edit' && (
-          <Soon>
+        <div className="flex shrink-0 items-center gap-2 self-start">
+          {actions}
+          {action?.kind === 'edit' && (
             <button
-              aria-disabled="true"
               type="button"
+              onClick={action.onClick}
               aria-label={`Edit ${title.toLowerCase()}`}
-              className={cn(
-                soonControl,
-                buttonClass({ variant: 'secondary', size: 'sm' }),
-                'shrink-0 self-start',
-              )}
+              className={cn(buttonClass({ variant: 'secondary', size: 'sm' }), pressable)}
             >
               <EditIcon className="size-3.5" />
               Edit
             </button>
-          </Soon>
-        )}
-        {action?.kind === 'viewAll' && (
-          <button
-            type="button"
-            onClick={action.onClick}
-            aria-label={`View all ${title.toLowerCase()}`}
-            className={cn(
-              'flex h-control-sm shrink-0 items-center gap-1.5 rounded-full bg-surface-brand px-3.5 text-body-s font-semibold text-brand-600 hover:bg-surface-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
-              pressable,
-            )}
-          >
-            View all
-            <ArrowRightIcon className="size-3.5" />
-          </button>
-        )}
+          )}
+          {action?.kind === 'editAt' && (
+            <Link
+              href={action.href}
+              aria-label={`Edit ${title.toLowerCase()}`}
+              className={cn(buttonClass({ variant: 'secondary', size: 'sm' }), pressable)}
+            >
+              <EditIcon className="size-3.5" />
+              Edit
+            </Link>
+          )}
+        </div>
       </div>
       {children}
     </section>

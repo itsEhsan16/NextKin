@@ -1,10 +1,10 @@
 'use client';
 
+import { completionItems } from '@/features/account/accountLibrary';
 import { queryPhase, useCurrentUser, useProfile } from '@nextkin/shared/queries';
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { cn } from '@/lib/cn';
-import { replaceQuery } from '@/lib/replaceQuery';
 import { useReveal } from '@/lib/useReveal';
 import { PageHeader } from '@/navigation/PageHeader';
 import { pageFillMin, pageFrameInBar } from '@/ui/pageFrame';
@@ -16,43 +16,42 @@ import { CareerPreferencesCard } from '../components/CareerPreferencesCard';
 import { CompletionCard } from '../components/CompletionCard';
 import { EducationCard } from '../components/EducationCard';
 import { ExperienceCard } from '../components/ExperienceCard';
-import { KeyInfoCard } from '../components/KeyInfoCard';
-import { ProfileInfoCard } from '../components/ProfileInfoCard';
-import { PROFILE_PANEL_ID, ProfileTabs, profileTabId } from '../components/ProfileTabs';
+import { ProfileHeader } from '../components/ProfileHeader';
+import { ProfileSectionNav, scrollToSection } from '../components/ProfileSectionNav';
 import { SkillsCard } from '../components/SkillsCard';
-import { SocialLinksCard } from '../components/SocialLinksCard';
-import { OpportunitiesCard, SuggestionsCard } from '../components/SuggestionsCard';
-import { OVERVIEW_ROLES, OVERVIEW_SKILLS, type ProfileTab } from '../profileLibrary';
+import { SuggestionsCard } from '../components/SuggestionsCard';
+import { missingSections, type ProfileSection } from '../profileLibrary';
 
 export type ProfileScreenProps = {
-  /** The section to open on arrival: `/profile?tab=skills`. Overview otherwise, as drawn. */
-  initialTab?: ProfileTab;
+  /** The section to bring into view on arrival: `/profile?tab=skills`. The top otherwise. */
+  initialSection?: ProfileSection;
 };
 
 /**
- * "Your profile" (476:4), which replaced the Account page (307:3443) and took its place behind
- * the top bar's avatar and the sidebar's user chip. The sections as tabs; Overview draws every
- * section's card, the profile card across the top and the rest in two columns under it, and each
- * other tab opens its own card in full. Completion, the AI suggestions and why it matters sit on
- * the right throughout.
+ * "Your profile", reworked as one page (toreview §295): who you are at the top, then About,
+ * Experience, Education, Skills and Job preferences down one readable column. Beside it, a sticky
+ * "On this page" list jumps to any section and marks what is missing; the completion card shows
+ * only while something is, and two AI suggestions sit under the list.
  *
- * It scrolls as a document, as Home does, and starts in the top bar's band as Home does
- * (`toreview.md` §87, §91). The account-wide sections Account carried (plan, security,
- * notifications…) live in Settings.
+ * It replaced the board's six tabs (476:4), which hid each section behind a thin page and
+ * repeated the same facts across three Overview cards. It scrolls as a document, as Home does,
+ * and starts in the top bar's band (`toreview.md` §87, §91).
  */
-export function ProfileScreen({ initialTab = 'overview' }: ProfileScreenProps) {
-  const [tab, setTabState] = useState<ProfileTab>(initialTab);
-  // The address keeps the tab, so a refresh or Back returns to it (`toreview.md` §102).
-  const setTab = (next: ProfileTab) => {
-    setTabState(next);
-    replaceQuery('tab', next);
-  };
-  const switched = useReveal(true, tab);
-
+export function ProfileScreen({ initialSection }: ProfileScreenProps) {
   const user = useCurrentUser();
   const profile = useProfile();
-  // The first load fades in too, not only a tab switch (`toreview.md` §102).
-  const loaded = useReveal(Boolean(user.data && profile.data));
+  const me = user.data;
+  const mine = profile.data;
+  // The first load fades in (`toreview.md` §102).
+  const loaded = useReveal(Boolean(me && mine));
+
+  // A deep link lands on its section once there is a page to scroll.
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current || !me || !mine || !initialSection || initialSection === 'details') return;
+    arrived.current = true;
+    scrollToSection(initialSection);
+  }, [me, mine, initialSection]);
 
   if (queryPhase(user) === 'error' || queryPhase(profile) === 'error') {
     return (
@@ -71,80 +70,72 @@ export function ProfileScreen({ initialTab = 'overview' }: ProfileScreenProps) {
     );
   }
 
-  const me = user.data;
-  const mine = profile.data;
+  const items = me && mine ? completionItems(me, mine) : [];
+  const complete = items.every((item) => item.done);
+  const missing = missingSections(items);
 
   return (
     <div className={cn(pageFrameInBar, 'flex flex-col gap-6 pb-10')}>
       {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
       <PageHeader title="Profile" />
 
-      <ProfileTabs active={tab} onChange={setTab} />
+      {me && mine && (
+        <ProfileSectionNav
+          variant="bar"
+          missing={missing}
+          complete={complete}
+          className="lg:hidden"
+        />
+      )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_var(--spacing-aside-rail)]">
-        {/* Keyed by tab: after the first switch, each tab fades in (`toreview.md` §84). */}
-        <div
-          key={tab}
-          role="tabpanel"
-          id={PROFILE_PANEL_ID}
-          aria-labelledby={profileTabId(tab)}
-          className={cn('flex min-w-0 flex-col gap-6', (switched || loaded) && 'animate-reveal')}
-        >
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_var(--spacing-aside-rail)]">
+        <div className={cn('flex min-w-0 flex-col gap-6', loaded && 'animate-reveal')}>
           {!me || !mine ? (
             <>
-              {/* Overview's cards, at their loaded heights (`toreview.md` §84). */}
-              <Skeleton className="h-62 rounded-lg" />
-              <div className="grid grid-cols-2 gap-6">
-                <Skeleton className="h-96 rounded-lg" />
-                <Skeleton className="h-96 rounded-lg" />
-              </div>
+              <Skeleton className="h-52 rounded-lg" />
+              <Skeleton className="h-40 rounded-lg" />
+              <Skeleton className="h-72 rounded-lg" />
             </>
           ) : (
             <>
-              {tab === 'overview' && (
-                <>
-                  <ProfileInfoCard user={me} profile={mine} />
-                  <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-6">
-                    <div className="flex min-w-0 flex-col gap-6">
-                      <AboutCard profile={mine} />
-                      <ExperienceCard
-                        roles={mine.experiences.slice(0, OVERVIEW_ROLES)}
-                        onViewAll={() => setTab('experience')}
-                      />
-                    </div>
-                    <div className="flex min-w-0 flex-col gap-6">
-                      <KeyInfoCard profile={mine} />
-                      <SkillsCard
-                        skills={mine.skills}
-                        limit={OVERVIEW_SKILLS}
-                        onViewAll={() => setTab('skills')}
-                      />
-                      <CareerPreferencesCard profile={mine} />
-                      <SocialLinksCard profile={mine} />
-                    </div>
-                  </div>
-                </>
-              )}
-              {tab === 'experience' && <ExperienceCard roles={mine.experiences} detailed />}
-              {tab === 'education' && <EducationCard education={mine.education} />}
-              {tab === 'skills' && <SkillsCard skills={mine.skills} />}
-              {tab === 'preferences' && <CareerPreferencesCard profile={mine} />}
-              {tab === 'links' && <SocialLinksCard profile={mine} />}
+              <ProfileHeader user={me} profile={mine} />
+              <AboutCard profile={mine} />
+              <ExperienceCard roles={mine.experiences} />
+              <EducationCard education={mine.education} />
+              <SkillsCard skills={mine.skills} />
+              <CareerPreferencesCard profile={mine} />
             </>
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-6">
-          {me && mine ? (
-            <div className={cn(loaded && 'animate-reveal')}>
-              <CompletionCard user={me} profile={mine} sweep={loaded} onOpenTab={setTab} />
-            </div>
+        {/* Stretched to the column's height, so the list inside can stay pinned while it scrolls. */}
+        <aside aria-label="Profile progress" className="flex min-w-0 flex-col gap-6">
+          {!me || !mine ? (
+            <Skeleton className="h-80 rounded-lg" />
           ) : (
-            <Skeleton className="h-110 rounded-lg" />
+            <>
+              {!complete && (
+                <div className={cn(loaded && 'animate-reveal')}>
+                  <CompletionCard
+                    user={me}
+                    profile={mine}
+                    sweep={loaded}
+                    onOpenSection={scrollToSection}
+                  />
+                </div>
+              )}
+              <div className="flex flex-col gap-6 lg:sticky lg:top-below-topbar">
+                <ProfileSectionNav
+                  variant="rail"
+                  missing={missing}
+                  complete={complete}
+                  className="hidden lg:block"
+                />
+                <SuggestionsCard profile={mine} />
+              </div>
+            </>
           )}
-          <SuggestionsCard profile={profile.data} />
-          <OpportunitiesCard />
-        </div>
+        </aside>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { loadConfig } from '../../src/config';
 import { createDatabase, type Database } from '../../src/db/database';
 import { createRunner } from '../../src/pipeline/runner';
 import * as generations from '../../src/services/generations';
-import { getProfile } from '../../src/services/profile';
+import { getProfile, replaceSkills } from '../../src/services/profile';
 import * as content from '../../src/services/resumeContent';
 import * as read from '../../src/services/resumeRead';
 import * as library from '../../src/services/resumes';
@@ -198,5 +198,24 @@ describe('Zero Resume review (P10-10)', () => {
     const { profile } = await getProfile(db, as(userId));
     expect(profile.experiences.some((e) => e.company === 'Northwind Analytics')).toBe(true);
     expect(profile.education.some((e) => e.institution === 'University of Leeds')).toBe(true);
+  });
+
+  it('leaves a profile that already has facts as it is (toreview §294)', async () => {
+    const userId = await createUser(db, users);
+    await replaceSkills(db, as(userId), ['Go']);
+    const jd = await readyJd(db, userId, groundedModel);
+    const run = await runToEnd(db, userId, 'zero_resume', { jdId: jd.id, zero: { fullName: 'Sam Example', yearsExperience: 4 } }, groundedModel);
+    const resumeId = run.resumeId!;
+    let draft = (await read.getContent(db, as(userId), resumeId)) as ResumeContent;
+    let finished = false;
+    for (const role of draft.experience) ({ finished } = await content.resolveZeroCheck(db, as(userId), resumeId, { kind: 'role', roleId: role.id, title: role.title, company: 'Northwind Analytics', start: { year: 2021, month: 1 }, end: 'present' }));
+    for (const skill of draft.review!.pendingSkills) ({ finished } = await content.resolveZeroCheck(db, as(userId), resumeId, { kind: 'skill', skill, name: skill }));
+    draft = (await read.getContent(db, as(userId), resumeId)) as ResumeContent;
+    for (const entry of draft.education) ({ finished } = await content.resolveZeroCheck(db, as(userId), resumeId, { kind: 'education', entryId: entry.id, degree: 'BA Economics', institution: 'University of Leeds', start: { year: 2015 }, end: { year: 2018 } }));
+    expect(finished).toBe(true);
+    const { profile } = await getProfile(db, as(userId));
+    expect(profile.skills).toEqual(['Go']);
+    expect(profile.experiences).toHaveLength(0);
+    expect(profile.education).toHaveLength(0);
   });
 });

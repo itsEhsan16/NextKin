@@ -47,7 +47,7 @@ describe('route adapters', () => {
   it('passes a known tab through and drops an unknown one', () => {
     mockQuery = 'tab=skills';
     render(<ProfileRoute />);
-    expect(propsOf('profile')).toEqual({ initialTab: 'skills' });
+    expect(propsOf('profile')).toEqual({ initialSection: 'skills' });
 
     mockQuery = 'tab=nonsense';
     render(<SettingsRoute />);

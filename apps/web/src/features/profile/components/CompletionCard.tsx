@@ -7,33 +7,27 @@ import { ScoreRing } from '@/ui/ScoreRing';
 import { completionItems } from '@/features/account/accountLibrary';
 import { cardPad, cardSurface } from '@/ui/Card';
 
-import type { ProfileTab } from '../profileLibrary';
+import { sectionOfItem, type ProfileSection } from '../profileLibrary';
 import { BUTTON_SIZE, BUTTON_VARIANT } from '@/ui/buttonStyles';
-
-/** Where each checklist item is filled in. */
-const ITEM_TAB: Record<string, ProfileTab> = {
-  'Add work experience': 'experience',
-  'Add your LinkedIn': 'links',
-};
 
 /**
  * "Profile completion" (476:385, first drawn as Account's 307:3688): the profile's own score on Home's ring, what a complete profile
  * gets you, and the checklist. The figure is the profile's stored score, as mobile's is, and the
- * ticks are read off the account. "Complete Profile" opens the tab where the first unticked item
- * lives (`toreview.md` §102); the edit forms themselves are still to come.
+ * ticks are read off the account. "Complete Profile" scrolls to the section holding the first
+ * unticked item. The page shows it only while something is left (toreview §295).
  */
 export function CompletionCard({
   user,
   profile,
   sweep = false,
-  onOpenTab,
+  onOpenSection,
 }: {
   user: User;
   profile: Profile;
   /** Sweep the ring in: the card arrived with its data rather than from the cache. */
   sweep?: boolean;
-  /** Opens one of the profile's tabs. */
-  onOpenTab: (tab: ProfileTab) => void;
+  /** Brings one of the profile's sections into view. */
+  onOpenSection: (section: ProfileSection) => void;
 }) {
   const items = completionItems(user, profile);
   const complete = items.every((item) => item.done);
@@ -91,7 +85,7 @@ export function CompletionCard({
         className={cn(BUTTON_VARIANT.primary, BUTTON_SIZE.lg, 'mt-6 w-full')}
         onClick={() => {
           const next = items.find((item) => !item.done);
-          onOpenTab(next ? (ITEM_TAB[next.label] ?? 'overview') : 'overview');
+          onOpenSection(next ? sectionOfItem(next.label) : 'details');
         }}
       >
         Complete Profile

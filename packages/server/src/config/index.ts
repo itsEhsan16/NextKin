@@ -63,6 +63,12 @@ const schema = z.object({
   EMAIL_ADAPTER: z.enum(['smtp', 'ses']).default('smtp'),
   LLM_ROUTE: z.enum(['fake', 'recorded', 'claudeDirect', 'openrouter', 'claudeAws']).default('recorded'),
   JOBS_ADAPTER: z.enum(['fixture', 'recorded', 'providers']).default('fixture'),
+  // The worker's job-board fetch (toreview §288): public Greenhouse, Lever and Ashby boards. Unset
+  // means on everywhere but `test` (see boardFetchOn); tests drive the run with a stubbed fetch.
+  BOARD_FETCH: bool.optional(),
+  // The AI sort of board jobs whose title names no kind of work (toreview §289): off unless set. It
+  // batches through LLM_ROUTE=claudeDirect and calls job by job through openrouter.
+  BOARD_AI_SORT: bool.optional(),
   PAYMENT_ADAPTER: z.enum(['fake', 'stripeMock', 'stripe']).default('fake'),
   // P12-06. `stripeMock` is the Stripe adapter against stripe-mock (the `pay` profile); `stripe` is
   // test mode, then live, at X-13, and needs both keys. The fake signs its own webhooks.
@@ -206,6 +212,9 @@ const schema = z.object({
 });
 
 export type Config = z.infer<typeof schema>;
+
+/** Whether the worker fetches job boards: as set, else on everywhere but `test`. */
+export const boardFetchOn = (config: Pick<Config, 'APP_ENV' | 'BOARD_FETCH'>): boolean => config.BOARD_FETCH ?? config.APP_ENV !== 'test';
 
 export class ConfigError extends Error {
   constructor(public readonly problems: string[]) {

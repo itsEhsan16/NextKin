@@ -10,6 +10,7 @@ import type { KvCache } from '../cache/kv';
 import type { Database, Identity } from '../db/database';
 import { AppError, errors } from '../http/errors';
 import { applyUrlHashOf, jobIdOf } from '../jobs/ids';
+import { offerBoardFromLink } from '../jobs/boards/fromLink';
 import { LinkError, parseLink, type LinkFailure } from '../links/address';
 import { LinkReaderUnavailableError, type LinkReader, type LinkReading } from '../links/client';
 import type { Logger } from '../observability/logger';
@@ -177,6 +178,8 @@ async function jdFromLink(db: Database, identity: Identity, raw: string, details
     throw error;
   }
   const jobId = jobIdOf(applyUrlHashOf(url.href));
+  // A link on a company job board adds that board to the ones we fetch; it never blocks the read.
+  await offerBoardFromLink(db, url).catch(() => false);
   return db.withUser(identity, async (tx) => {
     await requireAiConsent(tx, identity.userId);
     const known = await tx

@@ -138,6 +138,8 @@ export async function seedReference(db: Database): Promise<{ rubricVersionId: st
       'clients.latest_version': { ios: '0.0.0', android: '0.0.0' },
       [ROUTING_KEY]: ROUTING_DEFAULT,
       [PRICES_KEY]: PRICES_DEFAULT,
+      // Job boards (toreview §288): users per role before a category is made, and the fetch cycle.
+      'jobs.boards': { categoryMinUsers: 2, cycleHours: 12 },
     };
     for (const [key, value] of Object.entries(settings)) {
       await tx
@@ -153,12 +155,14 @@ export async function seedReference(db: Database): Promise<{ rubricVersionId: st
         )
         .execute();
     }
-    // Job providers (P11-01): the local fixture catalogue on; the real providers off until X-12
-    // gives them keys. An admin's later change is left alone.
+    // Job providers (P11-01): the local fixture catalogue and the job boards on; the real providers
+    // off until X-12 gives them keys. An admin's later change is left alone.
     for (const p of [
       { provider: 'fixture', enabled: true, priority: 10, limits: {} },
       { provider: 'adzuna', enabled: false, priority: 20, limits: { dailyCalls: 250 } },
       { provider: 'jsearch', enabled: false, priority: 30, limits: {} },
+      // Our own store of public company-board jobs (toreview §288): no key, no quota.
+      { provider: 'boards', enabled: true, priority: 5, limits: {} },
     ]) {
       await tx
         .insertInto('job_provider_configs')

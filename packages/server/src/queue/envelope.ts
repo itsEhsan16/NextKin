@@ -37,6 +37,10 @@ export const MAINTENANCE_JOBS = [
   'weekly_digest',
   'notification_purge',
   'event_purge',
+  'board_fetch',
+  'job_matching',
+  'board_ai_sort',
+  'category_discovery',
 ] as const;
 export type MaintenanceJob = (typeof MAINTENANCE_JOBS)[number];
 
