@@ -20783,3 +20783,17 @@ in code (no Figma board first), web only.
    one-page profile) on top of `5ab0d0c7`, which the demo ran before, so nothing on the demo was dropped.
    Images only (`cdk deploy`, 464 s); no migrations and no seed. Web, LaTeX and link-reader services
    rolled out; the worker was still finishing its rollout when checked.
+
+## §296 — /jobs showed 0 jobs while Home showed matches (owner, 2026-12-15)
+
+The owner saw Home's Top Job Matches full of real board jobs while /jobs said "0 jobs · No jobs match your filters" with nothing set and a blank detail card. They also asked how many jobs had been fetched, whether the engine runs twice a day, and how many were filtered or scored.
+
+1. **Cause.** Home reads each person's stored matches (§290, the best 300). /jobs ran a live search, and the `boards` provider answers one page of **20**: the 20 newest open board jobs across all 50 companies, whatever their role. Since §294.4 (deployed 2026-12-15) browsing keeps only the person's roles, so when none of those 20 was in their roles, nothing was left. §290 had already found the 20-row page for picks; the Jobs list kept it. Even before §294, /jobs never showed more than 20 board jobs, and a typed search never more than the 20 newest that matched.
+2. **Fixed (server).** Browsing with no search words now reads the stored matches plus the live result narrowed to the person's roles, one copy each (`rolePool` in `services/jobs.ts`, shared with picks), then applies the filters. The list is renumbered so "Most relevant" keeps the best matches first. The count reads the same pool. The boards provider's page is now **200**. *Judgement calls:* `BROWSE_POOL` 300 (everything the matching run stores per person) and a page of 200.
+3. **Fixed (web).** An empty list with nothing set now says "No open jobs in your roles yet", with "Edit job preferences" (Settings → Preferences). With a search or filter set it still says "No jobs match your filters" with Reset. While the list is empty the detail column draws nothing, where it was a blank card (266:5, 2026-11-13). *Judgement call:* the wording, and hiding that card only for an empty list (with any job listed, the first one is always shown).
+4. **Engine health, read from the demo's CloudWatch (read-only, 2026-12-14 21:23 UTC).**
+   - Twice a day, yes. `board_fetch` is scheduled every minute but works only when boards are due: 3 a run, about 17 runs per pass over the 50 boards, each board again 12 h later.
+   - On 14 Dec: 35 fetch runs, two full passes (from 00:44 UTC and 12:44–13:01 UTC). Matching ran 42 times, last at 20:54 UTC. No warnings or errors after the deploy; the scheduler queued a steady 360 jobs every 6 h.
+   - The counts were not readable: the logger keeps only allowlisted fields, so `boards.run` and `matching.run` logged their totals as `redactedFields`.
+5. **Fixed: the counters reach the logs.** `boards`, `failed`, `seen`, `stored`, `closed`, `requirementsRead`, `users`, `full`, `incremental`, `jobsScored` and `ms` are allowed (numbers only). The admin page `/admin/job-boards` already shows open/closed jobs, fetch runs, the AI sort and users matched, behind a staff sign-in.
+6. **Not run:** the server integration suites (they use the owner's local compose database). Server unit tests 581 passed; web 983 passed. Not seen in a browser: local web runs on mock data, and the real server path needs the local stack.
