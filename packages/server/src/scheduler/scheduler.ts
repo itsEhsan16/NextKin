@@ -17,6 +17,11 @@ export type Every = 'minute' | 'hour' | 'day' | 'week';
 export const SCHEDULE: readonly { job: MaintenanceJob; every: Every }[] = [
   { job: 'generation_sweep', every: 'minute' },
   { job: 'push_send', every: 'minute' },
+  // Job boards (toreview §288): a few due boards a minute, so the list spreads over the cycle.
+  { job: 'board_fetch', every: 'minute' },
+  { job: 'job_matching', every: 'minute' },
+  // The AI sort of generic-title board jobs (toreview §289): polls its batch, or sends the day's.
+  { job: 'board_ai_sort', every: 'hour' },
   { job: 'anonymous_upload_purge', every: 'hour' },
   { job: 'upload_orphan_sweep', every: 'hour' },
   { job: 'trash_purge', every: 'day' },
@@ -29,6 +34,7 @@ export const SCHEDULE: readonly { job: MaintenanceJob; every: Every }[] = [
   { job: 'notification_purge', every: 'day' },
   { job: 'event_purge', every: 'day' },
   { job: 'jobs_cache_expiry', every: 'day' },
+  { job: 'category_discovery', every: 'day' },
   { job: 'trending', every: 'day' },
   { job: 'outbox_cleanup', every: 'day' },
   { job: 'eval_nightly', every: 'day' },

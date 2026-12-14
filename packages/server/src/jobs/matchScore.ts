@@ -2,17 +2,17 @@ import { TAXONOMY } from '@nextkin/engines/datasets/taxonomy';
 import { monthRange, unionMonths, type PartialDate } from '@nextkin/engines/dates';
 import { evidenceOf } from '@nextkin/engines/document';
 import { rubricById } from '@nextkin/engines/provenance';
-import { buildLedger, requirementsFromJd, type Evidence, type JdStated, type LedgerEntry } from '@nextkin/engines/requirements';
+import { buildLedger, requirementsFromJd, type Evidence, type JdStated, type LedgerEntry, type Requirement } from '@nextkin/engines/requirements';
 import { matchBandFor, type MatchBasis, type MatchCriterion, type MatchBand } from '@nextkin/shared/models/job';
 
 import type { Tx } from '../db/database';
-import { loadFacts } from '../pipeline/facts';
+import { loadFacts, type FactsSnapshot } from '../pipeline/facts';
 import { profileDocument } from '../pipeline/stages/common';
 import type { NormalizedJob } from './types';
 
 /**
  * The match score (ImBackendImplementationPlan P11-03; V2 §7.13: "deterministic, non-LLM ... skill
- * overlap ... plus experience-level fit", labelled an indicative match). Method `jobmatch-1`:
+ * overlap ... plus experience-level fit", labelled an indicative match). Method `jobmatch-2` (jobmatch-1 plus the thin-reading rule below):
  * - skills: Q-04's requirement ledger over the listing's skill lists (read without a model),
  *   against the profile's evidence, with D-14's credit (listed-only skills earn half);
  * - experience: when the listing states a years range, how the profile's dated experience meets
@@ -22,7 +22,17 @@ import type { NormalizedJob } from './types';
  * number (toreview §105.18). Rendering a card makes zero model calls.
  */
 
-export const MATCH_METHOD = 'jobmatch-1';
+export const MATCH_METHOD = 'jobmatch-2';
+/**
+ * jobmatch-2 (owner, 2026-12-14; toreview §290.6): a reading with too few skills is too thin to
+ * rate. Under jobmatch-1 a job where one preferred skill was read and matched scored 1.00. A thin
+ * reading now shows no number and no band, as a snippet listing already doesn't, and ranks by its
+ * score scaled by how much of the minimum was read (one of three: a third). Most company boards
+ * mark nothing as required, so with no required skill read the minimum is higher: those scores
+ * rest on preferred skills alone.
+ */
+export const THIN_READING = 3;
+export const THIN_READING_NO_REQUIRED = 5;
 const YEARS_WEIGHT = 0.2;
 
 export interface MatchContext {
@@ -45,7 +55,11 @@ export interface JobMatch {
 }
 
 export async function matchContext(tx: Tx, userId: string, now = new Date()): Promise<MatchContext> {
-  const { facts, contact } = await loadFacts(tx, userId);
+  return contextFromFacts(await loadFacts(tx, userId), now);
+}
+
+/** The candidate's side of the score from facts already loaded (the matching run reuses them). */
+export function contextFromFacts({ facts, contact }: FactsSnapshot, now = new Date()): MatchContext {
   const asOf = { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1 };
   const { evidence } = evidenceOf(profileDocument(facts, contact), TAXONOMY, { minCopiedWords: 8 });
   const months = unionMonths(facts.roles.map((r) => monthRange(r, asOf)).filter((r): r is [number, number] => r !== null));
@@ -70,12 +84,28 @@ const list = (names: string[]) => (names.length <= 1 ? names.join('') : `${names
 /** What the score reads of a listing; a job description's own page passes its reading in this shape. */
 export type MatchSubject = Pick<NormalizedJob, 'requiredSkills' | 'preferredSkills' | 'descriptionKind' | 'description' | 'requirements'> & Partial<Pick<NormalizedJob, 'experienceYears'>> & { stated?: JdStated };
 
-export function scoreMatch(listing: MatchSubject, ctx: MatchContext): JobMatch | null {
-  if (!ctx.hasProfile) return null;
-  const requirements = requirementsFromJd(
+/**
+ * What a listing asks for, read without the candidate: the half of the score that is the same for
+ * everyone, so the matching run reads a stored job once and keeps it (toreview §290). Bump the
+ * version when this reading changes, and stored readings are redone.
+ */
+export const MATCH_REQUIREMENTS_VERSION = 1;
+
+export function matchRequirements(listing: MatchSubject): Requirement[] {
+  return requirementsFromJd(
     { requiredSkills: listing.requiredSkills, preferredSkills: listing.preferredSkills, rawText: listing.descriptionKind === 'full' ? [listing.description, ...listing.requirements].join('\n') : listing.description, ...(listing.stated ? { stated: listing.stated } : {}) },
     TAXONOMY,
   );
+}
+
+export function scoreMatch(listing: MatchSubject, ctx: MatchContext): JobMatch | null {
+  if (!ctx.hasProfile) return null;
+  return scoreFromRequirements(matchRequirements(listing), listing, ctx);
+}
+
+/** The candidate's half: their evidence against requirements read earlier. */
+export function scoreFromRequirements(requirements: readonly Requirement[], listing: Pick<MatchSubject, 'descriptionKind' | 'experienceYears'>, ctx: MatchContext): JobMatch | null {
+  if (!ctx.hasProfile) return null;
   const ledger = buildLedger({ requirements, evidence: ctx.evidence, rubric: rubricById(), asOf: ctx.asOf });
   const basis: MatchBasis = {
     kind: KIND[listing.descriptionKind],
@@ -89,6 +119,9 @@ export function scoreMatch(listing: MatchSubject, ctx: MatchContext): JobMatch |
   // No readable skill: no number, and the basis says why.
   if (ledger.matchBps === null) return { matchBasis: basis, sortKey: -1 };
 
+  const read = ledger.counts.requiredTotal + ledger.counts.preferredTotal;
+  const needed = ledger.counts.requiredTotal === 0 ? THIN_READING_NO_REQUIRED : THIN_READING;
+  const thin = read < needed;
   let score = ledger.matchBps / 10_000;
   const range = listing.experienceYears;
   if (range && ctx.years !== null && range.min > 0) {
@@ -104,11 +137,11 @@ export function scoreMatch(listing: MatchSubject, ctx: MatchContext): JobMatch |
 
   return {
     // A snippet or a title alone is too little to put a number on (toreview §105.18).
-    ...(basis.kind === 'full' ? { matchScore: score } : {}),
-    matchBand: matchBandFor(score),
+    ...(basis.kind === 'full' && !thin ? { matchScore: score } : {}),
+    ...(thin ? {} : { matchBand: matchBandFor(score) }),
     matchBasis: basis,
     matchCriteria: criteria,
     ...(reason ? { matchReason: reason } : {}),
-    sortKey: score,
+    sortKey: thin ? Math.round(score * (read / needed) * 100) / 100 : score,
   };
 }

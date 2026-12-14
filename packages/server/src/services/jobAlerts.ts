@@ -3,6 +3,8 @@ import { sql } from 'kysely';
 
 import type { Database } from '../db/database';
 import { jobIdOf } from '../jobs/ids';
+import { dedupeBy } from '../jobs/matching/candidates';
+import { freshStoredMatches } from '../jobs/matching/serve';
 import { matchContext, scoreMatch } from '../jobs/matchScore';
 import { toClientJob } from '../jobs/toJob';
 import { normalizedJobSchema, type NormalizedJob } from '../jobs/types';
@@ -23,8 +25,8 @@ const MAX_PEOPLE = 5000;
 const GOOD_BANDS: ReadonlySet<string> = new Set(['strong', 'good']);
 const PUSH_RANK = 3;
 
-/** Real listings only. A candidate's own link is theirs already, and a fixture is invented. */
-const isRealListing = (job: NormalizedJob): boolean => job.provider === 'adzuna' || job.provider === 'jsearch';
+/** Real listings only. A candidate's own link is theirs already, and a fixture is invented. Board jobs are real (toreview §288). */
+const isRealListing = (job: NormalizedJob): boolean => job.provider === 'adzuna' || job.provider === 'jsearch' || job.provider === 'boards';
 
 async function freshListings(db: Database, now: Date): Promise<NormalizedJob[]> {
   const rows = await db.withSystem('job alerts: listings new today', (tx) =>
@@ -59,11 +61,30 @@ async function peopleLooking(db: Database, now: Date): Promise<string[]> {
   return rows.map((row) => row.user_id);
 }
 
+const STORED_PER_PERSON = 50;
+
+async function anyFreshStoredMatch(db: Database, since: Date): Promise<boolean> {
+  const row = await db.withSystem('job alerts: any new stored match', (tx) =>
+    tx
+      .selectFrom('user_job_matches as m')
+      .innerJoin('board_jobs as j', 'j.id', 'm.board_job_id')
+      .select('m.user_id')
+      .where('j.closed_at', 'is', null)
+      .where('j.added_at', '>=', since)
+      .where('m.band', 'in', ['strong', 'good'])
+      .limit(1)
+      .executeTakeFirst(),
+  );
+  return row !== undefined;
+}
+
 const today = (now: Date): string => now.toISOString().slice(0, 10);
 
 export async function runMatchAlerts(db: Database, log: Logger, now = new Date()): Promise<number> {
   const listings = await freshListings(db, now);
-  if (listings.length === 0) return 0;
+  const since = new Date(now.getTime() - DAY_MS);
+  // Board jobs reach people through their stored matches (toreview §290), not only through the cache.
+  if (listings.length === 0 && !(await anyFreshStoredMatch(db, since))) return 0;
   const people = await peopleLooking(db, now);
   if (people.length === MAX_PEOPLE) log.warn({ event: 'job_alerts.capped', people: people.length }, 'job alerts read the people cap');
 
@@ -80,7 +101,9 @@ export async function runMatchAlerts(db: Database, log: Logger, now = new Date()
           ...(await tx.selectFrom('applications').select('job_id').where('user_id', '=', userId).execute()),
         ].map((row) => row.job_id),
       );
-      const scored = listings.flatMap((listing) => {
+      const stored = await freshStoredMatches(tx, userId, since, STORED_PER_PERSON);
+      const candidates = dedupeBy([stored, listings], (listing) => listing.applyUrlHash);
+      const scored = candidates.flatMap((listing) => {
         if (known.has(jobIdOf(listing.applyUrlHash))) return [];
         const match = scoreMatch(listing, ctx);
         return match?.matchBand && GOOD_BANDS.has(match.matchBand) ? [{ listing, sortKey: match.sortKey }] : [];

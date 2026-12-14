@@ -36,6 +36,7 @@ import { billingRoutes } from './routes/billing';
 import { privacyRoutes } from './routes/privacy';
 import { adminRoutes } from './routes/admin';
 import { adminBusinessRoutes } from './routes/adminBusiness';
+import { adminJobBoardRoutes } from './routes/adminJobBoards';
 import { adminContentRoutes } from './routes/adminContent';
 import { adminPeopleRoutes } from './routes/adminPeople';
 import { adminStaffRoutes } from './routes/adminStaff';
@@ -273,7 +274,7 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
         deps.jobs?.registry ??
         createProviderRegistry({
           db: deps.db,
-          providers: buildProviders('fixture'),
+          providers: buildProviders('fixture', deps.db),
           log,
         }),
       breaker: deps.jobs?.breaker ?? createBreaker(jobKv),
@@ -320,7 +321,7 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
       };
       app.route('/', adminRoutes(adminDeps));
       // The admin portal's areas (toreview §171.13), one routes file each.
-      for (const area of [adminPeopleRoutes, adminContentRoutes, adminBusinessRoutes, adminTrustRoutes, adminStaffRoutes]) app.route('/', area(adminDeps));
+      for (const area of [adminPeopleRoutes, adminContentRoutes, adminBusinessRoutes, adminJobBoardRoutes, adminTrustRoutes, adminStaffRoutes]) app.route('/', area(adminDeps));
       app.route(
         '/',
         supportRoutes({

@@ -139,6 +139,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: 'Globe01',
         permission: 'providers.manage',
       },
+      {
+        key: 'job-boards',
+        label: 'Job boards',
+        href: route('/admin/job-boards'),
+        icon: 'Building07',
+        permission: 'providers.manage',
+      },
     ],
   },
   {

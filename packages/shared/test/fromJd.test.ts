@@ -95,7 +95,7 @@ describe('jobFromJd', () => {
           requiredTotal: 2,
           preferredMet: 0,
           preferredTotal: 1,
-          method: 'jobmatch-1',
+          method: 'jobmatch-2',
         },
       },
     );

@@ -49,6 +49,7 @@ export { useAdminActivity, useAdminMe, useAdminOverview, useAdminQueues } from '
 export * from './useAdminPeople';
 export * from './useAdminContent';
 export * from './useAdminBusiness';
+export * from './useAdminJobBoards';
 export * from './useAdminTrust';
 export {
   useBilling,

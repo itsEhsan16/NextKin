@@ -1,6 +1,8 @@
 import Valkey from 'iovalkey';
 import { buildAiGateway, isLiveRoute } from '../ai/build';
-import { loadConfig } from '../config';
+import { boardFetchOn, loadConfig } from '../config';
+import { buildBoardSorter } from '../jobs/boards/aiSortSenders';
+import { createBoardFetch } from '../jobs/boards/sources';
 import { createDatabase } from '../db/database';
 import { createDependencyChecks, runChecks } from '../health/checks';
 import { createLogger } from '../observability/logger';
@@ -14,7 +16,7 @@ import { buildStorage, teaserSalt } from '../storage/build';
 import { createLatexCompiler } from '../export/latex/compile';
 import { createPdfRenderer } from '../export/renderPdf';
 import { createLinkReader } from '../links/client';
-import { egressHostsFor, latexEgressHosts, linkReaderEgressHosts, setEgressAllowlist } from '../net/egress';
+import { boardEgressHosts, egressHostsFor, latexEgressHosts, linkReaderEgressHosts, setEgressAllowlist } from '../net/egress';
 import { buildWorker } from '../worker/build';
 import { createDegradedSignal } from '../health/degraded';
 import { createSmtpEmail } from '../email/email';
@@ -28,13 +30,13 @@ import { buildPush } from '../push/push';
  */
 
 const config = loadConfig();
-setEgressAllowlist([...egressHostsFor(config), ...latexEgressHosts(config), ...linkReaderEgressHosts(config)]);
+setEgressAllowlist([...egressHostsFor(config), ...latexEgressHosts(config), ...linkReaderEgressHosts(config), ...boardEgressHosts(config)]);
 const log = createLogger(config.LOG_LEVEL, 'worker');
 const checks = createDependencyChecks(config);
 
 // Routine system access (the relay, the scheduler, AI traces) runs every second; it is logged at
 // debug so the info log stays readable. The audit trail proper is P12-02.
-const ROUTINE = /^(outbox|scheduler|ai|pipeline): /;
+const ROUTINE = /^(outbox|scheduler|ai|pipeline|job boards|job matching): /;
 const db = createDatabase({
   appUrl: config.DATABASE_URL,
   maintenanceUrl: config.DATABASE_MAINTENANCE_URL,
@@ -78,6 +80,8 @@ const worker = buildWorker({
   liveEvals: isLiveRoute(config),
   auditBucket: config.S3_BUCKET_AUDIT,
   push: buildPush(config, log),
+  boards: boardFetchOn(config) ? { fetchBoard: createBoardFetch() } : null,
+  boardSorter: buildBoardSorter(config),
   // P12-07: the worker applies stored webhooks; it never asks the gateway for a change itself.
   billing: {
     provider: buildPaymentProvider(config, () => async () => {

@@ -4,6 +4,7 @@ import { createHttpAdminRepo } from './http/adminRepo';
 import { createHttpAdminPeopleRepo } from './http/adminPeopleRepo';
 import { createHttpAdminContentRepo } from './http/adminContentRepo';
 import { createHttpAdminBusinessRepo } from './http/adminBusinessRepo';
+import { createHttpAdminJobBoardsRepo } from './http/adminJobBoardsRepo';
 import { createHttpAdminTrustRepo } from './http/adminTrustRepo';
 import { createHttpGenerationsRepo, GENERATIONS_FALLBACKS } from './http/generationsRepo';
 import { createHttpAssistantRepo } from './http/assistantRepo';
@@ -163,6 +164,7 @@ export function createRepos(config: RepoConfig, mock: Repos): BuiltRepos {
     repos.adminContent = createHttpAdminContentRepo(config.http);
     repos.adminBusiness = createHttpAdminBusinessRepo(config.http);
     repos.adminTrust = createHttpAdminTrustRepo(config.http);
+    repos.adminJobBoards = createHttpAdminJobBoardsRepo(config.http);
   }
   if (http.notifications === 'http') {
     repos.notifications = { ...mock.notifications, ...createHttpNotificationsRepo(config.http) };

@@ -11,6 +11,8 @@ import { decodeCursor, encodeCursor } from '../http/cursor';
 import { AppError, errors } from '../http/errors';
 import { mergedListings, type AggregateDeps, type CachedListing } from '../jobs/aggregate';
 import { applyUrlHashOf } from '../jobs/ids';
+import { capPerCompany, dedupeBy } from '../jobs/matching/candidates';
+import { boardListingById, storedBoardMatches } from '../jobs/matching/serve';
 import { matchContext, scoreMatch, type JobMatch } from '../jobs/matchScore';
 import { snapshotOf, toClientJob, type UserDecoration } from '../jobs/toJob';
 import { normalizedJobSchema, type NormalizedJob } from '../jobs/types';
@@ -86,13 +88,26 @@ const bestFirst = (a: { job: Job; match: JobMatch | null }, b: { job: Job; match
   (b.match?.sortKey ?? -1) - (a.match?.sortKey ?? -1) || b.job.postedAt.localeCompare(a.job.postedAt);
 
 const PICKS = 10;
+/** Stored board matches read back per page view; the rest of the pool is today's provider result. */
+const STORED_PICKS = 60;
+
+/**
+ * The candidates picks choose from: the user's stored board matches (toreview §290), which cover
+ * every open board job in their categories, plus the live provider result, one copy of each job.
+ */
+async function pickPool(tx: Tx, userId: string, open: readonly Listed[], since?: Date): Promise<Listed[]> {
+  return dedupeBy<Listed>([await storedBoardMatches(tx, userId, STORED_PICKS, since), open], (l) => l.normalized.applyUrlHash);
+}
+
+const byCompany = (d: { job: Job }) => d.job.company;
 
 /** The best matches that fit, and what was passed over because a stated fact clashed. */
 async function picksOf(deps: JobsDeps, identity: Identity): Promise<{ kept: Job[]; hidden: HiddenPicks }> {
+  // Providers are asked before the transaction opens: no connection held across a network call.
   const open = await openListings(deps);
   return deps.db.withUser(identity, async (tx) => {
-    const decorated = await decorate(tx, identity.userId, open, { isPick: true });
-    const ranked = decorated.filter((d) => (d.match?.sortKey ?? -1) >= 0).sort(bestFirst).map((d) => d.job);
+    const decorated = await decorate(tx, identity.userId, await pickPool(tx, identity.userId, open), { isPick: true });
+    const ranked = capPerCompany(decorated.filter((d) => (d.match?.sortKey ?? -1) >= 0).sort(bestFirst), byCompany).map((d) => d.job);
     const profile = await tx.selectFrom('profiles').select('preferences').where('user_id', '=', identity.userId).executeTakeFirst();
     return splitPicks(ranked, jobPreferences(profile?.preferences), PICKS);
   });
@@ -105,10 +120,10 @@ export const hiddenPicks = async (deps: JobsDeps, identity: Identity): Promise<H
 
 /** The Jobs tab's carousel: the best matches posted in the last two days, else the freshest. */
 export async function listTodaysPicks(deps: JobsDeps, identity: Identity): Promise<Job[]> {
-  const open = await openListings(deps);
-  const decorated = await deps.db.withUser(identity, (tx) => decorate(tx, identity.userId, open, { isTodaysPick: true }));
   const since = Date.now() - 48 * 3_600_000;
-  const fresh = decorated.filter((d) => new Date(d.job.postedAt).getTime() >= since).sort(bestFirst);
+  const open = await openListings(deps);
+  const decorated = await deps.db.withUser(identity, async (tx) => decorate(tx, identity.userId, await pickPool(tx, identity.userId, open, new Date(since)), { isTodaysPick: true }));
+  const fresh = capPerCompany(decorated.filter((d) => new Date(d.job.postedAt).getTime() >= since).sort(bestFirst), byCompany);
   const picks = fresh.length > 0 ? fresh : [...decorated].sort((a, b) => b.job.postedAt.localeCompare(a.job.postedAt));
   return picks.slice(0, 3).map((d) => d.job);
 }
@@ -123,6 +138,9 @@ export async function findListing(tx: Tx, userId: string, id: string): Promise<{
     .executeTakeFirst();
   const parsedLive = live ? normalizedJobSchema.safeParse(live.normalized) : null;
   if (live && parsedLive?.success) return { normalized: parsedLive.data, cacheId: live.id };
+  // A board job shown in someone's matches but never searched for isn't cached (toreview §290).
+  const board = await boardListingById(tx, id);
+  if (board) return { normalized: board, cacheId: null };
   const saved = await tx
     .selectFrom('saved_jobs')
     .select(['snapshot'])

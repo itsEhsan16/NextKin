@@ -32,7 +32,7 @@ export const matchBasisSchema = z.object({
 });
 
 export const jobAttributionSchema = z.object({
-  provider: z.enum(['adzuna', 'jsearch', 'manual', 'fixture']),
+  provider: z.enum(['adzuna', 'jsearch', 'manual', 'fixture', 'boards']),
   label: z.string().min(1).max(80),
   logoKey: z.string().max(80).optional(),
   salaryBrand: z.string().max(80).optional(),
@@ -60,7 +60,7 @@ export const jobSchema = z
     applicantsCount: z.number().int().min(0).optional(),
     salary: salaryRangeSchema.optional(),
     postedAt: z.string().min(1),
-    source: z.enum(['adzuna', 'jsearch', 'manual', 'fixture']),
+    source: z.enum(['adzuna', 'jsearch', 'manual', 'fixture', 'boards']),
     sourceUrl: z.string().max(2000).optional(),
     matchScore: z.number().min(0).max(1).optional(),
     matchBand: z.enum(['strong', 'good', 'fair', 'weak']).optional(),

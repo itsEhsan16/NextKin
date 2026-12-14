@@ -110,7 +110,7 @@ export function getApi(): OpenAPIHono<ApiEnv> {
       kv: jobKv,
       registry: createProviderRegistry({
         db,
-        providers: buildProviders(config.JOBS_ADAPTER),
+        providers: buildProviders(config.JOBS_ADAPTER, db),
         log,
       }),
       breaker: createBreaker(jobKv),

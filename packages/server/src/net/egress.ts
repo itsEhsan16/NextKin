@@ -1,4 +1,4 @@
-import type { Config } from '../config';
+import { boardFetchOn, type Config } from '../config';
 
 /**
  * The egress allowlist (ImBackendImplementationPlan P11-06). Every outbound HTTP request the server
@@ -48,6 +48,12 @@ export const guardedFetch: typeof fetch = async (input, init) => {
  */
 export function latexEgressHosts(config: Pick<Config, 'LATEX_COMPILER_URL'>): string[] {
   return [new URL(config.LATEX_COMPILER_URL).hostname];
+}
+
+/** The public job-board APIs (toreview §288): the worker's allowlist only, when it fetches boards. */
+export const JOB_BOARD_HOSTS = ['boards-api.greenhouse.io', 'api.lever.co', 'api.ashbyhq.com'] as const;
+export function boardEgressHosts(config: Pick<Config, 'APP_ENV' | 'BOARD_FETCH'>): string[] {
+  return boardFetchOn(config) ? [...JOB_BOARD_HOSTS] : [];
 }
 
 /** The link reader's host: the worker's allowlist only, since only the worker reads links. */
