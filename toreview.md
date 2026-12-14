@@ -20768,3 +20768,7 @@ in code (no Figma board first), web only.
 5. **Checked** on mock data at 1366×860 and 1024×768: the layout, a jump from the list (the highlight
    follows), the sticky rail, and the details editor opened from the header. Not checked on a phone-width
    browser or against the real server. Not committed or deployed.
+6. **Deployed to the AWS demo (2026-12-15).** Main at `3c663ad4` (§294 matching fix, §294.7 editors, §295
+   one-page profile) on top of `5ab0d0c7`, which the demo ran before, so nothing on the demo was dropped.
+   Images only (`cdk deploy`, 464 s); no migrations and no seed. Web, LaTeX and link-reader services
+   rolled out; the worker was still finishing its rollout when checked.
