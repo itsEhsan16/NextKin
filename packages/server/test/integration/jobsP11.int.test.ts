@@ -49,6 +49,42 @@ function deps(registry: ProviderRegistry, kv = createMemoryKv()): jobs.JobsDeps 
 
 const fixtureDeps = () => deps(fixedRegistry([{ provider: createFixtureProvider() }], `fixture-${Math.random()}`));
 
+/**
+ * The backend profile, wanting design roles: the fixture catalogue is all design jobs, and browsing
+ * shows only the roles a person wants (toreview §294), so the scoring below has jobs to score.
+ */
+async function designBrowser(roles: string[] = ['Product Designer']): Promise<string> {
+  const userId = await backendUser(db, users);
+  await db.withUser(as(userId), (tx) => tx.updateTable('profiles').set({ preferences: JSON.stringify({ desiredRoles: roles }) }).where('user_id', '=', userId).execute());
+  return userId;
+}
+
+/** Every role the recorded provider pages hold, for the tests about merging them. */
+const RECORDED_ROLES = ['Backend Engineer', 'Frontend Engineer', 'Data Engineer', 'Platform Engineer', 'Machine Learning Engineer'];
+
+describe('browsing shows the roles the user wants (toreview §294)', () => {
+  it('leaves out other roles until the user searches, and the count agrees', async () => {
+    // The fixture catalogue is all design roles: none is a frontend engineering job.
+    const userId = await createUser(db, users);
+    await db.withUser(as(userId), (tx) => tx.updateTable('profiles').set({ preferences: JSON.stringify({ desiredRoles: ['Frontend Engineer'] }) }).where('user_id', '=', userId).execute());
+    const d = fixtureDeps();
+    expect((await jobs.searchJobs(d, as(userId), EMPTY_JOB_FILTERS, 'relevance')).items).toHaveLength(0);
+    expect(await jobs.countJobs(d, as(userId), EMPTY_JOB_FILTERS)).toBe(0);
+    const searched = { ...EMPTY_JOB_FILTERS, query: 'designer' };
+    const page = await jobs.searchJobs(d, as(userId), searched, 'relevance');
+    expect(page.items.length).toBeGreaterThan(0);
+    expect(await jobs.countJobs(d, as(userId), searched)).toBeGreaterThanOrEqual(page.items.length);
+  });
+
+  it('shows a designer the design roles', async () => {
+    const userId = await createUser(db, users);
+    await db.withUser(as(userId), (tx) => tx.updateTable('profiles').set({ preferences: JSON.stringify({ desiredRoles: ['UI/UX Designer'] }) }).where('user_id', '=', userId).execute());
+    const page = await jobs.searchJobs(fixtureDeps(), as(userId), EMPTY_JOB_FILTERS, 'relevance');
+    expect(page.items.length).toBeGreaterThan(0);
+    for (const job of page.items) expect(job.title.toLowerCase()).toMatch(/design|ux|ui/);
+  });
+});
+
 describe('search over the fixture catalogue (P11-01, P11-05)', () => {
   it('pages the catalogue with a signed cursor; count agrees; ids are derived from the apply URL', async () => {
     const userId = await createUser(db, users);
@@ -57,7 +93,7 @@ describe('search over the fixture catalogue (P11-01, P11-05)', () => {
     expect(first.items).toHaveLength(20);
     expect(first.nextCursor).toBeDefined();
     const second = await jobs.searchJobs(d, as(userId), EMPTY_JOB_FILTERS, 'relevance', first.nextCursor);
-    const total = await jobs.countJobs(d, EMPTY_JOB_FILTERS);
+    const total = await jobs.countJobs(d, as(userId), EMPTY_JOB_FILTERS);
     expect(first.items.length + second.items.length + (second.nextCursor ? 20 : 0)).toBeGreaterThanOrEqual(Math.min(total, 40));
     expect(new Set([...first.items, ...second.items].map((j) => j.id)).size).toBe(first.items.length + second.items.length);
     expect(first.items[0]!.id).toBe(jobIdOf(fixtureHashOf(FIXTURE_CATALOGUE[0]!.id)));
@@ -74,16 +110,16 @@ describe('search over the fixture catalogue (P11-01, P11-05)', () => {
       expect(job.remote).toBe('remote');
       expect(`${job.title} ${job.company} ${job.location} ${job.tags.join(' ')}`.toLowerCase()).toContain('designer');
     }
-    expect(await jobs.countJobs(d, filters)).toBe(page.items.length);
+    expect(await jobs.countJobs(d, as(userId), filters)).toBe(page.items.length);
     const sorted = [...page.items].sort((a, b) => b.postedAt.localeCompare(a.postedAt));
     expect(page.items.map((j) => j.id)).toEqual(sorted.map((j) => j.id));
   });
 
   it('every match carries its basis, and a full listing has its number (P11-03)', async () => {
-    const userId = await backendUser(db, users);
+    const userId = await designBrowser();
     const page = await jobs.searchJobs(fixtureDeps(), as(userId), EMPTY_JOB_FILTERS, 'relevance');
     for (const job of page.items) {
-      if (job.matchBand || job.matchScore !== undefined) expect(job.matchBasis).toMatchObject({ method: 'jobmatch-2' });
+      if (job.matchBand || job.matchScore !== undefined) expect(job.matchBasis).toMatchObject({ method: 'jobmatch-3' });
       if (job.matchScore !== undefined) expect(job.matchBasis?.kind).toBe('full');
       expect(job.attribution).toMatchObject({ provider: 'fixture' });
       expect(job.companyVerified).toBeUndefined();
@@ -102,7 +138,7 @@ describe('aggregation across providers (P11-02)', () => {
   const recordedDeps = () => deps(fixedRegistry([{ provider: createRecordedProvider('jsearch') }, { provider: createRecordedProvider('adzuna') }], `recorded-${Math.random()}`));
 
   it('dedupes one job listed twice, by canonical URL and by a fuzzy title, company and city match', async () => {
-    const userId = await backendUser(db, users);
+    const userId = await designBrowser(RECORDED_ROLES);
     const page = await jobs.searchJobs(recordedDeps(), as(userId), EMPTY_JOB_FILTERS, 'relevance');
     const tailspin = page.items.filter((j) => j.company === 'Tailspin Media');
     const northwind = page.items.filter((j) => j.company === 'Northwind Payments');
@@ -114,7 +150,7 @@ describe('aggregation across providers (P11-02)', () => {
   });
 
   it('a snippet listing shows a band and its basis, never an unlabelled number; a title alone has no band', async () => {
-    const userId = await backendUser(db, users);
+    const userId = await designBrowser(RECORDED_ROLES);
     const page = await jobs.searchJobs(recordedDeps(), as(userId), EMPTY_JOB_FILTERS, 'relevance');
     for (const job of page.items) {
       expect(job.matchScore).toBeUndefined();
@@ -136,7 +172,7 @@ describe('aggregation across providers (P11-02)', () => {
     const down: JobProvider = { ...createFixtureProvider({ listings: FIXTURE_CATALOGUE.slice(half) }), name: 'adzuna' as ProviderName, search: async () => Promise.reject(new ProviderError('adzuna', 'forced outage')) };
     const kv = createMemoryKv();
     const d = deps(fixedRegistry([{ provider: up }, { provider: down }], `drill-${Math.random()}`), kv);
-    const count = await jobs.countJobs(d, EMPTY_JOB_FILTERS);
+    const count = await jobs.countJobs(d, as(userId), EMPTY_JOB_FILTERS);
     expect(count).toBeGreaterThan(0);
     expect(count).toBeLessThanOrEqual(half);
     const page = await jobs.searchJobs(d, as(userId), EMPTY_JOB_FILTERS, 'relevance');
@@ -163,7 +199,7 @@ describe('aggregation across providers (P11-02)', () => {
 
 describe('picks, detail, similar and company (P11-05)', () => {
   it('picks are the profile’s best open matches; today’s picks are recent; detail, similar and company read the cache', async () => {
-    const userId = await backendUser(db, users);
+    const userId = await designBrowser();
     const d = fixtureDeps();
     const picks = await jobs.listPicks(d, as(userId));
     expect(picks.length).toBeLessThanOrEqual(10);
@@ -183,7 +219,7 @@ describe('picks, detail, similar and company (P11-05)', () => {
 
 describe('fit (toreview §147.3)', () => {
   it('leaves a clash out of picks and says why, and search still shows it', async () => {
-    const userId = await backendUser(db, users);
+    const userId = await designBrowser();
     const d = fixtureDeps();
     const searched = await jobs.searchJobs(d, as(userId), EMPTY_JOB_FILTERS, 'relevance');
     expect((await jobs.hiddenPicks(d, as(userId))).count).toBe(0);

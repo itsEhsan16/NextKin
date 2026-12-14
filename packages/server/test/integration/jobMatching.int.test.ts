@@ -165,7 +165,7 @@ describe('per-user matching (toreview §290)', () => {
 
     const opened = await getJob(deps, identity, jobIdOf(jobs.strong.hash));
     expect(opened.title).toBe(`Zorbl Developer ${run}`);
-    expect(opened.matchBasis?.method).toBe('jobmatch-2');
+    expect(opened.matchBasis?.method).toBe('jobmatch-3');
   });
 
   it('tells the user of a new strong match in the daily alert', async () => {

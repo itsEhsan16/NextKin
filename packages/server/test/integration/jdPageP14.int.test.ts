@@ -31,7 +31,7 @@ describe('the JD page (P14)', () => {
     const identity = { userId, role: 'user' as const };
     const jd = await readyJd(db, userId, groundedModel);
     const match = await jdMatch(db, identity, jd.id);
-    expect(match.matchBasis).toMatchObject({ method: 'jobmatch-2' });
+    expect(match.matchBasis).toMatchObject({ method: 'jobmatch-3' });
     expect(match.matchBasis!.requiredTotal).toBeGreaterThan(0);
     expect(match.matchBand).toBeDefined();
     // The criteria are the ledger behind the basis: as many met as it counts, and some are.

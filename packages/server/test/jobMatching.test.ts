@@ -86,7 +86,7 @@ describe('a reading too thin to rate (jobmatch-2, toreview §290.6)', () => {
     const match = scoreMatch(listingOf([], ['React']), ctx)!;
     expect(match.matchScore).toBeUndefined();
     expect(match.matchBand).toBeUndefined();
-    expect(match.matchBasis).toMatchObject({ requiredTotal: 0, preferredTotal: 1, method: 'jobmatch-2' });
+    expect(match.matchBasis).toMatchObject({ requiredTotal: 0, preferredTotal: 1, method: 'jobmatch-3' });
     expect(match.matchReason).toBe('Matches React');
     expect(match.sortKey).toBe(0.2);
   });
@@ -98,6 +98,23 @@ describe('a reading too thin to rate (jobmatch-2, toreview §290.6)', () => {
     const rated = scoreMatch(listingOf(['React', 'TypeScript', 'CSS'], []), ctx)!;
     expect(rated.matchScore).toBeGreaterThan(0);
     expect(rated.sortKey).toBe(rated.matchScore);
+  });
+});
+
+describe('a job asking for far more years than the profile shows (jobmatch-3, toreview §294)', () => {
+  // The profile shows about six years (January 2021 to now), with every skill the listing asks for.
+  const ctx = contextFromFacts(snapshot(), NOW);
+  const listingOf = (min: number) => ({ ...toNormalizedJob(job('Frontend Engineer', 'We build things.'), 0), requiredSkills: ['React', 'TypeScript', 'CSS'], preferredSkills: [], experienceYears: { min, max: min + 3 } });
+
+  it('stops below good when the profile shows under 60% of the years asked', () => {
+    const match = scoreMatch(listingOf(12), ctx)!;
+    expect(match.matchScore).toBeLessThan(0.6);
+    expect(match.matchBand).toBe('fair');
+  });
+
+  it('leaves a job within reach as it was', () => {
+    expect(['good', 'strong']).toContain(scoreMatch(listingOf(5), ctx)!.matchBand);
+    expect(['good', 'strong']).toContain(scoreMatch(listingOf(8), ctx)!.matchBand);
   });
 });
 

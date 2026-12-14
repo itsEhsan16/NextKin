@@ -11,11 +11,14 @@ import { decodeCursor, encodeCursor } from '../http/cursor';
 import { AppError, errors } from '../http/errors';
 import { mergedListings, type AggregateDeps, type CachedListing } from '../jobs/aggregate';
 import { applyUrlHashOf } from '../jobs/ids';
-import { capPerCompany, dedupeBy } from '../jobs/matching/candidates';
+import { matchCategories, type Category } from '../jobs/boards/rules';
+import { enabledCategories } from '../jobs/boards/settings';
+import { capPerCompany, categoriesFor, dedupeBy } from '../jobs/matching/candidates';
 import { boardListingById, storedBoardMatches } from '../jobs/matching/serve';
 import { matchContext, scoreMatch, type JobMatch } from '../jobs/matchScore';
 import { snapshotOf, toClientJob, type UserDecoration } from '../jobs/toJob';
 import { normalizedJobSchema, type NormalizedJob } from '../jobs/types';
+import { loadFacts } from '../pipeline/facts';
 import { COLUMNS, toDraft, type Row } from './jdDraft';
 import { planOf } from './plan';
 import { jobPreferences } from './profileRead';
@@ -61,6 +64,45 @@ async function decorate(tx: Tx, userId: string, listed: Listed[], extra: Pick<Us
 
 const offsetOf = (cursor: string | undefined, secret: string) => (cursor ? Math.max(0, Number(decodeCursor(cursor, secret).k) || 0) : 0);
 
+interface Wanted {
+  slugs: ReadonlySet<string>;
+  categories: readonly Category[];
+}
+
+/**
+ * The job categories a person wants (toreview §294): the same reading the matching run uses, their
+ * wanted roles, else their latest role. Null when there is nothing to go on, and nothing is narrowed.
+ */
+async function wantedOf(tx: Tx, userId: string): Promise<Wanted | null> {
+  const [snapshot, profile, categories] = await Promise.all([
+    loadFacts(tx, userId),
+    tx.selectFrom('profiles').select('preferences').where('user_id', '=', userId).executeTakeFirst(),
+    enabledCategories(tx),
+  ]);
+  const slugs = categoriesFor(jobPreferences(profile?.preferences).desiredRoles, snapshot.facts, categories);
+  return slugs.length ? { slugs: new Set(slugs), categories } : null;
+}
+
+/**
+ * Only the listings in the wanted categories. A board job keeps the categories it was filed under
+ * (its title rules and the AI sort); any other listing is read by the same title rules.
+ */
+async function inWanted(tx: Tx, listed: readonly Listed[], wanted: Wanted | null): Promise<Listed[]> {
+  if (!wanted || listed.length === 0) return [...listed];
+  const hashes = [...new Set(listed.map((l) => l.normalized.applyUrlHash))];
+  const filed = await tx.selectFrom('board_jobs').select(['apply_url_hash', 'categories']).where('apply_url_hash', 'in', hashes).execute();
+  const byHash = new Map(filed.map((row) => [row.apply_url_hash, row.categories]));
+  return listed.filter((l) => {
+    const slugs = byHash.get(l.normalized.applyUrlHash) ?? matchCategories({ title: l.normalized.title, description: l.normalized.description }, wanted.categories);
+    return slugs.some((slug) => wanted.slugs.has(slug));
+  });
+}
+
+/** Browsing with no search words shows the roles the person wants; a search looks everywhere. */
+async function scoped(tx: Tx, userId: string, filters: JobFilters, listed: Listed[]): Promise<Listed[]> {
+  return filters.query?.trim() ? listed : inWanted(tx, listed, await wantedOf(tx, userId));
+}
+
 async function searched(deps: JobsDeps, filters: JobFilters) {
   const merged = await mergedListings(deps.aggregate, { ...(filters.query ? { query: filters.query } : {}), ...(filters.locations[0] ? { location: filters.locations[0] } : {}), page: 1 });
   const now = Date.now();
@@ -68,7 +110,8 @@ async function searched(deps: JobsDeps, filters: JobFilters) {
 }
 
 export async function searchJobs(deps: JobsDeps, identity: Identity, filters: JobFilters, sort: JobSort, cursor?: string): Promise<Page<Job>> {
-  const matching = await searched(deps, filters);
+  const found = await searched(deps, filters);
+  const matching = await deps.db.withUser(identity, (tx) => scoped(tx, identity.userId, filters, found));
   matching.sort((a, b) => JOB_COMPARATORS[sort](toClientJob(a.normalized, a.rank), toClientJob(b.normalized, b.rank)));
   const offset = offsetOf(cursor, deps.cursorSecret);
   const page = matching.slice(offset, offset + JOBS_PAGE_SIZE);
@@ -77,7 +120,10 @@ export async function searchJobs(deps: JobsDeps, identity: Identity, filters: Jo
   return { items, ...(end < matching.length ? { nextCursor: encodeCursor({ k: String(end), i: 'jobs' }, deps.cursorSecret) } : {}) };
 }
 
-export const countJobs = async (deps: JobsDeps, filters: JobFilters): Promise<number> => (await searched(deps, filters)).length;
+export async function countJobs(deps: JobsDeps, identity: Identity, filters: JobFilters): Promise<number> {
+  const found = await searched(deps, filters);
+  return (await deps.db.withUser(identity, (tx) => scoped(tx, identity.userId, filters, found))).length;
+}
 
 async function openListings(deps: JobsDeps): Promise<Listed[]> {
   const now = Date.now();
@@ -96,7 +142,9 @@ const STORED_PICKS = 60;
  * every open board job in their categories, plus the live provider result, one copy of each job.
  */
 async function pickPool(tx: Tx, userId: string, open: readonly Listed[], since?: Date): Promise<Listed[]> {
-  return dedupeBy<Listed>([await storedBoardMatches(tx, userId, STORED_PICKS, since), open], (l) => l.normalized.applyUrlHash);
+  // Stored matches are already in the person's categories; the live result is narrowed to them too.
+  const live = await inWanted(tx, open, await wantedOf(tx, userId));
+  return dedupeBy<Listed>([await storedBoardMatches(tx, userId, STORED_PICKS, since), live], (l) => l.normalized.applyUrlHash);
 }
 
 const byCompany = (d: { job: Job }) => d.job.company;

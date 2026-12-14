@@ -12,7 +12,7 @@ import type { NormalizedJob } from './types';
 
 /**
  * The match score (ImBackendImplementationPlan P11-03; V2 §7.13: "deterministic, non-LLM ... skill
- * overlap ... plus experience-level fit", labelled an indicative match). Method `jobmatch-2` (jobmatch-1 plus the thin-reading rule below):
+ * overlap ... plus experience-level fit", labelled an indicative match). Method `jobmatch-3` (jobmatch-1 plus the thin-reading and short-years rules below):
  * - skills: Q-04's requirement ledger over the listing's skill lists (read without a model),
  *   against the profile's evidence, with D-14's credit (listed-only skills earn half);
  * - experience: when the listing states a years range, how the profile's dated experience meets
@@ -22,7 +22,7 @@ import type { NormalizedJob } from './types';
  * number (toreview §105.18). Rendering a card makes zero model calls.
  */
 
-export const MATCH_METHOD = 'jobmatch-2';
+export const MATCH_METHOD = 'jobmatch-3';
 /**
  * jobmatch-2 (owner, 2026-12-14; toreview §290.6): a reading with too few skills is too thin to
  * rate. Under jobmatch-1 a job where one preferred skill was read and matched scored 1.00. A thin
@@ -34,6 +34,13 @@ export const MATCH_METHOD = 'jobmatch-2';
 export const THIN_READING = 3;
 export const THIN_READING_NO_REQUIRED = 5;
 const YEARS_WEIGHT = 0.2;
+/**
+ * jobmatch-3 (owner, 2026-12-14; toreview §294): skills alone no longer make a good match for a job
+ * that asks for far more experience than the profile shows. Under 60% of the years asked (2 against
+ * 5+, 4 against 8+), the score stops just below "good", whatever the skills.
+ */
+export const YEARS_SHORT = 0.6;
+const BELOW_GOOD = 0.59;
 
 export interface MatchContext {
   evidence: Evidence;
@@ -127,6 +134,7 @@ export function scoreFromRequirements(requirements: readonly Requirement[], list
   if (range && ctx.years !== null && range.min > 0) {
     const fit = Math.min(1, ctx.years / range.min);
     score = score * (1 - YEARS_WEIGHT) + fit * YEARS_WEIGHT;
+    if (fit < YEARS_SHORT) score = Math.min(score, BELOW_GOOD);
   }
   score = Math.round(score * 100) / 100;
 

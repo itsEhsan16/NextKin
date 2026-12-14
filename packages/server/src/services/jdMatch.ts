@@ -7,7 +7,7 @@ import { getJd } from './jd';
 
 /**
  * The match card on a job description's own page (toreview §110): the listing match (P11-03,
- * `jobmatch-2`), the same engine and the same basis, over what the JD's reading kept. Deterministic,
+ * `jobmatch-3`), the same engine and the same basis, over what the JD's reading kept. Deterministic,
  * no model call. A JD under 80 words is a snippet: a band and the basis, no number (§105.18).
  * The tools a JD names count as preferred, since it does not say whether they are required.
  */

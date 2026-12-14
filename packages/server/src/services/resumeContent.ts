@@ -147,6 +147,17 @@ function draftOf(doc: CanonicalResumeJson): ProfileDraft {
   };
 }
 
+/** No skill and no role yet: the person's first resume is what the profile starts from. */
+async function profileIsEmpty(db: Database, identity: Identity): Promise<boolean> {
+  return db.withUser(identity, async (tx) => {
+    const [skill, role] = await Promise.all([
+      tx.selectFrom('profile_skills').select('user_id').where('user_id', '=', identity.userId).limit(1).executeTakeFirst(),
+      tx.selectFrom('experience').select('id').where('user_id', '=', identity.userId).limit(1).executeTakeFirst(),
+    ]);
+    return !skill && !role;
+  });
+}
+
 /** One answer; the last one opens the download gate and fills the profile with what was confirmed. */
 export async function resolveZeroCheck(db: Database, identity: Identity, id: string, answer: ZeroResolution): Promise<ZeroCheckResult> {
   const done = await db.withUser(identity, async (tx) => {
@@ -163,7 +174,9 @@ export async function resolveZeroCheck(db: Database, identity: Identity, id: str
     return { next, finished };
   });
   // The person answered for every one of these, so they're confirmed, not read (toreview §146.3).
-  if (done.finished) await applyDraft(db, identity, draftOf(done.next), {}, 'user');
+  // Only a first resume fills the profile (toreview §294): one built for another job, or for
+  // someone else, carries that job's keywords, and the profile would drift toward every resume made.
+  if (done.finished && (await profileIsEmpty(db, identity))) await applyDraft(db, identity, draftOf(done.next), {}, 'user');
   return db.withUser(identity, async (tx) => {
     const content = (await readContent(tx, identity.userId, id)) as ResumeContent;
     return { content, resume: await resumeCard(tx, id), finished: done.finished };
