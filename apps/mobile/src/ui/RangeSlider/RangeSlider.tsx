@@ -18,7 +18,7 @@ import Animated, {
 import { hitSlopFor, useReducedMotion, withReducedMotion } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 
-import { clampHigh, clampLow, fractionOf, pxToValue, quantise } from './rangeMath';
+import { clampHigh, clampLow, dragTo, fractionOf, quantise } from './rangeMath';
 
 /** UI-thread mirror of both bounds, so a readout elsewhere in the tree cannot drift from the thumbs. */
 export type RangeBounds = { low: SharedValue<number>; high: SharedValue<number> };
@@ -93,6 +93,9 @@ export function RangeSlider({
   const high = bounds?.high ?? internalHigh;
   // Set while a thumb is under a finger, so the prop-sync effect below cannot fight the drag.
   const dragging = useSharedValue(false);
+  // Each thumb's value when its finger came down: the drag moves from here, not from the live value.
+  const lowStart = useSharedValue(value[0]);
+  const highStart = useSharedValue(value[1]);
 
   const settle = useMemo(
     () => withReducedMotion(reduced, motion.springs.snappy),
@@ -127,17 +130,17 @@ export function RangeSlider({
         .activeOffsetX([-4, 4])
         .onBegin(() => {
           dragging.set(true);
+          lowStart.set(low.value);
         })
         .onUpdate((event) => {
-          const startPx = fractionOf(low.value, min, max) * travel;
-          const next = pxToValue(startPx + event.translationX, min, max, travel, step);
+          const next = dragTo(lowStart.value, event.translationX, min, max, travel, step);
           low.set(clampLow(next, min, high.value, minDistance));
         })
         .onFinalize(() => {
           dragging.set(false);
           runOnJS(commit)(low.value, high.value);
         }),
-    [commit, dragging, high, low, max, min, minDistance, step, travel],
+    [commit, dragging, high, low, lowStart, max, min, minDistance, step, travel],
   );
 
   const highPan = useMemo(
@@ -146,17 +149,17 @@ export function RangeSlider({
         .activeOffsetX([-4, 4])
         .onBegin(() => {
           dragging.set(true);
+          highStart.set(high.value);
         })
         .onUpdate((event) => {
-          const startPx = fractionOf(high.value, min, max) * travel;
-          const next = pxToValue(startPx + event.translationX, min, max, travel, step);
+          const next = dragTo(highStart.value, event.translationX, min, max, travel, step);
           high.set(clampHigh(next, low.value, max, minDistance));
         })
         .onFinalize(() => {
           dragging.set(false);
           runOnJS(commit)(low.value, high.value);
         }),
-    [commit, dragging, high, low, max, min, minDistance, step, travel],
+    [commit, dragging, high, highStart, low, max, min, minDistance, step, travel],
   );
 
   /** Screen readers deliver swipe-up/down and volume keys here, so the slider works without dragging. */

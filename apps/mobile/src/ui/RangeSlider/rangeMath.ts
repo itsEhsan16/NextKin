@@ -39,6 +39,30 @@ export function pxToValue(
 }
 
 /**
+ * Where a dragged thumb goes: the value it had when the finger came down, moved by the finger's
+ * whole travel since then. Pan's `translationX` is measured from the touch-down, so it must be
+ * added to the start value, never to the live one. Adding it to the live value compounded every
+ * frame and threw the thumb to the end of the track (owner, 2026-12-16).
+ */
+export function dragTo(
+  startValue: number,
+  translationX: number,
+  min: number,
+  max: number,
+  travel: number,
+  step: number,
+): number {
+  'worklet';
+  return pxToValue(
+    fractionOf(startValue, min, max) * travel + translationX,
+    min,
+    max,
+    travel,
+    step,
+  );
+}
+
+/**
  * Thumbs clamp against each other rather than swapping: a swap mid-drag moves the value under the
  * user's finger and, worse, hands screen-reader focus to a different control than the one being
  * adjusted. The low thumb's ceiling is the high thumb less the minimum gap.

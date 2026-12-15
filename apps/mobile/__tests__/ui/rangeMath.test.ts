@@ -1,4 +1,4 @@
-import { clampHigh, clampLow, fractionOf, pxToValue, quantise } from '@/ui/RangeSlider';
+import { clampHigh, clampLow, dragTo, fractionOf, pxToValue, quantise } from '@/ui/RangeSlider';
 
 /** The salary slider's real scale: ₹0–₹80L in ₹1L notches, thumbs kept ₹5L apart. */
 const MIN = 0;
@@ -62,5 +62,34 @@ describe('rangeMath (JOBS 04 salary slider)', () => {
       expect(clampLow(-1, MIN, 200_000, GAP)).toBe(MIN);
       expect(clampHigh(99_000_000, 2_000_000, MAX, GAP)).toBe(MAX);
     });
+  });
+});
+
+describe('dragTo (owner, 2026-12-16: the thumb ran to the end of the track)', () => {
+  // $0–$300k in $5k steps over 300px of travel: one step is 5px.
+  const drag = (start: number, dx: number) => dragTo(start, dx, 0, 300_000, 300, 5_000);
+
+  it("moves from where the finger came down, by the finger's travel", () => {
+    expect(drag(60_000, 0)).toBe(60_000);
+    expect(drag(60_000, 5)).toBe(65_000);
+    expect(drag(60_000, -10)).toBe(50_000);
+  });
+
+  it('gives the same value for the same finger position on every frame', () => {
+    // The old update added the whole travel to the live value, so frame after frame at a still
+    // finger kept moving the thumb. From the start value it stays put.
+    const frames = [10, 10, 10, 10].map((dx) => drag(60_000, dx));
+    expect(new Set(frames)).toEqual(new Set([70_000]));
+  });
+
+  it('steps one $5k at a time as the finger moves', () => {
+    expect([0, 3, 5, 8, 10, 15].map((dx) => drag(100_000, dx))).toEqual([
+      100_000, 105_000, 105_000, 110_000, 110_000, 115_000,
+    ]);
+  });
+
+  it('stops at the ends', () => {
+    expect(drag(290_000, 500)).toBe(300_000);
+    expect(drag(10_000, -500)).toBe(0);
   });
 });

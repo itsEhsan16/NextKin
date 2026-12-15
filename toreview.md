@@ -20797,3 +20797,12 @@ The owner saw Home's Top Job Matches full of real board jobs while /jobs said "0
    - The counts were not readable: the logger keeps only allowlisted fields, so `boards.run` and `matching.run` logged their totals as `redactedFields`.
 5. **Fixed: the counters reach the logs.** `boards`, `failed`, `seen`, `stored`, `closed`, `requirementsRead`, `users`, `full`, `incremental`, `jobsScored` and `ms` are allowed (numbers only). The admin page `/admin/job-boards` already shows open/closed jobs, fetch runs, the AI sort and users matched, behind a staff sign-in.
 6. **Not run:** the server integration suites (they use the owner's local compose database). Server unit tests 581 passed; web 983 passed. Not seen in a browser: local web runs on mock data, and the real server path needs the local stack.
+
+## §297 — Mobile salary slider ran to the end of the track (owner, 2026-12-16)
+
+The owner's device: the Jobs filter's salary range "either goes down", not step by step, with no fine control.
+
+- **Cause.** Each drag frame added the finger's whole travel since touch-down (`translationX`) to the thumb's *live* value, so the movement compounded every frame and the thumb ran to an end.
+- **Fixed.** Each thumb records its value at touch-down, and the drag moves from there (`dragTo` in `ui/RangeSlider/rangeMath.ts`). The thumb now follows the finger in $5k steps, about 5dp each on a phone. No change to the look, the step or the $20k gap.
+- **Tests.** New `dragTo` cases, including a still finger over several frames staying put. Mobile suite 1718 passed.
+- **Not verified on a device.** Gestures can't be driven in Jest; the owner's phone needs this build.
