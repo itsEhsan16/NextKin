@@ -8,7 +8,8 @@ import { cardPad, cardSurface, cardSurfaceLoading } from '@/ui/Card';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
-import { ResumesIllustration } from './ResumesIllustration';
+import { Button } from '@/ui/Button';
+import { PickHint } from '@/ui/PickHint';
 
 import { ResumeDetailCard } from './ResumeDetailCard';
 
@@ -52,25 +53,34 @@ export function ResumeDetailPanel({
         // A resume's card keeps its header, actions and tabs in view and scrolls only the tab
         // (redesign R6a, audit RS-22); the other states scroll as one.
         card ? 'flex min-h-0 flex-col' : 'min-h-0 overflow-y-auto',
+        status === 'empty' && 'flex flex-col justify-center',
         className,
       )}
     >
       {status === 'empty' &&
         (hasAny ? (
-          <StateView
-            art={<ResumesIllustration />}
-            className="py-10"
+          <PickHint
+            art="resumes"
             title="Select a resume"
             message="Choose one from the list to preview it."
+            note="The right resume opens doors ✨"
           />
         ) : (
-          <StateView
-            art={<ResumesIllustration />}
-            className="py-10"
-            title="Nothing to preview yet"
-            message="Create a resume and its preview will show here."
-            {...(onCreate ? { actionLabel: 'Create a resume', onAction: onCreate } : {})}
-          />
+          <>
+            <PickHint
+              art="resumes"
+              title="Nothing to preview yet"
+              message="Create a resume and its preview will show here."
+              note="The right resume opens doors ✨"
+            />
+            {onCreate && (
+              <div className="-mt-4 flex justify-center pb-6">
+                <Button variant="secondary" onClick={onCreate}>
+                  Create a resume
+                </Button>
+              </div>
+            )}
+          </>
         ))}
 
       {status === 'pending' && (

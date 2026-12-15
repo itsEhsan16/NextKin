@@ -186,6 +186,7 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
               setFilters((current) => ({ ...current, ...patch }));
             }}
             allJobs={allJobs}
+            shownJobs={jobs}
             active={narrowed}
             onReset={resetJobs}
           />
@@ -235,17 +236,13 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
           </div>
         </div>
 
-        {/* With no job in the list there is nothing to show beside it, so no empty card either
-            (toreview §296). */}
-        <div
-          className={cn(
-            'relative flex min-h-0 min-w-0 flex-col pb-5 max-lg:hidden',
-            listStatus === 'success' && jobs.length === 0 && 'invisible',
-          )}
-        >
+        {/* With no job in the list the column keeps the board's empty card (322:2), worded for an
+            empty list (owner 2026-12-15, toreview §299; was hidden in §296). */}
+        <div className="relative flex min-h-0 min-w-0 flex-col pb-5 max-lg:hidden">
           <JobDetailPanel
             job={selectedJob}
             status={detailStatus}
+            hasAny={jobs.length > 0}
             onRetry={() => void detailQuery.refetch()}
             onApply={() => selectedJob && applyOnSite(selectedJob)}
             applied={application != null}

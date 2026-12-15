@@ -54,22 +54,37 @@ export function useJobCount(filters: JobFilters) {
 }
 
 /**
- * The whole unfiltered catalogue, every page read in turn. The web's Location and Company
+ * The unfiltered catalogue, its first pages read in turn (up to `CATALOGUE_PAGES`). The web's Location and Company
  * filters offer what it holds. It has its own key: reading the unfiltered search list for this
  * used to share the visible list's cache entry whenever no filter was set, so loading its second
  * page grew the list on screen by itself (`toreview.md` §84).
  */
+/**
+ * The most pages the catalogue reads. Live job boards hold thousands of listings; walking them
+ * all, a page at a time, ran into the rate limit and left the Jobs filters empty (toreview §298).
+ */
+export const CATALOGUE_PAGES = 10;
+
 export function useJobCatalogue() {
   return useQuery({
     queryKey: qk.jobs.catalogue(),
     queryFn: async () => {
       const jobs: Job[] = [];
       let cursor: string | undefined;
+      let pages = 0;
       do {
-        const page = await repos.jobs.list(EMPTY_JOB_FILTERS, cursor, 'relevance');
-        jobs.push(...page.items);
-        cursor = page.nextCursor;
-      } while (cursor);
+        try {
+          const page = await repos.jobs.list(EMPTY_JOB_FILTERS, cursor, 'relevance');
+          jobs.push(...page.items);
+          cursor = page.nextCursor;
+        } catch (error) {
+          // A later page failing (a rate limit, a timeout) keeps what was read; only a failed
+          // first page is an error.
+          if (pages === 0) throw error;
+          break;
+        }
+        pages += 1;
+      } while (cursor && pages < CATALOGUE_PAGES);
       return jobs;
     },
   });
