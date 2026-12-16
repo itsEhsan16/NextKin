@@ -20891,4 +20891,20 @@ asked for all four to be fixed. Branch `fix/landing-store-readiness` (worktree `
 Verified: web typecheck clean, lint 0 errors (old `<img>` warnings only), new tests for the footer and
 the deletion page pass; full web suite 987/988 with one editor/admin test failing per run, a different
 one each time (the known Jest contention), and those files pass alone.
-**Not seen in a browser and not deployed.** No phone number is on the site (none was asked for).
+No phone number is on the site (none was asked for). Not looked at in a browser.
+
+6. **Deploy fix: the web build hung on downloads.** Two deploys stalled for over an hour in the
+   build step. Before `pnpm --filter … build`, pnpm 11 re-checked the whole workspace ("Scope: all 6
+   workspace projects") and downloaded every platform's optional binaries (macOS, Windows, ARM,
+   FreeBSD…) with no cache, at 15–50 KB/s each on a ~3.5 MB/s line; they failed with `error (23)`
+   and the build never finished. Single downloads were fine, as were disk space and file limits.
+   `docker/Dockerfile` now runs the two builds with `--config.verify-deps-before-run=false`: the
+   deps stage already installed what web and server need. The web build then compiled in 17 s.
+   *Judgement call:* skipping the check means the image keeps what the filtered install put there,
+   where the check used to remove 186 packages first; the build and the deployed app ran fine.
+7. **Deployed to the AWS demo (2026-12-17).** Main at `ff1e2d94` plus the Dockerfile fix, on top of
+   `638239ba`, which the demo ran before, so nothing on the demo was dropped (main only added the
+   mobile salary slider, `2743f335`). Images only (`cdk deploy`, 235 s; 495 s in all); no
+   migrations and no seed. Checked live: nextkin.ai shows the company line, `#contact`,
+   support@nextkin.ai and "Delete your account" with no `href="#"` and no "placeholder";
+   nextkin.ai/account-deletion shows the new text; app.nextkin.ai `/api/v1/health` is ok.

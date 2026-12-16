@@ -50,7 +50,12 @@ ENV NEXT_PUBLIC_DATA_SOURCE=$NEXT_PUBLIC_DATA_SOURCE \
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 COPY apps/web apps/web
 COPY packages packages
-RUN pnpm --filter @nextkin/web build && pnpm --filter @nextkin/server build
+# The deps stage already installed what web and server need. Without verify-deps-before-run=false,
+# pnpm 11 re-checks the whole workspace before each script and downloads every platform's optional
+# binaries (macOS, Windows, ARM...), uncached: hundreds of MB that a slow line cannot finish, so the
+# build hung (toreview §300).
+RUN pnpm --config.verify-deps-before-run=false --filter @nextkin/web build \
+ && pnpm --config.verify-deps-before-run=false --filter @nextkin/server build
 
 # ---------------------------------------------------------------------------------------------
 # Shared runtime: tini as PID 1 (reaps Chromium's child processes, forwards SIGTERM), non-root user.
