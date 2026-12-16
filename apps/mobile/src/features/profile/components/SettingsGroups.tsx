@@ -9,38 +9,31 @@ import { Card } from '@/ui/Card';
 import { Icon } from '@/ui/Icon';
 import { ListRow, RowGroup } from '@/ui/ListRow';
 import { Pressable } from '@/ui/Pressable';
-import { Screen } from '@/ui/Screen';
 import { SkeletonListRow } from '@/ui/Skeleton';
-import { ScreenHeader } from '@/ui/ScreenHeader';
 import { Text } from '@/ui/Text';
 
-import { PlanRow } from '../components/PlanRow';
 import { useProfileActions } from '../hooks/useProfileActions';
 import { PROFILE_ROW_ART as ART } from '../profileRowArt';
+import { PlanRow } from './PlanRow';
 
 /** Real build metadata arrives with EAS (plan §Phase 7); the build number is the artboard's. */
 const VERSION_LINE = `NextKin ${Constants.expoConfig?.version ?? '1.0.0'} (build 128)`;
 
 /**
- * Settings, opened from the gear in Profile's header (UX audit Phase 4, N5). The groups and rows
- * are PROFILE 02's (95:2514) lower half, moved as they were drawn, so Profile keeps the career data
- * and job preferences it is named for. Its sheets (appearance, language, the two confirms) are
- * still raised through profileStore and hosted by `ProfileSheetsHost`.
+ * Preferences, Support, Account, Sign out and the version line: the lower half of PROFILE 02
+ * (95:2514), back on Profile's own page (owner, 2026-12-17: "user can see all things in
+ * profile"). They had their own Settings screen behind a gear since UX audit N5. Their sheets
+ * (the two confirms, appearance, language) are raised through profileStore and hosted by
+ * `ProfileSheetsHost`. A fragment, so each block is a direct child of the page's gap.
  */
-export function SettingsScreen() {
+export function SettingsGroups() {
   const { sizes, spacing, s } = useTheme();
   const styles = useStyles();
   const actions = useProfileActions();
   const subscription = useSubscription();
 
   return (
-    <Screen
-      scroll
-      edges={['top', 'bottom']}
-      header={<ScreenHeader title="Settings" onBack={actions.goBack} />}
-      headerStyle={{ paddingBottom: spacing.section }}
-      contentContainerStyle={{ gap: spacing.section }}
-    >
+    <>
       <RowGroup title="Preferences" inset="art">
         <ListRow
           art={ART.notifications}
@@ -48,7 +41,7 @@ export function SettingsScreen() {
           onPress={actions.openNotificationPrefs}
         />
         {/* Appearance and Language are hidden while the app is light-only and English-only
-            (owner, 2026-12-13: rows that do nothing come off). Their sheets stay in the host. */}
+          (owner, 2026-12-13: rows that do nothing come off). Their sheets stay in the host. */}
         {/* Shown once Google has issued this platform a client (§275). */}
         {gmailConfigured() ? (
           <ListRow art={ART.contact} label="Gmail" onPress={actions.openGmail} />
@@ -65,7 +58,7 @@ export function SettingsScreen() {
 
       <RowGroup title="Account" inset="art">
         {/* The plan is the group’s first row, not a card above the rows (UX audit P1). Wrapped:
-            `openUpgrade` takes an optional reason, and the row has none to give (§85). */}
+          `openUpgrade` takes an optional reason, and the row has none to give (§85). */}
         {subscription.data ? (
           <PlanRow subscription={subscription.data} onUpgrade={() => actions.openUpgrade()} />
         ) : subscription.isPending ? (
@@ -111,7 +104,7 @@ export function SettingsScreen() {
           {VERSION_LINE}
         </Text>
       </View>
-    </Screen>
+    </>
   );
 }
 

@@ -95,20 +95,22 @@ describe('ProfileScreen (PROFILE 01/02)', () => {
     expect(
       screen.getByText('Only used for matching — never shown on your resume.'),
     ).toBeOnTheScreen();
-    // Settings, Support and Account left for their own page (UX audit Phase 4, N5).
-    for (const label of ['Appearance', 'Help & FAQ', 'Sign out', 'Delete account']) {
-      expect(screen.queryByLabelText(label)).toBeNull();
+    // Settings, Support and Account are on this page, under the job preferences (owner,
+    // 2026-12-17); SettingsGroups.test walks their rows.
+    for (const title of ['Preferences', 'Support', 'Account']) {
+      expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
     }
-    expect(screen.queryByText(/^NextKin Free/)).toBeNull();
+    for (const label of ['Help & FAQ', 'Sign out', 'Delete account']) {
+      expect(screen.getByLabelText(label)).toBeOnTheScreen();
+    }
 
     // — Phase 9F made every career-profile row a screen of its own —
     fireEvent.press(screen.getByLabelText('Work experience'));
     expect(mockPush).toHaveBeenCalledWith('/profile/experience');
     fireEvent.press(screen.getByLabelText('Edit profile'));
     expect(mockPush).toHaveBeenCalledWith('/profile/edit');
-    // The gear in the header opens Settings (N5).
-    fireEvent.press(screen.getByLabelText('Settings'));
-    expect(mockPush).toHaveBeenCalledWith('/settings');
+    // No gear: there is no separate Settings page to open.
+    expect(screen.queryByLabelText('Settings')).toBeNull();
 
     // — A next-step chip opens the editor that answers it; the tap alone does not tick it off
     //   (§85). The step leaves once its data is saved — see ProfileSheetsHost.test. —

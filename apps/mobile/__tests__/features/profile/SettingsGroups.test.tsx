@@ -6,14 +6,14 @@ import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 import { useMockModeStore } from '@/data/mock';
 import { createQueryClient } from '@/data/queries';
 import { resetMockRepos } from '@/data/repos';
-import { SettingsScreen, useProfileStore } from '@/features/profile';
+import { useProfileStore } from '@/features/profile';
+import { SettingsGroups } from '@/features/profile/components/SettingsGroups';
 
 const mockPush = jest.fn();
-const mockBack = jest.fn();
 const clients: QueryClient[] = [];
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack }),
+  useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: jest.fn() }),
   Link: ({ children }: PropsWithChildren) => children,
 }));
 
@@ -24,8 +24,8 @@ const metrics: Metrics = {
 
 const INITIAL = useProfileStore.getState();
 
-/** Settings, moved off Profile's long page behind its gear (UX audit Phase 4, N5). One mount. */
-describe('SettingsScreen', () => {
+/** Settings, Support and Account, on Profile's own page again (owner, 2026-12-17). One mount. */
+describe('SettingsGroups', () => {
   beforeEach(() => {
     resetMockRepos();
     mockPush.mockClear();
@@ -45,12 +45,11 @@ describe('SettingsScreen', () => {
     await render(
       <SafeAreaProvider initialMetrics={metrics}>
         <QueryClientProvider client={queryClient}>
-          <SettingsScreen />
+          <SettingsGroups />
         </QueryClientProvider>
       </SafeAreaProvider>,
     );
 
-    expect(screen.getByRole('header', { name: 'Settings' })).toBeOnTheScreen();
     for (const title of ['Preferences', 'Support', 'Account']) {
       expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
     }
@@ -97,8 +96,5 @@ describe('SettingsScreen', () => {
     fireEvent.press(screen.getByLabelText(/^NextKin Free, /), { nativeEvent: {} });
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith('/upgrade');
-
-    fireEvent.press(screen.getByLabelText('Back'));
-    expect(mockBack).toHaveBeenCalledTimes(1);
   }, 60000);
 });

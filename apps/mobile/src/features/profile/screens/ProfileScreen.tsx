@@ -4,7 +4,6 @@ import { RefreshControl, View, type ScrollViewInstance } from 'react-native';
 
 import { qk, useCurrentUser, useProfile } from '@/data/queries';
 import { useTheme } from '@/theme';
-import { IconButton } from '@/ui/IconButton';
 import { ListRow, RowGroup } from '@/ui/ListRow';
 import { Screen } from '@/ui/Screen';
 import { StateView } from '@/ui/StateView';
@@ -16,6 +15,7 @@ import { GapInterviewCard } from '../components/GapInterviewCard';
 import { ProfileIdentity } from '../components/ProfileIdentity';
 import { ProfileIdentitySkeleton, ProfileSkeleton } from '../components/ProfileSkeleton';
 import { ProfileStatsCard } from '../components/ProfileStatsCard';
+import { SettingsGroups } from '../components/SettingsGroups';
 import { useProfileActions } from '../hooks/useProfileActions';
 import { PROFILE_ROW_ART as ART } from '../profileRowArt';
 
@@ -51,21 +51,9 @@ export function ProfileScreen() {
 
   // Opened from Home's greeting since §195, not a tab: the pushed-page header, with Back
   // returning there and no bell of its own (UX audit P2, DS-2).
-  // Settings, Support and Account live on their own page behind the gear (UX audit Phase 4, N5).
-  const titleRow = (
-    <ScreenHeader
-      title="Profile"
-      onBack={actions.leaveProfile}
-      trailing={
-        <IconButton
-          icon="Settings01"
-          label="Settings"
-          variant="outline"
-          onPress={actions.openSettings}
-        />
-      }
-    />
-  );
+  // Settings, Support and Account are on this page again, under the job preferences (owner,
+  // 2026-12-17), so the header has no gear.
+  const titleRow = <ScreenHeader title="Profile" onBack={actions.leaveProfile} />;
 
   // The loaded page's header box and spacing (§191): the identity row stands in the header as a
   // block and the cards below it, so nothing moves when the profile lands.
@@ -173,6 +161,8 @@ export function ProfileScreen() {
           Only used for matching — never shown on your resume.
         </Text>
       </View>
+
+      <SettingsGroups />
     </Screen>
   );
 }

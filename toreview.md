@@ -20908,3 +20908,16 @@ No phone number is on the site (none was asked for). Not looked at in a browser.
    migrations and no seed. Checked live: nextkin.ai shows the company line, `#contact`,
    support@nextkin.ai and "Delete your account" with no `href="#"` and no "placeholder";
    nextkin.ai/account-deletion shows the new text; app.nextkin.ai `/api/v1/health` is ok.
+
+## §300 — Mobile: Settings on the Profile page, and jobs gone on the phone (owner, 2026-12-17)
+
+1. **"No job is showing in mobile app."** Home's Top job matches and Jobs' Today's picks both said "Couldn't load".
+   - **Cause.** The demo's logs show every jobs request from the phone answered with **200** (picks, today's picks, hidden picks, search, count, saved), and the web read the same replies fine. Since 14 Dec (`4566528d`) every board job says `source: "boards"`. The phone's APK predates that, and its shared `jobSchema` rejected the unknown word, so the whole list failed to parse.
+   - **Every app reports `clientVersion` 1.0.0**, so the server can't tell old builds from new ones.
+   - **Fix now:** a new staging APK from `main`, which knows `boards`.
+   - **Fix for next time:** an unknown `source` or `attribution.provider` reads as `manual` (zod `.catch`, `packages/shared/src/schemas/job.ts`), so a source the server adds later shows its jobs with generic attribution instead of blanking the list. *Judgement call:* only these two fields; other enums still fail loudly.
+2. **Settings on Profile (owner: "user can see all things in profile, in order to reduce the complexity").**
+   - Preferences, Support, Account, Sign out and the version line moved from the Settings screen to the bottom of Profile, under Job preferences. That is the order PROFILE 02 (95:2514) drew before UX audit N5 moved them out.
+   - Shared piece: `profile/components/SettingsGroups.tsx`. The rows and their sheets are unchanged.
+   - *Judgement call:* the gear in Profile's header is gone, and `SettingsScreen` is deleted. `/settings` redirects to `/profile`, so an old link still lands.
+3. **Checked:** shared 562 tests (2 new), mobile 1718, lint and tsc. Expo web preview on mock data: Profile shows Career profile, Job preferences, Preferences, Support, Account and Sign out, with no gear. Not checked on a phone until the new APK is installed.

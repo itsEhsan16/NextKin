@@ -64,8 +64,6 @@ export function useProfileActions() {
       signOut: sheet('sign-out'),
       deleteAccount: sheet('delete-account'),
       openNotificationPrefs: () => router.push('/notifications/preferences'),
-      /** Settings left Profile's long page for its own (UX audit Phase 4, N5). */
-      openSettings: () => router.push('/settings'),
       /**
        * A completeness chip opens the editor that answers it rather than ticking itself off (§85).
        * The step leaves when its data is saved: the skills write drops "Add skills" (profileRepo),
