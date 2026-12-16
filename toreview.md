@@ -20859,3 +20859,36 @@ The owner's device: the Jobs filter's salary range "either goes down", not step 
    `b730a10e` (§296). Images only (`cdk deploy`, 466 s); no migrations and no seed. Web and LaTeX had
    rolled out and `/illustrations/pick/jobs.svg` was served live; the worker and the link reader were
    still finishing when checked. Not seen signed in.
+
+## §300 — Landing page made ready for store website checks (owner, 2026-12-16)
+
+The owner is switching the Google Play organization website (and the Apple enrollment) to
+`https://nextkin.ai`. A crawl of the live page found four things a reviewer would trip on; the owner
+asked for all four to be fixed. Branch `fix/landing-store-readiness` (worktree `../NextKin-landing-fix`).
+
+1. **Placeholder email gone.** The FAQ contact card printed `hello@nextkin.com (placeholder)` on the
+   wrong domain. It now shows `support@nextkin.ai` from `LEGAL_CONTACT`, and "Contact us" is a
+   `mailto:` (it was `href="#"`).
+2. **Company named on the homepage.** A footer line under the columns: "© {year} Nextkinlife LLC.
+   NextKin is a product of Nextkinlife LLC." It reads `LEGAL_ENTITY`. **Not on the board (530:894)**:
+   added at the owner's request; the wording was my call.
+3. **Contact goes somewhere.** The contact card has `id="contact"`; the footer's Contact link points
+   there. Report an issue and Contact support are `mailto:` links to the support inbox.
+4. **Dead links hidden.** Company, Careers, Press, Blog and Resume examples were `#` and are left out
+   until those pages exist. **Judgement call, differs from the board:** About now holds Contact,
+   Privacy policy and Terms; Resources holds Scoring rubric and FAQ. Put the board's links back as
+   each page ships.
+
+5. **Account-deletion page fixed for Play's Data safety form** (`/account-deletion`, already served
+   signed out on nextkin.ai). It now names "NextKin is an app by Nextkinlife LLC"; the in-app steps
+   match the app (Profile → Settings gear → Account → Delete account; it said "bottom of Profile");
+   the no-app request goes to `support@nextkin.ai` (`LEGAL_CONTACT`) with a subject line. The old
+   `privacy@nextkin.ai` was a placeholder (§244) and no inbox was ever confirmed. The timing now
+   matches the privacy policy: live data within 30 days, backups within 35. The page said "purged
+   within a day", which the policy does not promise. Footer link "Delete your account" added under
+   Help center. **Check:** that `support@nextkin.ai` is a real, read inbox. Deletion requests land there.
+
+Verified: web typecheck clean, lint 0 errors (old `<img>` warnings only), new tests for the footer and
+the deletion page pass; full web suite 987/988 with one editor/admin test failing per run, a different
+one each time (the known Jest contention), and those files pass alone.
+**Not seen in a browser and not deployed.** No phone number is on the site (none was asked for).

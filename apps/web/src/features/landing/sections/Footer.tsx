@@ -1,5 +1,6 @@
 'use client';
 
+import { LEGAL_CONTACT, LEGAL_ENTITY } from '@nextkin/shared/legal';
 import { motion } from 'motion/react';
 import { useRef } from 'react';
 
@@ -9,18 +10,21 @@ import { LightBeam } from '../parts/GlassCard';
 import { MagneticButton } from '../parts/MagneticButton';
 import { Reveal } from '../parts/Reveal';
 
+const SUPPORT_MAILTO = `mailto:${LEGAL_CONTACT}`;
+
 /**
- * The board's four link columns (530:930–953), in its order. Links go to a real route or an
- * in-page section where one exists; pages the site does not have yet are "#".
+ * The board's four link columns (530:930–953), in its order. Every link goes to a real route, an
+ * in-page section or the support inbox. The board's links to pages the site does not have yet
+ * (Company, Careers, Press, Blog, Resume examples) are left out until those pages exist, so store
+ * reviewers find no dead links (owner, 2026-12-16).
  */
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: 'About',
     links: [
-      { label: 'Company', href: '#' },
-      { label: 'Careers', href: '#' },
-      { label: 'Press', href: '#' },
-      { label: 'Contact', href: '#faq' },
+      { label: 'Contact', href: '#contact' },
+      { label: 'Privacy policy', href: '/legal/privacy' },
+      { label: 'Terms of service', href: '/legal/terms' },
     ],
   },
   {
@@ -36,11 +40,8 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: 'Resources',
     links: [
-      { label: 'Blog', href: '#' },
-      { label: 'Resume examples', href: '#' },
       { label: 'Scoring rubric', href: '#score' },
-      { label: 'Privacy policy', href: '/legal/privacy' },
-      { label: 'Terms of service', href: '/legal/terms' },
+      { label: 'FAQ', href: '#faq' },
     ],
   },
   {
@@ -48,8 +49,9 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: 'Getting started', href: '#how' },
       { label: 'Account setup', href: '/sign-up' },
-      { label: 'Report an issue', href: '#' },
-      { label: 'Contact support', href: '#faq' },
+      { label: 'Report an issue', href: `${SUPPORT_MAILTO}?subject=Report%20an%20issue` },
+      { label: 'Contact support', href: SUPPORT_MAILTO },
+      { label: 'Delete your account', href: '/account-deletion' },
     ],
   },
 ];
@@ -218,6 +220,11 @@ export function Footer() {
               ))}
             </nav>
           </div>
+
+          {/* Who runs the site, for app-store and Play website verification (owner, 2026-12-16). */}
+          <p className="mt-10 text-[14px] text-lp-copy lg:mt-12">
+            © {new Date().getFullYear()} {LEGAL_ENTITY}. NextKin is a product of {LEGAL_ENTITY}.
+          </p>
         </div>
       </div>
     </footer>

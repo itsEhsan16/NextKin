@@ -1,5 +1,6 @@
 'use client';
 
+import { LEGAL_CONTACT as SUPPORT_EMAIL } from '@nextkin/shared/legal';
 import { motion } from 'motion/react';
 import Image from 'next/image';
 import { useRef } from 'react';
@@ -22,7 +23,7 @@ const PEOPLE = [
 /**
  * The FAQ contact column as a light glass card (Landing v2, owner 2026-11-20): an avatar stack of
  * the people who answer, a "typing…" bubble whose dots bounce, and the reply that lands under it,
- * then the "Contact us" button and the address.
+ * then the "Contact us" button and the support address (`#contact`, the footer's Contact links here).
  *
  * Loop (only while on screen): the typing dots bounce three times, the typing bubble gives way to
  * the reply, the reply's tick draws, then it all resets. At rest the reply is showing.
@@ -58,7 +59,7 @@ export function ContactCard() {
   );
 
   return (
-    <div ref={root}>
+    <div ref={root} id="contact" className="scroll-mt-24">
       <GlassCard
         className="min-h-[300px]"
         beam={{ x: 85, y: 10, w: 60, h: 90, rotate: -30 }}
@@ -127,16 +128,19 @@ export function ContactCard() {
             <span>Real people on the other end, usually within a day.</span>
             <span className="flex flex-wrap items-center gap-4">
               <motion.a
-                href="#"
+                href={`mailto:${SUPPORT_EMAIL}`}
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 className="rounded-full bg-lp-ink px-[26px] py-3.5 text-[16px] font-semibold text-lp-white shadow-[0_14px_30px_-14px_rgba(20,22,43,0.45)]"
               >
                 Contact us
               </motion.a>
-              <span className="text-[14px] font-medium text-lp-on-glass-dim">
-                hello@nextkin.com (placeholder)
-              </span>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="text-[14px] font-medium text-lp-on-glass-dim transition-colors hover:text-lp-on-glass"
+              >
+                {SUPPORT_EMAIL}
+              </a>
             </span>
           </span>
         }

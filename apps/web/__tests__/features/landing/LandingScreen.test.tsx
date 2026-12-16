@@ -81,4 +81,22 @@ describe('LandingScreen', () => {
     render(<LandingScreen />);
     expect(screen.getByLabelText('Job link')).toBeInTheDocument();
   });
+
+  // Google Play and Apple check this page when they verify the organization's website (§300).
+  it('names the company, gives a real contact and has no dead or placeholder links', () => {
+    render(<LandingScreen />);
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveTextContent(`© ${new Date().getFullYear()} Nextkinlife LLC`);
+    expect(document.body).not.toHaveTextContent(/placeholder/i);
+    expect(document.querySelectorAll('a[href="#"]')).toHaveLength(0);
+    expect(document.getElementById('contact')).toHaveTextContent('support@nextkin.ai');
+    expect(within(footer).getByRole('link', { name: 'Contact' })).toHaveAttribute(
+      'href',
+      '#contact',
+    );
+    expect(within(footer).getByRole('link', { name: 'Delete your account' })).toHaveAttribute(
+      'href',
+      '/account-deletion',
+    );
+  });
 });
