@@ -21101,3 +21101,13 @@ accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
 - **Help:** the same cause put the support card's character art (577:6581) behind Build Resume and the bell. There's about 34px between the bar and the card, too little for it, so it's gone from Help. *Judgement call:* drop the art rather than push the cards down.
 - **Checked:** a script measured text, buttons, inputs and images against the bar's controls at 1280px and 1640px. Pages: Home, Jobs, Applications, Resumes, Documents, a document, Profile, Settings, Help, Insights, Assistant. Nothing overlaps after the fix.
 - Web Jest is green. The arbitrary-value ratchet is now 416.
+
+## §304 — Web: a favicon (owner, 2026-12-17)
+
+- **Problem:** app.nextkin.ai and nextkin.ai had no icon. `/favicon.ico`, `/icon.png` and `/icon.svg` all returned 404.
+- **Fix:** the brand mark the phone app uses, as Next.js app icons. Both hosts share the root layout, so both get them.
+  - `app/icon.svg`: `mobile/assets/brand/mark-composed.svg` on a square viewBox.
+  - `app/favicon.ico`: 16, 32 and 48px from `mark-1024.png`.
+  - `app/apple-icon.png`: 180px from the store icon, on white.
+- **Checked locally:** the page lists all three, each returns 200 with the right type, and the SVG renders the mark with its gradient arc.
+- **Not yet on the demo:** it needs a deploy.
