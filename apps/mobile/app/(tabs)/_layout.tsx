@@ -2,6 +2,8 @@ import { Tabs } from 'expo-router/js-tabs';
 import { memo, type ComponentProps, type PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+// Deep import: the billing barrel would pull the plan screen into the tab shell.
+import { OfferPopupHost } from '@/features/billing/OfferPopupHost';
 import { CopiedLinkHost, FirstResumeHost, useHomeStore } from '@/features/home';
 import {
   FiltersSheetHost,
@@ -189,6 +191,8 @@ export default function TabsLayout() {
       <FirstResumeHost />
       {/* TAILOR 00c’s dialog dims the chrome too, as its board draws the nav under the scrim. */}
       <CopiedLinkHost />
+      {/* One offer popup a session at most (toreview §301): over the bar, like the dialog above. */}
+      <OfferPopupHost />
       {/* Raised from the same menu, so it shares that z-order; it also owns the library’s
           toast, which has to sit above the sheets rather than behind them. */}
       <ResumeExportHost />

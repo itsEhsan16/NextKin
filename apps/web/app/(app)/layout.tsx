@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { ApplyAskHost } from '@/features/applications/components/ApplyAskHost';
+import { OfferPopupHost } from '@/features/offers/OfferPopupHost';
 import { ResumeSyncHost } from '@/features/profile/components/ResumeSyncHost';
 import { RunWatcher } from '@/features/tailor/RunWatcher';
 import { Sidebar } from '@/navigation/Sidebar';
@@ -30,6 +31,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <ApplyAskHost />
       {/* The profile, filled from the base resume; asks when the resume changes. */}
       <ResumeSyncHost />
+      {/* One offer popup at most a session: renewal, limit or yearly (toreview §301). */}
+      <OfferPopupHost />
       <AppOpened />
       <AnalyticsIdentity />
       <SessionGate />

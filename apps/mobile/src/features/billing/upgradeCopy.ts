@@ -290,13 +290,16 @@ export const GO_PRO_STAY_FREE = 'Continue with Free';
 export const PRO_LEDE = 'Everything in the Pro column is yours.';
 
 /**
- * The offer card's line for the period picked: a year as its monthly figure (rounded to the whole
- * unit, as "From ₹667 a month"), a month as its own price. Both honest about how it is billed.
+ * The offer card's line for the period picked: a year as its monthly figure ("From $9.08 a
+ * month", cents kept on a small figure so it never reads cheaper than it is; a large one rounds
+ * to the whole unit), a month as its own price. Both honest about how it is billed.
  */
 export function goProOfferLine(plan: Plan): string {
   const { amount, currency, period } = plan.price;
+  const perMonth = amount / 12;
+  const shown = perMonth >= 100 ? Math.round(perMonth) : Math.round(perMonth * 100) / 100;
   return period === 'year'
-    ? `From ${formatMoney(Math.round(amount / 12), currency)} a month, billed yearly`
+    ? `From ${formatMoney(shown, currency)} a month, billed yearly`
     : `${formatMoney(amount, currency)} a month, cancel any time`;
 }
 

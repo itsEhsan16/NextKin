@@ -57,7 +57,7 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
     expect(within(current).getByRole('heading', { name: 'NextKin Pro' })).toBeInTheDocument();
     expect(within(current).getByText('Active')).toBeInTheDocument();
     // The plan's own price, not the board's $9.99 (toreview.md §92).
-    expect(await within(current).findAllByText('₹1,499')).not.toHaveLength(0);
+    expect(await within(current).findAllByText('$19')).not.toHaveLength(0);
     expect(within(current).getByText('Billed monthly')).toBeInTheDocument();
     expect(within(current).getByText('Next billing date')).toBeInTheDocument();
     expect(within(current).getByText('(in 30 days)')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
     expect(rows[1]).toHaveTextContent('inv_2024_04');
     expect(rows[1]).toHaveTextContent('Apr 1, 2024');
     expect(rows[1]).toHaveTextContent('NextKin Pro (Monthly)');
-    expect(rows[1]).toHaveTextContent('₹1,499');
+    expect(rows[1]).toHaveTextContent('$19');
     expect(rows[1]).toHaveTextContent('Paid');
     expect(
       within(rows[2]!).getByRole('button', { name: 'Download the Mar 1, 2024 invoice' }),

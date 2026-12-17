@@ -1,4 +1,5 @@
 import { getMockMode, newId, simulate } from '../mock';
+import { formatOfferMoney } from '../billing/offerPopups';
 import type {
   AccountSecurity,
   ActivityEntry,
@@ -225,7 +226,7 @@ export function createMockUserRepo(store: MockStore): UserRepo {
           id: newId('act'),
           kind: 'plan',
           title: `Upgraded to **${plan.name}**`,
-          detail: `₹${plan.price.amount} per ${plan.price.period}`,
+          detail: `${formatOfferMoney(plan.price.amount, plan.price.currency)} per ${plan.price.period}`,
           createdAt,
           deepLink: '/upgrade',
         };
@@ -260,7 +261,11 @@ export function createMockUserRepo(store: MockStore): UserRepo {
       }),
     pauseSubscription: (months) =>
       simulate(() => {
-        store.state.subscription = { ...store.state.subscription, status: 'paused', pausedUntil: daysFromNow(months * 30) };
+        store.state.subscription = {
+          ...store.state.subscription,
+          status: 'paused',
+          pausedUntil: daysFromNow(months * 30),
+        };
         return clone(store.state.subscription);
       }),
     resumeSubscription: () =>
@@ -271,7 +276,12 @@ export function createMockUserRepo(store: MockStore): UserRepo {
       }),
     withdrawSubscription: () =>
       simulate(() => {
-        store.state.subscription = { ...store.state.subscription, plan: 'free', status: 'canceled', cancelAtPeriodEnd: false };
+        store.state.subscription = {
+          ...store.state.subscription,
+          plan: 'free',
+          status: 'canceled',
+          cancelAtPeriodEnd: false,
+        };
         return clone(store.state.subscription);
       }),
 
@@ -279,7 +289,8 @@ export function createMockUserRepo(store: MockStore): UserRepo {
     getAiConsent: () => simulate(() => consentOf(store.state.aiConsentVersion)),
     grantAiConsent: (version) =>
       simulate(() => {
-        if (version !== AI_PROVIDER_LIST.version) throw new Error('The list of AI providers changed.');
+        if (version !== AI_PROVIDER_LIST.version)
+          throw new Error('The list of AI providers changed.');
         store.state.aiConsentVersion = version;
         return consentOf(version);
       }),

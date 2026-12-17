@@ -21117,3 +21117,34 @@ iPhone app gets Sign in with Apple. Android and Play don't need it.
   signing on EAS.
 - **Open:** Android shows no Apple button. A person who signs up on iPhone with Hide My Email signs
   in on the web with Apple; adding Apple to Android (through the browser, `oauth_apple`) is later.
+
+## §304 — Offer popups drawn for mobile and web, Figma only (owner, 2026-12-17)
+Owner sent a "Your Pro plan is expiring soon / Claim offer" popup from another app and asked whether we have one. **We had none.** Mobile has only the full Go Pro page (`GoProOffer.tsx`). Web has `/upgrade`, the sidebar `UpgradeCard` and the "Cancel your subscription?" confirm.
+
+**Drawn, no code yet.** For-Next-Kin → page "💳 Upgrade variants 2026-11" → section "Offer popups 2026-12 (draft)" `578:390`, under the Upgrade variants group.
+- Mobile boards: M1 Renewal offer `578:395`, M2 Limit reached `578:432` and M3 Yearly saving `578:468`. They use the mobile look: Plus Jakarta Sans, `#4733F9`, a black pill CTA with a text link under it, and an × below the card as in the reference.
+- Web boards: W1–W3 `578:504`, `578:550` and `578:595`. They use the web dialog parts: `#4F46E5`, Cancel beside the primary button, and the 36px × in the corner.
+- The hero takes its design from the reference: a Pro card tucked into an envelope. It is drawn in shapes, not as an illustration.
+
+**Judgement calls for the owner:**
+1. **No INR (owner, 2026-12-17).** The boards use the landing page's USD prices: $19 a month, $109 a year (about $9.08 a month, 52% off), and Free 3 / Pro 100 tailored resumes. **The $12 renewal price is a sample**: no discount offer exists in the plans.
+2. **Android.** Play policy (`storePolicy.ts`) forbids selling or pointing to a checkout. So on Android only M2 would show, with "See plans"; M1 and M3 are for iOS and web.
+3. **When each popup triggers** is a proposal. Each board's caption says when it opens. Frequency caps (for example once per offer, never twice in a day) are not decided.
+
+### §301.1 — Built in both apps (owner: "build these popups in mobile and web", 2026-12-17)
+- **Shared rules:** `packages/shared/src/billing/offerPopups.ts` (`pickOfferPopup`). It decides which popup opens and writes its words; tests are in `packages/shared/test/offerPopups.test.ts`.
+  - **Renewal:** Pro, cancelled, at most 3 days left.
+  - **Limit:** Free, this month's resume generations used up.
+  - **Yearly:** Free, 2 or more generations used and below the cap.
+  - Each popup opens once (its key is stored on the device, `nk.offerPopups.v1`), and no popup opens within 24 h of another.
+- **Web:** `features/offers/OfferPopup.tsx` and `OfferPopupHost.tsx`, mounted in the `(app)` layout. It opens 1.5 s after a page settles. It stays quiet on `/settings`, `/create`, `/onboarding`, `/upgrade`, `/jd` and `/interview`, and while another popup is open. All three can be opened at `/dev/components` → Popups. The CTA goes to `/settings?tab=billing`, because `/upgrade` is still "coming soon" and the sidebar's upgrade card goes there too.
+- **Mobile:** `features/billing/OfferPopupHost.tsx` and `components/OfferPopupBody.tsx`, hosted over the tab bar. It opens only on a tab's own page (`/`, `/jobs`, `/resumes`). `ui/Dialog` gained a `below` slot for the round × under the card. The CTA opens `/upgrade`, with `reason=generations` for the limit popup.
+  - **Android:** only the limit popup, with "See plans".
+- **Judgement calls:**
+  1. **No discount.** The backend has no coupons, so a "Claim offer" button would still charge $19. The renewal popup is **"Keep Pro"**: it quotes the plan's real price and undoes the cancel (`resumeSubscription`). A real discount needs a Stripe coupon and a server endpoint first.
+  2. **The mock's plans are USD now** ($19 / $109, "Save 52%", invoices $19), because the owner said no INR. Before, they were deliberately rupees. The plan page's tests were updated to match.
+  3. **"From … a month" keeps its cents under 100** ("From $9.08", not "From $9"). The plan page's `goProOfferLine` now does the same, so the line never reads cheaper than the real price.
+  4. **The yearly card shows "$109/yr"**, not the board's "$9.08/mo". The plan page's rule says a yearly charge is never shown as a monthly price.
+- **Checked:**
+  - Web, in the browser (mock, 800 px wide): yearly over Home and the renewal popup in the showcase.
+  - Mobile was not opened on a device. Only Jest covers it.

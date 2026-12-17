@@ -60,31 +60,31 @@ describe('upgradeCopy — prices', () => {
 
   it('formats the fixture SKUs', () => {
     expect(formatPlanPrice(free.price)).toBe('Free');
-    expect(formatPlanPrice(monthly.price)).toBe('₹1,499');
-    expect(formatPlanPricePeriod(monthly.price)).toBe('₹1,499/mo');
+    expect(formatPlanPrice(monthly.price)).toBe('$19');
+    expect(formatPlanPricePeriod(monthly.price)).toBe('$19/mo');
     // The annual SKU keeps the period it is actually billed over rather than being divided into
     // a monthly-looking figure nothing ever charges.
-    expect(formatPlanPricePeriod(annual.price)).toBe('₹7,999/yr');
+    expect(formatPlanPricePeriod(annual.price)).toBe('$109/yr');
     expect(formatPlanPricePeriod(free.price)).toBe('Free');
   });
 
   it('prices the sticky bar from the selected SKU', () => {
-    expect(upgradeCtaLabel(monthly)).toBe('Upgrade to Pro — ₹1,499/mo');
-    expect(upgradeCtaLabel(annual)).toBe('Upgrade to Pro — ₹7,999/yr');
+    expect(upgradeCtaLabel(monthly)).toBe('Upgrade to Pro — $19/mo');
+    expect(upgradeCtaLabel(annual)).toBe('Upgrade to Pro — $109/yr');
   });
 });
 
 describe('upgradeCopy — the annual saving', () => {
   it('computes the saving from the two fixture prices, rounding the claim down', () => {
-    // 1,499 × 12 = 17,988 against 7,999 — a saving of 9,989, or 55.5%, published as 55.
-    expect(annualSaving(monthly, annual)).toEqual({ amount: 9989, percent: 55, currency: 'INR' });
+    // 19 × 12 = 228 against 109 — a saving of 119, or 52.2%, published as 52.
+    expect(annualSaving(monthly, annual)).toEqual({ amount: 119, percent: 52, currency: 'USD' });
   });
 
   it('reads as money the reader can check', () => {
     const saving = annualSaving(monthly, annual);
     expect(saving).toBeDefined();
     expect(saving && annualSavingLine(saving)).toBe(
-      'Save ₹9,989 a year — 55% less than paying monthly.',
+      'Save $119 a year — 52% less than paying monthly.',
     );
   });
 
@@ -163,7 +163,9 @@ describe('upgradeCopy — comparison cells (V2 §13.1)', () => {
 
 describe('upgradeCopy — the backend price book (P12-08)', () => {
   it('formats USD, EUR and AUD with Western grouping and cents only when present', () => {
-    const { formatMoney } = jest.requireActual('@/features/billing/upgradeCopy') as typeof import('@/features/billing/upgradeCopy');
+    const { formatMoney } = jest.requireActual(
+      '@/features/billing/upgradeCopy',
+    ) as typeof import('@/features/billing/upgradeCopy');
     expect(formatMoney(19, 'USD')).toBe('$19');
     expect(formatMoney(109, 'EUR')).toBe('€109');
     expect(formatMoney(1234.5, 'AUD')).toBe('A$1,234.50');
