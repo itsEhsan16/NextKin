@@ -17,6 +17,10 @@ const headers = pageSecurityHeaders({
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
   clerkPublishableKey: CLERK_ENABLED ? CLERK_PUBLISHABLE_KEY : undefined,
   gmail: (process.env.NEXT_PUBLIC_GOOGLE_GMAIL_CLIENT_ID ?? '') !== '',
+  sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  posthogHost: process.env.NEXT_PUBLIC_POSTHOG_KEY
+    ? (process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com')
+    : undefined,
 });
 
 // On the backend, the app's pages need a session: a visit without the session cookie goes to the

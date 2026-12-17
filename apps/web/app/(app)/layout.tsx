@@ -4,6 +4,7 @@ import { ApplyAskHost } from '@/features/applications/components/ApplyAskHost';
 import { ResumeSyncHost } from '@/features/profile/components/ResumeSyncHost';
 import { RunWatcher } from '@/features/tailor/RunWatcher';
 import { Sidebar } from '@/navigation/Sidebar';
+import { AnalyticsIdentity } from '@/providers/AnalyticsIdentity';
 import { AppOpened } from '@/providers/AppOpened';
 import { SessionGate } from '@/providers/SessionGate';
 import { TopBar } from '@/navigation/TopBar';
@@ -30,6 +31,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       {/* The profile, filled from the base resume; asks when the resume changes. */}
       <ResumeSyncHost />
       <AppOpened />
+      <AnalyticsIdentity />
       <SessionGate />
     </div>
   );

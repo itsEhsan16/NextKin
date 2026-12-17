@@ -20923,6 +20923,70 @@ No phone number is on the site (none was asked for). Not looked at in a browser.
 3. **Checked:** shared 562 tests (2 new), mobile 1718, lint and tsc. Expo web preview on mock data: Profile shows Career profile, Job preferences, Preferences, Support, Account and Sign out, with no gear. Not checked on a phone until the new APK is installed.
 4. **Staging APK from `3ce4a781` (= main), 2026-12-17:** https://expo.dev/artifacts/eas/HK9uUcXoXj71QbmmX0ZALWs0FGVpUGO8LojEb5jkhAU.apk (build 3152d13f). It holds everything on main, including §296–§299 and the salary slider (§297). Not in it: the job-share session's uncommitted billing and shared-model changes. The global `eas` is 20.1.0, under eas.json's `>= 23 < 24`, so build with `npx eas-cli@23`.
 
+## §301 — Stripe connected for real (owner, 2026-12-17: "Stripe is live, lets connect it properly")
+
+The Stripe adapter (P12-06) had only met stripe-mock, and the demo ran the fake gateway. This change
+makes the adapter safe against a real account and adds a switch for it on AWS. The switch is off
+until the secrets exist. The steps are in `aws/infra/README.md` → "Billing through Stripe".
+
+**Changed**
+- **The webhook's API version.** Stripe sends a webhook in its endpoint's API version, not the
+  `Stripe-Version` we send. A new account defaults to the 2025 shapes, where an invoice has no
+  `subscription` or `payment_intent`. Every payment would have been ignored. Two fixes:
+  - `pnpm --filter @nextkin/server stripe:webhook <origin>` makes the endpoint, pinned to
+    2024-06-20 and subscribed to exactly the eight events we handle.
+  - `interpret` also reads the 2025 shapes: the subscription under `parent`, the period end on the
+    items, and tax from `total_taxes`.
+- **The renewal date after checkout** used the checkout session's `expires_at`, 24 hours out. It is
+  now one cycle from payment. `customer.subscription.created` (newly handled, retried until the row
+  exists) then replaces it with Stripe's own date.
+- **The card on file** was never written (`card: null`). `charge.succeeded` now records it as a new
+  `card.updated` event. Brands other than Visa, Mastercard and Amex are skipped, because the
+  Settings schema shows only those three.
+- **Zero-amount invoices** (a 100% coupon, a zero proration) are ignored rather than written as
+  payments.
+- **Config:** `STRIPE_AUTOMATIC_TAX` (default true). Without Stripe Tax set up, Stripe refuses an
+  automatic-tax checkout. Staging and production refuse a key that is not `sk_`/`rk_` or a secret
+  that is not `whsec_`.
+- **Infra:** context `stripe: true` (and `stripeAutomaticTax`). Web, worker, migrate and seed then get
+  `PAYMENT_ADAPTER=stripe` and the two secrets `nextkin-demo/stripe-secret-key` and
+  `stripe-webhook-secret`. This was checked with `cdk synth`.
+
+**Decide**
+- **A live key on the demo charges real cards** (APP_ENV=dev, with seeded accounts beside real
+  ones). The alternative is test keys on the demo, with live keys saved for production.
+- **Stripe Tax:** on (the default) needs registrations in the Dashboard first.
+- **The invoice email still has no legal seller details** (name, address, tax ids). The code has
+  carried "join the invoice at X-13" since P12. Stripe's own receipt emails could cover this
+  meanwhile (Dashboard → Settings → Customer emails).
+- **Changing the card:** there is no screen for it (§9014). Stripe's customer portal would be the
+  quickest route.
+
+**Not verified**
+- Nothing has run against real Stripe. The unit tests (`test/stripeInterpret.test.ts`) cover the
+  payload shapes. The stripe-mock contract test was not run (it needs the `pay` profile).
+- The webhook path `/api/v1/billing/webhooks/stripe` behind CloudFront and the anonymous rate limit
+  has not been tried with a real delivery.
+
+**Deployed to the demo, 2026-12-17 (06:2x IST, task definitions web/worker :53).**
+- **The account:** live mode, with a restricted key ("NextKin server (AWS demo)", full access except
+  sensitive operations).
+- **The endpoint:** `we_1UnRxTQz5rhgnQkoc5Upsdwr`, pinned to 2024-06-20, with its signing secret
+  rolled once.
+- **Stripe Tax:** off (`stripeAutomaticTax: false`).
+- **Branding:** the mark and logo uploaded, from `doc/stripe-branding`.
+- **Receipts:** Stripe emails a receipt for each payment and each refund.
+- **Checked after the deploy:**
+  - A forged webhook is refused with 400 (signature).
+  - `/billing/webhooks/fake` returns 404.
+  - `/health/deep` returns 200, and `/billing/plans` answers.
+- **Not yet done:** a real purchase and refund. This is the only end-to-end check.
+- **The gotcha:** `nextkin-demo/stripe-webhook-secret` ends in "-secret", a hyphen and six
+  characters, so Secrets Manager reads it as a name plus its random suffix. The by-name reference
+  failed with AccessDenied and the deploy rolled back. It is now referenced by its full ARN
+  (`stripeWebhookSecretArn` in `cdk.json`).
+- **Accent colour:** saved as `#4338ca`, not `#3C29F6`. This is cosmetic.
+
 ## §301 — Clerk production on the demo (owner, 2026-12-17)
 
 Step 1 of the store launch. The owner set up the Clerk production instance on `nextkin.ai` (Google
@@ -20948,7 +21012,88 @@ accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
     it needs a new staging build.
   - Demo users move to their new Clerk ids by verified email on first sign-in (§263).
 
-## §302 — Sign in with Apple, iPhone app side (owner, 2026-12-17)
+## §302 — Sentry and PostHog connected (owner, 2026-12-17: "complete this integration … for now dont worry about privacy")
+
+**Accounts.** Both are on nextkinlife.dev@gmail.com and both are US region.
+- **Sentry:** org `nextkinlife-llc`, with projects `nextkin-mobile` (React Native), `nextkin-web`
+  (Next.js) and `nextkin-server` (Node).
+- **PostHog:** project "NextKin" (824544) on us.i.posthog.com.
+- **Secret values:** the DSNs and the `phc_` key are public, so they are in the repo
+  (`aws/infra/src/settings.ts` `OBSERVABILITY`, `apps/mobile/eas.json`). The only secret is the Sentry
+  org token "eas-sourcemaps" (org:ci). The owner copies it; it is not in the repo.
+
+**Web (`apps/web`).**
+- **Sentry:** `instrumentation-client.ts` sets Sentry up in the browser when `NEXT_PUBLIC_SENTRY_DSN`
+  is set. `instrumentation.ts` does the same on the Next server when `SENTRY_DSN` is set, and also
+  sets `onRequestError`.
+- **PostHog:** `src/lib/analytics.ts` starts it when `NEXT_PUBLIC_POSTHOG_KEY` is set. It records
+  page views on route change and copies every `track()` event (new `setEventMirror` in
+  `@nextkin/shared`). `AnalyticsIdentity` in the `(app)` layout identifies the person by user id,
+  with email and name. Sign-out resets it.
+- **Not loaded:** session replay, surveys and external scripts
+  (`disable_external_dependency_loading`).
+- **Page CSP:** `connect-src` adds the Sentry ingest origin and the PostHog host, only when each is
+  set.
+
+**Server (`packages/server`).**
+- **The reporter:** `observability/errors.ts` holds a reporter on `globalThis`, because Next bundles
+  instrumentation apart from the route.
+- **What reports:** the API's `onError` reports every unexpected 500. A queue handler reports from
+  its third failed try onward.
+- **The worker:** it starts `@sentry/node` itself (`observability/sentry.ts`), with tracing left to
+  OpenTelemetry (`skipOpenTelemetrySetup`). It flushes before it exits on an unhandled rejection.
+- **Config:** two new optional settings, `SENTRY_DSN` and `SENTRY_ENVIRONMENT`.
+
+**Mobile (`apps/mobile`).**
+- **Sentry:** this was already built (§148). `eas.json` staging and production now carry
+  `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG` and `SENTRY_PROJECT`.
+- **PostHog:** `posthog-react-native` (plus `expo-localization`) loads lazily from
+  `EXPO_PUBLIC_POSTHOG_KEY`. `AnalyticsHost` records a screen per route and identifies the signed-in
+  person. Sign-out resets it. The same `track()` mirror applies.
+- **Expo Go:** it has no key, so it sends nothing.
+
+**AWS demo.**
+- **Web build:** the web image gets `NEXT_PUBLIC_SENTRY_DSN` (web project), `NEXT_PUBLIC_APP_ENV=demo`
+  and the PostHog key and host as build args (`docker/Dockerfile`).
+- **Runtime:** every app container gets `SENTRY_DSN` (server project) and
+  `SENTRY_ENVIRONMENT=demo`.
+- **Not deployed yet.**
+
+**Privacy, to roll back before the public launch (the owner's call, for now):**
+- Sentry's default data collection (user info, cookies, headers) everywhere.
+- PostHog persons carry email and name.
+- The web project gets the API's errors through the server DSN.
+- The Sentry org still scrubs data and drops IPs (the Chrome setup turned that on), which overrides
+  part of the above.
+
+**Checked, 2026-12-17.** A local web run in mock mode, with both keys set:
+- **PostHog** recorded `$pageview` and `app_opened` (the mirror).
+- **Sentry `nextkin-web`** recorded a thrown browser error.
+- **Sentry `nextkin-server`** recorded a report sent through `startErrorReports`/`reportError` (the
+  worker's path).
+- **Found and fixed during the run:** PostHog also reads its config from
+  `us-assets.i.posthog.com`, so the CSP allows that host too.
+- **Leftovers:** the two test issues in Sentry say "safe to resolve".
+- **Not run:** the mobile side on a device, and the API's `onError` path end to end.
+- `SENTRY_AUTH_TOKEN` is an EAS secret on @nextkin-edu/nextkin (production, preview and development).
+
+**Owner to do:**
+- Merge this branch (`claude/hopeful-elgamal-a665fb`) into `main` before the next deploy from `main`.
+  Otherwise that deploy drops Sentry/PostHog and puts `pk_test_` back on the site.
+
+**Deployed to the demo, 2026-12-17 (534 s, images only, no migration or seed).**
+- **Built from:** `main` + this work + the Clerk production branch (§301, `867cc274`).
+- **Why the Clerk branch came along:** the Stripe deploy from `main` had put `pk_test_` back on the
+  site while the server held `sk_live_`, so sign-in was mismatched until this deploy.
+- **Checked after the deploy:**
+  - Deep health returns 200, and app.nextkin.ai serves `pk_live_`.
+  - The CSP lists the Sentry and PostHog hosts.
+  - The sign-in page sends PostHog its config and `/e/` requests.
+- **Not checked:** a real server 500 reaching `nextkin-server` from the demo.
+- In the PostHog org settings, the login shows as "not admin/owner". Check this if billing or members
+  are ever needed.
+
+## §303 — Sign in with Apple, iPhone app side (owner, 2026-12-17)
 
 App Store guideline 4.8: an app that offers Google sign-in must also offer an equal option, so the
 iPhone app gets Sign in with Apple. Android and Play don't need it.

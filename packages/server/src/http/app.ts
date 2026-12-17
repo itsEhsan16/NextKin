@@ -65,6 +65,7 @@ import { resumeRoutes } from './routes/resumes';
 import { resumeDocumentRoutes } from './routes/resumeDocument';
 import type { StoragePort } from '../storage/storage';
 import { uploadRoutes, type UploadRouteDeps } from './routes/uploads';
+import { reportError } from '../observability/errors';
 
 /**
  * The API, mounted by apps/web's catch-all at /api/v1 (V2 §9.3). The chain, in order
@@ -429,6 +430,7 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
       },
       'unhandled error',
     );
+    reportError(error, { route: c.req.routePath, method: c.req.method, requestId });
     return c.json(envelope('INTERNAL', isProduction ? 'Something went wrong.' : `Unhandled ${error.name}.`, null, requestId), 500);
   });
 

@@ -35,6 +35,8 @@ export type BillingEvent =
   | { type: 'invoice.paid'; subscriptionRef: string; paymentRef: string; amountMinor: number; taxMinor: number; currency: Currency; occurredAt: string; card: { brand: 'visa' | 'mastercard' | 'amex'; last4: string; expMonth: number; expYear: number } | null }
   | { type: 'invoice.payment_failed'; subscriptionRef: string }
   | { type: 'charge.refunded'; paymentRef: string }
+  /** The card a successful charge used: the card on file shown in Settings. */
+  | { type: 'card.updated'; customerRef: string; card: { brand: 'visa' | 'mastercard' | 'amex'; last4: string; expMonth: number; expYear: number } }
   | { type: 'ignored'; providerType: string };
 
 export interface VerifiedEvent {

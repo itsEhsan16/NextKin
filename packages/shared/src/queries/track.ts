@@ -12,6 +12,17 @@ const FLUSH_AT = 10;
 
 let queue: ProductEvent[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
+let mirror: ((name: EventName, properties?: ProductEvent['properties']) => void) | null = null;
+
+/**
+ * A second home for every usage event: the app's analytics client (PostHog, toreview §302). Set
+ * once by each app at start-up; unset, events go to our own server only.
+ */
+export function setEventMirror(
+  fn: ((name: EventName, properties?: ProductEvent['properties']) => void) | null,
+): void {
+  mirror = fn;
+}
 
 export function flushEvents(): void {
   if (timer) clearTimeout(timer);
@@ -23,6 +34,11 @@ export function flushEvents(): void {
 }
 
 export function track(name: EventName, properties?: ProductEvent['properties']): void {
+  try {
+    mirror?.(name, properties);
+  } catch {
+    // Analytics must never break the action that reported it.
+  }
   queue.push({ name, at: new Date().toISOString(), ...(properties ? { properties } : {}) });
   if (queue.length >= FLUSH_AT) {
     flushEvents();

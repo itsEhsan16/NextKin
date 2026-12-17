@@ -10,7 +10,7 @@ import type { PaymentProvider } from './types';
  */
 export type WebhookDelivery = (rawBody: string, headers: Record<string, string>) => Promise<void>;
 
-export function buildPaymentProvider(config: Pick<Config, 'PAYMENT_ADAPTER' | 'STRIPE_API_BASE' | 'STRIPE_MOCK_URL' | 'STRIPE_SECRET_KEY' | 'STRIPE_WEBHOOK_SECRET' | 'PAYMENT_FAKE_SECRET' | 'APP_ORIGIN'>, deliver: () => WebhookDelivery): PaymentProvider {
+export function buildPaymentProvider(config: Pick<Config, 'PAYMENT_ADAPTER' | 'STRIPE_API_BASE' | 'STRIPE_MOCK_URL' | 'STRIPE_SECRET_KEY' | 'STRIPE_WEBHOOK_SECRET' | 'STRIPE_AUTOMATIC_TAX' | 'PAYMENT_FAKE_SECRET' | 'APP_ORIGIN'>, deliver: () => WebhookDelivery): PaymentProvider {
   switch (config.PAYMENT_ADAPTER) {
     case 'fake':
       return createFakeProvider({ secret: config.PAYMENT_FAKE_SECRET, apiOrigin: config.APP_ORIGIN, deliver });
@@ -18,7 +18,7 @@ export function buildPaymentProvider(config: Pick<Config, 'PAYMENT_ADAPTER' | 'S
       // stripe-mock accepts any test key and checks request shapes; it never sends webhooks.
       return createStripeProvider({ apiBase: config.STRIPE_MOCK_URL, secretKey: config.STRIPE_SECRET_KEY ?? 'sk_test_stripe_mock', webhookSecret: config.STRIPE_WEBHOOK_SECRET ?? 'whsec_stripe_mock' });
     case 'stripe':
-      return createStripeProvider({ apiBase: config.STRIPE_API_BASE, secretKey: config.STRIPE_SECRET_KEY!, webhookSecret: config.STRIPE_WEBHOOK_SECRET! });
+      return createStripeProvider({ apiBase: config.STRIPE_API_BASE, secretKey: config.STRIPE_SECRET_KEY!, webhookSecret: config.STRIPE_WEBHOOK_SECRET!, automaticTax: config.STRIPE_AUTOMATIC_TAX });
   }
 }
 

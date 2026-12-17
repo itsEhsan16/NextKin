@@ -16,6 +16,8 @@ export interface DemoStackProps extends StackProps {
   adminDomain?: string;
   /** Clerk's publishable key (toreview §169): set, sign-up and sign-in go through Clerk. */
   clerkPublishableKey?: string;
+  /** Billing through Stripe (X-13): the two secrets exist in Secrets Manager. Off, the fake gateway. */
+  stripe?: { automaticTax: boolean; webhookSecretArn?: string };
   /**
    * The marketing site (owner, 2026-11-21): nextkin.ai and www on their own distribution, with a
    * certificate validated at Namecheap beforehand. Needs the app domain live (its host is where
@@ -36,7 +38,10 @@ export class DemoStack extends Stack {
     Tags.of(this).add('environment', 'demo');
 
     const network = new Network(this, 'Network');
-    const data = new Data(this, 'Data', network, { clerk: Boolean(props.clerkPublishableKey) });
+    const data = new Data(this, 'Data', network, {
+      clerk: Boolean(props.clerkPublishableKey),
+      ...(props.stripe ? { stripe: props.stripe } : {}),
+    });
     const domain = props.appDomain ? new AppDomain(this, 'Domain', props.appDomain) : undefined;
     const edge = new Edge(this, 'Edge', network, data, domain);
     const extraOrigins = edge.appOrigin === edge.defaultOrigin ? [] : [edge.defaultOrigin];

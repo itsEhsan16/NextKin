@@ -90,4 +90,20 @@ describe('page security headers', () => {
     // Google's consent window reports back to the page that opened it.
     expect(on['Cross-Origin-Opener-Policy']).toBe('same-origin-allow-popups');
   });
+
+  it('lets the browser send to Sentry and PostHog only when each is configured (toreview §302)', () => {
+    const off = pageSecurityHeaders({ dev: false })['Content-Security-Policy']!;
+    expect(off).not.toContain('sentry');
+    expect(off).not.toContain('posthog');
+    const csp = pageSecurityHeaders({
+      dev: false,
+      sentryDsn: 'https://abc@o1.ingest.us.sentry.io/2',
+      posthogHost: 'https://us.i.posthog.com',
+    })['Content-Security-Policy']!;
+    expect(directive(csp, 'connect-src')).toContain('https://o1.ingest.us.sentry.io');
+    expect(directive(csp, 'connect-src')).toContain('https://us.i.posthog.com');
+    expect(directive(csp, 'connect-src')).toContain('https://us-assets.i.posthog.com');
+    // Nothing new may run as a script.
+    expect(directive(csp, 'script-src')).not.toContain('posthog');
+  });
 });

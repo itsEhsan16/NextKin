@@ -76,6 +76,9 @@ const schema = z.object({
   STRIPE_MOCK_URL: z.url().default('http://127.0.0.1:12111'),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  // Stripe Tax on checkout (§13.4). Off only until Stripe Tax is set up in the Dashboard, since
+  // Stripe refuses an automatic-tax session without it.
+  STRIPE_AUTOMATIC_TAX: bool.default(true),
   PAYMENT_FAKE_SECRET: z.string().min(16).default('local-fake-payments-secret-not-real'),
   // P12-05: where write-only provider keys go. `local` is Valkey (a stand-in); `aws` is Secrets Manager at X-05.
   SECRETS_ADAPTER: z.enum(['local', 'aws']).default('local'),
@@ -186,6 +189,10 @@ const schema = z.object({
   TRUSTED_IP_HEADER: z.enum(['cloudfront-viewer-address', 'x-forwarded-for']).optional(),
   // OTLP endpoint for traces: the `obs` compose profile locally, the ADOT collector in AWS.
   OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
+  // Sentry error reports from the server processes (toreview §302). Unset: none are sent.
+  SENTRY_DSN: z.url().optional(),
+  // The environment a report is filed under in Sentry ("demo", "production"). Defaults to APP_ENV.
+  SENTRY_ENVIRONMENT: z.string().min(1).optional(),
   // How long a SIGTERM waits for in-flight requests before closing pools.
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(60_000).default(10_000),
 
@@ -267,6 +274,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     if (config.APP_EXTRA_ORIGINS.length) refused.push(`APP_EXTRA_ORIGINS (local tunnels) is refused in ${config.APP_ENV}`);
     if (config.SQS_ENDPOINT) refused.push(`SQS_ENDPOINT override is refused in ${config.APP_ENV}`);
     if (config.PAYMENT_ADAPTER === 'stripe' && (!config.STRIPE_SECRET_KEY || !config.STRIPE_WEBHOOK_SECRET)) refused.push(`PAYMENT_ADAPTER=stripe needs STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in ${config.APP_ENV}`);
+    if (config.PAYMENT_ADAPTER === 'stripe' && config.STRIPE_SECRET_KEY && !/^(sk|rk)_(live|test)_/.test(config.STRIPE_SECRET_KEY)) refused.push(`STRIPE_SECRET_KEY is not a Stripe secret or restricted key in ${config.APP_ENV}`);
+    if (config.PAYMENT_ADAPTER === 'stripe' && config.STRIPE_WEBHOOK_SECRET && !config.STRIPE_WEBHOOK_SECRET.startsWith('whsec_')) refused.push(`STRIPE_WEBHOOK_SECRET is not a Stripe signing secret (whsec_…) in ${config.APP_ENV}`);
     if (config.SNS_ENDPOINT) refused.push(`SNS_ENDPOINT override is refused in ${config.APP_ENV}`);
     if (config.PUSH_ADAPTER === 'sns' && (!config.PUSH_SNS_ANDROID_ARN || !config.PUSH_SNS_IOS_ARN)) refused.push(`PUSH_ADAPTER=sns needs PUSH_SNS_ANDROID_ARN and PUSH_SNS_IOS_ARN in ${config.APP_ENV}`);
     if (refused.length) throw new ConfigError(refused);

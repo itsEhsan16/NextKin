@@ -53,11 +53,25 @@ if (clerkPublishableKey && !/^pk_(test|live)_/.test(clerkPublishableKey)) {
   throw new Error('clerkPublishableKey must be a Clerk publishable key (pk_test_… or pk_live_…)');
 }
 
+// Stripe (X-13): `stripe: true` after nextkin-demo/stripe-secret-key and stripe-webhook-secret
+// exist (README). `stripeAutomaticTax: false` sells without Stripe Tax until it is set up.
+const stripeOn = app.node.tryGetContext('stripe') === true || app.node.tryGetContext('stripe') === 'true';
+const stripeAutomaticTax = String(app.node.tryGetContext('stripeAutomaticTax') ?? 'true') !== 'false';
+// The webhook secret's full ARN (`describe-secret … --query ARN`): its name ends "-secret", which
+// Secrets Manager mistakes for the random suffix, so it cannot be found by name.
+const stripeWebhookSecretArn = app.node.tryGetContext('stripeWebhookSecretArn') as string | undefined;
+if (stripeOn && !stripeWebhookSecretArn?.startsWith('arn:aws:secretsmanager:')) {
+  throw new Error('stripe needs stripeWebhookSecretArn: the full ARN of nextkin-demo/stripe-webhook-secret');
+}
+
 new DemoStack(app, DEMO.stack, {
   env: { account: NEXTKIN_ACCOUNT, region: REGION },
   description: 'NextKin demo: internal testing and client demos (APP_ENV=dev)',
   webDataSource,
   ...(clerkPublishableKey ? { clerkPublishableKey } : {}),
+  ...(stripeOn && stripeWebhookSecretArn
+    ? { stripe: { automaticTax: stripeAutomaticTax, webhookSecretArn: stripeWebhookSecretArn } }
+    : {}),
   ...(appDomain
     ? {
         appDomain: {

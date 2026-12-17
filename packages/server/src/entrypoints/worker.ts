@@ -6,6 +6,8 @@ import { createBoardFetch } from '../jobs/boards/sources';
 import { createDatabase } from '../db/database';
 import { createDependencyChecks, runChecks } from '../health/checks';
 import { createLogger } from '../observability/logger';
+import { reportError } from '../observability/errors';
+import { flushErrorReports, startErrorReports } from '../observability/sentry';
 import { createValkeyKv } from '../cache/kv';
 import { createValkeyPublisher } from '../pipeline/events';
 import { dlqOf, QUEUES } from '../queue/envelope';
@@ -32,6 +34,7 @@ import { buildPush } from '../push/push';
 const config = loadConfig();
 setEgressAllowlist([...egressHostsFor(config), ...latexEgressHosts(config), ...linkReaderEgressHosts(config), ...boardEgressHosts(config)]);
 const log = createLogger(config.LOG_LEVEL, 'worker');
+startErrorReports({ dsn: config.SENTRY_DSN, environment: config.SENTRY_ENVIRONMENT ?? config.APP_ENV, process: 'worker' });
 const checks = createDependencyChecks(config);
 
 // Routine system access (the relay, the scheduler, AI traces) runs every second; it is logged at
@@ -132,5 +135,6 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 // restarts a clean worker (P3-10). Unacknowledged messages are redelivered and resume from their checkpoint.
 process.on('unhandledRejection', (reason) => {
   log.error({ event: 'unhandled_rejection', errorName: reason instanceof Error ? reason.name : typeof reason }, 'unhandled rejection; exiting');
-  process.exit(1);
+  reportError(reason, { event: 'unhandled_rejection' });
+  void flushErrorReports().finally(() => process.exit(1));
 });

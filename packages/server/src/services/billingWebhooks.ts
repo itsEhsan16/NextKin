@@ -207,6 +207,13 @@ async function apply(deps: ProcessDeps, event: BillingEvent): Promise<void> {
       await db.withUser({ userId: payment.user_id, role: 'user' }, (tx) => tx.updateTable('payments').set({ status: 'refunded' }).where('id', '=', payment.id).execute());
       return;
     }
+    case 'card.updated': {
+      const account = await db.withSystem('billing: find an account by its gateway customer', (tx) => tx.selectFrom('billing_accounts').select(['id', 'owner_user_id']).where('gateway_customer_id', '=', event.customerRef).executeTakeFirst());
+      // The first charge can land before checkout.session.completed names the customer.
+      if (!account) throw new WebhookNotReadyError(`customer ${event.customerRef} not seen yet`);
+      await db.withUser({ userId: account.owner_user_id, role: 'user' }, (tx) => tx.updateTable('billing_accounts').set({ card: JSON.stringify(event.card) }).where('id', '=', account.id).execute());
+      return;
+    }
     case 'ignored':
       deps.log.info({ event: 'billing.webhook_ignored', providerType: event.providerType }, 'webhook type not handled');
       return;

@@ -24,16 +24,19 @@ import { clearOldResumeCopy, createAppQueryClient } from '@/data/savedResumes';
 import { ArtboardMode, FigmaOverlay } from '@/dev';
 import { useSessionStore } from '@/features/auth';
 import { startCrashReports } from '@/lib/crashReports';
+import { resetAnalytics, startAnalytics } from '@/lib/analytics';
 import { storage } from '@/lib/storage';
 import { AppToastHost } from '@/ui/Toast';
 import { AiConsentGate } from '@/features/consent/AiConsentGate';
 import { ServiceBanner } from '@/features/system/ServiceBanner';
 
+import { AnalyticsHost } from './AnalyticsHost';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import { useWipeOnSignOut } from './useWipeOnSignOut';
 
 // First, so a failure in anything below is reported.
 startCrashReports();
+startAnalytics();
 
 // The mock-mode switch lives in @nextkin/shared, which must not import a native storage module,
 // so the host wires persistence. At module scope on purpose: it has to run before the first
@@ -52,6 +55,7 @@ if (USES_BACKEND) {
   useSessionStore.subscribe((state, previous) => {
     // The phone leaves first, while the session it has to prove itself with still works.
     if (previous.status === 'signed_in' && state.status === 'signed_out') {
+      resetAnalytics();
       void forgetPushDevice().finally(() => auth.logout());
     }
   });
@@ -105,6 +109,7 @@ export function AppProviders({ children }: AppProvidersProps) {
                 <ArtboardMode>{children}</ArtboardMode>
               </AppErrorBoundary>
               {/* After the navigator, so a confirmation paints above whichever screen it lands on. */}
+              <AnalyticsHost />
               <AppToastHost />
               {/* P12-12: opens when an AI action is refused for want of consent. */}
               <AiConsentGate />

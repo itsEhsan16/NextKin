@@ -1,3 +1,4 @@
+import { resetAnalytics } from './analytics';
 import { CLERK_ENABLED } from './clerk';
 import { auth, SIGN_IN, USES_BACKEND } from './dataSource';
 import { showToast } from './toast';
@@ -32,6 +33,7 @@ export async function signOut(
     }
     if (CLERK_ENABLED) await clerkSignOut();
   }
+  resetAnalytics();
   window.location.assign(destination);
 }
 

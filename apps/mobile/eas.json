@@ -22,6 +22,11 @@
       "env": {
         "NEXTKIN_REQUIRE_BACKEND": "true",
         "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://2dad0f9e0404876e10ac4b98ad2d8f1b@o4512615927644160.ingest.us.sentry.io/4512615935836160",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_rRJo3nNScVEXTN39CcihZs5VioPwz7HUw63zWYH9mhns",
+        "EXPO_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com",
+        "SENTRY_ORG": "nextkinlife-llc",
+        "SENTRY_PROJECT": "nextkin-mobile",
         "EXPO_PUBLIC_DATA_SOURCE": "http",
         "EXPO_PUBLIC_API_BASE_URL": "https://d3hc44bxjik4qf.cloudfront.net",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubmV4dGtpbi5haSQ",
@@ -38,6 +43,11 @@
       "env": {
         "NEXTKIN_REQUIRE_BACKEND": "true",
         "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://2dad0f9e0404876e10ac4b98ad2d8f1b@o4512615927644160.ingest.us.sentry.io/4512615935836160",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_rRJo3nNScVEXTN39CcihZs5VioPwz7HUw63zWYH9mhns",
+        "EXPO_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com",
+        "SENTRY_ORG": "nextkinlife-llc",
+        "SENTRY_PROJECT": "nextkin-mobile",
         "EXPO_PUBLIC_DATA_SOURCE": "http",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubmV4dGtpbi5haSQ",
         "EXPO_PUBLIC_WEB_URL": "https://app.nextkin.ai"

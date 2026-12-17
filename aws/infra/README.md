@@ -166,3 +166,42 @@ host from the publishable key, so `clerk.nextkin.ai` needs no change.
    - Set `clerkPublishableKey` to `pk_live_…`, then `cdk deploy`.
 6. **Mobile:** put the same `pk_live_…` in `apps/mobile/eas.json` → `staging`, and rebuild.
 
+
+## Billing through Stripe (X-13, toreview §301)
+
+Off until `"stripe": true` is in `cdk.json` → `context`. Until then the demo runs the fake gateway and
+its test checkout page. With it on, web and worker run `PAYMENT_ADAPTER=stripe` against whichever
+key the secret holds: `sk_test_…` charges nothing, `sk_live_…` charges real cards.
+
+1. **Stripe Dashboard:**
+   - **Stripe Tax:** set the origin address and add the registrations you collect in. Until that is
+     done, also add `"stripeAutomaticTax": false` to `context`, or Stripe refuses every checkout.
+   - **Payment methods:** cards (Visa, Mastercard, Amex: the brands Settings can show).
+   - **Branding** (Settings → Branding): the icon and colour shown on the hosted checkout page.
+   - **Public details:** the statement descriptor and the support email.
+2. **Make the webhook endpoint** from a terminal, with the secret key in the environment (not in
+   `.env`). It is pinned to the API version the server reads, and subscribed to the events it handles:
+   ```powershell
+   $env:STRIPE_SECRET_KEY = 'sk_live_…'; pnpm --filter @nextkin/server stripe:webhook https://app.nextkin.ai
+   ```
+   It prints the signing secret (`whsec_…`). Never make the endpoint by hand in the Dashboard: one
+   on the account's newer API version sends invoices the server reads with less (no payment id, so
+   the 14-day withdrawal cannot refund).
+3. **Create both secrets before deploying**, never as placeholders (the rollout stalls):
+   - `aws secretsmanager create-secret --name nextkin-demo/stripe-secret-key --secret-string sk_live_… --profile nextkin --region us-east-1`
+   - `aws secretsmanager create-secret --name nextkin-demo/stripe-webhook-secret --secret-string whsec_… --profile nextkin --region us-east-1`
+4. Add `"stripe": true` and `"stripeWebhookSecretArn"` to `context`, then
+   `pnpm --filter @nextkin/infra cdk deploy --profile nextkin`. The ARN comes from
+   `aws secretsmanager describe-secret --secret-id nextkin-demo/stripe-webhook-secret --query ARN --output text --profile nextkin --region us-east-1`.
+   It must be the full ARN, because the name ends in "-secret": a hyphen and six characters, which
+   Secrets Manager mistakes for the random suffix. A by-name reference fails with AccessDenied, and
+   the deploy rolls back.
+5. **Check it:** buy Pro on https://app.nextkin.ai/upgrade with a real card. Then:
+   - Settings shows the plan, the renewal date, the card, and the invoice.
+   - In Stripe → Webhooks → the endpoint, every event answered 200.
+   - Use the 14-day withdrawal to get the money back. It refunds in Stripe, and the invoice shows as
+     refunded.
+
+To change a key later, run `put-secret-value` on the same secret, then `--force-new-deployment` on
+web and worker. To turn Stripe off, remove `"stripe"` and deploy. Existing subscribers then stop
+receiving updates until it is back on. Stripe retries a webhook for three days.

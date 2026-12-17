@@ -39,6 +39,10 @@ export interface SecurityHeaderOptions {
   clerkPublishableKey?: string | undefined;
   /** NEXT_PUBLIC_GOOGLE_GMAIL_CLIENT_ID is set: Gmail updates are on. */
   gmail?: boolean;
+  /** NEXT_PUBLIC_SENTRY_DSN, when the browser reports errors (toreview §302). */
+  sentryDsn?: string | undefined;
+  /** NEXT_PUBLIC_POSTHOG_HOST, when NEXT_PUBLIC_POSTHOG_KEY turns analytics on (toreview §302). */
+  posthogHost?: string | undefined;
 }
 
 const TURNSTILE = 'https://challenges.cloudflare.com';
@@ -59,6 +63,14 @@ const originOf = (url: string | undefined): string | null => {
     return null;
   }
 };
+
+/** PostHog's API host and its assets host, where the SDK reads the project's remote config. */
+function posthogOrigins(host: string | undefined): (string | null)[] {
+  const api = originOf(host);
+  if (!api) return [];
+  const assets = api.replace(/^https:\/\/(us|eu)\.i\.posthog\.com$/, 'https://$1-assets.i.posthog.com');
+  return assets === api ? [api] : [api, assets];
+}
 
 export function storageOrigins(
   options: Pick<SecurityHeaderOptions, 's3Endpoint' | 'awsRegion'>,
@@ -85,6 +97,9 @@ export function contentSecurityPolicy(options: SecurityHeaderOptions): string {
     ...(api ? [api] : []),
     ...(clerk ? [clerk, ...PROTECT_CONNECT, 'https://clerk-telemetry.com'] : []),
     ...(options.gmail ? GMAIL_CONNECT : []),
+    ...[originOf(options.sentryDsn), ...posthogOrigins(options.posthogHost)].filter(
+      (o): o is string => o !== null,
+    ),
   ];
   const insecure = [...storage, ...(api ? [api] : [])].some((o) => o.startsWith('http:'));
   const directives = [

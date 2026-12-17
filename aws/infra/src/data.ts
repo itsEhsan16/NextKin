@@ -38,8 +38,10 @@ export class Data extends Construct {
   readonly linkReaderToken: secretsmanager.Secret;
   /** Clerk's Backend API key, when sign-in goes through Clerk (toreview §169); made outside CDK. */
   readonly clerkSecretKey?: secretsmanager.ISecret;
+  /** Stripe's secret key and webhook signing secret, when billing goes through Stripe (X-13); made outside CDK. */
+  readonly stripe?: { secretKey: secretsmanager.ISecret; webhookSecret: secretsmanager.ISecret; automaticTax: boolean };
 
-  constructor(scope: Construct, id: string, network: Network, options: { clerk?: boolean } = {}) {
+  constructor(scope: Construct, id: string, network: Network, options: { clerk?: boolean; stripe?: { automaticTax: boolean; webhookSecretArn?: string } } = {}) {
     super(scope, id);
 
     const secret = (
@@ -72,6 +74,18 @@ export class Data extends Construct {
         'ClerkSecretKey',
         `${DEMO.secretPrefix}/clerk-secret-key`,
       );
+    }
+    if (options.stripe) {
+      // Both made by hand with the real values before the deploy that turns Stripe on (README).
+      this.stripe = {
+        secretKey: secretsmanager.Secret.fromSecretNameV2(this, 'StripeSecretKey', `${DEMO.secretPrefix}/stripe-secret-key`),
+        // By its full ARN: a name ending in a hyphen and six characters ("-secret") reads to
+        // Secrets Manager as a name plus its random suffix, so the by-name reference never resolves.
+        webhookSecret: options.stripe.webhookSecretArn
+          ? secretsmanager.Secret.fromSecretCompleteArn(this, 'StripeWebhookSecret', options.stripe.webhookSecretArn)
+          : secretsmanager.Secret.fromSecretNameV2(this, 'StripeWebhookSecret', `${DEMO.secretPrefix}/stripe-webhook-secret`),
+        automaticTax: options.stripe.automaticTax,
+      };
     }
     this.seedPassword = secret('seed-password', 'Password for every seeded demo account', {
       passwordLength: 24,
