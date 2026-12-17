@@ -99,9 +99,15 @@ const config: ExpoConfig = {
         android: {
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
-          // A staging APK goes onto test phones only, all 64-bit, so it builds for arm64 alone.
-          // Building Skia's native code for more CPUs ran EAS's 16 GB builder out of memory.
-          ...(process.env.EXPO_PUBLIC_APP_ENV === 'staging' ? { buildArchs: ['arm64-v8a'] } : {}),
+          // Building Skia's native code for every CPU runs EAS's 16 GB builder out of memory (the
+          // first production AAB crashed, the second froze until the 45-minute limit). A staging
+          // APK goes onto test phones only, all 64-bit, so it builds for arm64 alone. The store
+          // build keeps 32-bit ARM for older budget phones and drops x86/x86_64, which only
+          // emulators and a few Chromebooks use.
+          buildArchs:
+            process.env.EXPO_PUBLIC_APP_ENV === 'staging'
+              ? ['arm64-v8a']
+              : ['arm64-v8a', 'armeabi-v7a'],
         },
       },
     ],
