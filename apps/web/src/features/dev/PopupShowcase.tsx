@@ -1,11 +1,13 @@
 'use client';
 
-import type { FigureDraft } from '@nextkin/shared/models';
+import { pickOfferPopup, EMPTY_OFFER_SEEN } from '@nextkin/shared/billing/offerPopups';
+import type { FigureDraft, Plan, Subscription } from '@nextkin/shared/models';
 import { useState } from 'react';
 
 import { ApplyAskHost } from '@/features/applications/components/ApplyAskHost';
 import { useApplyAskStore } from '@/features/applications/applyAsk';
 import { CancelFacts } from '@/features/settings/components/PlanOverview';
+import { OfferPopup } from '@/features/offers/OfferPopup';
 import { ProblemsDialog } from '@/features/editor/components/EditorNotices';
 import { VerifyEmailDialog } from '@/features/resumes/components/VerifyEmailDialog';
 import { PlaceDialog, ResultDialog } from '@/features/tailor/flow/ScoreDialogs';
@@ -43,7 +45,57 @@ const DRAFT: FigureDraft = {
   ],
 };
 
-type Open = 'place' | 'result' | 'verify' | 'problems' | 'cancel' | null;
+/** The offer popups' sample states, in USD as the backend prices them (toreview §301). */
+const OFFER_PLANS: Plan[] = [
+  {
+    id: 'pro_monthly',
+    tier: 'pro',
+    name: 'Pro monthly',
+    price: { amount: 19, currency: 'USD', period: 'month' },
+    blurb: '',
+  },
+  {
+    id: 'pro_annual',
+    tier: 'pro',
+    name: 'Pro annual',
+    price: { amount: 109, currency: 'USD', period: 'year' },
+    blurb: '',
+  },
+];
+const OFFER_USAGE: Subscription['usage'] = {
+  generationsUsed: 2,
+  generationsLimit: 3,
+  coverLettersUsed: 0,
+  coverLettersLimit: 1,
+  resumesUsed: 0,
+  resumesLimit: 2,
+  aiCreditsLeft: 5,
+  resetsAt: '2027-01-01T00:00:00Z',
+};
+const offerFor = (subscription: Subscription) =>
+  pickOfferPopup({
+    subscription,
+    plans: OFFER_PLANS,
+    now: new Date(),
+    seen: EMPTY_OFFER_SEEN,
+    canSell: true,
+  });
+const OFFERS = {
+  'offer-renewal': () =>
+    offerFor({
+      plan: 'pro',
+      status: 'active',
+      planId: 'pro_monthly',
+      cancelAtPeriodEnd: true,
+      renewsAt: new Date(Date.now() + 2.5 * 24 * 60 * 60 * 1000).toISOString(),
+      usage: OFFER_USAGE,
+    }),
+  'offer-limit': () =>
+    offerFor({ plan: 'free', status: 'active', usage: { ...OFFER_USAGE, generationsUsed: 3 } }),
+  'offer-yearly': () => offerFor({ plan: 'free', status: 'active', usage: OFFER_USAGE }),
+} as const;
+
+type Open = 'place' | 'result' | 'verify' | 'problems' | 'cancel' | keyof typeof OFFERS | null;
 
 export function PopupShowcase() {
   const [open, setOpen] = useState<Open>(null);
@@ -56,6 +108,9 @@ export function PopupShowcase() {
     ['verify', 'Verify email'],
     ['problems', 'Before you download'],
     ['cancel', 'Cancel subscription'],
+    ['offer-renewal', 'Offer: Pro ending'],
+    ['offer-limit', 'Offer: limit reached'],
+    ['offer-yearly', 'Offer: yearly saving'],
   ];
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -120,6 +175,15 @@ export function PopupShowcase() {
       >
         <CancelFacts until="Dec 24, 2026" />
       </ConfirmDialog>
+      {(Object.keys(OFFERS) as (keyof typeof OFFERS)[]).map((key) => (
+        <OfferPopup
+          key={key}
+          offer={OFFERS[key]()}
+          open={open === key}
+          onOpenChange={(next) => !next && close()}
+          onAccept={close}
+        />
+      ))}
     </div>
   );
 }

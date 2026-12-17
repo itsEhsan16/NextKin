@@ -84,9 +84,9 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
     // Yearly is picked first, and its saving is arithmetic off the two fixture prices.
     expect(screen.getByRole('tab', { name: /^Yearly/, selected: true })).toBeOnTheScreen();
     // Ink and white copies of the badge cross-fade with the pill (§201).
-    expect(screen.getByRole('tab', { name: 'Yearly −55%' })).toBeOnTheScreen();
-    expect(screen.getByText('Save 55%', HIDDEN)).toBeOnTheScreen();
-    expect(screen.getByText('From ₹667 a month, billed yearly', HIDDEN)).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Yearly −52%' })).toBeOnTheScreen();
+    expect(screen.getByText('Save 52%', HIDDEN)).toBeOnTheScreen();
+    expect(screen.getByText('From $9.08 a month, billed yearly', HIDDEN)).toBeOnTheScreen();
 
     // Free against Pro on the five lines that decide it, each read out whole.
     expect(
@@ -142,11 +142,11 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
     await renderUpgrade();
     await settle(NORMAL_MS);
 
-    expect(screen.getByText('From ₹667 a month, billed yearly', HIDDEN)).toBeOnTheScreen();
+    expect(screen.getByText('From $9.08 a month, billed yearly', HIDDEN)).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByLabelText('Monthly', HIDDEN)));
 
-    expect(screen.getByText('₹1,499 a month, cancel any time', HIDDEN)).toBeOnTheScreen();
-    expect(screen.queryByText('Save 55%', HIDDEN)).toBeNull();
+    expect(screen.getByText('$19 a month, cancel any time', HIDDEN)).toBeOnTheScreen();
+    expect(screen.queryByText('Save 52%', HIDDEN)).toBeNull();
   });
 
   it('asks before it charges, then moves the plan and pops behind the confirmation', async () => {

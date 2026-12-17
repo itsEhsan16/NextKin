@@ -19,6 +19,11 @@ export type DialogProps = {
   onClose: () => void;
   accessibilityLabel: string;
   children: ReactNode;
+  /**
+   * Drawn under the card on the scrim, entering with it: the offer popups' round × (Figma
+   * "Offer popups 2026-12"). Outside the card so it never shares the card's corners or shadow.
+   */
+  below?: ReactNode;
 };
 
 // TAILOR 00c's dialog at 390 (634:633), in artboard units.
@@ -30,7 +35,7 @@ const RADIUS = 26 / 0.75;
  * the scrim fading on the same progress, exits faster, and closes from the scrim and Android back
  * as well as from its own controls. Only the overlay root is modal for screen readers, as on Sheet.
  */
-export function Dialog({ open, onClose, accessibilityLabel, children }: DialogProps) {
+export function Dialog({ open, onClose, accessibilityLabel, children, below }: DialogProps) {
   const { colors, shadows, motion, zIndex } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -105,6 +110,7 @@ export function Dialog({ open, onClose, accessibilityLabel, children }: DialogPr
       >
         {children}
       </Animated.View>
+      {below ? <Animated.View style={[styles.below, cardStyle]}>{below}</Animated.View> : null}
     </View>
   );
 }
@@ -113,4 +119,5 @@ const useStyles = scaledSheet((s, _u, space) => ({
   center: { justifyContent: 'center', paddingHorizontal: space.section },
   // Never wider than the phone column, so a tablet or unfolded foldable gets a dialog, not a banner.
   card: { borderRadius: s(RADIUS), width: '100%', maxWidth: 520, alignSelf: 'center' },
+  below: { alignItems: 'center', marginTop: s(24) },
 }));
