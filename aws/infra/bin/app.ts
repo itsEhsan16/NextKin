@@ -53,11 +53,17 @@ if (clerkPublishableKey && !/^pk_(test|live)_/.test(clerkPublishableKey)) {
   throw new Error('clerkPublishableKey must be a Clerk publishable key (pk_test_… or pk_live_…)');
 }
 
+// Stripe (X-13): `stripe: true` after nextkin-demo/stripe-secret-key and stripe-webhook-secret
+// exist (README). `stripeAutomaticTax: false` sells without Stripe Tax until it is set up.
+const stripeOn = app.node.tryGetContext('stripe') === true || app.node.tryGetContext('stripe') === 'true';
+const stripeAutomaticTax = String(app.node.tryGetContext('stripeAutomaticTax') ?? 'true') !== 'false';
+
 new DemoStack(app, DEMO.stack, {
   env: { account: NEXTKIN_ACCOUNT, region: REGION },
   description: 'NextKin demo: internal testing and client demos (APP_ENV=dev)',
   webDataSource,
   ...(clerkPublishableKey ? { clerkPublishableKey } : {}),
+  ...(stripeOn ? { stripe: { automaticTax: stripeAutomaticTax } } : {}),
   ...(appDomain
     ? {
         appDomain: {

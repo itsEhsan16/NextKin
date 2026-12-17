@@ -112,7 +112,9 @@ export function appEnvironment(
     // Real jobs only (toreview §292): the job-board store. Adzuna and JSearch need keys (X-12); the
     // fixture catalogue would mix invented listings in with the real ones.
     JOBS_ADAPTER: 'providers',
-    PAYMENT_ADAPTER: 'fake',
+    // Stripe once its two secrets exist (X-13); the fake gateway and its test page otherwise.
+    PAYMENT_ADAPTER: data.stripe ? 'stripe' : 'fake',
+    ...(data.stripe ? { STRIPE_AUTOMATIC_TAX: String(data.stripe.automaticTax) } : {}),
     SECRETS_ADAPTER: 'local',
     APP_ORIGIN: appOrigin,
     API_PUBLIC_URL: appOrigin,
@@ -130,5 +132,11 @@ export function appSecrets(data: Data): Record<string, ecs.Secret> {
     STAFF_TOTP_KEY: ecs.Secret.fromSecretsManager(data.staffTotpKey),
     OPENROUTER_API_KEY: ecs.Secret.fromSecretsManager(data.openRouterKey),
     ...(data.clerkSecretKey ? { CLERK_SECRET_KEY: ecs.Secret.fromSecretsManager(data.clerkSecretKey) } : {}),
+    ...(data.stripe
+      ? {
+          STRIPE_SECRET_KEY: ecs.Secret.fromSecretsManager(data.stripe.secretKey),
+          STRIPE_WEBHOOK_SECRET: ecs.Secret.fromSecretsManager(data.stripe.webhookSecret),
+        }
+      : {}),
   };
 }

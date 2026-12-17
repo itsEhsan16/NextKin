@@ -20922,3 +20922,48 @@ No phone number is on the site (none was asked for). Not looked at in a browser.
    - *Judgement call:* the gear in Profile's header is gone, and `SettingsScreen` is deleted. `/settings` redirects to `/profile`, so an old link still lands.
 3. **Checked:** shared 562 tests (2 new), mobile 1718, lint and tsc. Expo web preview on mock data: Profile shows Career profile, Job preferences, Preferences, Support, Account and Sign out, with no gear. Not checked on a phone until the new APK is installed.
 4. **Staging APK from `3ce4a781` (= main), 2026-12-17:** https://expo.dev/artifacts/eas/HK9uUcXoXj71QbmmX0ZALWs0FGVpUGO8LojEb5jkhAU.apk (build 3152d13f). It holds everything on main, including §296–§299 and the salary slider (§297). Not in it: the job-share session's uncommitted billing and shared-model changes. The global `eas` is 20.1.0, under eas.json's `>= 23 < 24`, so build with `npx eas-cli@23`.
+
+## §301 — Stripe connected for real (owner, 2026-12-17: "Stripe is live, lets connect it properly")
+
+The Stripe adapter (P12-06) had only met stripe-mock, and the demo ran the fake gateway. This change
+makes the adapter safe against a real account and adds a switch for it on AWS. The switch is off
+until the secrets exist. The steps are in `aws/infra/README.md` → "Billing through Stripe".
+
+**Changed**
+- **The webhook's API version.** Stripe sends a webhook in its endpoint's API version, not the
+  `Stripe-Version` we send. A new account defaults to the 2025 shapes, where an invoice has no
+  `subscription` or `payment_intent`. Every payment would have been ignored. Two fixes:
+  - `pnpm --filter @nextkin/server stripe:webhook <origin>` makes the endpoint, pinned to
+    2024-06-20 and subscribed to exactly the eight events we handle.
+  - `interpret` also reads the 2025 shapes: the subscription under `parent`, the period end on the
+    items, and tax from `total_taxes`.
+- **The renewal date after checkout** used the checkout session's `expires_at`, 24 hours out. It is
+  now one cycle from payment. `customer.subscription.created` (newly handled, retried until the row
+  exists) then replaces it with Stripe's own date.
+- **The card on file** was never written (`card: null`). `charge.succeeded` now records it as a new
+  `card.updated` event. Brands other than Visa, Mastercard and Amex are skipped, because the
+  Settings schema shows only those three.
+- **Zero-amount invoices** (a 100% coupon, a zero proration) are ignored rather than written as
+  payments.
+- **Config:** `STRIPE_AUTOMATIC_TAX` (default true). Without Stripe Tax set up, Stripe refuses an
+  automatic-tax checkout. Staging and production refuse a key that is not `sk_`/`rk_` or a secret
+  that is not `whsec_`.
+- **Infra:** context `stripe: true` (and `stripeAutomaticTax`). Web, worker, migrate and seed then get
+  `PAYMENT_ADAPTER=stripe` and the two secrets `nextkin-demo/stripe-secret-key` and
+  `stripe-webhook-secret`. This was checked with `cdk synth`.
+
+**Decide**
+- **A live key on the demo charges real cards** (APP_ENV=dev, with seeded accounts beside real
+  ones). The alternative is test keys on the demo, with live keys saved for production.
+- **Stripe Tax:** on (the default) needs registrations in the Dashboard first.
+- **The invoice email still has no legal seller details** (name, address, tax ids). The code has
+  carried "join the invoice at X-13" since P12. Stripe's own receipt emails could cover this
+  meanwhile (Dashboard → Settings → Customer emails).
+- **Changing the card:** there is no screen for it (§9014). Stripe's customer portal would be the
+  quickest route.
+
+**Not verified**
+- Nothing has run against real Stripe. The unit tests (`test/stripeInterpret.test.ts`) cover the
+  payload shapes. The stripe-mock contract test was not run (it needs the `pay` profile).
+- The webhook path `/api/v1/billing/webhooks/stripe` behind CloudFront and the anonymous rate limit
+  has not been tried with a real delivery.
