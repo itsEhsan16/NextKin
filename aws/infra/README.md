@@ -190,7 +190,12 @@ key the secret holds: `sk_test_…` charges nothing, `sk_live_…` charges real 
 3. **Create both secrets before deploying**, never as placeholders (the rollout stalls):
    - `aws secretsmanager create-secret --name nextkin-demo/stripe-secret-key --secret-string sk_live_… --profile nextkin --region us-east-1`
    - `aws secretsmanager create-secret --name nextkin-demo/stripe-webhook-secret --secret-string whsec_… --profile nextkin --region us-east-1`
-4. Add `"stripe": true` to `context`, then `pnpm --filter @nextkin/infra cdk deploy --profile nextkin`.
+4. Add `"stripe": true` and `"stripeWebhookSecretArn"` to `context`, then
+   `pnpm --filter @nextkin/infra cdk deploy --profile nextkin`. The ARN comes from
+   `aws secretsmanager describe-secret --secret-id nextkin-demo/stripe-webhook-secret --query ARN --output text --profile nextkin --region us-east-1`.
+   It must be the full ARN, because the name ends in "-secret": a hyphen and six characters, which
+   Secrets Manager mistakes for the random suffix. A by-name reference fails with AccessDenied, and
+   the deploy rolls back.
 5. **Check it:** buy Pro on https://app.nextkin.ai/upgrade with a real card. Then:
    - Settings shows the plan, the renewal date, the card, and the invoice.
    - In Stripe → Webhooks → the endpoint, every event answered 200.

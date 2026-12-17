@@ -41,7 +41,7 @@ export class Data extends Construct {
   /** Stripe's secret key and webhook signing secret, when billing goes through Stripe (X-13); made outside CDK. */
   readonly stripe?: { secretKey: secretsmanager.ISecret; webhookSecret: secretsmanager.ISecret; automaticTax: boolean };
 
-  constructor(scope: Construct, id: string, network: Network, options: { clerk?: boolean; stripe?: { automaticTax: boolean } } = {}) {
+  constructor(scope: Construct, id: string, network: Network, options: { clerk?: boolean; stripe?: { automaticTax: boolean; webhookSecretArn?: string } } = {}) {
     super(scope, id);
 
     const secret = (
@@ -79,7 +79,11 @@ export class Data extends Construct {
       // Both made by hand with the real values before the deploy that turns Stripe on (README).
       this.stripe = {
         secretKey: secretsmanager.Secret.fromSecretNameV2(this, 'StripeSecretKey', `${DEMO.secretPrefix}/stripe-secret-key`),
-        webhookSecret: secretsmanager.Secret.fromSecretNameV2(this, 'StripeWebhookSecret', `${DEMO.secretPrefix}/stripe-webhook-secret`),
+        // By its full ARN: a name ending in a hyphen and six characters ("-secret") reads to
+        // Secrets Manager as a name plus its random suffix, so the by-name reference never resolves.
+        webhookSecret: options.stripe.webhookSecretArn
+          ? secretsmanager.Secret.fromSecretCompleteArn(this, 'StripeWebhookSecret', options.stripe.webhookSecretArn)
+          : secretsmanager.Secret.fromSecretNameV2(this, 'StripeWebhookSecret', `${DEMO.secretPrefix}/stripe-webhook-secret`),
         automaticTax: options.stripe.automaticTax,
       };
     }

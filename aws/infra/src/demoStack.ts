@@ -17,7 +17,7 @@ export interface DemoStackProps extends StackProps {
   /** Clerk's publishable key (toreview §169): set, sign-up and sign-in go through Clerk. */
   clerkPublishableKey?: string;
   /** Billing through Stripe (X-13): the two secrets exist in Secrets Manager. Off, the fake gateway. */
-  stripe?: { automaticTax: boolean };
+  stripe?: { automaticTax: boolean; webhookSecretArn?: string };
   /**
    * The marketing site (owner, 2026-11-21): nextkin.ai and www on their own distribution, with a
    * certificate validated at Namecheap beforehand. Needs the app domain live (its host is where
