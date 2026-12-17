@@ -1,4 +1,5 @@
 import type { Logger } from '../observability/logger';
+import { reportError } from '../observability/errors';
 import type { AnyQueue, QueuePort, Received } from '../queue/port';
 
 /**
@@ -100,6 +101,8 @@ export function createConsumer(options: ConsumerOptions) {
       } catch (error) {
         metrics.failed++;
         const retryIn = backoffSeconds(message.receiveCount);
+        // Only the last try is worth a report: earlier ones are retried and usually recover.
+        if (message.receiveCount >= 3) reportError(error, { consumer: options.name, queue: message.queue, type: message.envelope?.type, receiveCount: message.receiveCount });
         log.warn({ event: 'queue.handler_failed', consumer: options.name, queue: message.queue, type: message.envelope?.type, receiveCount: message.receiveCount, retryInSeconds: retryIn, errorName: error instanceof Error ? error.name : typeof error }, 'handler failed; will retry');
         await queue.setVisibility(message, retryIn).catch(() => {});
       } finally {

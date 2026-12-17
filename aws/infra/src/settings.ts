@@ -40,3 +40,18 @@ export const DEMO = {
   queues: ['generation-priority', 'generation-standard', 'maintenance'],
   secretPrefix: 'nextkin-demo',
 } as const;
+
+/**
+ * Error reports and product analytics (toreview §302). All three values are public by design: a
+ * DSN and a PostHog project key only let a client send events in. The browser reports to the web
+ * project; the API (inside the web container) and the worker report to the server project.
+ */
+export const OBSERVABILITY = {
+  sentryDsnWeb:
+    'https://7943aeb9038fbdebdbeb682b4e8990e8@o4512615927644160.ingest.us.sentry.io/4512615937933312',
+  sentryDsnServer:
+    'https://385611678a158b130652c6475ead0677@o4512615927644160.ingest.us.sentry.io/4512615940096000',
+  sentryEnvironment: 'demo',
+  posthogKey: 'phc_rRJo3nNScVEXTN39CcihZs5VioPwz7HUw63zWYH9mhns',
+  posthogHost: 'https://us.i.posthog.com',
+} as const;

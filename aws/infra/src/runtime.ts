@@ -3,7 +3,7 @@ import * as ecs from 'aws-cdk-lib/aws-ecs';
 import { IgnoreMode, Stack } from 'aws-cdk-lib';
 
 import type { Data, RoleName } from './data';
-import { DEMO, pinned, REPO_ROOT } from './settings';
+import { DEMO, OBSERVABILITY, pinned, REPO_ROOT } from './settings';
 
 /**
  * What every NextKin container is given (toreview §133): the image built from docker/Dockerfile,
@@ -33,6 +33,13 @@ export function appImage(
   if (target === 'web') buildArgs.NEXT_PUBLIC_DATA_SOURCE = webDataSource;
   // Inlined by Next at build time; public by design (toreview §169).
   if (target === 'web' && clerkPublishableKey) buildArgs.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = clerkPublishableKey;
+  // Browser error reports and analytics, inlined at build time too (toreview §302).
+  if (target === 'web') {
+    buildArgs.NEXT_PUBLIC_SENTRY_DSN = OBSERVABILITY.sentryDsnWeb;
+    buildArgs.NEXT_PUBLIC_APP_ENV = OBSERVABILITY.sentryEnvironment;
+    buildArgs.NEXT_PUBLIC_POSTHOG_KEY = OBSERVABILITY.posthogKey;
+    buildArgs.NEXT_PUBLIC_POSTHOG_HOST = OBSERVABILITY.posthogHost;
+  }
   if (target === 'migrate') buildArgs.ARGON2_VERSION = pinned('LIB_NODE_RS_ARGON2');
   if (target === 'latex') {
     buildArgs.TECTONIC_VERSION = pinned('TECTONIC_VERSION');
@@ -123,6 +130,9 @@ export function appEnvironment(
     // Expo Go reaches the demo too; dev allows exp:// (config refuses it in staging).
     MOBILE_REDIRECT_ALLOWLIST: 'nextkin://,exp://',
     TRUSTED_IP_HEADER: 'cloudfront-viewer-address',
+    // The API's and the worker's error reports (toreview §302).
+    SENTRY_DSN: OBSERVABILITY.sentryDsnServer,
+    SENTRY_ENVIRONMENT: OBSERVABILITY.sentryEnvironment,
   };
 }
 

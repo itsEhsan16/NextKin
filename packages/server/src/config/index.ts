@@ -189,6 +189,10 @@ const schema = z.object({
   TRUSTED_IP_HEADER: z.enum(['cloudfront-viewer-address', 'x-forwarded-for']).optional(),
   // OTLP endpoint for traces: the `obs` compose profile locally, the ADOT collector in AWS.
   OTEL_EXPORTER_OTLP_ENDPOINT: z.url().optional(),
+  // Sentry error reports from the server processes (toreview §302). Unset: none are sent.
+  SENTRY_DSN: z.url().optional(),
+  // The environment a report is filed under in Sentry ("demo", "production"). Defaults to APP_ENV.
+  SENTRY_ENVIRONMENT: z.string().min(1).optional(),
   // How long a SIGTERM waits for in-flight requests before closing pools.
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(60_000).default(10_000),
 

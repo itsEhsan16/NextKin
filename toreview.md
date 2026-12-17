@@ -20986,3 +20986,73 @@ until the secrets exist. The steps are in `aws/infra/README.md` → "Billing thr
   failed with AccessDenied and the deploy rolled back. It is now referenced by its full ARN
   (`stripeWebhookSecretArn` in `cdk.json`).
 - **Accent colour:** saved as `#4338ca`, not `#3C29F6`. This is cosmetic.
+
+## §302 — Sentry and PostHog connected (owner, 2026-12-17: "complete this integration … for now dont worry about privacy")
+
+**Accounts.** Both are on nextkinlife.dev@gmail.com and both are US region.
+- **Sentry:** org `nextkinlife-llc`, with projects `nextkin-mobile` (React Native), `nextkin-web`
+  (Next.js) and `nextkin-server` (Node).
+- **PostHog:** project "NextKin" (824544) on us.i.posthog.com.
+- **Secret values:** the DSNs and the `phc_` key are public, so they are in the repo
+  (`aws/infra/src/settings.ts` `OBSERVABILITY`, `apps/mobile/eas.json`). The only secret is the Sentry
+  org token "eas-sourcemaps" (org:ci). The owner copies it; it is not in the repo.
+
+**Web (`apps/web`).**
+- **Sentry:** `instrumentation-client.ts` sets Sentry up in the browser when `NEXT_PUBLIC_SENTRY_DSN`
+  is set. `instrumentation.ts` does the same on the Next server when `SENTRY_DSN` is set, and also
+  sets `onRequestError`.
+- **PostHog:** `src/lib/analytics.ts` starts it when `NEXT_PUBLIC_POSTHOG_KEY` is set. It records
+  page views on route change and copies every `track()` event (new `setEventMirror` in
+  `@nextkin/shared`). `AnalyticsIdentity` in the `(app)` layout identifies the person by user id,
+  with email and name. Sign-out resets it.
+- **Not loaded:** session replay, surveys and external scripts
+  (`disable_external_dependency_loading`).
+- **Page CSP:** `connect-src` adds the Sentry ingest origin and the PostHog host, only when each is
+  set.
+
+**Server (`packages/server`).**
+- **The reporter:** `observability/errors.ts` holds a reporter on `globalThis`, because Next bundles
+  instrumentation apart from the route.
+- **What reports:** the API's `onError` reports every unexpected 500. A queue handler reports from
+  its third failed try onward.
+- **The worker:** it starts `@sentry/node` itself (`observability/sentry.ts`), with tracing left to
+  OpenTelemetry (`skipOpenTelemetrySetup`). It flushes before it exits on an unhandled rejection.
+- **Config:** two new optional settings, `SENTRY_DSN` and `SENTRY_ENVIRONMENT`.
+
+**Mobile (`apps/mobile`).**
+- **Sentry:** this was already built (§148). `eas.json` staging and production now carry
+  `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG` and `SENTRY_PROJECT`.
+- **PostHog:** `posthog-react-native` (plus `expo-localization`) loads lazily from
+  `EXPO_PUBLIC_POSTHOG_KEY`. `AnalyticsHost` records a screen per route and identifies the signed-in
+  person. Sign-out resets it. The same `track()` mirror applies.
+- **Expo Go:** it has no key, so it sends nothing.
+
+**AWS demo.**
+- **Web build:** the web image gets `NEXT_PUBLIC_SENTRY_DSN` (web project), `NEXT_PUBLIC_APP_ENV=demo`
+  and the PostHog key and host as build args (`docker/Dockerfile`).
+- **Runtime:** every app container gets `SENTRY_DSN` (server project) and
+  `SENTRY_ENVIRONMENT=demo`.
+- **Not deployed yet.**
+
+**Privacy, to roll back before the public launch (the owner's call, for now):**
+- Sentry's default data collection (user info, cookies, headers) everywhere.
+- PostHog persons carry email and name.
+- The web project gets the API's errors through the server DSN.
+- The Sentry org still scrubs data and drops IPs (the Chrome setup turned that on), which overrides
+  part of the above.
+
+**Checked, 2026-12-17.** A local web run in mock mode, with both keys set:
+- **PostHog** recorded `$pageview` and `app_opened` (the mirror).
+- **Sentry `nextkin-web`** recorded a thrown browser error.
+- **Sentry `nextkin-server`** recorded a report sent through `startErrorReports`/`reportError` (the
+  worker's path).
+- **Found and fixed during the run:** PostHog also reads its config from
+  `us-assets.i.posthog.com`, so the CSP allows that host too.
+- **Leftovers:** the two test issues in Sentry say "safe to resolve".
+- **Not run:** the mobile side on a device, and the API's `onError` path end to end.
+- `SENTRY_AUTH_TOKEN` is an EAS secret on @nextkin-edu/nextkin (production, preview and development).
+
+**Owner to do:**
+- Deploy the demo, so web and server reports start.
+- In the PostHog org settings, the login shows as "not admin/owner". Check this if billing or members
+  are ever needed.
