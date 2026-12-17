@@ -20987,6 +20987,31 @@ until the secrets exist. The steps are in `aws/infra/README.md` → "Billing thr
   (`stripeWebhookSecretArn` in `cdk.json`).
 - **Accent colour:** saved as `#4338ca`, not `#3C29F6`. This is cosmetic.
 
+## §301 — Clerk production on the demo (owner, 2026-12-17)
+
+Step 1 of the store launch. The owner set up the Clerk production instance on `nextkin.ai` (Google
+Cloud client "Clerk production" under the project's Google account, Namecheap CNAMEs for clerk,
+accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
+
+- `aws/infra/cdk.json` `clerkPublishableKey` and `apps/mobile/eas.json` `staging` now carry
+  `pk_live_Y2xlcmsubmV4dGtpbi5haSQ` (decodes to clerk.nextkin.ai); `production` gained the same key.
+- `nextkin-demo/clerk-secret-key` holds the `sk_live_` key (50 characters, checked without reading
+  it out). The first two attempts stored the literal placeholder and then the key with a trailing
+  newline; the server does not trim it, so store it with `(Get-Clipboard).Trim()`.
+- **Deployed 2026-12-17** from `main` (`5f85d266`) plus these two lines, 540 s, images only, no
+  migration or seed. The demo ran `main` before, so nothing was dropped. The Stripe session's and
+  the job-share session's uncommitted work is not in it.
+- **Checked:** deep health 200; app.nextkin.ai serves the `pk_live_` key; the sign-in page loads
+  Clerk with no "Development mode" badge and no console errors. **Not checked:** an actual sign-in
+  (email or Google): that is the owner's own login.
+- **Open:**
+  - Clerk production copied Apple sign-in from development, and the button shows, but Apple has no
+    credentials there ("Setup required"). Turn it off in Clerk until the iOS step sets it up.
+  - Google consent screen was still in Testing at handover (only listed test users can use Google).
+  - The staging APK from §300 has the old `pk_test_` key and cannot sign in against the demo now;
+    it needs a new staging build.
+  - Demo users move to their new Clerk ids by verified email on first sign-in (§263).
+
 ## §302 — Sentry and PostHog connected (owner, 2026-12-17: "complete this integration … for now dont worry about privacy")
 
 **Accounts.** Both are on nextkinlife.dev@gmail.com and both are US region.
