@@ -50,6 +50,7 @@
         "SENTRY_PROJECT": "nextkin-mobile",
         "EXPO_PUBLIC_DATA_SOURCE": "http",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubmV4dGtpbi5haSQ",
+        "EXPO_PUBLIC_API_BASE_URL": "https://app.nextkin.ai",
         "EXPO_PUBLIC_WEB_URL": "https://app.nextkin.ai"
       }
     }

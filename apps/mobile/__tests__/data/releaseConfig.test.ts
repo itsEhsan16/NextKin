@@ -61,9 +61,17 @@ describe('a release build', () => {
     expect(() => appConfig(env ?? {})).not.toThrow();
   });
 
+  it('production builds against app.nextkin.ai, the backend the stores ship with (owner, 2026-12-17)', () => {
+    const env = eas.build.production?.env;
+    expect(env?.EXPO_PUBLIC_API_BASE_URL).toBe('https://app.nextkin.ai');
+    expect(env?.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY).toMatch(/^pk_live_/);
+    expect(() => appConfig(env ?? {})).not.toThrow();
+  });
+
   it('production refuses to build without a backend, rather than shipping sample data', () => {
+    const { EXPO_PUBLIC_API_BASE_URL: _url, ...withoutUrl } = eas.build.production?.env ?? {};
     expect(eas.build.production?.env?.NEXTKIN_REQUIRE_BACKEND).toBe('true');
-    expect(() => appConfig(eas.build.production?.env ?? {})).toThrow(/EXPO_PUBLIC_API_BASE_URL/);
+    expect(() => appConfig(withoutUrl)).toThrow(/EXPO_PUBLIC_API_BASE_URL/);
     expect(() =>
       appConfig({
         NEXTKIN_REQUIRE_BACKEND: 'true',

@@ -21148,3 +21148,14 @@ Owner sent a "Your Pro plan is expiring soon / Claim offer" popup from another a
 - **Checked:**
   - Web, in the browser (mock, 800 px wide): yearly over Home and the renewal popup in the showcase.
   - Mobile was not opened on a device. Only Jest covers it.
+
+## §305 — Store builds use the demo as their backend (owner, 2026-12-17: "Yes, use the demo")
+
+- `eas.json` production now sets `EXPO_PUBLIC_API_BASE_URL=https://app.nextkin.ai`, so the Play and
+  App Store builds talk to the AWS stack `NextkinDemo`. There is no separate production stack.
+- **What this makes the demo:** the live service. Before real users arrive it still needs:
+  - real outgoing email (today SMTP goes to the internal Mailpit and the sender is `nextkin.test`);
+  - `APP_ENV` set to production;
+  - an AI daily cap above $10;
+  - no more seeding or reseeding of the stack, and no test deploys of unmerged branches.
+- **Not checked:** an AAB built with this profile.
