@@ -21078,6 +21078,17 @@ accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
 - `SENTRY_AUTH_TOKEN` is an EAS secret on @nextkin-edu/nextkin (production, preview and development).
 
 **Owner to do:**
-- Deploy the demo, so web and server reports start.
+- Merge this branch (`claude/hopeful-elgamal-a665fb`) into `main` before the next deploy from `main`.
+  Otherwise that deploy drops Sentry/PostHog and puts `pk_test_` back on the site.
+
+**Deployed to the demo, 2026-12-17 (534 s, images only, no migration or seed).**
+- **Built from:** `main` + this work + the Clerk production branch (§301, `867cc274`).
+- **Why the Clerk branch came along:** the Stripe deploy from `main` had put `pk_test_` back on the
+  site while the server held `sk_live_`, so sign-in was mismatched until this deploy.
+- **Checked after the deploy:**
+  - Deep health returns 200, and app.nextkin.ai serves `pk_live_`.
+  - The CSP lists the Sentry and PostHog hosts.
+  - The sign-in page sends PostHog its config and `/e/` requests.
+- **Not checked:** a real server 500 reaching `nextkin-server` from the demo.
 - In the PostHog org settings, the login shows as "not admin/owner". Check this if billing or members
   are ever needed.
