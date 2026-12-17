@@ -21110,4 +21110,7 @@ accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
   - `app/favicon.ico`: 16, 32 and 48px from `mark-1024.png`.
   - `app/apple-icon.png`: 180px from the store icon, on white.
 - **Checked locally:** the page lists all three, each returns 200 with the right type, and the SVG renders the mark with its gradient arc.
-- **Not yet on the demo:** it needs a deploy.
+- **Deployed to the demo, 2026-12-17** from `main` (`dd73f536`) with §303: images only, 478 s.
+  - Deep health returns 200, and the site still serves `pk_live_`.
+  - `/favicon.ico` returns 200 on app.nextkin.ai and nextkin.ai, and both pages list all three icons.
+  - **Not checked:** Insights' new layout on the demo. It needs a signed-in account, and I don't sign in for the owner.
