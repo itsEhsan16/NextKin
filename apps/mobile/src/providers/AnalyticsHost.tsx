@@ -1,11 +1,14 @@
 import { usePathname } from 'expo-router';
 import { useEffect } from 'react';
 
-import { useCurrentUser } from '@/data/queries';
+import { useCurrentUser, usePrivacySettings } from '@/data/queries';
 import { useSessionStore } from '@/features/auth';
-import { identifyUser, trackScreen } from '@/lib/analytics';
+import { identifyUser, setAnalyticsAllowed, trackScreen } from '@/lib/analytics';
 
-/** Counts screens and names the signed-in person to PostHog (toreview §302). Draws nothing. */
+/**
+ * Counts screens and ties them to the signed-in account's id in PostHog (toreview §302, §306), and
+ * stops PostHog when the account has "Share anonymized data" off. Draws nothing.
+ */
 export function AnalyticsHost() {
   const pathname = usePathname();
   useEffect(() => {
@@ -17,8 +20,13 @@ export function AnalyticsHost() {
 
 function Identify() {
   const { data: user } = useCurrentUser();
+  const { data: privacy } = usePrivacySettings();
+  const allowed = privacy?.shareAnonymizedData !== false;
   useEffect(() => {
-    if (user) identifyUser(user);
-  }, [user]);
+    setAnalyticsAllowed(allowed);
+  }, [allowed]);
+  useEffect(() => {
+    if (user && allowed) identifyUser(user.id);
+  }, [user, allowed]);
   return null;
 }

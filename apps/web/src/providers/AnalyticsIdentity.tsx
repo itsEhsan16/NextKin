@@ -2,15 +2,23 @@
 
 import { useEffect } from 'react';
 
-import { useCurrentUser } from '@nextkin/shared/queries';
+import { useCurrentUser, usePrivacySettings } from '@nextkin/shared/queries';
 
-import { identifyUser } from '@/lib/analytics';
+import { identifyUser, setAnalyticsAllowed } from '@/lib/analytics';
 
-/** Names the signed-in person to PostHog once their account has loaded (toreview §302). */
+/**
+ * Ties PostHog's events to the signed-in account's id once it has loaded, and stops PostHog when the
+ * account has "Share anonymized data" off (toreview §302, §306).
+ */
 export function AnalyticsIdentity() {
   const { data: user } = useCurrentUser();
+  const { data: privacy } = usePrivacySettings();
+  const allowed = privacy?.shareAnonymizedData !== false;
   useEffect(() => {
-    if (user) identifyUser(user);
-  }, [user]);
+    setAnalyticsAllowed(allowed);
+  }, [allowed]);
+  useEffect(() => {
+    if (user && allowed) identifyUser(user.id);
+  }, [user, allowed]);
   return null;
 }

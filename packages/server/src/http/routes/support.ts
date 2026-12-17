@@ -16,8 +16,8 @@ const json = <S extends z.ZodType>(schema: S) => ({ required: true, content: { '
 
 const faqSchema = z.object({ data: z.array(z.object({ id: z.string(), topic: z.enum(['getting_started', 'resumes', 'jobs', 'billing', 'account']), question: z.string(), answer: z.string() })) });
 const legalSchema = z.object({ key: z.enum(['terms', 'privacy']), title: z.string(), updatedAt: z.string(), intro: z.string(), sections: z.array(z.object({ id: z.string(), heading: z.string(), body: z.string() })), url: z.string() });
-const ticketInputSchema = z.object({ topic: z.enum(['question', 'bug', 'billing', 'account', 'feedback']), message: z.string().trim().min(1).max(5000) }).strict();
-const ticketSchema = z.object({ id: z.string(), topic: z.enum(['question', 'bug', 'billing', 'account', 'feedback']), message: z.string(), email: z.string(), createdAt: z.string() });
+const ticketInputSchema = z.object({ topic: z.enum(['question', 'bug', 'billing', 'account', 'feedback', 'ai_report']), message: z.string().trim().min(1).max(5000) }).strict();
+const ticketSchema = z.object({ id: z.string(), topic: z.enum(['question', 'bug', 'billing', 'account', 'feedback', 'ai_report']), message: z.string(), email: z.string(), createdAt: z.string() });
 
 export function supportRoutes(deps: support.SupportDeps): OpenAPIHono<ApiEnv> {
   const app = new OpenAPIHono<ApiEnv>();

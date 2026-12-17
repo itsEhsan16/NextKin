@@ -40,7 +40,7 @@ export type FaqItem = {
  * is usually reporting something rather than browsing a category, so "Something is broken" and
  * "Feedback" exist here and nowhere else.
  */
-export type SupportTopic = 'question' | 'bug' | 'billing' | 'account' | 'feedback';
+export type SupportTopic = 'question' | 'bug' | 'billing' | 'account' | 'feedback' | 'ai_report';
 
 export const SUPPORT_TOPIC_LABEL: Record<SupportTopic, string> = {
   question: 'A question',
@@ -48,6 +48,7 @@ export const SUPPORT_TOPIC_LABEL: Record<SupportTopic, string> = {
   billing: 'Billing or my plan',
   account: 'My account or data',
   feedback: 'Feedback or an idea',
+  ai_report: 'A reported AI answer',
 };
 
 export const SUPPORT_TOPIC_ORDER: readonly SupportTopic[] = [
@@ -57,6 +58,64 @@ export const SUPPORT_TOPIC_ORDER: readonly SupportTopic[] = [
   'account',
   'feedback',
 ];
+
+/**
+ * Reporting what the AI wrote (Google Play's AI-generated content policy; toreview §306). A report
+ * is a support ticket with its own topic, filed from the AI output itself, never from the contact
+ * form's picker (which lists `SUPPORT_TOPIC_ORDER` only). It carries the reported text so staff
+ * can judge it without opening the account.
+ */
+export type AiReportReason = 'offensive' | 'harmful' | 'false' | 'other';
+
+export const AI_REPORT_REASON_LABEL: Record<AiReportReason, string> = {
+  offensive: 'Offensive or hateful',
+  harmful: 'Harmful or unsafe',
+  false: 'False or made up',
+  other: 'Something else',
+};
+
+export const AI_REPORT_REASON_ORDER: readonly AiReportReason[] = [
+  'offensive',
+  'harmful',
+  'false',
+  'other',
+];
+
+/** Where the reported text came from. */
+export type AiReportSurface = 'assistant' | 'resume' | 'cover_letter';
+
+export type AiReportInput = {
+  surface: AiReportSurface;
+  reason: AiReportReason;
+  /** The assistant message's or the document's id, so staff can find it. */
+  ref: string;
+  /** The reported text itself, as the person saw it. Cut to fit the ticket. */
+  excerpt: string;
+};
+
+const AI_REPORT_SURFACE_LABEL: Record<AiReportSurface, string> = {
+  assistant: 'Assistant answer',
+  resume: 'Resume',
+  cover_letter: 'Cover letter',
+};
+
+/** The longest stretch of reported text a ticket carries (the ticket itself allows 5000). */
+export const AI_REPORT_EXCERPT_MAX = 4000;
+
+/** The ticket body for an AI report: what, why, where, then the text. */
+export function aiReportMessage(input: AiReportInput): string {
+  const excerpt = input.excerpt.trim();
+  const cut =
+    excerpt.length > AI_REPORT_EXCERPT_MAX
+      ? `${excerpt.slice(0, AI_REPORT_EXCERPT_MAX)}…`
+      : excerpt;
+  return [
+    `Reason: ${AI_REPORT_REASON_LABEL[input.reason]}`,
+    `Where: ${AI_REPORT_SURFACE_LABEL[input.surface]} (${input.ref})`,
+    '',
+    cut.length > 0 ? cut : '(no text)',
+  ].join('\n');
+}
 
 /** The reply window the product publishes. The contact screen promises this and nothing shorter. */
 export const SUPPORT_REPLY_WINDOW = 'We reply within 2 business days.';

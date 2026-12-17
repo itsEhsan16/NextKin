@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import type { LegalDocKey, TicketInput } from '../models';
+import { aiReportMessage, type AiReportInput, type LegalDocKey, type TicketInput } from '../models';
 import { repos } from '../repos';
 
 import { qk } from './keys';
@@ -39,5 +39,17 @@ export function useLegal(doc: LegalDocKey) {
 export function useSubmitTicket() {
   return useMutation({
     mutationFn: (input: TicketInput) => repos.support.submitTicket(input),
+  });
+}
+
+/**
+ * Reports something the AI wrote (Google Play's AI-generated content policy; toreview §306). Filed
+ * as a support ticket of its own topic, carrying the reported text, so staff see it in the support
+ * inbox with the request id like any other message.
+ */
+export function useReportAiOutput() {
+  return useMutation({
+    mutationFn: (input: AiReportInput) =>
+      repos.support.submitTicket({ topic: 'ai_report', message: aiReportMessage(input) }),
   });
 }

@@ -30,13 +30,17 @@ export function startAnalytics(): void {
   setEventMirror((name, properties) => posthog.capture(name, properties));
 }
 
-/** Ties this browser's events to the signed-in person. */
-export function identifyUser(user: { id: string; email: string; firstName: string; lastName: string }): void {
+/** Ties this browser's events to an account, by its id alone: no email or name (toreview §306). */
+export function identifyUser(userId: string): void {
   if (!started) return;
-  posthog.identify(user.id, {
-    email: user.email,
-    name: `${user.firstName} ${user.lastName}`.trim(),
-  });
+  posthog.identify(userId);
+}
+
+/** Follows the account's "Share anonymized data" setting: off stops PostHog recording anything. */
+export function setAnalyticsAllowed(allowed: boolean): void {
+  if (!started) return;
+  if (allowed) posthog.opt_in_capturing();
+  else posthog.opt_out_capturing();
 }
 
 /** Called on sign-out, so the next person on this browser starts fresh. */

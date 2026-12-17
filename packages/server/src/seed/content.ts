@@ -1,4 +1,4 @@
-import { LEGAL_DOCS, LEGAL_VERSION } from '@nextkin/shared/legal';
+import { LEGAL_DOCS, LEGAL_VERSION, PRIVACY_VERSION } from '@nextkin/shared/legal';
 import { faqFixture } from '@nextkin/shared/mock/fixtures/support';
 
 import type { Database } from '../db/database';
@@ -15,7 +15,7 @@ export async function seedContent(db: Database): Promise<void> {
     const rows = [
       { key: 'faq' as const, version: 1, body: faqFixture },
       { key: 'terms' as const, version: LEGAL_VERSION, body: LEGAL_DOCS.terms },
-      { key: 'privacy' as const, version: LEGAL_VERSION, body: LEGAL_DOCS.privacy },
+      { key: 'privacy' as const, version: PRIVACY_VERSION, body: LEGAL_DOCS.privacy },
     ];
     for (const row of rows) {
       await tx

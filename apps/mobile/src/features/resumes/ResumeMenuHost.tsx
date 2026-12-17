@@ -4,6 +4,7 @@ import {
   useRenameResume,
   useSetResumeAsBase,
 } from '@/data/queries';
+import { useAiReportStore } from '@/features/aiReport';
 import { useTheme } from '@/theme';
 import { Sheet } from '@/ui/Sheet';
 
@@ -59,6 +60,7 @@ export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
   // Hooks run before the guard below — `useShareDocument` is a mutation, so an empty id is
   // simply never fired.
   const share = useShareDocument(resume?.id ?? '', menuSurface);
+  const openReport = useAiReportStore((state) => state.openReport);
 
   if (!resume || menuSurface !== surface) return null;
 
@@ -113,6 +115,13 @@ export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
         }}
         onDownload={closeAnd(() => actions.downloadResume(resume, menuSurface))}
         onShare={closeAnd(share.share)}
+        onReport={closeAnd(() =>
+          openReport({
+            surface: resume.docType === 'cover_letter' ? 'cover_letter' : 'resume',
+            ref: resume.id,
+            title: resume.title,
+          }),
+        )}
         onRequestDelete={requestDelete}
         onConfirmDelete={() => {
           remove.mutate(resume.id, { onSettled: closeMenu });

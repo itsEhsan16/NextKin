@@ -21159,3 +21159,45 @@ Owner sent a "Your Pro plan is expiring soon / Claim offer" popup from another a
   - an AI daily cap above $10;
   - no more seeding or reseeding of the stack, and no test deploys of unmerged branches.
 - **Not checked:** an AAB built with this profile.
+
+## §306 — Play policy fit: privacy policy v3, PostHog follows the switch, Report AI content (owner, 2026-12-17)
+
+Checked the app against the three Play "Create app" declarations before ticking them.
+- **US export laws:** fine. The app uses HTTPS only, with no custom encryption.
+- **Play App Signing:** fine.
+- **Developer Program Policies:** two gaps, both fixed here.
+
+**Privacy policy, version 3** (`packages/shared/src/legal/privacy.ts`, `PRIVACY_VERSION = 3`,
+`PRIVACY_EFFECTIVE` 2026-12-17; the terms stay version 2).
+- It names PostHog and Apple, and Sentry for the app, website and servers.
+- It says Stripe is live for plans bought on the website.
+- It covers AI reports and the PostHog browser identifier in "Cookies".
+- It no longer says usage is "never shared with an analytics company".
+
+**PostHog** (owner picked both options, 2026-12-17):
+- **On for everyone by default.** "Share anonymized data" off now stops PostHog as well
+  (`setAnalyticsAllowed`, mobile and web). New accounts start with the switch on
+  (`DEFAULT_PRIVACY_SETTINGS.shareAnonymizedData: true`). Accounts that already stored `false`
+  stay off.
+- **Account id only.** PostHog gets no email and no name any more.
+- **The switch is web-only:** it lives in web Settings → Privacy & data, and the policy says so.
+  The mobile app has none.
+
+**Report AI content** (Play's AI-generated content policy):
+- **Where:** a "Report" button under every assistant answer, and "Report AI content" in a resume's
+  or cover letter's More menu.
+- **How:** one sheet (`AiReportHost`) with four reasons. One tap files a support ticket with
+  topic `ai_report` that carries the reason, the message or document id and the text (up to
+  4000 characters). Staff get it in the support inbox, like any ticket.
+- **Database:** migration `0064` adds the topic to `support_tickets`.
+
+**Still to do:**
+- Deploy, migrate and run `seed --reference-only`, so the live site serves privacy v3. The seed
+  inserts a new version and leaves existing rows alone. Then check app.nextkin.ai/legal/privacy.
+- The policy promises to tell users before a change that matters, and a new analytics provider
+  counts. Send an in-app notice or an email before launch.
+- Report emails reach no one until the demo has real email (Mailpit today). There is no admin
+  screen for AI reports yet.
+- Connect Gmail is hidden in every build (no client id), so "we do not read your Gmail" is still
+  true. Turning Gmail on needs policy version 4.
+- **Not run:** server integration suites (they need a database) and a check on a phone.

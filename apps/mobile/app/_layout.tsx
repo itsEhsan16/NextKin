@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router/stack';
 
 import { useSessionStore } from '@/features/auth';
+import { AiReportHost } from '@/features/aiReport';
 import { ShareHost } from '@/features/create';
 import { ApplyAskHost } from '@/features/jobs';
 import { PushHost, PushPrimerHost } from '@/features/notifications';
@@ -140,6 +141,7 @@ export default function RootLayout() {
       {signedIn ? <PushPrimerHost /> : null}
       {signedIn ? <PushHost /> : null}
       {signedIn ? <ShareHost /> : null}
+      {signedIn ? <AiReportHost /> : null}
       {/* Signed in or out: an outdated build must be able to say so before anyone signs in. */}
       <AppUpdateHost />
     </AppProviders>

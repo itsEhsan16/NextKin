@@ -35,6 +35,7 @@ const handlers = {
   onSetAsBase: jest.fn(),
   onDownload: jest.fn(),
   onShare: jest.fn(),
+  onReport: jest.fn(),
   onRequestDelete: jest.fn(),
   onConfirmDelete: jest.fn(),
   onCancelDelete: jest.fn(),
@@ -142,6 +143,8 @@ describe('Resume card menu (RESUMES 03 — 1:2020)', () => {
     expect(tailored.getByLabelText('Download')).toBeOnTheScreen();
     expect(tailored.getByText('PDF · DOCX')).toBeOnTheScreen();
     expect(tailored.getByLabelText('Share link')).toBeOnTheScreen();
+    // Play's AI-generated content policy (toreview §306): any document can be reported.
+    expect(tailored.getByLabelText('Report AI content')).toBeOnTheScreen();
     expect(tailored.getByLabelText('Delete')).toBeOnTheScreen();
     expect(tailored.getByText('Asks to confirm')).toBeOnTheScreen();
 
@@ -165,6 +168,8 @@ describe('Resume card menu (RESUMES 03 — 1:2020)', () => {
     expect(blank.getByText('Give it a name.')).toBeOnTheScreen();
 
     fireEvent.press(tailored.getByLabelText('Duplicate'));
+    fireEvent.press(tailored.getByLabelText('Report AI content'));
+    expect(handlers.onReport).toHaveBeenCalledTimes(1);
     expect(handlers.onDuplicate).toHaveBeenCalledTimes(1);
     fireEvent.press(tailored.getByLabelText('Set as base'));
     expect(handlers.onSetAsBase).toHaveBeenCalledTimes(1);

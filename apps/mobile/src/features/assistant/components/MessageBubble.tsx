@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeInDown, FadeInRight } from 'react-native-reanimat
 
 import type { AssistantMessage } from '@/data/models';
 import { useAssistantReply } from '@/data/queries';
+import { useAiReportStore } from '@/features/aiReport';
 import { a11yButton, copyToClipboard, useReducedMotion } from '@/lib';
 import { motion, scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
@@ -69,7 +70,7 @@ export function AssistantAvatar({ size = 30 }: { size?: number }) {
 /**
  * One turn (V2 §7.16, redesigned §188). Yours sits right on the brand fill; the assistant's reads
  * as text on the page beside its mark, with bold and lists drawn properly, the resume it used
- * named under it, and Copy. A refusal is the same voice with an "Out of scope" pill, never a red
+ * named under it, Copy, and Report (Play's AI-generated content policy; toreview §306). A refusal is the same voice with an "Out of scope" pill, never a red
  * error. `memo` over an immutable message: while a reply streams only its own leaf re-renders.
  */
 export const MessageBubble = memo(function MessageBubble({
@@ -81,6 +82,7 @@ export const MessageBubble = memo(function MessageBubble({
   const { colors } = useTheme();
   const styles = useStyles();
   const reduced = useReducedMotion();
+  const openReport = useAiReportStore((state) => state.openReport);
   const animate = enter && !reduced;
   const user = message.role === 'user';
   const refusal = message.refusal != null;
@@ -147,6 +149,19 @@ export const MessageBubble = memo(function MessageBubble({
               <Icon name="Clipboard" size="xs" color={colors.textSecondary} />
               <Text variant="footnote" color="textSecondary">
                 Copy
+              </Text>
+            </Pressable>
+            <Pressable
+              {...a11yButton('Report answer', 'Tell us this answer is offensive, harmful or false')}
+              feedback="subtle"
+              onPress={() =>
+                openReport({ surface: 'assistant', ref: message.id, text: plainText(message.text) })
+              }
+              style={[styles.copy, { borderColor: colors.borderSoft }]}
+            >
+              <Icon name="AlertTriangle" size="xs" color={colors.textSecondary} />
+              <Text variant="footnote" color="textSecondary">
+                Report
               </Text>
             </Pressable>
             {contextTitle ? (

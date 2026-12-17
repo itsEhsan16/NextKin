@@ -33,6 +33,7 @@ const handlers = {
   onSetAsBase: jest.fn(),
   onDownload: jest.fn(),
   onShare: jest.fn(),
+  onReport: jest.fn(),
   onRequestDelete: jest.fn(),
   onConfirmDelete: jest.fn(),
   onCancelDelete: jest.fn(),

@@ -30,6 +30,8 @@ export type ResumeMenuSheetBodyProps = {
   onSetAsBase: () => void;
   onDownload: () => void;
   onShare: () => void;
+  /** Reports what the AI wrote in this document (Play's AI-generated content policy; §306). */
+  onReport: () => void;
   onRequestDelete: () => void;
   onConfirmDelete: () => void;
   onCancelDelete: () => void;
@@ -52,6 +54,7 @@ const ICONS = {
   setBase: 'Star01',
   download: 'Download01',
   share: 'Link01',
+  report: 'AlertTriangle',
   delete: 'Trash01',
 } satisfies Record<string, LineIconName>;
 
@@ -117,6 +120,7 @@ export function ResumeMenuSheetBody({
   onSetAsBase,
   onDownload,
   onShare,
+  onReport,
   onRequestDelete,
   onConfirmDelete,
   onCancelDelete,
@@ -203,6 +207,12 @@ export function ResumeMenuSheetBody({
       ) : null}
       <MenuRow icon={ICONS.download} label="Download" detail="PDF · DOCX" onPress={onDownload} />
       <MenuRow icon={ICONS.share} label="Share link" onPress={onShare} />
+      <MenuRow
+        icon={ICONS.report}
+        label="Report AI content"
+        hint="Tell us something the AI wrote is offensive, harmful or false"
+        onPress={onReport}
+      />
 
       <View
         style={[

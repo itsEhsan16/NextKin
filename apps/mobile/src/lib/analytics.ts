@@ -3,13 +3,16 @@ import { setEventMirror } from '@/data/queries';
 /**
  * Product analytics (PostHog, toreview §302). Off unless EXPO_PUBLIC_POSTHOG_KEY is set, and then
  * loaded lazily, as crash reports are. Every usage event the app records (`track()`) is mirrored
- * here, screens are counted as the route changes, and the signed-in person is named.
+ * here, screens are counted as the route changes, and the signed-in person is tied to their account
+ * id only: no email or name (owner, 2026-12-17; toreview §306). "Share anonymized data" off stops it.
  */
 type PostHogClient = {
   capture(event: string, properties?: Record<string, unknown>): void;
   screen(name: string, properties?: Record<string, unknown>): Promise<void> | void;
   identify(id: string, properties?: Record<string, unknown>): void;
   reset(): void;
+  optIn(): Promise<void> | void;
+  optOut(): Promise<void> | void;
 };
 
 let client: PostHogClient | null = null;
@@ -37,11 +40,14 @@ export function trackScreen(path: string): void {
   void client?.screen(path);
 }
 
-export function identifyUser(user: { id: string; email: string; firstName: string; lastName: string }): void {
-  client?.identify(user.id, {
-    email: user.email,
-    name: `${user.firstName} ${user.lastName}`.trim(),
-  });
+/** Ties this phone's events to an account, by its id alone. */
+export function identifyUser(userId: string): void {
+  client?.identify(userId);
+}
+
+/** Follows the account's "Share anonymized data" setting: off stops PostHog recording anything. */
+export function setAnalyticsAllowed(allowed: boolean): void {
+  void (allowed ? client?.optIn() : client?.optOut());
 }
 
 export function resetAnalytics(): void {

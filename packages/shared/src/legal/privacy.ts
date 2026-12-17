@@ -1,17 +1,19 @@
 import type { LegalDoc } from '../models/support';
 
-import { LEGAL_CONTACT, LEGAL_EFFECTIVE, LEGAL_ENTITY } from './constants';
+import { LEGAL_CONTACT, LEGAL_ENTITY, PRIVACY_EFFECTIVE } from './constants';
 
 /**
- * The privacy policy, version 2 (owner, 2026-11-25; toreview §264). Every claim here is something
- * the code does today, checked against it: the processors in the server config, the retention
- * constants, the AI contact guard (`packages/server/src/ai/pii.ts`), the export and deletion flow
- * (`services/privacy.ts`). Change the code and this text together. Not yet reviewed by counsel.
+ * The privacy policy, version 3 (owner, 2026-12-17; toreview §306; version 2 was §264). Every claim
+ * here is something the code does today, checked against it: the processors in the server config,
+ * the retention constants, the AI contact guard (`packages/server/src/ai/pii.ts`), the export and
+ * deletion flow (`services/privacy.ts`), PostHog and Sentry (`lib/analytics.ts`, `instrumentation*`).
+ * Change the code and this text together. Connect Gmail is hidden while no Gmail client id is built
+ * in; turning it on needs a new version of "Information from Google". Not yet reviewed by counsel.
  */
 export const PRIVACY_POLICY: LegalDoc = {
   key: 'privacy',
   title: 'Privacy policy',
-  updatedAt: LEGAL_EFFECTIVE,
+  updatedAt: PRIVACY_EFFECTIVE,
   url: 'https://app.nextkin.ai/legal/privacy',
   intro: `This policy explains what NextKin holds about you, why, who helps us run it, how long we keep it, and how to get a copy or have it deleted. The short version: your documents are yours, we never sell your data, and we never use it to train AI models.`,
   sections: [
@@ -23,12 +25,16 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       id: 'privacy_collect',
       heading: 'What we collect',
-      body: `Account details: your name and email address. If you sign in with Google, Google tells us your name, email address, whether that address is verified, and your profile picture. We ask Google for nothing else.\n\nYour career information: the profile you build (roles, education, certifications, skills, links, job preferences), the resumes and files you upload, the documents we generate for you and their versions, the job descriptions you paste, and the job links you give us. When you give us a link, our server fetches that page to read the job description.\n\nUsage of the app: what you did (for example, generated a resume or saved a job), with the time, your device type and app version, plus security records such as sign-ins and the IP address they came from. On the mobile app, crash reports describe what went wrong on your device.\n\nWe do not ask for your photo, date of birth, marital status, nationality or other details a resume does not need.`,
+      body: `Account details: your name and email address. If you sign in with Google, Google tells us your name, email address, whether that address is verified, and your profile picture. We ask Google for nothing else. If you sign in with Apple, Apple tells us your email address (or a private relay address, if you choose to hide yours) and, the first time, your name.\n\nYour career information: the profile you build (roles, education, certifications, skills, links, job preferences), the resumes and files you upload, the documents we generate for you and their versions, the job descriptions you paste, and the job links you give us. When you give us a link, our server fetches that page to read the job description.\n\nUsage of the app: what you did (for example, generated a resume or saved a job) and which screens you opened, with the time, your device type and app version, plus security records such as sign-ins and the IP address they came from. Crash and error reports describe what went wrong in the app, on the website or on our servers.
+
+Reports you send us: if you report an AI answer or document, we keep the report, your reason and the text you reported.\n\nWe do not ask for your photo, date of birth, marital status, nationality or other details a resume does not need.`,
     },
     {
       id: 'privacy_use',
       heading: 'How we use it, and our legal basis',
-      body: `To provide the service you signed up for: building, tailoring, scoring and exporting your documents, matching you with jobs, tracking your applications, and keeping your account secure. Under the GDPR, our basis is the contract between us.\n\nTo understand and improve the product, through usage records kept on our own servers, never shared with an analytics or advertising company. Our basis is our legitimate interest. You can switch this off at any time with "Share anonymized data" in Settings, and from then on nothing is recorded.\n\nTo email you about your account (sign-in codes, receipts, and replies to support requests). Product updates only go out if you turn them on in your notification settings, which is consent you can withdraw at any time.\n\nWe do not sell your personal data, share it for advertising, or make decisions about you that have legal or similarly significant effects by automated means.`,
+      body: `To provide the service you signed up for: building, tailoring, scoring and exporting your documents, matching you with jobs, tracking your applications, and keeping your account secure. Under the GDPR, our basis is the contract between us.\n\nTo understand and improve the product, through usage records kept on our own servers and in PostHog, our product analytics provider. PostHog sees what you did and which screens you opened, tied to a random account number; we never send it your name, email address or documents. To find and fix faults, crash and error reports go to Sentry. Our basis is our legitimate interest. You can switch usage records off at any time with "Share anonymized data" in Settings on the website, and from then on neither our servers nor PostHog record your usage.
+
+To keep the AI safe: when you report an AI answer or document, our staff read the report and the reported text to deal with it.\n\nTo email you about your account (sign-in codes, receipts, and replies to support requests). Product updates only go out if you turn them on in your notification settings, which is consent you can withdraw at any time.\n\nWe do not sell your personal data, share it for advertising, or make decisions about you that have legal or similarly significant effects by automated means.`,
     },
     {
       id: 'privacy_ai',
@@ -43,7 +49,9 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       id: 'privacy_share',
       heading: 'Who we share it with',
-      body: `Only with the companies that run parts of NextKin for us, under contracts that limit them to doing that job:\n\n• Amazon Web Services: hosting, databases, file storage, backups, email delivery and mobile notifications.\n• Clerk: sign-up and sign-in, including signing in with Google.\n• Anthropic, reached through Amazon Web Services or through OpenRouter: the AI features described above.\n• Sentry: crash reports from the mobile app.\n• Google and Apple: delivering push notifications to your phone, if you turn them on.\n• Stripe: payments, when paid plans are offered. Your card details go to Stripe directly and never reach our servers.\n\nWe also disclose information when the law requires it, to protect people from harm, or as part of a merger or sale of the business, in which case this policy continues to apply to your data.`,
+      body: `Only with the companies that run parts of NextKin for us, under contracts that limit them to doing that job:\n\n• Amazon Web Services: hosting, databases, file storage, backups, email delivery and mobile notifications.\n• Clerk: sign-up and sign-in, including signing in with Google.\n• Anthropic, reached through Amazon Web Services or through OpenRouter: the AI features described above.\n• Apple: signing in with Apple, if you choose it.
+• PostHog: product analytics, as described above. It never receives your name, email address or documents.
+• Sentry: crash and error reports from the app, the website and our servers.\n• Google and Apple: delivering push notifications to your phone, if you turn them on.\n• Stripe: payments for paid plans, which are bought on our website. Your card details go to Stripe directly and never reach our servers.\n\nWe also disclose information when the law requires it, to protect people from harm, or as part of a merger or sale of the business, in which case this policy continues to apply to your data.`,
     },
     {
       id: 'privacy_where',
@@ -63,7 +71,7 @@ export const PRIVACY_POLICY: LegalDoc = {
     {
       id: 'privacy_cookies',
       heading: 'Cookies',
-      body: `We use only the cookies the service needs to work: a secure cookie that keeps you signed in, and cookies our sign-in provider Clerk sets to protect sign-in from bots and fraud. We use no advertising cookies and no third-party analytics cookies, so there is nothing to opt out of.`,
+      body: `We use a secure cookie that keeps you signed in, and cookies our sign-in provider Clerk sets to protect sign-in from bots and fraud. On the website, PostHog keeps a random identifier in your browser (a cookie and local storage) to count visits and usage; once you are signed in, "Share anonymized data" in Settings turns it off. If you pay, Stripe sets the cookies its checkout needs to prevent fraud. We use no advertising cookies.`,
     },
     {
       id: 'privacy_children',

@@ -19,11 +19,13 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
 };
 
 // Private by default (GDPR data protection by default, spec §8.5): the user opts in to visibility.
+// Usage analytics are on until the person turns "Share anonymized data" off (owner, 2026-12-17;
+// toreview §306); the privacy policy says so.
 export const DEFAULT_PRIVACY_SETTINGS: PrivacySettings = {
   profileVisibility: 'private',
   recruitersCanFind: false,
   searchEngines: false,
-  shareAnonymizedData: false,
+  shareAnonymizedData: true,
 };
 
 export interface UserSettings {
