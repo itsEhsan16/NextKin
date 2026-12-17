@@ -4,7 +4,6 @@ import { FAQ_TOPIC_LABEL, FAQ_TOPIC_ORDER, type FaqTopic } from '@nextkin/shared
 import { queryPhase, useFaq } from '@nextkin/shared/queries';
 import { useMemo, useState } from 'react';
 
-import { SettingsIllustration } from '@/features/settings/components/SettingsIllustration';
 import { cn } from '@/lib/cn';
 import { cardPad, cardSurface } from '@/ui/Card';
 import { PageHeader } from '@/navigation/PageHeader';
@@ -167,11 +166,9 @@ export function HelpScreen() {
           )}
         </div>
 
-        {/* The art stands on the support card, as Settings stands it on its card, so it takes no
-            height of its own and the cards start right under the header (577:6581). Scaled to
-            88px so it stays below the bar's controls on a header this short. */}
-        <div className="relative flex min-w-0 flex-col gap-6">
-          <SettingsIllustration className="absolute bottom-full right-2.5 hidden h-[88px] w-[225px] xl:block" />
+        {/* No art on the support card: since the header is one line (2026-12-17), the board's
+            character (577:6581) stood behind Build Resume and the bell at 1280. */}
+        <div className="flex min-w-0 flex-col gap-6">
           <MessageSupportCard />
           <PolicyCard doc="terms" />
           <PolicyCard doc="privacy" />

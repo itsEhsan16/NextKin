@@ -21093,61 +21093,27 @@ accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
 - In the PostHog org settings, the login shows as "not admin/owner". Check this if billing or members
   are ever needed.
 
-## §303 — Sign in with Apple, iPhone app side (owner, 2026-12-17)
+## §303 — Web: Insights' range picker and Help's art under the top bar (owner, 2026-12-17)
 
-App Store guideline 4.8: an app that offers Google sign-in must also offer an equal option, so the
-iPhone app gets Sign in with Apple. Android and Play don't need it.
+- **What the owner saw.** On Insights at 1640px, the "Last 30 days" picker was under the search, Build Resume and bell.
+- **Cause: my one-line headers (§293).** From 1280px each page's title sits inside the top bar's band (`pageFrameInBar`). The old three-line Insights header put the picker below the bar. The one-line header put it in the bar's band.
+- **Insights:** the picker moved out of the header to its own right-aligned row above the cards.
+- **Help:** the same cause put the support card's character art (577:6581) behind Build Resume and the bell. There's about 34px between the bar and the card, too little for it, so it's gone from Help. *Judgement call:* drop the art rather than push the cards down.
+- **Checked:** a script measured text, buttons, inputs and images against the bar's controls at 1280px and 1640px. Pages: Home, Jobs, Applications, Resumes, Documents, a document, Profile, Settings, Help, Insights, Assistant. Nothing overlaps after the fix.
+- Web Jest is green. The arbitrary-value ratchet is now 416.
 
-- **Packages:** `expo-apple-authentication` and `expo-crypto` (SDK 58 versions). `app.config.ts`
-  sets `ios.usesAppleSignIn` and adds the `expo-apple-authentication` plugin.
-- **Flow:** `useClerkAppleSignIn` (`data/queries/useClerkAuth.ts`) runs Clerk's native
-  `useSignInWithApple` (`@clerk/expo/apple`): Apple's own sheet, no browser. Clerk makes a sign-up,
-  or signs in an Apple ID that already has an account; then our session opens as for Google.
-  Closing the sheet does nothing. Off Clerk, the button says "Apple sign-in is coming soon."
-- **Screens:** "Continue with Apple" under the Google pill on Sign in and Sign up, iPhone only
-  (`appleSignInShown()`). Both screens now share one `withProvider` handler for Google and Apple.
-- **Judgement call, not on the boards:** the button is our own (`AppleButton`), the Google pill's
-  size and shape in Apple's black style (ink fill, white mark and label), 16 px under Google. Apple's
-  guidelines allow a custom button in this style; black on white is at least as prominent as Google.
-  The iPhone forms are one button taller, so they scroll a little sooner on small phones; the
-  layout budgets (`signInBudget`, `signUpBudget`) still describe the board, which has no Apple row.
-- **Not verified:** nothing can run Apple sign-in before an iOS build. Expo Go's bundle id is not
-  `com.nextkin.app`, so Clerk would refuse its token. The first real check is a TestFlight build,
-  after the Apple and Clerk setup (Services ID, key, Team ID, native iOS app in Clerk) and the iOS
-  signing on EAS.
-- **Open:** Android shows no Apple button. A person who signs up on iPhone with Hide My Email signs
-  in on the web with Apple; adding Apple to Android (through the browser, `oauth_apple`) is later.
+## §304 — Web: a favicon (owner, 2026-12-17)
 
-## §304 — Offer popups drawn for mobile and web, Figma only (owner, 2026-12-17)
-Owner sent a "Your Pro plan is expiring soon / Claim offer" popup from another app and asked whether we have one. **We had none.** Mobile has only the full Go Pro page (`GoProOffer.tsx`). Web has `/upgrade`, the sidebar `UpgradeCard` and the "Cancel your subscription?" confirm.
-
-**Drawn, no code yet.** For-Next-Kin → page "💳 Upgrade variants 2026-11" → section "Offer popups 2026-12 (draft)" `578:390`, under the Upgrade variants group.
-- Mobile boards: M1 Renewal offer `578:395`, M2 Limit reached `578:432` and M3 Yearly saving `578:468`. They use the mobile look: Plus Jakarta Sans, `#4733F9`, a black pill CTA with a text link under it, and an × below the card as in the reference.
-- Web boards: W1–W3 `578:504`, `578:550` and `578:595`. They use the web dialog parts: `#4F46E5`, Cancel beside the primary button, and the 36px × in the corner.
-- The hero takes its design from the reference: a Pro card tucked into an envelope. It is drawn in shapes, not as an illustration.
-
-**Judgement calls for the owner:**
-1. **No INR (owner, 2026-12-17).** The boards use the landing page's USD prices: $19 a month, $109 a year (about $9.08 a month, 52% off), and Free 3 / Pro 100 tailored resumes. **The $12 renewal price is a sample**: no discount offer exists in the plans.
-2. **Android.** Play policy (`storePolicy.ts`) forbids selling or pointing to a checkout. So on Android only M2 would show, with "See plans"; M1 and M3 are for iOS and web.
-3. **When each popup triggers** is a proposal. Each board's caption says when it opens. Frequency caps (for example once per offer, never twice in a day) are not decided.
-
-### §301.1 — Built in both apps (owner: "build these popups in mobile and web", 2026-12-17)
-- **Shared rules:** `packages/shared/src/billing/offerPopups.ts` (`pickOfferPopup`). It decides which popup opens and writes its words; tests are in `packages/shared/test/offerPopups.test.ts`.
-  - **Renewal:** Pro, cancelled, at most 3 days left.
-  - **Limit:** Free, this month's resume generations used up.
-  - **Yearly:** Free, 2 or more generations used and below the cap.
-  - Each popup opens once (its key is stored on the device, `nk.offerPopups.v1`), and no popup opens within 24 h of another.
-- **Web:** `features/offers/OfferPopup.tsx` and `OfferPopupHost.tsx`, mounted in the `(app)` layout. It opens 1.5 s after a page settles. It stays quiet on `/settings`, `/create`, `/onboarding`, `/upgrade`, `/jd` and `/interview`, and while another popup is open. All three can be opened at `/dev/components` → Popups. The CTA goes to `/settings?tab=billing`, because `/upgrade` is still "coming soon" and the sidebar's upgrade card goes there too.
-- **Mobile:** `features/billing/OfferPopupHost.tsx` and `components/OfferPopupBody.tsx`, hosted over the tab bar. It opens only on a tab's own page (`/`, `/jobs`, `/resumes`). `ui/Dialog` gained a `below` slot for the round × under the card. The CTA opens `/upgrade`, with `reason=generations` for the limit popup.
-  - **Android:** only the limit popup, with "See plans".
-- **Judgement calls:**
-  1. **No discount.** The backend has no coupons, so a "Claim offer" button would still charge $19. The renewal popup is **"Keep Pro"**: it quotes the plan's real price and undoes the cancel (`resumeSubscription`). A real discount needs a Stripe coupon and a server endpoint first.
-  2. **The mock's plans are USD now** ($19 / $109, "Save 52%", invoices $19), because the owner said no INR. Before, they were deliberately rupees. The plan page's tests were updated to match.
-  3. **"From … a month" keeps its cents under 100** ("From $9.08", not "From $9"). The plan page's `goProOfferLine` now does the same, so the line never reads cheaper than the real price.
-  4. **The yearly card shows "$109/yr"**, not the board's "$9.08/mo". The plan page's rule says a yearly charge is never shown as a monthly price.
-- **Checked:**
-  - Web, in the browser (mock, 800 px wide): yearly over Home and the renewal popup in the showcase.
-  - Mobile was not opened on a device. Only Jest covers it.
+- **Problem:** app.nextkin.ai and nextkin.ai had no icon. `/favicon.ico`, `/icon.png` and `/icon.svg` all returned 404.
+- **Fix:** the brand mark the phone app uses, as Next.js app icons. Both hosts share the root layout, so both get them.
+  - `app/icon.svg`: `mobile/assets/brand/mark-composed.svg` on a square viewBox.
+  - `app/favicon.ico`: 16, 32 and 48px from `mark-1024.png`.
+  - `app/apple-icon.png`: 180px from the store icon, on white.
+- **Checked locally:** the page lists all three, each returns 200 with the right type, and the SVG renders the mark with its gradient arc.
+- **Deployed to the demo, 2026-12-17** from `main` (`dd73f536`) with §303: images only, 478 s.
+  - Deep health returns 200, and the site still serves `pk_live_`.
+  - `/favicon.ico` returns 200 on app.nextkin.ai and nextkin.ai, and both pages list all three icons.
+  - **Not checked:** Insights' new layout on the demo. It needs a signed-in account, and I don't sign in for the owner.
 
 ## §305 — Store builds use the demo as their backend (owner, 2026-12-17: "Yes, use the demo")
 
@@ -21201,3 +21167,59 @@ Checked the app against the three Play "Create app" declarations before ticking 
 - Connect Gmail is hidden in every build (no client id), so "we do not read your Gmail" is still
   true. Turning Gmail on needs policy version 4.
 - **Not run:** server integration suites (they need a database) and a check on a phone.
+
+## §307 — Sign in with Apple, iPhone app side (owner, 2026-12-17)
+
+App Store guideline 4.8: an app that offers Google sign-in must also offer an equal option, so the
+iPhone app gets Sign in with Apple. Android and Play don't need it.
+
+- **Packages:** `expo-apple-authentication` and `expo-crypto` (SDK 58 versions). `app.config.ts`
+  sets `ios.usesAppleSignIn` and adds the `expo-apple-authentication` plugin.
+- **Flow:** `useClerkAppleSignIn` (`data/queries/useClerkAuth.ts`) runs Clerk's native
+  `useSignInWithApple` (`@clerk/expo/apple`): Apple's own sheet, no browser. Clerk makes a sign-up,
+  or signs in an Apple ID that already has an account; then our session opens as for Google.
+  Closing the sheet does nothing. Off Clerk, the button says "Apple sign-in is coming soon."
+- **Screens:** "Continue with Apple" under the Google pill on Sign in and Sign up, iPhone only
+  (`appleSignInShown()`). Both screens now share one `withProvider` handler for Google and Apple.
+- **Judgement call, not on the boards:** the button is our own (`AppleButton`), the Google pill's
+  size and shape in Apple's black style (ink fill, white mark and label), 16 px under Google. Apple's
+  guidelines allow a custom button in this style; black on white is at least as prominent as Google.
+  The iPhone forms are one button taller, so they scroll a little sooner on small phones; the
+  layout budgets (`signInBudget`, `signUpBudget`) still describe the board, which has no Apple row.
+- **Not verified:** nothing can run Apple sign-in before an iOS build. Expo Go's bundle id is not
+  `com.nextkin.app`, so Clerk would refuse its token. The first real check is a TestFlight build,
+  after the Apple and Clerk setup (Services ID, key, Team ID, native iOS app in Clerk) and the iOS
+  signing on EAS.
+- **Open:** Android shows no Apple button. A person who signs up on iPhone with Hide My Email signs
+  in on the web with Apple; adding Apple to Android (through the browser, `oauth_apple`) is later.
+
+## §308 — Offer popups drawn for mobile and web, Figma only (owner, 2026-12-17)
+Owner sent a "Your Pro plan is expiring soon / Claim offer" popup from another app and asked whether we have one. **We had none.** Mobile has only the full Go Pro page (`GoProOffer.tsx`). Web has `/upgrade`, the sidebar `UpgradeCard` and the "Cancel your subscription?" confirm.
+
+**Drawn, no code yet.** For-Next-Kin → page "💳 Upgrade variants 2026-11" → section "Offer popups 2026-12 (draft)" `578:390`, under the Upgrade variants group.
+- Mobile boards: M1 Renewal offer `578:395`, M2 Limit reached `578:432` and M3 Yearly saving `578:468`. They use the mobile look: Plus Jakarta Sans, `#4733F9`, a black pill CTA with a text link under it, and an × below the card as in the reference.
+- Web boards: W1–W3 `578:504`, `578:550` and `578:595`. They use the web dialog parts: `#4F46E5`, Cancel beside the primary button, and the 36px × in the corner.
+- The hero takes its design from the reference: a Pro card tucked into an envelope. It is drawn in shapes, not as an illustration.
+
+**Judgement calls for the owner:**
+1. **No INR (owner, 2026-12-17).** The boards use the landing page's USD prices: $19 a month, $109 a year (about $9.08 a month, 52% off), and Free 3 / Pro 100 tailored resumes. **The $12 renewal price is a sample**: no discount offer exists in the plans.
+2. **Android.** Play policy (`storePolicy.ts`) forbids selling or pointing to a checkout. So on Android only M2 would show, with "See plans"; M1 and M3 are for iOS and web.
+3. **When each popup triggers** is a proposal. Each board's caption says when it opens. Frequency caps (for example once per offer, never twice in a day) are not decided.
+
+### §301.1 — Built in both apps (owner: "build these popups in mobile and web", 2026-12-17)
+- **Shared rules:** `packages/shared/src/billing/offerPopups.ts` (`pickOfferPopup`). It decides which popup opens and writes its words; tests are in `packages/shared/test/offerPopups.test.ts`.
+  - **Renewal:** Pro, cancelled, at most 3 days left.
+  - **Limit:** Free, this month's resume generations used up.
+  - **Yearly:** Free, 2 or more generations used and below the cap.
+  - Each popup opens once (its key is stored on the device, `nk.offerPopups.v1`), and no popup opens within 24 h of another.
+- **Web:** `features/offers/OfferPopup.tsx` and `OfferPopupHost.tsx`, mounted in the `(app)` layout. It opens 1.5 s after a page settles. It stays quiet on `/settings`, `/create`, `/onboarding`, `/upgrade`, `/jd` and `/interview`, and while another popup is open. All three can be opened at `/dev/components` → Popups. The CTA goes to `/settings?tab=billing`, because `/upgrade` is still "coming soon" and the sidebar's upgrade card goes there too.
+- **Mobile:** `features/billing/OfferPopupHost.tsx` and `components/OfferPopupBody.tsx`, hosted over the tab bar. It opens only on a tab's own page (`/`, `/jobs`, `/resumes`). `ui/Dialog` gained a `below` slot for the round × under the card. The CTA opens `/upgrade`, with `reason=generations` for the limit popup.
+  - **Android:** only the limit popup, with "See plans".
+- **Judgement calls:**
+  1. **No discount.** The backend has no coupons, so a "Claim offer" button would still charge $19. The renewal popup is **"Keep Pro"**: it quotes the plan's real price and undoes the cancel (`resumeSubscription`). A real discount needs a Stripe coupon and a server endpoint first.
+  2. **The mock's plans are USD now** ($19 / $109, "Save 52%", invoices $19), because the owner said no INR. Before, they were deliberately rupees. The plan page's tests were updated to match.
+  3. **"From … a month" keeps its cents under 100** ("From $9.08", not "From $9"). The plan page's `goProOfferLine` now does the same, so the line never reads cheaper than the real price.
+  4. **The yearly card shows "$109/yr"**, not the board's "$9.08/mo". The plan page's rule says a yearly charge is never shown as a monthly price.
+- **Checked:**
+  - Web, in the browser (mock, 800 px wide): yearly over Home and the renewal popup in the showcase.
+  - Mobile was not opened on a device. Only Jest covers it.
