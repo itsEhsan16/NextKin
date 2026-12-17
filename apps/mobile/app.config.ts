@@ -55,6 +55,8 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: false,
     bundleIdentifier: 'com.nextkin.app',
+    // Sign in with Apple (App Store guideline 4.8: the app offers Google, so it must offer Apple).
+    usesAppleSignIn: true,
   },
   android: {
     package: 'com.nextkin.app',
@@ -120,6 +122,8 @@ const config: ExpoConfig = {
     ['expo-font', { fonts: EMBEDDED_FONTS }],
     'expo-sqlite',
     'expo-secure-store',
+    // Native Sign in with Apple on iOS, through Clerk (`@clerk/expo/apple`).
+    'expo-apple-authentication',
     // Native only: a development or release build. Daily screen work in Expo Go ignores it.
     // The status-bar icon Android draws for a push: the brand mark, white on transparent, 96px
     // (toreview §245). Without one Android shows a plain white square. The colour tints it.

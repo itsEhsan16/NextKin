@@ -4,14 +4,18 @@ import { AccessibilityInfo, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  appleSignInAvailable,
+  appleSignInShown,
   backendAuth,
   googleSignInAvailable,
+  useAppleSignIn,
   useGoogleSignIn,
   usePasswordSignIn,
   useResendSignUpCode,
 } from '@/data/queries';
 
 import {
+  APPLE_NOT_CONNECTED,
   blankSignIn,
   CONFIRM_FIRST,
   validateSignIn,
@@ -21,6 +25,7 @@ import {
   type SignInDraft,
 } from '../authForms';
 import { board } from '../board';
+import { AppleButton } from '../components/AppleButton';
 import { AuthDivider } from '../components/AuthDivider';
 import { AuthField } from '../components/AuthField';
 import { AuthFooterLink } from '../components/AuthFooterLink';
@@ -98,6 +103,7 @@ export function SignInScreen() {
   const markSeen = useOnboardingStore((state) => state.markSeen);
   const markFirstRun = useFirstRunStore((state) => state.mark);
   const googleRequest = useGoogleSignIn();
+  const appleRequest = useAppleSignIn();
 
   const [draft, setDraft] = useState<SignInDraft>(blankSignIn);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -173,19 +179,24 @@ export function SignInScreen() {
     AccessibilityInfo.announceForAccessibility(message);
   };
 
-  const google = () => {
+  /** Google and Apple: the provider's own sheet, then in, or through first run for a new account. */
+  const withProvider = (
+    request: typeof googleRequest,
+    available: boolean,
+    notConnected: string,
+  ) => {
     if (!backendAuth) {
       enter();
       return;
     }
-    if (!googleSignInAvailable) {
-      setServerError(GOOGLE_NOT_CONNECTED);
-      AccessibilityInfo.announceForAccessibility(GOOGLE_NOT_CONNECTED);
+    if (!available) {
+      setServerError(notConnected);
+      AccessibilityInfo.announceForAccessibility(notConnected);
       return;
     }
-    if (googleRequest.isPending) return;
+    if (googleRequest.isPending || appleRequest.isPending) return;
     setServerError(null);
-    googleRequest.mutate(undefined, {
+    request.mutate(undefined, {
       onSuccess: ({ signedIn, newAccount }) => {
         if (!signedIn) return;
         if (newAccount) markFirstRun();
@@ -194,6 +205,8 @@ export function SignInScreen() {
       onError: refuse,
     });
   };
+  const google = () => withProvider(googleRequest, googleSignInAvailable, GOOGLE_NOT_CONNECTED);
+  const apple = () => withProvider(appleRequest, appleSignInAvailable, APPLE_NOT_CONNECTED);
 
   // The board sets the chevron beside the lock-up rather than above it, so it comes out of the
   // flow: stacked, its 48pt tap target pushed the whole page down by that much. The offset
@@ -344,6 +357,17 @@ export function SignInScreen() {
               hairline={SIGN_IN.hairline}
               onPress={google}
             />
+
+            {appleSignInShown() ? (
+              <View style={{ marginTop: s(board(SIGN_IN.fieldGap)) }}>
+                <AppleButton
+                  height={SIGN_IN.googleHeight}
+                  logo={SIGN_IN.googleLogo}
+                  gap={SIGN_IN.googleGap}
+                  onPress={apple}
+                />
+              </View>
+            ) : null}
 
             <AuthFooterLink
               prompt="Don’t have an account?"

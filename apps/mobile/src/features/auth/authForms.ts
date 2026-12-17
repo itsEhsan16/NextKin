@@ -77,6 +77,7 @@ export const CONFIRM_FIRST = 'Confirm your email first: we sent you a code.';
 export const TOO_MANY_TRIES = 'Too many tries. Wait a minute, then try again.';
 export const CODE_WRONG = 'That code is wrong or has expired.';
 export const GOOGLE_NOT_CONNECTED = 'Google sign-in is coming soon.';
+export const APPLE_NOT_CONNECTED = 'Apple sign-in is coming soon.';
 
 type ServerError = { code?: unknown; message?: unknown; details?: unknown };
 

@@ -61,8 +61,8 @@ describe('SignUpScreen', () => {
     expect(screen.getByLabelText('Password')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Create account' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeOnTheScreen();
-    // Only Google. The board draws no Apple button, whatever V2 §7.1 will eventually want.
-    expect(screen.queryByLabelText('Continue with Apple')).not.toBeOnTheScreen();
+    // Apple beside Google on iPhone (guideline 4.8); the board draws Google only.
+    expect(screen.getByRole('button', { name: 'Continue with Apple' })).toBeOnTheScreen();
   });
 
   it('holds its errors back until a field is left or the button is pressed', async () => {

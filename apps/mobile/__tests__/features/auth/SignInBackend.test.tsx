@@ -3,7 +3,11 @@ import type { PropsWithChildren } from 'react';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { SignInScreen, useSessionStore } from '@/features/auth';
-import { GOOGLE_NOT_CONNECTED, SIGN_IN_FAILED } from '@/features/auth/authForms';
+import {
+  APPLE_NOT_CONNECTED,
+  GOOGLE_NOT_CONNECTED,
+  SIGN_IN_FAILED,
+} from '@/features/auth/authForms';
 
 const mockLogin = jest.fn();
 const mockResend = jest.fn();
@@ -85,6 +89,13 @@ describe('SignInScreen on the backend', () => {
     await renderScreen();
     await act(async () => fireEvent.press(screen.getByLabelText('Continue with Google')));
     expect(screen.getByText(GOOGLE_NOT_CONNECTED)).toBeTruthy();
+    expect(useSessionStore.getState().status).toBe('signed_out');
+  });
+
+  it('Apple says it is not connected yet rather than signing into the mock', async () => {
+    await renderScreen();
+    await act(async () => fireEvent.press(screen.getByLabelText('Continue with Apple')));
+    expect(screen.getByText(APPLE_NOT_CONNECTED)).toBeTruthy();
     expect(useSessionStore.getState().status).toBe('signed_out');
   });
 });

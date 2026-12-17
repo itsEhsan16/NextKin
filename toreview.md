@@ -20947,3 +20947,28 @@ accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
   - The staging APK from §300 has the old `pk_test_` key and cannot sign in against the demo now;
     it needs a new staging build.
   - Demo users move to their new Clerk ids by verified email on first sign-in (§263).
+
+## §302 — Sign in with Apple, iPhone app side (owner, 2026-12-17)
+
+App Store guideline 4.8: an app that offers Google sign-in must also offer an equal option, so the
+iPhone app gets Sign in with Apple. Android and Play don't need it.
+
+- **Packages:** `expo-apple-authentication` and `expo-crypto` (SDK 58 versions). `app.config.ts`
+  sets `ios.usesAppleSignIn` and adds the `expo-apple-authentication` plugin.
+- **Flow:** `useClerkAppleSignIn` (`data/queries/useClerkAuth.ts`) runs Clerk's native
+  `useSignInWithApple` (`@clerk/expo/apple`): Apple's own sheet, no browser. Clerk makes a sign-up,
+  or signs in an Apple ID that already has an account; then our session opens as for Google.
+  Closing the sheet does nothing. Off Clerk, the button says "Apple sign-in is coming soon."
+- **Screens:** "Continue with Apple" under the Google pill on Sign in and Sign up, iPhone only
+  (`appleSignInShown()`). Both screens now share one `withProvider` handler for Google and Apple.
+- **Judgement call, not on the boards:** the button is our own (`AppleButton`), the Google pill's
+  size and shape in Apple's black style (ink fill, white mark and label), 16 px under Google. Apple's
+  guidelines allow a custom button in this style; black on white is at least as prominent as Google.
+  The iPhone forms are one button taller, so they scroll a little sooner on small phones; the
+  layout budgets (`signInBudget`, `signUpBudget`) still describe the board, which has no Apple row.
+- **Not verified:** nothing can run Apple sign-in before an iOS build. Expo Go's bundle id is not
+  `com.nextkin.app`, so Clerk would refuse its token. The first real check is a TestFlight build,
+  after the Apple and Clerk setup (Services ID, key, Team ID, native iOS app in Clerk) and the iOS
+  signing on EAS.
+- **Open:** Android shows no Apple button. A person who signs up on iPhone with Hide My Email signs
+  in on the web with Apple; adding Apple to Android (through the browser, `oauth_apple`) is later.

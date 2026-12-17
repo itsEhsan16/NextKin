@@ -1,9 +1,12 @@
+import { Platform } from 'react-native';
+
 import { track } from '@nextkin/shared/queries';
 import { startNewMockAccount } from '@nextkin/shared/repos';
 
 import { auth, USES_BACKEND, USES_CLERK } from '../dataSource';
 import { useAction } from './useAction';
 import {
+  useClerkAppleSignIn,
   useClerkConfirmCode,
   useClerkGoogleSignIn,
   useClerkPasswordSignIn,
@@ -40,6 +43,14 @@ export function beginMockAccount(name: string, email: string): void {
 
 /** Whether "Continue with Google" works in this build: on the mock, and on the backend with Clerk. */
 export const googleSignInAvailable = !USES_BACKEND || USES_CLERK;
+
+/**
+ * Sign in with Apple shows on iPhone only (Apple's native sheet). Android and the web reach an Apple
+ * account through the website. Available where Google is. A function, read at render, so tests
+ * can flip `Platform.OS`.
+ */
+export const appleSignInShown = (): boolean => Platform.OS === 'ios';
+export const appleSignInAvailable = googleSignInAvailable;
 
 export type Credentials = { email: string; password: string };
 
@@ -82,6 +93,12 @@ const googleUnavailable = async (_input: void) => {
 
 const useGoogleSignInLocal = () => useAction(googleUnavailable);
 
+const appleUnavailable = async (_input: void) => {
+  throw { code: 'CLERK', message: 'Apple sign-in isn’t connected in this build yet.' };
+};
+
+const useAppleSignInLocal = () => useAction(appleUnavailable);
+
 export const usePasswordSignIn = USES_CLERK ? useClerkPasswordSignIn : usePasswordSignInLocal;
 export const useStartSignUp = USES_CLERK ? useClerkStartSignUp : useStartSignUpLocal;
 export const useConfirmSignUp = USES_CLERK ? useClerkConfirmCode : useConfirmSignUpLocal;
@@ -89,3 +106,6 @@ export const useResendSignUpCode = USES_CLERK ? useClerkResendCode : useResendSi
 export const useGoogleSignIn = USES_CLERK
   ? useClerkGoogleSignIn
   : (useGoogleSignInLocal as typeof useClerkGoogleSignIn);
+export const useAppleSignIn = USES_CLERK
+  ? useClerkAppleSignIn
+  : (useAppleSignInLocal as typeof useClerkAppleSignIn);

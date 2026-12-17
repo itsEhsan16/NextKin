@@ -1,3 +1,5 @@
+import { act, renderHook } from '@testing-library/react-native';
+
 import { ApiError } from '@nextkin/shared/repos';
 
 /**
@@ -22,11 +24,15 @@ jest.mock('@clerk/expo', () => ({
   useSSO: jest.fn(),
 }));
 jest.mock('@clerk/expo/token-cache', () => ({ tokenCache: {} }));
+const mockAppleFlow = jest.fn();
+jest.mock('@clerk/expo/apple', () => ({
+  useSignInWithApple: () => ({ startAppleAuthenticationFlow: mockAppleFlow }),
+}));
 
 // eslint-disable-next-line import/first
 import { clerkSignedOut, clerkTokens } from '@/data/clerkSession';
 // eslint-disable-next-line import/first
-import { fromClerk } from '@/data/queries/useClerkAuth';
+import { fromClerk, useClerkAppleSignIn } from '@/data/queries/useClerkAuth';
 // eslint-disable-next-line import/first
 import {
   confirmErrorMessage,
@@ -109,5 +115,25 @@ describe('the token store on Clerk', () => {
     await expect(clerkSignedOut()).resolves.toBe(true);
     mockClerk.status = 'degraded';
     await expect(clerkSignedOut()).resolves.toBe(false);
+  });
+});
+
+describe('Sign in with Apple on Clerk', () => {
+  it('treats a closed Apple sheet as nothing happening, not an error', async () => {
+    mockAppleFlow.mockResolvedValue({ createdSessionId: null });
+    const { result } = await renderHook(() => useClerkAppleSignIn());
+    const onSuccess = jest.fn();
+    const onError = jest.fn();
+    await act(async () => result.current.mutate(undefined, { onSuccess, onError }));
+    expect(onSuccess).toHaveBeenCalledWith({ signedIn: false, newAccount: false });
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('says what Clerk said when Apple is refused', async () => {
+    mockAppleFlow.mockRejectedValue(apiError('something_new', 'Apple is not set up.'));
+    const { result } = await renderHook(() => useClerkAppleSignIn());
+    const onError = jest.fn();
+    await act(async () => result.current.mutate(undefined, { onError }));
+    expect(signInErrorMessage(onError.mock.calls[0][0])).toBe('Apple is not set up.');
   });
 });

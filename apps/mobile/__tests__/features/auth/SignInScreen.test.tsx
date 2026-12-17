@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import type { PropsWithChildren } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { SignInScreen, useOnboardingStore, useSessionStore } from '@/features/auth';
@@ -65,9 +66,9 @@ describe('SignInScreen', () => {
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Forgot password?' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeOnTheScreen();
-    // Two fields, not sign-up's three, and still only Google — the board draws no Apple button.
+    // Two fields, not sign-up's three. Apple is added on iPhone (guideline 4.8), not on the board.
     expect(screen.queryByLabelText('Full name')).not.toBeOnTheScreen();
-    expect(screen.queryByLabelText('Continue with Apple')).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Continue with Apple' })).toBeOnTheScreen();
     // And the stub's own copy is gone with it.
     expect(screen.queryByText(/design-gated/)).not.toBeOnTheScreen();
   });
@@ -117,6 +118,23 @@ describe('SignInScreen', () => {
     await press('Continue with Google');
 
     expect(useSessionStore.getState().status).toBe('signed_in');
+  });
+
+  it('signs in through Apple on iPhone', async () => {
+    await renderScreen();
+
+    await press('Continue with Apple');
+
+    expect(useSessionStore.getState().status).toBe('signed_in');
+  });
+
+  it('shows no Apple button on Android', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await renderScreen();
+
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Continue with Apple')).not.toBeOnTheScreen();
+    jest.restoreAllMocks();
   });
 
   it('reveals and re-hides the password', async () => {

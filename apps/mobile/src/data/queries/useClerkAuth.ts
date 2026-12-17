@@ -1,4 +1,5 @@
 import { useSignIn, useSignUp, useSSO } from '@clerk/expo';
+import { useSignInWithApple } from '@clerk/expo/apple';
 
 import { track } from '@nextkin/shared/queries';
 
@@ -177,6 +178,30 @@ export function useClerkGoogleSignIn() {
       throw fromClerk(error);
     }
     // Closed the browser, or Clerk wants more than Google gave: nothing happened.
+    if (!result.createdSessionId || !result.setActive)
+      return { signedIn: false, newAccount: false };
+    await result.setActive({ session: result.createdSessionId });
+    await openSession();
+    const newAccount = result.signUp?.createdSessionId === result.createdSessionId;
+    if (newAccount) track('sign_up_completed');
+    return { signedIn: true, newAccount };
+  });
+}
+
+/**
+ * Sign in with Apple, iPhone only: Apple's own sheet, no browser (App Store guideline 4.8 asks for
+ * it because the app offers Google). Clerk turns Apple's identity token into a sign-up, or a
+ * sign-in when the Apple ID already has an account. Cancelling the sheet is not an error.
+ */
+export function useClerkAppleSignIn() {
+  const { startAppleAuthenticationFlow } = useSignInWithApple();
+  return useAction(async (_input: void) => {
+    let result: Awaited<ReturnType<typeof startAppleAuthenticationFlow>>;
+    try {
+      result = await startAppleAuthenticationFlow();
+    } catch (error) {
+      throw fromClerk(error);
+    }
     if (!result.createdSessionId || !result.setActive)
       return { signedIn: false, newAccount: false };
     await result.setActive({ session: result.createdSessionId });

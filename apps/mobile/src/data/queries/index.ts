@@ -9,9 +9,12 @@ export { useAppVersionPolicy, type AppVersionPolicy } from './useAppVersionPolic
 export { useUpgradeRequired } from '../upgradeRequired';
 export { useIsOnline } from './useIsOnline';
 export {
+  appleSignInAvailable,
+  appleSignInShown,
   backendAuth,
   beginMockAccount,
   googleSignInAvailable,
+  useAppleSignIn,
   useConfirmSignUp,
   useGoogleSignIn,
   usePasswordSignIn,
