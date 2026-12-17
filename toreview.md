@@ -20967,3 +20967,22 @@ until the secrets exist. The steps are in `aws/infra/README.md` → "Billing thr
   payload shapes. The stripe-mock contract test was not run (it needs the `pay` profile).
 - The webhook path `/api/v1/billing/webhooks/stripe` behind CloudFront and the anonymous rate limit
   has not been tried with a real delivery.
+
+**Deployed to the demo, 2026-12-17 (06:2x IST, task definitions web/worker :53).**
+- **The account:** live mode, with a restricted key ("NextKin server (AWS demo)", full access except
+  sensitive operations).
+- **The endpoint:** `we_1UnRxTQz5rhgnQkoc5Upsdwr`, pinned to 2024-06-20, with its signing secret
+  rolled once.
+- **Stripe Tax:** off (`stripeAutomaticTax: false`).
+- **Branding:** the mark and logo uploaded, from `doc/stripe-branding`.
+- **Receipts:** Stripe emails a receipt for each payment and each refund.
+- **Checked after the deploy:**
+  - A forged webhook is refused with 400 (signature).
+  - `/billing/webhooks/fake` returns 404.
+  - `/health/deep` returns 200, and `/billing/plans` answers.
+- **Not yet done:** a real purchase and refund. This is the only end-to-end check.
+- **The gotcha:** `nextkin-demo/stripe-webhook-secret` ends in "-secret", a hyphen and six
+  characters, so Secrets Manager reads it as a name plus its random suffix. The by-name reference
+  failed with AccessDenied and the deploy rolled back. It is now referenced by its full ARN
+  (`stripeWebhookSecretArn` in `cdk.json`).
+- **Accent colour:** saved as `#4338ca`, not `#3C29F6`. This is cosmetic.
