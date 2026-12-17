@@ -191,22 +191,21 @@ export function InsightsScreen() {
 
   return (
     <div className={cn(pageFrameInBar, 'flex flex-col gap-6 pb-10')}>
-      <PageHeader
-        title="Insights"
-        aside={
-          <div className="flex shrink-0 items-end gap-10">
-            <SelectField
-              label="Insights window"
-              value={range}
-              options={RANGES}
-              labelOf={rangeLabel}
-              onChange={setRange}
-              leading={<SettingsCalendarIllustration aria-hidden className="h-auto w-[19px]" />}
-              className="w-auto font-semibold"
-            />
-          </div>
-        }
-      />
+      <PageHeader title="Insights" />
+
+      {/* Its own row, right-aligned over the cards: from 1280 the one-line header sits in the top
+          bar's band, where a picker to the title's right ran under search and Build Resume. */}
+      <div className="-mt-2 flex justify-end">
+        <SelectField
+          label="Insights window"
+          value={range}
+          options={RANGES}
+          labelOf={rangeLabel}
+          onChange={setRange}
+          leading={<SettingsCalendarIllustration aria-hidden className="h-auto w-[19px]" />}
+          className="w-auto font-semibold"
+        />
+      </div>
 
       {insights.data ? (
         <div className={cn('flex flex-col gap-6', loaded && 'animate-reveal')}>

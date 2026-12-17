@@ -21092,3 +21092,12 @@ accounts, clkmail and the two DKIM names, plus `_dmarc`), all verified in Clerk.
 - **Not checked:** a real server 500 reaching `nextkin-server` from the demo.
 - In the PostHog org settings, the login shows as "not admin/owner". Check this if billing or members
   are ever needed.
+
+## §303 — Web: Insights' range picker and Help's art under the top bar (owner, 2026-12-17)
+
+- **What the owner saw.** On Insights at 1640px, the "Last 30 days" picker was under the search, Build Resume and bell.
+- **Cause: my one-line headers (§293).** From 1280px each page's title sits inside the top bar's band (`pageFrameInBar`). The old three-line Insights header put the picker below the bar. The one-line header put it in the bar's band.
+- **Insights:** the picker moved out of the header to its own right-aligned row above the cards.
+- **Help:** the same cause put the support card's character art (577:6581) behind Build Resume and the bell. There's about 34px between the bar and the card, too little for it, so it's gone from Help. *Judgement call:* drop the art rather than push the cards down.
+- **Checked:** a script measured text, buttons, inputs and images against the bar's controls at 1280px and 1640px. Pages: Home, Jobs, Applications, Resumes, Documents, a document, Profile, Settings, Help, Insights, Assistant. Nothing overlaps after the fix.
+- Web Jest is green. The arbitrary-value ratchet is now 416.
