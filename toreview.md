@@ -21289,4 +21289,5 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
   3. "X is a plus" inside a requirements list counts as preferred.
   4. Several pay ranges in one posting (by city, by level) show no single figure; the text has them all.
 - **Scores change:** `MATCH_REQUIREMENTS_VERSION` is 2, so stored jobs are read again in the background after a deploy. On 541 engineering jobs rated both before and after, for one test profile: 243 the same, 232 up, 66 down, median shift 0.
-- **Not done:** the mobile job screen still shows the description as one block (web first, owner). Not run against Postgres. Text already stored keeps marks like "&mdash;" until its board is next fetched.
+- **Not done:** the mobile job screen still shows the description as one block (web first, owner). Text already stored keeps marks like "&mdash;" until its board is next fetched.
+- **Merged to main and deployed 2026-12-31** (with §312 and §313). All services healthy, no errors logged; the worker re-reads stored jobs at 500 a minute against the live database. Not seen by eye on the live site: Chrome was signed out.
