@@ -11,7 +11,7 @@ import {
 import * as Radix from '@radix-ui/react-dialog';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { useGuardedRouter } from '@/navigation/guardedRouter';
 import { cn } from '@/lib/cn';
@@ -93,6 +93,11 @@ export function NotificationsPanel({
   onOpenChange: (open: boolean) => void;
 }) {
   const feed = useNotifications();
+  // The bell is mounted for the whole visit, so its list goes stale: read it again on each open.
+  const { refetch } = feed;
+  useEffect(() => {
+    if (open) void refetch();
+  }, [open, refetch]);
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const remove = useRemoveNotification();

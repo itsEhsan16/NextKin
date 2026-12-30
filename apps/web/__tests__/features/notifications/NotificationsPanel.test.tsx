@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 
 import { mockStore, resetMockRepos } from '@nextkin/shared/repos';
 
@@ -95,6 +96,32 @@ describe('NotificationsPanel', () => {
     );
     await user.click(within(panel).getByRole('button', { name: 'Unread' }));
     expect(await within(panel).findByText('You’re all caught up')).toBeInTheDocument();
+  });
+
+  it('reads the feed again when it opens, so a row filed since then shows', async () => {
+    function Bell() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Bell</button>
+          <NotificationsPanel open={open} onOpenChange={setOpen} />
+        </>
+      );
+    }
+    renderWithQuery(<Bell />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, SETTLE_MS.normal / 2)));
+    mockStore.state.notifications = [
+      { ...ROWS[1]!, id: 'n_new', body: '**Resume** is ready', createdAt: ago(0), read: false },
+      ...mockStore.state.notifications,
+    ];
+    await userEvent.click(screen.getByRole('button', { name: 'Bell' }));
+    expect(
+      await screen.findByRole(
+        'button',
+        { name: 'Remove: Resume is ready' },
+        { timeout: SETTLE_MS.normal },
+      ),
+    ).toBeInTheDocument();
   });
 
   it('removes a row', async () => {

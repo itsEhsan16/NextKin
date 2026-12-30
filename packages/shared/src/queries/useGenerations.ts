@@ -167,6 +167,9 @@ function sweepFinishEffects(queryClient: QueryClient, generation: Generation): v
   void queryClient.invalidateQueries({ queryKey: qk.generations.all });
   // An interview run writes a practice set on completion (§7.15).
   void queryClient.invalidateQueries({ queryKey: qk.interview.all });
+  // The server files "Resume is ready" (or "didn't finish") with the run's end, and the bell reads
+  // its list once: without this the toast said ready while the bell showed nothing (2026-12-30).
+  void queryClient.invalidateQueries({ queryKey: qk.notifications.list() });
 }
 
 /** The library list, plus every query about the documents this run wrote or read. */

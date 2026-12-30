@@ -21243,3 +21243,9 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - The site runs `APP_ENV=dev` with live Stripe, and Valkey keeps nothing across a restart.
 - Daily AWS work uses the root account.
 - Capacity was judged from 14 days of very light traffic, not from a load test at the load balancer.
+
+## §310 — One score estimate, a calmer toast, and a bell that keeps up (owner, 2026-12-30)
+- **Two estimates disagreed on "Choose keywords".** The score card said +2.7 (what the ticked keywords add); the green card under it said "About 10.0/10" (that plus the AI's rewriting). The green card is gone. It also did not fall when a part was switched off. The finished score can land above the card's estimate, because the card leaves the AI's rewriting out.
+- **Toasts** are the app's white card with an indigo action, not a dark bar with a green tick. Only a failure has an icon. This changes every toast on the web, not only "Your tailored resume is ready".
+- **"Ready" in a toast, nothing in the bell.** The server had filed the notification; the web read the list once per visit. A finished or failed run now refreshes it (`sweepFinishEffects`, so mobile too), and so does opening the bell.
+- Checked in the browser on mock data; the mock files no notification for a run, so the bell is covered by tests, not by eye.

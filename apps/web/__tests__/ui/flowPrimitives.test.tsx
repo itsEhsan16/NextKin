@@ -131,4 +131,13 @@ describe('Toaster actions', () => {
     expect(retry).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('alert')).toHaveAttribute('data-state', 'closed');
   });
+
+  it('draws no icon beside good news; a failure keeps its warning', () => {
+    render(<Toaster />);
+    act(() => showToast('Your tailored resume is ready.'));
+    // The one drawing is the ✕ (owner, 2026-12-30: no green tick).
+    expect(screen.getByRole('status').querySelectorAll('svg')).toHaveLength(1);
+    act(() => showToast('Tailoring didn’t finish.', { tone: 'error' }));
+    expect(screen.getByRole('alert').querySelectorAll('svg')).toHaveLength(2);
+  });
 });

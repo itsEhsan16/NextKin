@@ -4,7 +4,7 @@ import type { Job, TailorComparison, TailorFix } from '@nextkin/shared/models';
 
 import { Check } from '@/features/create/jobFlow/FlowRows';
 import { cn } from '@/lib/cn';
-import { ArrowUp, Stars02 } from '@/ui/lineIcons';
+import { Stars02 } from '@/ui/lineIcons';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 
 import type { TailorChoices } from '../useTailorRun';
@@ -35,30 +35,21 @@ const card = 'rounded-xl border border-border-subtle bg-surface-card p-5 shadow-
 
 /**
  * The right column of "Choose keywords" (owner's mockup, 2026-11-11): the score now and what the
- * user's ticks add (§166), the parts the AI will rewrite, each one switchable, and where the score
- * lands after this. Both numbers are the plan's own re-score (`projectedScore`, §129).
+ * user's ticks add (§166), and the parts the AI will rewrite, each one switchable. One estimate only
+ * (owner, 2026-12-30): a second card counted the AI's rewriting too, so the two disagreed.
  */
 export function EnhanceAside({
   job,
   comparison,
   choices,
   answersGain,
-  base,
-  projected,
 }: {
   job: Job;
   comparison: TailorComparison;
   choices: TailorChoices;
   /** What the user's own answers add, out of 10. */
   answersGain: number;
-  /** The score now, out of 10. */
-  base: number | undefined;
-  /** The score after the AI's steps and the user's answers, out of 10. */
-  projected: number | undefined;
 }) {
-  const target = comparison.plan?.target;
-  const goal = target?.goal;
-  const gain = projected !== undefined && base !== undefined ? projected - base : 0;
   return (
     <aside
       className="grid min-w-0 content-start items-start gap-4 @3xl:grid-cols-2 @5xl:grid-cols-1"
@@ -130,27 +121,6 @@ export function EnhanceAside({
           })}
         </ul>
       </section>
-
-      {projected !== undefined && base !== undefined && gain > 0 && (
-        <div
-          className="col-span-full flex items-start gap-3 rounded-xl bg-success-surface px-5 py-4"
-          aria-live="polite"
-        >
-          <ArrowUp aria-hidden className="mt-0.5 size-5 shrink-0 text-success-600" />
-          <div>
-            <p className="text-title-l font-bold text-success-text">
-              About {projected.toFixed(1)}/10 after this change
-              {goal !== undefined && projected >= goal ? ` · ${goal.toFixed(1)} reached` : ''}
-            </p>
-            <p className="text-body-s font-medium text-success-text">
-              Up from {base.toFixed(1)}. Ticks without a place count half.
-              {goal !== undefined && target?.reaches && projected < goal
-                ? ` The rest of the plan reaches ${goal.toFixed(1)}.`
-                : ''}
-            </p>
-          </div>
-        </div>
-      )}
     </aside>
   );
 }

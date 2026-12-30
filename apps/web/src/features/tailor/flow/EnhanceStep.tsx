@@ -20,7 +20,7 @@ import { RaiseScorePanel } from './RaiseScorePanel';
 /**
  * "Choose keywords to add", step 2 of the tailor flow (owner's mockup, 2026-11-11; it folds the
  * old Enhance in, toreview §149): the job → the resume, the keywords it lacks to tick, and on the
- * right the score, what the AI rewrites and where the score lands. Everything else the plan asks
+ * right the score with what the ticks add, and what the AI rewrites. Everything else the plan asks
  * (roles, real results, header checks, other fixes) sits beside the keywords as categories of
  * one rail (owner, 2026-11-14); it was a folded card under the step.
  *
@@ -52,7 +52,6 @@ export function EnhanceStep({
   onCreate: () => void;
 }) {
   // The AI's own steps, then what the user has answered at its measured gain (toreview §129).
-  const base = comparison.plan?.score;
   const projected = projectedScore(comparison.plan, choices.choices);
   // What the user's own answers add on top of the AI's steps: the score card's estimate (§166).
   const withoutAnswers = projectedScore(comparison.plan, {
@@ -84,8 +83,6 @@ export function EnhanceStep({
             comparison={comparison}
             choices={choices}
             answersGain={answersGain}
-            base={base}
-            projected={projected}
           />
         </div>
         {/* The promise closes the card, across both columns (owner, toreview §230). */}

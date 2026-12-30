@@ -262,6 +262,8 @@ describe('Tailor flow (734:2, 734:679)', () => {
     renderWithQuery(<RoutedTailor target={{ kind: 'jd', id: draft.id }} resumeId="res_pd" />);
     const enhance = await screen.findByRole('region', { name: 'Choose keywords to add' }, wait);
     expect(within(enhance).getAllByText(new RegExp(draft.title)).length).toBeGreaterThan(0);
+    // One estimate on the page, the score card's (owner, 2026-12-30).
+    expect(within(enhance).queryByText(/after this change/)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(
       () =>
