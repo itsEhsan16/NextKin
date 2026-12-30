@@ -26,17 +26,17 @@ const settle = () =>
 
 const toggle = (name: string) => screen.getByRole('switch', { name });
 
-const CHANNELS = ['In-app', 'Email', 'Push'] as const;
+const CHANNELS = ['In-app', 'Push'] as const;
 
-/** The board's topic switches, In-app / Email / Push (247:1339-1498). */
-const BOARD: readonly (readonly [string, readonly [boolean, boolean, boolean]])[] = [
-  ['Job matches', [true, true, true]],
-  ['Application updates', [true, true, true]],
-  ['Interview reminders', [true, true, true]],
-  ['Resume insights', [true, true, false]],
-  ['Product updates', [true, false, false]],
-  ['Tips & recommendations', [true, true, false]],
-  ['Account & security', [true, true, true]],
+/** The board's topic switches, In-app / Push (247:1339-1498). */
+const BOARD: readonly (readonly [string, readonly [boolean, boolean]])[] = [
+  ['Job matches', [true, true]],
+  ['Application updates', [true, true]],
+  ['Interview reminders', [true, true]],
+  ['Resume insights', [true, false]],
+  ['Product updates', [true, false]],
+  ['Tips & recommendations', [true, false]],
+  ['Account & security', [true, true]],
 ];
 
 describe('SettingsScreen — Notifications (247:1094)', () => {
@@ -56,7 +56,6 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
     const channels = within(card).getByRole('list', { name: 'Channels' });
     for (const [name, line] of [
       ['In-app', 'Instant notifications'],
-      ['Email', 'Important updates'],
       ['Push', 'On your device'],
     ] as const) {
       expect(within(channels).getByRole('switch', { name })).toHaveAttribute(
@@ -65,6 +64,8 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       );
       expect(within(channels).getByText(line)).toBeInTheDocument();
     }
+    // Nothing is emailed, so nothing offers to be (owner, 2026-12-30).
+    expect(within(card).queryAllByRole('switch', { name: /Email/ })).toHaveLength(0);
     for (const [topic, states] of BOARD) {
       CHANNELS.forEach((channel, index) => {
         expect(toggle(`${topic}, ${channel}`)).toHaveAttribute(
@@ -87,10 +88,10 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       renderWithQuery(<SettingsScreen initialSection="notifications" />);
       await settle();
 
-      await user.click(toggle('Product updates, Email'));
-      expect(toggle('Product updates, Email')).toHaveAttribute('aria-checked', 'true');
+      await user.click(toggle('Product updates, Push'));
+      expect(toggle('Product updates, Push')).toHaveAttribute('aria-checked', 'true');
       await waitFor(
-        () => expect(mockStore.state.notificationSettings.topics.productUpdates.email).toBe(true),
+        () => expect(mockStore.state.notificationSettings.topics.productUpdates.push).toBe(true),
         { timeout: SETTLE_MS.normal * 2 },
       );
     },
@@ -140,7 +141,7 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       await user.click(push);
       expect(toggle('Job matches, Push')).toBeDisabled();
       expect(toggle('Job matches, Push')).toHaveAttribute('aria-checked', 'true');
-      expect(toggle('Job matches, Email')).toBeEnabled();
+      expect(toggle('Job matches, In-app')).toBeEnabled();
       await waitFor(() => expect(pushChannel()).toBe(false), { timeout: SETTLE_MS.normal * 2 });
 
       await user.click(push);
@@ -156,10 +157,10 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       const user = userEvent.setup();
       renderWithQuery(<SettingsScreen initialSection="notifications" />);
       await settle();
-      const email = () => mockStore.state.notificationSettings.topics.jobMatches.email;
+      const inApp = () => mockStore.state.notificationSettings.topics.jobMatches.inApp;
 
-      await user.click(toggle('Job matches, Email'));
-      expect(toggle('Job matches, Email')).toHaveAttribute('aria-checked', 'false');
+      await user.click(toggle('Job matches, In-app'));
+      expect(toggle('Job matches, In-app')).toHaveAttribute('aria-checked', 'false');
 
       // Reset while that switch is still saving: the save must not land after the reset.
       await user.click(screen.getByRole('button', { name: 'Reset to default' }));
@@ -169,11 +170,11 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       expect(
         await screen.findByRole(
           'switch',
-          { name: 'Job matches, Email', checked: true },
+          { name: 'Job matches, In-app', checked: true },
           { timeout: SETTLE_MS.normal * 3 },
         ),
       ).toBeInTheDocument();
-      await waitFor(() => expect(email()).toBe(true), { timeout: SETTLE_MS.normal * 3 });
+      await waitFor(() => expect(inApp()).toBe(true), { timeout: SETTLE_MS.normal * 3 });
       await waitFor(() => expect(toggle('Job matches, Push')).toBeEnabled(), {
         timeout: SETTLE_MS.normal * 2,
       });

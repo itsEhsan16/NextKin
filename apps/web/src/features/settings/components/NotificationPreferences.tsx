@@ -1,10 +1,6 @@
 'use client';
 
-import type {
-  NotificationChannel,
-  NotificationSettings,
-  NotificationTopic,
-} from '@nextkin/shared/models';
+import type { NotificationSettings, NotificationTopic } from '@nextkin/shared/models';
 import {
   useNotificationSettings,
   useResetNotificationSettings,
@@ -22,7 +18,6 @@ import {
   ProfileTermsIllustration,
   SettingsCalendarIllustration,
   SettingsDevicePhoneIllustration,
-  SettingsEmailIllustration,
   SettingsLightbulbIllustration,
   SettingsMegaphoneIllustration,
   SettingsPrivacyIllustration,
@@ -35,6 +30,7 @@ import { Switch } from '@/ui/Switch';
 import {
   NOTIFICATION_CHANNELS,
   NOTIFICATION_TOPICS,
+  type ShownChannel,
   withChannel,
   withTopicChannel,
 } from '../notificationsLibrary';
@@ -43,10 +39,9 @@ import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>;
 
-/** The channels' duotone glyphs (356:605): the monitor, the envelope and the phone. */
-const CHANNEL_ICON: Record<NotificationChannel, Glyph> = {
+/** The channels' duotone glyphs (356:605): the monitor and the phone. */
+const CHANNEL_ICON: Record<ShownChannel, Glyph> = {
   inApp: SettingsSessionsIllustration,
-  email: SettingsEmailIllustration,
   push: SettingsDevicePhoneIllustration,
 };
 
@@ -74,7 +69,7 @@ function GlyphTile({ Icon }: { Icon: Glyph }) {
 }
 
 /**
- * "Notification preferences" (247:1290): the three channels, then each topic on each channel,
+ * "Notification preferences" (247:1290): the channels, then each topic on each channel,
  * every switch saved the moment it flips. A channel that's off greys its column but keeps the
  * switches in it, which apply again when it's back on. While Reset to default runs, the switches
  * wait: a flip made then would carry the old values and undo the reset. By your call the same

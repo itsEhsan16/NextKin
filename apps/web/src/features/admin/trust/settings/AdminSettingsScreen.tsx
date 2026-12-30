@@ -70,7 +70,7 @@ export function AdminSettingsScreen() {
           <AdminCard icon="Bell01" title="Notifications">
             <CardEmpty
               title="Staff notifications are coming soon"
-              message="Choose which queues and alerts reach you by email."
+              message="Choose which queues and alerts you hear about."
             />
           </AdminCard>
         ) : !data ? (

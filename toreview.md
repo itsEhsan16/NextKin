@@ -21263,3 +21263,9 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - **2026-12-30, later:** Amazon granted production access. `support@nextkin.ai` is a Google Workspace mailbox (the owner signed in to it); Namecheap's Mail Settings moved from "Email Forwarding" to "Gmail" with the owner's OK, because the old records sent its mail to forwarders with no rules.
 - **Delivered:** SES counted a test to `support@nextkin.ai` as delivered once Google's MX records were live, with no bounce. Not yet seen in the inbox, and Help has not been tried from the app.
 - **Replies from support@nextkin.ai:** Namecheap's "Gmail" setting removed the forwarders' SPF and added none, so TXT `@` = `v=spf1 include:_spf.google.com ~all` was added by hand (2026-12-30). Still needed: DKIM from the Google Admin console.
+
+## §312 — No Email switches for notifications (owner, 2026-12-30)
+- Settings → Notifications and the Account tab offered Email for every topic, and no notification is emailed. The web now shows In-app and Push only. Mobile never had the switch. The admin's "coming soon" line no longer promises email.
+- The saved `email` values stay in the model for later. **They are not consent:** most are on by default and nobody could see them. Before emailing Pro users, ask afresh, add an unsubscribe link, and update Amazon's SES use case, which says transactional only.
+- **A third email exists:** an invited or reset staff member is emailed a temporary password (`services/admin/staff.ts`). §311 and the SES request named only two. It is transactional.
+- Left alone: the landing page's Team waitlist says "We'll email you when it opens".

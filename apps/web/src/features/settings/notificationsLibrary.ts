@@ -9,14 +9,20 @@ import type {
  * settings. See `toreview.md` §24.
  */
 
-/** The three channels and the line under each (247:1304-1337), verbatim, in the board's order. */
+/**
+ * The channels a notification can really arrive on. The board draws Email too (247:1304-1337), but
+ * no notification is emailed (owner, 2026-12-30), so it has no switch. The saved settings still
+ * carry `email`, on by default for most topics: that is not consent, so ask before using it.
+ */
+export type ShownChannel = Exclude<NotificationChannel, 'email'>;
+
+/** Those channels and the line under each, verbatim, in the board's order. */
 export const NOTIFICATION_CHANNELS: readonly {
-  id: NotificationChannel;
+  id: ShownChannel;
   label: string;
   description: string;
 }[] = [
   { id: 'inApp', label: 'In-app', description: 'Instant notifications' },
-  { id: 'email', label: 'Email', description: 'Important updates' },
   { id: 'push', label: 'Push', description: 'On your device' },
 ];
 
