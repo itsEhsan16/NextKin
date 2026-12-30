@@ -7,6 +7,7 @@ import * as servicediscovery from 'aws-cdk-lib/aws-servicediscovery';
 import { Construct } from 'constructs';
 
 import type { Data } from './data';
+import type { Email } from './email';
 import type { Network } from './network';
 import {
   appEnvironment,
@@ -22,6 +23,8 @@ import { DEMO, ROLES_SCRIPT } from './settings';
 export interface ServicesProps {
   network: Network;
   data: Data;
+  /** Amazon SES, once the app has its own domain; Mailpit catches everything otherwise. */
+  email?: Email;
   appOrigin: string;
   /** More origins the server trusts: the cloudfront.net address once the own domain is live. */
   extraOrigins?: readonly string[];
@@ -109,7 +112,7 @@ export class Services extends Construct {
     });
 
     const environment = {
-      ...appEnvironment(data, appOrigin, extraOrigins),
+      ...appEnvironment(data, appOrigin, extraOrigins, props.email),
       // The server trusts the portal's origin and links staff there; the web proxy serves the
       // portal only on that host and moves /admin there from every other (toreview §249).
       ...(props.adminHost
@@ -144,6 +147,7 @@ export class Services extends Construct {
       logging: logging('web'),
     });
     grantApp(webDef);
+    props.email?.grantSend(webDef.taskRole);
     // Two, in two zones, so one dying is not an outage (owner, 2026-12-30). `task resume` starts two too.
     this.web = service('web', webDef, network.appSg, {
       desiredCount: 2,
@@ -185,6 +189,7 @@ export class Services extends Construct {
       logging: logging('worker'),
     });
     grantApp(workerDef);
+    props.email?.grantSend(workerDef.taskRole);
     if (pushArns.length) {
       // Register a phone (an endpoint under the platform application), then send to it.
       workerDef.addToTaskRolePolicy(
@@ -208,7 +213,7 @@ export class Services extends Construct {
     });
 
     // --- support: Valkey (sessions, limits, caches; no persistence, so a restart signs everyone
-    // out) and Mailpit (catches every email; SES replaces it once nextkin.ai is verified).
+    // out) and Mailpit (unused since SES, toreview §311; removing it would restart Valkey beside it).
     const supportDef = taskDef('support', 256, 512);
     supportDef.addContainer('valkey', {
       image: hubImage('VALKEY_IMAGE'),

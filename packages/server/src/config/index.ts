@@ -199,6 +199,8 @@ const schema = z.object({
   // --- Identity (P4) ---
   SMTP_URL: z.string().default('smtp://127.0.0.1:1025'),
   EMAIL_FROM: z.string().default('NextKin <no-reply@nextkin.test>'),
+  // EMAIL_ADAPTER=ses: the configuration set that counts its bounces and complaints.
+  SES_CONFIGURATION_SET: z.string().min(1).optional(),
   // Where the provider redirects back to; same origin as the web app (spec §9.1).
   API_PUBLIC_URL: z.url().optional(),
   // Comma-separated prefixes an app redirect may start with (C-12). exp:// is Expo Go: local only.

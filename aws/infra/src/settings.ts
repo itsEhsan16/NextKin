@@ -39,6 +39,8 @@ export const DEMO = {
   queuePrefix: 'nextkin-demo-',
   queues: ['generation-priority', 'generation-standard', 'maintenance'],
   secretPrefix: 'nextkin-demo',
+  /** Where Help's messages are emailed: the address the site and the legal pages already show. */
+  supportInbox: 'support@nextkin.ai',
 } as const;
 
 /**

@@ -3,6 +3,7 @@ import * as ecs from 'aws-cdk-lib/aws-ecs';
 import { IgnoreMode, Stack } from 'aws-cdk-lib';
 
 import type { Data, RoleName } from './data';
+import type { Email } from './email';
 import { DEMO, OBSERVABILITY, pinned, REPO_ROOT } from './settings';
 
 /**
@@ -92,6 +93,7 @@ export function appEnvironment(
   data: Data,
   appOrigin: string,
   extraOrigins: readonly string[] = [],
+  email?: Email,
 ): Record<string, string> {
   return {
     APP_ENV: 'dev',
@@ -100,7 +102,10 @@ export function appEnvironment(
     DB_HOST: data.db.clusterEndpoint.hostname,
     VALKEY_URL: `redis://support.${DEMO.namespace}:6379`,
     SMTP_URL: `smtp://support.${DEMO.namespace}:1025`,
-    EMAIL_FROM: 'NextKin <no-reply@nextkin.test>',
+    EMAIL_FROM: email?.from ?? 'NextKin <no-reply@nextkin.test>',
+    ...(email
+      ? { SES_CONFIGURATION_SET: email.configurationSet.configurationSetName, SUPPORT_INBOX: DEMO.supportInbox }
+      : {}),
     S3_BUCKET_UPLOADS: data.buckets.uploads.bucketName,
     S3_BUCKET_ANONYMOUS: data.buckets.anonymous.bucketName,
     S3_BUCKET_EXPORTS: data.buckets.exports.bucketName,
@@ -112,7 +117,8 @@ export function appEnvironment(
     IDENTITY_ADAPTER: data.clerkSecretKey ? 'clerk' : 'local',
     SCAN_ADAPTER: 'clamav',
     OCR_ADAPTER: 'tesseract',
-    EMAIL_ADAPTER: 'smtp',
+    // Amazon SES from the app's own domain (toreview §311); Mailpit without one.
+    EMAIL_ADAPTER: email ? 'ses' : 'smtp',
     LLM_ROUTE: 'openrouter',
     AI_DEVELOPER: 'demo',
     // Shared by every user: once spent, AI stops for everyone until tomorrow (owner, 2026-12-30).

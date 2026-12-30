@@ -21,7 +21,7 @@ import { createLinkReader } from '../links/client';
 import { boardEgressHosts, egressHostsFor, latexEgressHosts, linkReaderEgressHosts, setEgressAllowlist } from '../net/egress';
 import { buildWorker } from '../worker/build';
 import { createDegradedSignal } from '../health/degraded';
-import { createSmtpEmail } from '../email/email';
+import { buildEmail } from '../email/email';
 import { buildPaymentProvider } from '../payments/build';
 import { buildPush } from '../push/push';
 
@@ -90,7 +90,7 @@ const worker = buildWorker({
     provider: buildPaymentProvider(config, () => async () => {
       throw new Error('the worker does not deliver webhooks');
     }),
-    email: createSmtpEmail(config.SMTP_URL, config.EMAIL_FROM),
+    email: buildEmail(config),
   },
 });
 

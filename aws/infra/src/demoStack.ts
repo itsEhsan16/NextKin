@@ -5,6 +5,7 @@ import { Alarms } from './alarms';
 import { Data } from './data';
 import { AppDomain } from './domain';
 import { Edge } from './edge';
+import { Email } from './email';
 import { Network } from './network';
 import { Services } from './services';
 
@@ -58,9 +59,11 @@ export class DemoStack extends Stack {
             cdn: edge.addLanding(props.landing.names, props.landing.certificateArn),
           }
         : undefined;
+    const email = domain?.certificate ? new Email(this, 'Email', domain) : undefined;
     const services = new Services(this, 'Services', {
       network,
       data,
+      ...(email ? { email } : {}),
       appOrigin: edge.appOrigin,
       extraOrigins,
       ...(adminHost ? { adminHost } : {}),

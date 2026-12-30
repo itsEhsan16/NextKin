@@ -122,6 +122,22 @@ export class Alarms extends Construct {
       { evaluationPeriods: 3 },
     );
 
+    // Amazon reviews an account at 5% bounces or 0.1% complaints, and can stop its sending.
+    const reputation = (metricName: string) =>
+      new cloudwatch.Metric({ namespace: 'AWS/SES', metricName, period: Duration.hours(1), statistic: 'Average' });
+    alarm(
+      'email-bounces',
+      'At least 4% of our emails bounce. Amazon reviews the account at 5%.',
+      reputation('Reputation.BounceRate'),
+      0.04,
+    );
+    alarm(
+      'email-complaints',
+      'At least 0.08% of our emails are marked as spam. Amazon reviews the account at 0.1%.',
+      reputation('Reputation.ComplaintRate'),
+      0.0008,
+    );
+
     const logAlarm = (name: string, description: string, pattern: logs.IFilterPattern) => {
       // Web and the worker both call the AI, and write to one metric.
       for (const [service, logGroup] of Object.entries(services.logGroups)) {
@@ -151,6 +167,14 @@ export class Alarms extends Construct {
           // Out of credit is a 402, which the server logs as a general error (ai/providers/messages.ts).
           logs.FilterPattern.stringValue('$.reason', '=', 'The provider answered 402.'),
         ),
+      ),
+    );
+    logAlarm(
+      'email-failed',
+      'An email was refused before it was sent (a support message or a cancellation). See aws/infra/README.md, Email.',
+      logs.FilterPattern.any(
+        logs.FilterPattern.stringValue('$.event', '=', 'support.email_failed'),
+        logs.FilterPattern.stringValue('$.event', '=', 'billing.cancel_email_failed'),
       ),
     );
     logAlarm(

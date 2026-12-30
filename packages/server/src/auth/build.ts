@@ -2,7 +2,7 @@ import type Valkey from 'iovalkey';
 import pg from 'pg';
 import type { Config } from '../config';
 import type { Database } from '../db/database';
-import { createSmtpEmail, type EmailPort } from '../email/email';
+import { buildEmail, type EmailPort } from '../email/email';
 import type { ApiDeps } from '../http/app';
 import { createClerkApi, createClerkIdentityProvider, type ClerkIdentityProvider } from './adapters/clerk/provider';
 import { createLocalIdentityProvider, type LocalIdentityProvider } from './adapters/local/provider';
@@ -58,7 +58,7 @@ export function buildIdentity(config: Config, db: Database, valkey: Valkey, over
   idpPool.on('error', (error) => process.emitWarning(`local IdP pool: idle client lost: ${(error as { code?: string }).code ?? error.message}`));
   const local = createLocalIdentityProvider({
     pool: idpPool,
-    email: overrides.email ?? createSmtpEmail(config.SMTP_URL, config.EMAIL_FROM),
+    email: overrides.email ?? buildEmail(config),
     issuers: overrides.issuers ?? federationIssuers(config),
   });
   const sessions = createSessionStore(valkey, db);

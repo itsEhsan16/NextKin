@@ -21249,3 +21249,12 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - **Toasts** are the app's white card with an indigo action, not a dark bar with a green tick. Only a failure has an icon. This changes every toast on the web, not only "Your tailored resume is ready".
 - **"Ready" in a toast, nothing in the bell.** The server had filed the notification; the web read the list once per visit. A finished or failed run now refreshes it (`sweepFinishEffects`, so mobile too), and so does opening the bell.
 - Checked in the browser on mock data; the mock files no notification for a run, so the bell is covered by tests, not by eye.
+
+## §311 — Real email through Amazon SES (owner, 2026-12-30: "lets work on email flow")
+- **What the app sends:** a Help message to the support inbox, and the Pro cancellation. Clerk sends sign-up and password codes itself. Both of ours went to Mailpit, and Help's to `support@nextkin.test`, which does not exist.
+- **Now:** `EMAIL_ADAPTER=ses` has an adapter (it was a setting with nothing behind it). `aws/infra/src/email.ts` verifies `app.nextkin.ai` in its own Route 53 zone: DKIM, SPF and the bounce domain `mail.app.nextkin.ai`. nextkin.ai's DNS at Namecheap is not touched. The sender is `no-reply@app.nextkin.ai`.
+- Help goes to `support@nextkin.ai`, and Reply answers the person who wrote.
+- New alarms: `email-bounces`, `email-complaints`, `email-failed`.
+- **Mailpit stays** in the support service, unused: removing it restarts Valkey and signs everyone out.
+- **`support@nextkin.ai` refuses mail.** All five Namecheap forwarders answer "Relay access denied" for it (2026-12-30), though the site and the legal pages show it. Forwarding has to be set up at Namecheap.
+- **Not done:** the deploy, Amazon's production access (the account is in the SES sandbox: verified recipients only, 200 a day), and a real email received.

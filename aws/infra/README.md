@@ -138,6 +138,21 @@ Restarting `support` signs everyone out.
 
 **Tearing down** needs the database's deletion protection turned off first.
 
+## Email
+
+`src/email.ts` sends through Amazon SES as `no-reply@app.nextkin.ai` (toreview §311). The app sends two
+emails: a Help message to `support@nextkin.ai` (Reply goes to the person who wrote it) and the Pro
+cancellation. Clerk sends the sign-up and password codes itself.
+
+Until Amazon grants production access, SES delivers only to verified addresses. To see where it stands:
+
+```bash
+aws sesv2 get-account --profile nextkin --region us-east-1 --query ProductionAccessEnabled
+```
+
+The `email-bounces` and `email-complaints` alarms go off just before Amazon's own limits. `email-failed`
+means a message was refused before it was sent; a support message is still kept in the database.
+
 ## The landing page on nextkin.ai
 
 `nextkin.ai` and `www.nextkin.ai` serve the landing page from a second CloudFront distribution

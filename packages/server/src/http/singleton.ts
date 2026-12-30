@@ -3,7 +3,7 @@ import Valkey from 'iovalkey';
 import { buildAiGateway, isLiveRoute } from '../ai/build';
 import { createModelBrain, createStandInBrain, dbPrompts } from '../assistant/brain';
 import { buildIdentity } from '../auth/build';
-import { createSmtpEmail } from '../email/email';
+import { buildEmail } from '../email/email';
 import { buildPaymentProvider, type WebhookDelivery } from '../payments/build';
 import { ingestWebhook } from '../services/billingWebhooks';
 import { createLocalSecrets } from '../secrets/secrets';
@@ -121,7 +121,7 @@ export function getApi(): OpenAPIHono<ApiEnv> {
     ...(gateway ? { ai: { gateway, cache: jobKv } } : {}),
     billing: {
       provider: payments,
-      email: createSmtpEmail(config.SMTP_URL, config.EMAIL_FROM),
+      email: buildEmail(config),
     },
     supportInbox: config.SUPPORT_INBOX,
     degraded,

@@ -49,6 +49,7 @@ export async function submitTicket(deps: SupportDeps, identity: Identity, input:
   // The ticket is stored first; an email outage delays the inbox copy but never loses the ticket (R-09).
   await deps.email.send({
     to: deps.inbox,
+    replyTo: email,
     subject: `[NextKin support] ${input.topic} — ${row.id}`,
     text: [`Ticket ${row.id}`, `Topic: ${input.topic}`, `From: ${email}`, `Request id: ${requestId ?? 'none'}`, '', input.message].join('\n'),
   }).catch((error: unknown) => deps.log.error({ event: 'support.email_failed', ticketId: row.id, errorName: error instanceof Error ? error.name : typeof error }, 'support ticket stored but not emailed'));
