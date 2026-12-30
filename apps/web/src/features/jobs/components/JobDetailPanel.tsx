@@ -124,6 +124,9 @@ export function JobDetailPanel({
   return <JobDetailBody key={job.id} job={job} reveal={reveal} {...actions} />;
 }
 
+/** Everything the listing states, as on the list card beside it (toreview §314). */
+const PANEL_FACTS = ['location', 'workplace', 'type', 'experience', 'pay'] as const;
+
 /**
  * The card as the board draws it (304:2680), back at the owner's word and polished (2026-11-13:
  * "I like this design, so bring it back … Upper part stay fixed"). The header stays put: logo,
@@ -169,7 +172,7 @@ function JobDetailBody({
           </Link>
         </h2>
         <p className="mt-1 text-body-m text-text-company">{job.company}</p>
-        <JobMetaRow job={job} className="mt-3" />
+        <JobMetaRow job={job} fields={PANEL_FACTS} className="mt-3" />
 
         <div className="mt-5">
           <JobDetailActions

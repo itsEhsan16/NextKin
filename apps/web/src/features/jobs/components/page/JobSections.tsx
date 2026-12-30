@@ -6,12 +6,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 import { showToast } from '@/lib/toast';
 import { CalendarIcon, GlobeIcon, LocationOutlineIcon, PeopleIcon } from '@/ui/icons';
-import {
-  InsightsStarIllustration,
-  ProfileCompanyIllustration,
-  ProfileGoalsIllustration,
-  ProfileSkillsIllustration,
-} from '@/ui/illustrations';
+import { ProfileCompanyIllustration, ProfileGoalsIllustration } from '@/ui/illustrations';
 
 import { hasSkill, siteLabel } from '../../jobPageLibrary';
 import { SkillEvidenceLegend, SkillEvidenceList } from '../SkillEvidenceList';
@@ -71,12 +66,12 @@ export function Responsibilities({ job }: { job: Job }) {
 }
 
 /**
- * Qualifications (730:…): the job's skills against the profile, then what the listing requires.
- * The skills read as the match engine counts them (redesign R5c, D-14): shown in a dated role,
- * only listed, or missing, the same list and legend as the JD page. A missing skill the user has
- * is one click from their profile, with Undo; nothing is added that they did not pick.
+ * The job's skills against the profile (730:…), at the top of what the posting asks for. They read
+ * as the match engine counts them (redesign R5c, D-14): shown in a dated role, only listed, or
+ * missing, the same list and legend as the JD page. A missing skill the user has is one click from
+ * their profile, with Undo; nothing is added that they did not pick.
  */
-export function Qualifications({ job, profile }: { job: Job; profile: Profile | undefined }) {
+export function JobSkills({ job, profile }: { job: Job; profile: Profile | undefined }) {
   const update = useUpdateSkills();
   const add = (skill: string) => {
     if (!profile || update.isPending) return;
@@ -92,52 +87,41 @@ export function Qualifications({ job, profile }: { job: Job; profile: Profile | 
   };
   const onProfile = job.tags.filter((skill) => hasSkill(profile, skill)).length;
 
-  if (job.tags.length === 0 && job.requirements.length === 0) return null;
+  if (job.tags.length === 0) return null;
   return (
-    <JobSection id="job-qualifications" Art={ProfileSkillsIllustration} title="Qualifications">
-      {job.tags.length > 0 && (
-        <>
-          <p className="text-body-s text-text-secondary">
-            The skills this listing names, against your profile:{' '}
-            <span className="font-semibold text-text-primary">
-              {onProfile} of {job.tags.length} on it
-            </span>
-            .
-          </p>
-          <div className="mt-2">
-            <SkillEvidenceLegend canAdd={Boolean(profile)} />
-          </div>
-          <div className="mt-3">
-            <SkillEvidenceList
-              skills={job.tags}
-              profile={profile}
-              label="Skills this job asks for"
-              {...(profile ? { onAdd: add } : {})}
-              disabled={update.isPending}
-            />
-          </div>
-        </>
-      )}
-      {job.requirements.length > 0 && (
-        <>
-          <h3 className="mt-5 text-body-m font-semibold text-text-primary">Required</h3>
-          <div className="mt-2">
-            <Bullets items={job.requirements} />
-          </div>
-        </>
-      )}
-    </JobSection>
+    <div className="rounded-md bg-neutral-50 p-5">
+      <p className="text-body-s text-text-secondary">
+        The skills this listing names, against your profile:{' '}
+        <span className="font-semibold text-text-primary">
+          {onProfile} of {job.tags.length} on it
+        </span>
+        .
+      </p>
+      <div className="mt-2">
+        <SkillEvidenceLegend canAdd={Boolean(profile)} />
+      </div>
+      <div className="mt-3">
+        <SkillEvidenceList
+          skills={job.tags}
+          profile={profile}
+          label="Skills this job asks for"
+          {...(profile ? { onAdd: add } : {})}
+          disabled={update.isPending}
+        />
+      </div>
+    </div>
   );
 }
 
-export function Benefits({ job }: { job: Job }) {
-  if (!job.benefits?.length) return null;
-  return (
-    <JobSection id="job-benefits" Art={InsightsStarIllustration} title="Benefits">
-      <Bullets items={job.benefits} />
-    </JobSection>
+/** Whether the listing says anything of the employer beyond its name. */
+export const hasCompanyDetails = (job: Job): boolean =>
+  Boolean(
+    job.companyAbout ||
+    job.companyFounded ||
+    job.companyHeadquarters ||
+    job.companySize ||
+    job.companyWebsite,
   );
-}
 
 /** "Company" (730:…): what the employer does, and the facts the listing gives. */
 export function CompanySection({ job }: { job: Job }) {
@@ -148,37 +132,46 @@ export function CompanySection({ job }: { job: Job }) {
     ...(job.companyHeadquarters
       ? [{ key: 'hq', Icon: LocationOutlineIcon, label: job.companyHeadquarters }]
       : []),
-    { key: 'size', Icon: PeopleIcon, label: job.companySize },
-    {
-      key: 'site',
-      Icon: GlobeIcon,
-      label: (
-        <a
-          href={`https://${siteLabel(job.companyWebsite)}`}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-sm text-text-brand transition-opacity duration-press ease-standard hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-        >
-          {siteLabel(job.companyWebsite)}
-        </a>
-      ),
-    },
+    ...(job.companySize ? [{ key: 'size', Icon: PeopleIcon, label: job.companySize }] : []),
+    ...(job.companyWebsite
+      ? [
+          {
+            key: 'site',
+            Icon: GlobeIcon,
+            label: (
+              <a
+                href={`https://${siteLabel(job.companyWebsite)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-sm text-text-brand transition-opacity duration-press ease-standard hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              >
+                {siteLabel(job.companyWebsite)}
+              </a>
+            ),
+          },
+        ]
+      : []),
   ];
+  if (!hasCompanyDetails(job)) return null;
   return (
     <JobSection id="job-company" Art={ProfileCompanyIllustration} title="Company">
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <div className="rounded-md bg-neutral-50 p-5">
           <p className="text-body-l font-semibold text-text-primary">{job.company}</p>
-          <p className="mt-1.5 text-body-s text-text-secondary">{job.companyAbout}</p>
+          {job.companyAbout && (
+            <p className="mt-1.5 text-body-s text-text-secondary">{job.companyAbout}</p>
+          )}
         </div>
-        <ul className="flex flex-col gap-2.5 rounded-md bg-neutral-50 p-5">
-          {facts.map(({ key, Icon, label }) => (
-            <li key={key} className="flex items-center gap-2 text-body-s text-text-secondary">
-              <Icon aria-hidden className="size-3.5 shrink-0 text-text-tertiary" />
-              {label}
-            </li>
-          ))}
-        </ul>
+        {facts.length > 0 && (
+          <ul className="flex flex-col gap-2.5 rounded-md bg-neutral-50 p-5">
+            {facts.map(({ key, Icon, label }) => (
+              <li key={key} className="flex items-center gap-2 text-body-s text-text-secondary">
+                <Icon aria-hidden className="size-3.5 shrink-0 text-text-tertiary" />
+                {label}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <p className="mt-3 text-micro text-text-tertiary">
         Company details come from the job listing.

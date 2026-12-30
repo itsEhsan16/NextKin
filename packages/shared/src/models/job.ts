@@ -148,6 +148,8 @@ export type Job = {
   /** Provider-reported applicant count, when known ("80+ applied"). */
   applicantsCount?: number;
   salary?: SalaryRange;
+  /** The pay as the posting writes it, in any currency: shown in place of `salary` when set. */
+  payText?: string;
   /** ISO-8601 */
   postedAt: string;
   source: JobSource;

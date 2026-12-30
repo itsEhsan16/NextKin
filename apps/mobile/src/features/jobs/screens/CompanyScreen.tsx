@@ -129,22 +129,24 @@ export function CompanyScreen({ jobId }: CompanyScreenProps) {
       <CompanyHero job={current} />
 
       <View style={[styles.website, { gap: spacing[2] }]}>
-        <ProfileCard>
-          <Pressable
-            {...a11yButton(`Website, ${website}`, 'Opens in your browser')}
-            feedback="subtle"
-            onPress={() => openWebsite(current.companyWebsite)}
-            style={styles.row}
-          >
-            <View style={styles.tile}>
-              <Icon name="Globe02" size="sm" color={colors.brand} />
-            </View>
-            <Text variant="bodyLgMedium" numberOfLines={1} style={styles.flex}>
-              {website}
-            </Text>
-            <Icon name="LinkExternal01" size="sm" color={colors.textSecondary} />
-          </Pressable>
-        </ProfileCard>
+        {website ? (
+          <ProfileCard>
+            <Pressable
+              {...a11yButton(`Website, ${website}`, 'Opens in your browser')}
+              feedback="subtle"
+              onPress={() => openWebsite(current.companyWebsite)}
+              style={styles.row}
+            >
+              <View style={styles.tile}>
+                <Icon name="Globe02" size="sm" color={colors.brand} />
+              </View>
+              <Text variant="bodyLgMedium" numberOfLines={1} style={styles.flex}>
+                {website}
+              </Text>
+              <Icon name="LinkExternal01" size="sm" color={colors.textSecondary} />
+            </Pressable>
+          </ProfileCard>
+        ) : null}
         {message ? (
           <Text variant="footnote" color="danger" accessibilityLiveRegion="polite">
             {message}

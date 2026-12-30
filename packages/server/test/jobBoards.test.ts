@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LYFT_INTERN } from '../../shared/test/fixtures/lyftIntern';
 
 import { coveredBy, rulesForRole } from '../src/jobs/boards/autoRules';
 import { boardsPerRun, prepareBoardJobs } from '../src/jobs/boards/fetchRun';
@@ -149,7 +150,10 @@ describe('reading each board', () => {
 
   it('reads an Ashby job', () => {
     const [j] = fromAshby('acme', { jobs: [{ id: 'x', title: 'Software Engineer', department: 'Eng', location: 'SF', isRemote: false, employmentType: 'PartTime', jobUrl: 'https://jobs.ashbyhq.com/acme/x', publishedAt: '2026-12-01', descriptionPlain: 'Text' }] });
-    expect(j).toMatchObject({ source: 'ashby', id: 'x', remote: false, employmentType: 'part_time', applyUrl: 'https://jobs.ashbyhq.com/acme/x' });
+    expect(j).toMatchObject({ source: 'ashby', id: 'x', employmentType: 'part_time', applyUrl: 'https://jobs.ashbyhq.com/acme/x' });
+    // Not remote may still be hybrid: only "OnSite" says on site (toreview §314).
+    expect(j).not.toHaveProperty('remote');
+    expect(fromAshby('acme', { jobs: [{ id: 'x', title: 'E', isRemote: false, workplaceType: 'OnSite' }] })[0]).toMatchObject({ remote: false });
   });
 
   it('reads interns and contracts from the title when the board gives no field', () => {
@@ -230,6 +234,27 @@ describe('a stored board job as a listing', () => {
   });
 
   it('finds no sections in a description without headings', () => {
-    expect(sectionsOf('Just a paragraph about the job.')).toEqual({ requirements: [], responsibilities: [] });
+    expect(sectionsOf('Just a paragraph about the job.')).toMatchObject({ requirements: [], preferred: [], responsibilities: [], benefits: [] });
+  });
+
+  it('says what the posting says: pay, hybrid, its skills and benefits, and nothing it does not (toreview §314)', () => {
+    const job = toNormalizedJob(stored({ title: 'Software Engineer Intern, Fullstack', department: 'Early Talent', location: 'Toronto, Canada', country: 'CA', description: LYFT_INTERN, apply_url: 'https://app.careerpuck.com/job-board/lyft/job/1' }), 0);
+    expect(normalizedJobSchema.safeParse(job).success).toBe(true);
+    expect(job).toMatchObject({ remote: 'hybrid', payText: 'CAD $40 - CAD $45 per hour', companyProfile: { website: '' } });
+    expect(job.workplaceUnstated).toBeUndefined();
+    // Canadian dollars are not a currency the pay filter knows: shown as written, never as US dollars.
+    expect(job.salary).toBeUndefined();
+    expect(job.requirements).toHaveLength(22);
+    expect(job.responsibilities).toHaveLength(6);
+    expect(job.benefits).toHaveLength(3);
+    expect(job.tags).toEqual(expect.arrayContaining(['Python', 'JavaScript', 'React', 'TypeScript']));
+    expect(job.tags).not.toContain('Early Talent');
+  });
+
+  it('keeps a skill said to be a plus out of the required ones', () => {
+    const job = toNormalizedJob(stored({ description: 'Requirements\n- Experience with React\n- Experience with Go is a plus\nBonus points\n- GraphQL' }), 0);
+    expect(job.requiredSkills).toEqual(['React']);
+    expect(job.preferredSkills).toEqual(expect.arrayContaining(['Go', 'GraphQL']));
+    expect(job.requirements).toEqual(['Experience with React', 'Experience with Go is a plus']);
   });
 });

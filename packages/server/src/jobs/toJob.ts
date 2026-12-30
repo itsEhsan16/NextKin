@@ -42,6 +42,7 @@ export function toClientJob(listing: NormalizedJob, relevanceRank: number, user:
     ...(listing.reference ? { reference: listing.reference } : {}),
     ...(listing.applicantsCount != null ? { applicantsCount: listing.applicantsCount } : {}),
     ...(listing.salary ? { salary: listing.salary } : {}),
+    ...(listing.payText ? { payText: listing.payText } : {}),
     postedAt: listing.postedAt,
     ...(listing.closingAt ? { closingAt: listing.closingAt } : {}),
     source: listing.provider === 'link' ? 'manual' : listing.provider,

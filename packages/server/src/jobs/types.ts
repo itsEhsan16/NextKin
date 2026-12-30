@@ -37,6 +37,8 @@ export const normalizedJobSchema = z.object({
   experienceLevel: z.enum(['entry', 'mid', 'senior', 'lead']),
   experienceYears: z.object({ min: z.number().min(0), max: z.number().min(0) }).optional(),
   salary: salary.optional(),
+  /** The pay as the posting writes it ("CAD $40 - CAD $45 per hour"), in any currency. */
+  payText: z.string().max(120).optional(),
   postedAt: z.string().min(1),
   closingAt: z.string().optional(),
   descriptionKind: z.enum(['full', 'snippet', 'title_only']),

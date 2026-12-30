@@ -96,7 +96,7 @@ export type MatchSubject = Pick<NormalizedJob, 'requiredSkills' | 'preferredSkil
  * everyone, so the matching run reads a stored job once and keeps it (toreview §290). Bump the
  * version when this reading changes, and stored readings are redone.
  */
-export const MATCH_REQUIREMENTS_VERSION = 1;
+export const MATCH_REQUIREMENTS_VERSION = 2;
 
 export function matchRequirements(listing: MatchSubject): Requirement[] {
   return requirementsFromJd(

@@ -15,6 +15,7 @@ import { ChevronRightIcon, ExternalLinkIcon } from '@/ui/icons';
 import { pressable } from '@/ui/pressable';
 
 import { applyUrl } from '../../jobPageLibrary';
+import { hasCompanyDetails } from './JobSections';
 import { SaveButton } from '../SaveButton';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
@@ -117,27 +118,30 @@ function JdBarEnd({ job, actions }: { job: Job; actions?: ReactNode }) {
 function ListingBarEnd({ job, tab, onTab, onToggleSave, savePending }: { job: Job } & ListingBar) {
   return (
     <>
-      <div role="tablist" aria-label="Job sections" className="ml-1 flex items-center gap-5">
-        {TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => onTab(id)}
-            className={cn(
-              pressable,
-              'border-b-2 py-1.5 text-body-m font-medium',
-              tab === id
-                ? 'border-brand-600 text-text-brand'
-                : 'border-transparent text-text-secondary hover:text-text-primary',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* One tab is no choice: a listing that says nothing of its employer has no Company tab. */}
+      {hasCompanyDetails(job) && (
+        <div role="tablist" aria-label="Job sections" className="ml-1 flex items-center gap-5">
+          {TABS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => onTab(id)}
+              className={cn(
+                pressable,
+                'border-b-2 py-1.5 text-body-m font-medium',
+                tab === id
+                  ? 'border-brand-600 text-text-brand'
+                  : 'border-transparent text-text-secondary hover:text-text-primary',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <span className="flex-1" />
       <SaveButton saved={job.isSaved} onToggle={onToggleSave} pending={savePending} />
       {/* A closed listing keeps its page, but there's nothing to apply to (audit JB-26); and

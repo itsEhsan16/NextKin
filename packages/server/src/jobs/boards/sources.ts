@@ -39,7 +39,10 @@ export class BoardGoneError extends Error {
   }
 }
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  mdash: '—', ndash: '–', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', bull: '•', middot: '·', trade: '™', reg: '®', copy: '©', euro: '€', pound: '£', eacute: 'é', egrave: 'è', agrave: 'à', ccedil: 'ç', auml: 'ä', ouml: 'ö', uuml: 'ü', szlig: 'ß',
+};
 
 export function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
@@ -111,7 +114,7 @@ export function fromLever(token: string, body: unknown): BoardJob[] {
       title,
       department: str(categories.team) ?? str(categories.department),
       location: str(categories.location) ?? '',
-      ...(workplace && workplace !== 'unspecified' ? { remote: workplace === 'remote' } : {}),
+      ...(workplace && workplace !== 'unspecified' && workplace !== 'hybrid' ? { remote: workplace === 'remote' } : {}),
       employmentType: employmentOf(str(categories.commitment), title),
       applyUrl: str(j.hostedUrl) ?? '',
       ...(typeof j.createdAt === 'number' ? { postedAt: new Date(j.createdAt).toISOString() } : {}),
@@ -123,6 +126,8 @@ export function fromLever(token: string, body: unknown): BoardJob[] {
 export function fromAshby(token: string, body: unknown): BoardJob[] {
   return arr(obj(body).jobs).map((j) => {
     const title = str(j.title) ?? '';
+    // `isRemote: false` also covers hybrid; only "OnSite" says on site.
+    const remote = j.isRemote === true ? true : str(j.workplaceType) === 'OnSite' ? false : undefined;
     return {
       source: 'ashby',
       company: token,
@@ -130,7 +135,7 @@ export function fromAshby(token: string, body: unknown): BoardJob[] {
       title,
       department: str(j.department) ?? str(j.team),
       location: str(j.location) ?? '',
-      ...(typeof j.isRemote === 'boolean' ? { remote: j.isRemote } : {}),
+      ...(remote === undefined ? {} : { remote }),
       employmentType: employmentOf(str(j.employmentType)?.replace(/([a-z])([A-Z])/g, '$1 $2'), title),
       applyUrl: str(j.jobUrl) ?? str(j.applyUrl) ?? '',
       postedAt: str(j.publishedAt),

@@ -66,6 +66,7 @@ export const jobSchema = z
     reference: z.string().max(200).optional(),
     applicantsCount: z.number().int().min(0).optional(),
     salary: salaryRangeSchema.optional(),
+    payText: z.string().max(120).optional(),
     postedAt: z.string().min(1),
     source: jobSourceSchema,
     sourceUrl: z.string().max(2000).optional(),

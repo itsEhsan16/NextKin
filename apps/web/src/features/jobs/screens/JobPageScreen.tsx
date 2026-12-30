@@ -1,5 +1,6 @@
 'use client';
 
+import { postingOf } from '@nextkin/shared/jobs/posting';
 import { queryPhase, useJob, useProfile } from '@nextkin/shared/queries';
 import { useState } from 'react';
 
@@ -10,21 +11,17 @@ import { pageFillMin, pageFrame, stickyBelowTopBarLg } from '@/ui/pageFrame';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
+import { JobPosting } from '../components/JobPosting';
 import { AiToolsCard, SimilarJobsCard } from '../components/page/JobAside';
 import { JobPageTop, type JobPageTab } from '../components/page/JobPageTop';
-import {
-  Benefits,
-  CompanySection,
-  Qualifications,
-  Responsibilities,
-} from '../components/page/JobSections';
+import { CompanySection, JobSkills } from '../components/page/JobSections';
 import { JobSummary } from '../components/page/JobSummary';
 import { useSaveJob } from '../hooks/useSaveJob';
 import { useTailorDialog } from '../../tailor/useTailorDialog';
 
 /**
  * A job's own page (724:2), which the Jobs list's detail card opens in full: the listing in one
- * card — summary and match, responsibilities, qualifications against the profile, benefits and
+ * card — summary and match, the employer's posting in full with its skills against the profile, and
  * the company — and beside it the AI tools for this job and similar ones. The Company tab shows
  * the company alone.
  */
@@ -78,9 +75,13 @@ export function JobPageScreen({ id }: { id: string }) {
                 section that already ends Overview, alone). */}
             <div className="pb-4">
               <JobSummary job={job.data} profile={profile.data} />
-              <Responsibilities job={job.data} />
-              <Qualifications job={job.data} profile={profile.data} />
-              <Benefits job={job.data} />
+              <JobPosting
+                variant="page"
+                sections={postingOf(job.data)}
+                skills={
+                  job.data.tags.length > 0 && <JobSkills job={job.data} profile={profile.data} />
+                }
+              />
               <CompanySection job={job.data} />
             </div>
           </article>

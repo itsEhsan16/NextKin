@@ -21276,3 +21276,17 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - **The fix is a new build.** No code change makes the old APK work. Accepting development-instance tokens on the live server was not considered: anyone could make an account there.
 - **Fixed alongside:** this refusal said "That email and password don't match", even for Google. It now says to update the app. The server logs why it refused (`auth.clerk_refused`, a reason code only).
 - **Not verified:** Google sign-in on a phone with a new build; which build is on the owner's phone.
+
+## §314 — Job listings read and shown as the employer wrote them (owner, 2026-12-30: "present it very well", no compressing, no rewriting)
+- **One reader:** `shared/jobs/posting.ts` (`readPosting`) splits a posting into its own sections. Code only, no AI. `readJdSections` (pasted jobs) and `boards/listing.ts` both use it.
+- **Measured on 1,985 live postings from 50+ boards:** 25 (1.3%) have no requirements read, against 63% of a 1,473 sample before. Those left are mostly Japanese or Dutch, or have no such section. Every line of every posting comes back exactly once.
+- **Shown (web):** `JobPosting` on the job page and in the Jobs panel. Employer's headings, order and words; nothing folded away. Only the legal text moves, to the end, smaller.
+- **Stated facts only:** "0–2 years" (guessed from the level), an unstated "On-site", and a "Mid level" the title didn't give are gone from the page, the cards and the Applications rows. Pay is shown as written (`payText`), so CAD and GBP work. `salary` (the pay filter) is set only when currency and period are certain; a bare "$" outside the US is not.
+- **Not a skill, not a website:** the department ("Early Talent") is no longer a tag, and the apply link's host is no longer the company's site.
+- **Judgement calls:**
+  1. Prose with no heading about pay or place is titled "Pay" or "Where you'll work". These are ours, not the employer's.
+  2. "Web" and "Growth" are not counted as skills from listings: they came from "web performance" and "growth mindset".
+  3. "X is a plus" inside a requirements list counts as preferred.
+  4. Several pay ranges in one posting (by city, by level) show no single figure; the text has them all.
+- **Scores change:** `MATCH_REQUIREMENTS_VERSION` is 2, so stored jobs are read again in the background after a deploy. On 541 engineering jobs rated both before and after, for one test profile: 243 the same, 232 up, 66 down, median shift 0.
+- **Not done:** the mobile job screen still shows the description as one block (web first, owner). Not run against Postgres. Text already stored keeps marks like "&mdash;" until its board is next fetched.

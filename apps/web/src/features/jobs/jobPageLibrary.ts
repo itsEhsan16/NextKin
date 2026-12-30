@@ -1,4 +1,6 @@
 import { applyPageOf } from '@nextkin/shared/jobs/applyPage';
+import { parseYears } from '@nextkin/shared/jobs/jdParse';
+import { yearsAskedIn } from '@nextkin/shared/jobs/posting';
 import type { Job, MatchBasis, Profile } from '@nextkin/shared/models';
 
 import type { ScoreReason } from '@/ui/ScoreVerdict';
@@ -21,7 +23,11 @@ const norm = (value: string) => value.trim().toLowerCase();
 export const hasSkill = (profile: Profile | undefined, skill: string): boolean =>
   Boolean(profile?.skills.some((own) => norm(own) === norm(skill)));
 
-export type MatchRow = { label: string; value: string; met: boolean };
+export type MatchRow = {
+  label: string;
+  value: string;
+  /** Null when there is nothing to compare: neither a tick nor a cross. */ met: boolean | null;
+};
 
 /**
  * The match card's four lines (724:2, "Experience level · Meets"), read off the profile against
@@ -55,11 +61,11 @@ function listingMatchRows(job: Job, profile: Profile | undefined): MatchRow[] {
   const listed = basis?.requiredPartial ?? 0;
   const total = basis ? basis.requiredTotal : skills.length;
   const years = profile?.yearsExperience;
-  const range = job.experienceYears;
-  const experienceMet = years != null && range != null && years >= range.min;
+  const asked = job.experienceYears?.min ?? parseYears(yearsAskedIn(job.requirements) ?? '')?.min;
+  const experienceMet = years == null || asked == null ? null : years >= asked;
   // No data is not a pass: the row says what's missing instead.
   const experienceValue =
-    range == null
+    asked == null
       ? 'Not stated'
       : years == null
         ? 'Add to your profile'
@@ -67,34 +73,59 @@ function listingMatchRows(job: Job, profile: Profile | undefined): MatchRow[] {
           ? 'Meets'
           : 'Below';
   const places = profile?.preferences.locations ?? [];
-  const locationMet =
-    job.remote === 'remote' ||
-    places.some((place) => norm(job.location).includes(norm(place).split(',')[0] ?? ''));
-  const locationValue =
-    job.remote === 'remote'
-      ? 'Remote'
-      : places.length === 0
-        ? 'Add to your profile'
-        : locationMet
-          ? 'Matches'
-          : 'Differs';
+  const remote = job.remote === 'remote' && !job.workplaceUnstated;
+  const locationMet = remote
+    ? true
+    : places.length === 0
+      ? null
+      : places.some((place) => norm(job.location).includes(norm(place).split(',')[0] ?? ''));
+  const locationValue = remote
+    ? 'Remote'
+    : places.length === 0
+      ? 'Add to your profile'
+      : locationMet
+        ? 'Matches'
+        : 'Differs';
   const wanted = profile?.preferences.remote;
   const workMet =
-    !wanted ||
-    wanted === 'any' ||
-    wanted === job.remote ||
-    (wanted === 'hybrid' && job.remote !== 'remote');
+    !wanted || job.workplaceUnstated
+      ? null
+      : wanted === 'any' ||
+        wanted === job.remote ||
+        (wanted === 'hybrid' && job.remote !== 'remote');
+  const skillsRow: MatchRow = {
+    // The engine's basis counts the listing's requirements, not its skill tags. Calling it
+    // "Skills" put "5 of 5" beside a Qualifications list showing 4 of 6 tags (audit JB-02/JB-18).
+    label: basis ? 'Requirements' : 'Skills',
+    value: listed > 0 ? `${have} shown · ${listed} listed of ${total}` : `${have} of ${total}`,
+    met: have === total,
+  };
+  // Nothing marked required: the skills it was compared on instead, and no row at "0 of 0".
+  const nice = basis && total === 0 ? basis.preferredTotal : 0;
   return [
     { label: 'Experience level', value: experienceValue, met: experienceMet },
-    {
-      // The engine's basis counts the listing's requirements, not its skill tags. Calling it
-      // "Skills" put "5 of 5" beside a Qualifications list showing 4 of 6 tags (audit JB-02/JB-18).
-      label: basis ? 'Requirements' : 'Skills',
-      value: listed > 0 ? `${have} shown · ${listed} listed of ${total}` : `${have} of ${total}`,
-      met: have === total,
-    },
+    ...(total > 0 ? [skillsRow] : []),
+    ...(basis && nice > 0
+      ? [
+          {
+            label: 'Skills it mentions',
+            value: `${basis.preferredMet} of ${nice}`,
+            met: basis.preferredMet === nice,
+          },
+        ]
+      : []),
     { label: 'Location', value: locationValue, met: locationMet },
-    { label: 'Work type', value: workMet ? 'Matches' : 'Differs', met: workMet },
+    {
+      label: 'Work type',
+      value: job.workplaceUnstated
+        ? 'Not stated'
+        : !wanted
+          ? 'Add to your profile'
+          : workMet
+            ? 'Matches'
+            : 'Differs',
+      met: workMet,
+    },
   ];
 }
 

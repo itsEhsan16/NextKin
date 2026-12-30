@@ -1,9 +1,7 @@
 import {
   EMPLOYMENT_TYPE_LABEL,
-  EXPERIENCE_LEVEL_LABEL,
   MATCH_BAND_LABEL,
   matchBasisCaption,
-  REMOTE_TYPE_LABEL,
   type Job,
   type Profile,
 } from '@nextkin/shared/models';
@@ -12,8 +10,8 @@ import type { ComponentType, SVGProps } from 'react';
 import Link from 'next/link';
 
 import { cn } from '@/lib/cn';
-import { formatApplicants, formatPostedAge, formatSalaryBand } from '@/lib/format';
-import { CheckCircle, XClose } from '@/ui/lineIcons';
+import { formatApplicants, formatPostedAge } from '@/lib/format';
+import { CheckCircle, MinusCircle, XClose } from '@/ui/lineIcons';
 import { CompanyLogo } from '@/ui/CompanyLogo';
 import {
   ApartmentIcon,
@@ -26,7 +24,7 @@ import {
   PersonIcon,
 } from '@/ui/icons';
 
-import { experienceLabel } from '../../experienceRange';
+import { experienceLabel, levelLabel, payLabel, workplaceLabel } from '../../experienceRange';
 import { jdTailorHref } from '@/features/jd/jdHref';
 
 import { matchRows, shortPlace } from '../../jobPageLibrary';
@@ -48,12 +46,19 @@ const ALL_KNOWN: JobFactsKnown = {
 };
 
 /**
- * The job's facts (730:44-70), two columns: where, how, pay; type, years, level. A listing's
- * years fall back to its level's band; a job description shows only what it stated.
+ * The job's facts (730:44-70), two columns: where, how, pay; type, years, level. Only what the
+ * posting states (toreview §314).
  */
 function Facts({ job, known }: { job: Job; known?: JobFactsKnown }) {
   const k = known ?? ALL_KNOWN;
-  const facts: { key: string; Icon: Glyph; label: string; strong?: boolean; on: boolean }[] = [
+  const pay = payLabel(job);
+  const facts: {
+    key: string;
+    Icon: Glyph;
+    label: string | undefined;
+    strong?: boolean;
+    on: boolean;
+  }[] = [
     { key: 'location', Icon: LocationOutlineIcon, label: job.location, on: k.location },
     {
       key: 'type',
@@ -61,14 +66,14 @@ function Facts({ job, known }: { job: Job; known?: JobFactsKnown }) {
       label: EMPLOYMENT_TYPE_LABEL[job.employmentType],
       on: k.employmentType,
     },
-    { key: 'remote', Icon: ApartmentIcon, label: REMOTE_TYPE_LABEL[job.remote], on: k.remote },
-    { key: 'years', Icon: ClockIcon, label: experienceLabel(job), on: known ? k.years : true },
-    ...(job.salary
+    { key: 'remote', Icon: ApartmentIcon, label: workplaceLabel(job), on: k.remote },
+    { key: 'years', Icon: ClockIcon, label: experienceLabel(job), on: k.years },
+    ...(pay
       ? [
           {
             key: 'pay',
             Icon: PaymentsIcon,
-            label: formatSalaryBand(job.salary),
+            label: pay,
             strong: true,
             on: true,
           },
@@ -77,13 +82,13 @@ function Facts({ job, known }: { job: Job; known?: JobFactsKnown }) {
     {
       key: 'level',
       Icon: PersonIcon,
-      label: `${EXPERIENCE_LEVEL_LABEL[job.experienceLevel]} level`,
+      label: levelLabel(job),
       on: k.experienceLevel,
     },
   ].filter((fact) => fact.on && fact.label);
   if (facts.length === 0) return null;
   return (
-    <ul className="mt-3 grid max-w-[380px] grid-cols-2 gap-x-6 gap-y-2">
+    <ul className="mt-3 grid w-fit max-w-full grid-cols-2 gap-x-6 gap-y-2">
       {facts.map(({ key, Icon, label, strong }) => (
         <li
           key={key}
@@ -172,8 +177,10 @@ export function MatchCard({
       <dl className="mt-3 flex flex-col gap-1.5">
         {matchRows(job, profile, known).map((row) => (
           <div key={row.label} className="flex items-center gap-2 text-body-s">
-            {/* Met or not, by icon as well as word (audit JB-27). */}
-            {row.met ? (
+            {/* Met or not, by icon as well as word (audit JB-27); not known is neither. */}
+            {row.met === null ? (
+              <MinusCircle aria-hidden className="size-3.5 shrink-0 text-text-tertiary" />
+            ) : row.met ? (
               <CheckCircle aria-hidden className="size-3.5 shrink-0 text-feedback-success-icon" />
             ) : (
               <XClose aria-hidden className="size-3.5 shrink-0 text-text-tertiary" />
@@ -181,7 +188,9 @@ export function MatchCard({
             <dt className="text-text-secondary">{row.label}</dt>
             <dd className="ml-auto font-semibold text-text-primary">
               {row.value}
-              <span className="sr-only">{row.met ? ', met' : ', not met'}</span>
+              {row.met !== null && (
+                <span className="sr-only">{row.met ? ', met' : ', not met'}</span>
+              )}
             </dd>
           </div>
         ))}
@@ -200,8 +209,8 @@ export function MatchCard({
 
 /**
  * The top of the job (730:38-118): the employer and where it is based, the title and the facts,
- * the match card beside them, then what the team does and the tags — industries in grey, perks
- * in green.
+ * the match card beside them, then the tags — industries in grey, perks in green. A listing's text
+ * is `JobPosting`'s, below; a job description's opening stays here.
  */
 export function JobSummary({
   job,
@@ -215,11 +224,7 @@ export function JobSummary({
 }) {
   const hq = shortPlace(job.companyHeadquarters);
   const company = job.company.trim();
-  const description = known
-    ? withoutTitleLine(job.description, job.title, company)
-    : company && job.description.startsWith(company)
-      ? job.description.slice(company.length).trimStart()
-      : job.description;
+  const description = known ? withoutTitleLine(job.description, job.title, company) : '';
   return (
     <div className="px-8 pb-5 pt-6">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
@@ -242,14 +247,7 @@ export function JobSummary({
       </div>
 
       {description && (
-        <p className="mt-5 text-body-m text-text-secondary">
-          {/* A listing leads with its company in bold. A job description doesn't: its company is
-              the row above, and its first line repeated the title (audit JD-03). */}
-          {company && !known && (
-            <>
-              <span className="font-semibold text-text-primary">{company}</span>{' '}
-            </>
-          )}
+        <p className="mt-5 max-w-reading whitespace-pre-line text-body-m text-text-secondary">
           {description}
         </p>
       )}
@@ -301,7 +299,10 @@ function Freshness({ job }: { job: Job }) {
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2">
       <span className="rounded-full bg-brand-50 px-2.5 py-1 text-caption-m text-text-brand">
-        Posted {formatPostedAge(job.postedAt).replace(/^1 day ago$/, 'yesterday')}
+        Posted{' '}
+        {formatPostedAge(job.postedAt)
+          .replace(/^1 day ago$/, 'yesterday')
+          .replace(/^Just/, 'just')}
       </span>
       {job.applicantsCount != null && (
         <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-caption-m text-text-secondary">

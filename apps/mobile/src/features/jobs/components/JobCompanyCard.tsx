@@ -63,11 +63,15 @@ export function JobCompanyCard({ job, onPress }: JobCompanyCardProps) {
             >
               {job.companySize ? (
                 <Text variant="footnote" color="textSecondary">
-                  {`${job.companySize}  ·`}
+                  {job.companyWebsite ? `${job.companySize}  ·` : job.companySize}
                 </Text>
               ) : null}
-              <Text variant="footnoteStrong">{job.companyWebsite}</Text>
-              <Icon name="LinkExternal01" size="xs" color={colors.textPrimary} />
+              {job.companyWebsite ? (
+                <>
+                  <Text variant="footnoteStrong">{job.companyWebsite}</Text>
+                  <Icon name="LinkExternal01" size="xs" color={colors.textPrimary} />
+                </>
+              ) : null}
             </View>
           </View>
         </View>
