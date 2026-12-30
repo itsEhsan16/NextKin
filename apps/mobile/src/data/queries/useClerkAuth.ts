@@ -59,6 +59,13 @@ export function fromClerk(error: unknown): AuthFailure {
   return fail(message || 'Something went wrong. Try again.');
 }
 
+/**
+ * Clerk said yes and our server said no. The password was right (or Google was), so the screens'
+ * "email and password don't match" would be wrong. In practice it is a build made for another
+ * Clerk instance (toreview §313), which only an update fixes.
+ */
+const NOT_ACCEPTED = 'NextKin couldn’t finish signing you in. Update the app, then try again.';
+
 /** Clerk has a session: open ours for it. If that fails, end Clerk's too, so the two agree. */
 async function openSession(): Promise<void> {
   try {
@@ -69,6 +76,7 @@ async function openSession(): Promise<void> {
     await clerk()
       .signOut()
       .catch(() => {});
+    if ((error as { code?: unknown }).code === 'UNAUTHENTICATED') throw fail(NOT_ACCEPTED);
     throw error;
   }
 }

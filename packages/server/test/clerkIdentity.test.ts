@@ -50,6 +50,14 @@ describe('Clerk identity adapter', () => {
     await expect(noSid.exchange('token')).rejects.toMatchObject({ failure: 'token_invalid' });
   });
 
+  it('keeps why a token was refused, as a code and never its message (§313)', async () => {
+    const mismatch = Object.assign(new Error('kid ins_1 for eyJhbGci'), { reason: 'jwk-kid-mismatch' });
+    const wrongInstance = createClerkIdentityProvider(fakeApi({ verify: async () => Promise.reject(mismatch) }));
+    await expect(wrongInstance.exchange('token')).rejects.toMatchObject({ message: 'jwk-kid-mismatch' });
+    const other = createClerkIdentityProvider(fakeApi({ verify: async () => Promise.reject(new Error('eyJhbGci')) }));
+    await expect(other.exchange('token')).rejects.toMatchObject({ message: 'verification failed' });
+  });
+
   it('refuses to revive a session that was signed out in Clerk', async () => {
     const idp = createClerkIdentityProvider(fakeApi({ sessionActive: async () => false }));
     await expect(idp.exchange('token')).rejects.toMatchObject({ failure: 'token_invalid' });

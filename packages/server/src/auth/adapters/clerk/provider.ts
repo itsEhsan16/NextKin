@@ -43,6 +43,8 @@ export interface ClerkIdentityProvider extends IdentityProvider {
 /** Clerk session tokens live 60 s; the server session is what lasts (sessions.ts). */
 const CLERK_TOKEN_SECONDS = 60;
 
+const FOREIGN_PARTY = 'foreign authorized party';
+
 /** A browser token's `azp` must be one of ours; a native app's token has none. */
 export function azpAllowed(azp: unknown, authorizedParties: readonly string[]): boolean {
   if (azp === undefined || azp === null || azp === '') return true;
@@ -57,7 +59,7 @@ export function createClerkApi(options: { secretKey: string; authorizedParties: 
       // no `azp`, and a native app's token carries none (no browser origin to name). A browser's
       // token must still name one of our origins (toreview §173).
       const claims = await verifyToken(token, { secretKey: options.secretKey });
-      if (!azpAllowed(claims.azp, options.authorizedParties)) throw new Error('foreign authorized party');
+      if (!azpAllowed(claims.azp, options.authorizedParties)) throw new Error(FOREIGN_PARTY);
       return { sub: claims.sub, ...(typeof claims.sid === 'string' ? { sid: claims.sid } : {}) };
     },
     getUser: (userId) => client.users.getUser(userId),
@@ -93,14 +95,21 @@ export function profileFromClerk(user: ClerkUserLike): IdentityProfile {
 
 const FEDERATED: Record<string, FederatedProvider> = { oauth_google: 'google', google: 'google', oauth_apple: 'apple', apple: 'apple' };
 
+/** Why a token was refused, for the log: Clerk's own reason code, never its message or the token. */
+function refusalReason(error: unknown): string {
+  const reason = (error as { reason?: unknown } | null)?.reason;
+  if (typeof reason === 'string') return reason;
+  return error instanceof Error && error.message === FOREIGN_PARTY ? FOREIGN_PARTY : 'verification failed';
+}
+
 function handledByClerk(): never {
   throw new AuthError('federation_failed', 'handled by Clerk');
 }
 
 export function createClerkIdentityProvider(api: ClerkApi): ClerkIdentityProvider {
   async function verified(token: string): Promise<{ sub: string; sid: string }> {
-    const claims = await api.verify(token).catch(() => {
-      throw new AuthError('token_invalid');
+    const claims = await api.verify(token).catch((error: unknown) => {
+      throw new AuthError('token_invalid', refusalReason(error));
     });
     if (!claims.sid) throw new AuthError('token_invalid', 'not a session token');
     return { sub: claims.sub, sid: claims.sid };

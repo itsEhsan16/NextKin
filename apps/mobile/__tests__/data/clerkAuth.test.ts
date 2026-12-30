@@ -17,11 +17,16 @@ const mockClerk = {
   off: jest.fn(),
 };
 
+const mockSSOFlow = jest.fn();
 jest.mock('@clerk/expo', () => ({
   getClerkInstance: () => mockClerk,
   useSignIn: jest.fn(),
   useSignUp: jest.fn(),
-  useSSO: jest.fn(),
+  useSSO: () => ({ startSSOFlow: mockSSOFlow }),
+}));
+const mockExchange = jest.fn();
+jest.mock('@/data/dataSource', () => ({
+  auth: { clerkExchange: (token: string) => mockExchange(token) },
 }));
 jest.mock('@clerk/expo/token-cache', () => ({ tokenCache: {} }));
 const mockAppleFlow = jest.fn();
@@ -32,7 +37,7 @@ jest.mock('@clerk/expo/apple', () => ({
 // eslint-disable-next-line import/first
 import { clerkSignedOut, clerkTokens } from '@/data/clerkSession';
 // eslint-disable-next-line import/first
-import { fromClerk, useClerkAppleSignIn } from '@/data/queries/useClerkAuth';
+import { fromClerk, useClerkAppleSignIn, useClerkGoogleSignIn } from '@/data/queries/useClerkAuth';
 // eslint-disable-next-line import/first
 import {
   confirmErrorMessage,
@@ -115,6 +120,36 @@ describe('the token store on Clerk', () => {
     await expect(clerkSignedOut()).resolves.toBe(true);
     mockClerk.status = 'degraded';
     await expect(clerkSignedOut()).resolves.toBe(false);
+  });
+});
+
+describe('Google on Clerk', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockClerk.session = mockSession;
+    mockClerk.status = 'ready';
+    mockSession.getToken.mockResolvedValue('clerk-jwt');
+    mockSSOFlow.mockResolvedValue({ createdSessionId: 'sess_1', setActive: jest.fn() });
+  });
+
+  it('signs in once our server accepts Clerk’s token', async () => {
+    mockExchange.mockResolvedValue(undefined);
+    const { result } = await renderHook(() => useClerkGoogleSignIn());
+    const onSuccess = jest.fn();
+    await act(async () => result.current.mutate(undefined, { onSuccess }));
+    expect(mockExchange).toHaveBeenCalledWith('clerk-jwt');
+    expect(onSuccess).toHaveBeenCalledWith({ signedIn: true, newAccount: false });
+  });
+
+  it('never blames the password when our server refuses the token (§313)', async () => {
+    mockExchange.mockRejectedValue(new ApiError('UNAUTHENTICATED', 'Sign in to continue.', 401));
+    const { result } = await renderHook(() => useClerkGoogleSignIn());
+    const onError = jest.fn();
+    await act(async () => result.current.mutate(undefined, { onError }));
+    expect(signInErrorMessage(onError.mock.calls[0][0])).toBe(
+      'NextKin couldn’t finish signing you in. Update the app, then try again.',
+    );
+    expect(mockClerk.signOut).toHaveBeenCalled();
   });
 });
 

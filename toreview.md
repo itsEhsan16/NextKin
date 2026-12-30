@@ -21269,3 +21269,10 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - The saved `email` values stay in the model for later. **They are not consent:** most are on by default and nobody could see them. Before emailing Pro users, ask afresh, add an unsubscribe link, and update Amazon's SES use case, which says transactional only.
 - **A third email exists:** an invited or reset staff member is emailed a temporary password (`services/admin/staff.ts`). §311 and the SES request named only two. It is transactional.
 - Left alone: the landing page's Team waitlist says "We'll email you when it opens".
+
+## §313 — Google sign-in on the phone: the installed app is older than the Clerk switch (owner, 2026-12-30)
+- **Cause (from the logs, not seen on the phone):** the phone worked until 2026-12-16. All three mobile sign-ins since then got 401 from `/auth/clerk/exchange`. On 2026-12-17 the live server moved to Clerk production (§301), so a build carrying the old `pk_test_` key signs in to the development instance and the server can't accept its token. §301 already said the staging APK needed a rebuild. Email sign-in in that build fails the same way.
+- **Not the cause:** Clerk production has Google and the native API on, and it accepts `nextkin://sso-callback` (it refused two other links in the same check).
+- **The fix is a new build.** No code change makes the old APK work. Accepting development-instance tokens on the live server was not considered: anyone could make an account there.
+- **Fixed alongside:** this refusal said "That email and password don't match", even for Google. It now says to update the app. The server logs why it refused (`auth.clerk_refused`, a reason code only).
+- **Not verified:** Google sign-in on a phone with a new build; which build is on the owner's phone.

@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi';
 import { clerkExchangeSchema, sessionSchema } from '@nextkin/shared/schemas/auth';
 import type { ClerkIdentityProvider } from '../../auth/adapters/clerk/provider';
+import { AuthError } from '../../auth/ports/identity';
 import { authErrorToApp, type AuthService } from '../../auth/service';
 import type { ApiEnv } from '../env';
 import { trustedOrigins } from '../origins';
@@ -43,7 +44,13 @@ export function clerkAuthRoutes(deps: ClerkRouteDeps): OpenAPIHono<ApiEnv> {
     async (c) => {
       const { token, client } = c.req.valid('json');
       assertSameOriginForWeb(c, client, trusted);
-      const result = await deps.clerk.exchange(token).catch(authErrorToApp);
+      const result = await deps.clerk.exchange(token).catch((error: unknown) => {
+        // The client only hears 401; the reason (a code) is what tells an old build from an outage.
+        if (error instanceof AuthError) {
+          c.get('log').warn({ event: 'auth.clerk_refused', client, failure: error.failure, reason: error.message }, 'clerk token refused');
+        }
+        return authErrorToApp(error);
+      });
       // Mobile (toreview §173): the server session is keyed by Clerk's session id, and the phone
       // proves itself on every request with a fresh Clerk token (the authenticator's bearer path),
       // so there is no cookie and no token of ours to hand back.
