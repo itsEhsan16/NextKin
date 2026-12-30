@@ -21261,3 +21261,5 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - **Production access requested 2026-12-30,** review PENDING (transactional only: tell Amazon before adding notification or marketing email). Namecheap has no email forwarder defined for nextkin.ai.
 - **Not done:** Amazon's approval (the account is in the SES sandbox: verified recipients only, 200 a day), and a real email received.
 - **2026-12-30, later:** Amazon granted production access. `support@nextkin.ai` is a Google Workspace mailbox (the owner signed in to it); Namecheap's Mail Settings moved from "Email Forwarding" to "Gmail" with the owner's OK, because the old records sent its mail to forwarders with no rules.
+- **Delivered:** SES counted a test to `support@nextkin.ai` as delivered once Google's MX records were live, with no bounce. Not yet seen in the inbox, and Help has not been tried from the app.
+- **Replies sent from support@nextkin.ai have no SPF or Google DKIM:** Namecheap's "Gmail" setting removed the forwarders' SPF and added none. Needed: TXT `@` = `v=spf1 include:_spf.google.com ~all`, and DKIM from the Google Admin console.
