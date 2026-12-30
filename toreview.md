@@ -21237,7 +21237,8 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 **Changed in the server:** a failed push now logs which step was refused and why (no tokens, no account ids), and reaching the daily AI limit logs `ai.capped`.
 
 **Still open:**
-- **Push fails** with `AuthorizationErrorException`. The old log hid the step; the next failure will name it. IAM's policy simulator is no help here: it denies the mobile-push actions even to `sns:*` on `*`.
+- **Push failed** with `AuthorizationErrorException`: SNS checks `Publish` to a phone against the platform application's ARN, and the worker's policy named only the endpoints. Both are named now. Not yet seen arriving on a phone. IAM's policy simulator is no help here: it denies the mobile-push actions even to `sns:*` on `*`.
+- **The deploy that raised Aurora's floor broke database connections for about 14 seconds** (14:51:49 to 14:52:03 UTC); requests answered 503 and then recovered. Make capacity changes when nobody is using the app.
 - **Email reaches no one** (Mailpit; SES is in its sandbox).
 - The site runs `APP_ENV=dev` with live Stripe, and Valkey keeps nothing across a restart.
 - Daily AWS work uses the root account.

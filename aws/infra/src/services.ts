@@ -196,7 +196,9 @@ export class Services extends Construct {
       workerDef.addToTaskRolePolicy(
         new iam.PolicyStatement({
           actions: ['sns:Publish', 'sns:DeleteEndpoint', 'sns:GetEndpointAttributes', 'sns:SetEndpointAttributes'],
-          resources: pushArns.map((arn) => `${arn.replace(':app/', ':endpoint/')}/*`),
+          // Both: SNS checks a publish to a phone against the platform application, not the phone's
+          // own endpoint, and refused every push while only the endpoints were named (toreview §309).
+          resources: pushArns.flatMap((arn) => [arn, `${arn.replace(':app/', ':endpoint/')}/*`]),
         }),
       );
     }
