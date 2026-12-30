@@ -45,6 +45,9 @@ export interface ServicesProps {
 export class Services extends Construct {
   readonly cluster: ecs.Cluster;
   readonly web: ecs.FargateService;
+  readonly worker: ecs.FargateService;
+  /** Where the AI's failures are logged; the alarms read them. */
+  readonly logGroups: Record<'web' | 'worker', logs.LogGroup>;
   readonly oneOff: Record<'dbRoles' | 'migrate' | 'seed', ecs.FargateTaskDefinition>;
 
   constructor(scope: Construct, id: string, props: ServicesProps) {
@@ -60,15 +63,16 @@ export class Services extends Construct {
       vpc: network.vpc,
     });
 
-    const logging = (name: string) =>
-      ecs.LogDrivers.awsLogs({
-        streamPrefix: name,
-        logGroup: new logs.LogGroup(this, `${name}-logs`, {
-          logGroupName: `/nextkin-demo/${name}`,
-          retention: logs.RetentionDays.TWO_WEEKS,
-          removalPolicy: RemovalPolicy.DESTROY,
-        }),
+    const groups: Record<string, logs.LogGroup> = {};
+    const logging = (name: string) => {
+      const logGroup = new logs.LogGroup(this, `${name}-logs`, {
+        logGroupName: `/nextkin-demo/${name}`,
+        retention: logs.RetentionDays.TWO_WEEKS,
+        removalPolicy: RemovalPolicy.DESTROY,
       });
+      groups[name] = logGroup;
+      return ecs.LogDrivers.awsLogs({ streamPrefix: name, logGroup });
+    };
     const taskDef = (name: string, cpu: number, memoryLimitMiB: number) =>
       new ecs.FargateTaskDefinition(this, `${name}-task`, {
         family: `nextkin-demo-${name}`,
@@ -140,7 +144,9 @@ export class Services extends Construct {
       logging: logging('web'),
     });
     grantApp(webDef);
+    // Two, in two zones, so one dying is not an outage (owner, 2026-12-30). `task resume` starts two too.
     this.web = service('web', webDef, network.appSg, {
+      desiredCount: 2,
       minHealthyPercent: 100,
       healthCheckGracePeriod: Duration.seconds(120),
     });
@@ -194,7 +200,7 @@ export class Services extends Construct {
         }),
       );
     }
-    service('worker', workerDef, network.appSg, {
+    this.worker = service('worker', workerDef, network.appSg, {
       capacityProviderStrategies: spot,
       minHealthyPercent: 100,
     });
@@ -278,6 +284,8 @@ export class Services extends Construct {
       minHealthyPercent: 100,
       ...discoverable('links'),
     });
+
+    this.logGroups = { web: groups.web!, worker: groups.worker! };
 
     // --- one-off tasks ---
     const dbRoles = taskDef('db-roles', 256, 512);

@@ -115,7 +115,8 @@ export function appEnvironment(
     EMAIL_ADAPTER: 'smtp',
     LLM_ROUTE: 'openrouter',
     AI_DEVELOPER: 'demo',
-    AI_DAILY_CAP_USD: '10',
+    // Shared by every user: once spent, AI stops for everyone until tomorrow (owner, 2026-12-30).
+    AI_DAILY_CAP_USD: '25',
     // Real jobs only (toreview §292): the job-board store. Adzuna and JSearch need keys (X-12); the
     // fixture catalogue would mix invented listings in with the real ones.
     JOBS_ADAPTER: 'providers',

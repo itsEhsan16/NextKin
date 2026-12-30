@@ -13,8 +13,7 @@ export type RoleName = 'owner' | 'app' | 'maintenance' | 'readonly';
 const ROLES: RoleName[] = ['owner', 'app', 'maintenance', 'readonly'];
 
 /**
- * The demo's stateful pieces (toreview §133): Aurora PostgreSQL Serverless v2 scaling to zero when
- * idle, the four buckets the server reads (S3-managed encryption; KMS, Object Lock and replication
+ * The demo's stateful pieces (toreview §133): Aurora PostgreSQL Serverless v2, the four buckets the server reads (S3-managed encryption; KMS, Object Lock and replication
  * come with staging), the three FIFO queues with their DLQs, and every generated secret.
  */
 export class Data extends Construct {
@@ -111,9 +110,10 @@ export class Data extends Construct {
         version: rds.AuroraPostgresEngineVersion.VER_17_9,
       }),
       writer: rds.ClusterInstance.serverlessV2('writer'),
-      // Scale to zero when idle: the first request after a pause waits ~15 s. Production keeps a floor.
-      serverlessV2MinCapacity: 0,
-      serverlessV2MaxCapacity: 2,
+      // A floor, so no request waits ~15 s for a wake (owner, 2026-12-30). The worker's polling
+      // already kept it at 0.5 on average, so the floor costs little.
+      serverlessV2MinCapacity: 0.5,
+      serverlessV2MaxCapacity: 4,
       vpc: network.vpc,
       vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_ISOLATED },
       securityGroups: [network.dbSg],
@@ -122,8 +122,8 @@ export class Data extends Construct {
       }),
       defaultDatabaseName: DEMO.database,
       storageEncrypted: true,
-      backup: { retention: Duration.days(1) },
-      deletionProtection: false,
+      backup: { retention: Duration.days(7) },
+      deletionProtection: true,
       removalPolicy: RemovalPolicy.SNAPSHOT,
     });
 

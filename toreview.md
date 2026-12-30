@@ -21223,3 +21223,22 @@ Owner sent a "Your Pro plan is expiring soon / Claim offer" popup from another a
 - **Checked:**
   - Web, in the browser (mock, 800 px wide): yearly over Home and the renewal popup in the showcase.
   - Mobile was not opened on a device. Only Jest covers it.
+
+## §309 — AI was down on an expired key; the demo made safe for the MVP (owner, 2026-12-30)
+Resume upload answered "Reading resumes isn't working on our side right now". Every server was healthy. **The OpenRouter key had expired** (401 "API key expired"); the first failure in the logs is 2026-12-28 19:40 UTC. Nothing told anyone.
+
+**Owner's choices:** repair plus MVP safety, and an AI limit of $25 a day. The limit is shared by all users: once spent, AI stops for everyone until tomorrow.
+
+**Changed in `aws/infra`:**
+- Two web tasks instead of one (`task resume` starts two as well).
+- Aurora 0.5–4 ACU (was 0–2), 7-day backups (was 1), deletion protection on.
+- Alarms by email (`src/alarms.ts`): web or worker down, 5xx, dead-letter queues, database near its ceiling, AI key refused or out of credit, daily AI limit reached.
+
+**Changed in the server:** a failed push now logs which step was refused and why (no tokens, no account ids), and reaching the daily AI limit logs `ai.capped`.
+
+**Still open:**
+- **Push fails** with `AuthorizationErrorException`. The old log hid the step; the next failure will name it. IAM's policy simulator is no help here: it denies the mobile-push actions even to `sns:*` on `*`.
+- **Email reaches no one** (Mailpit; SES is in its sandbox).
+- The site runs `APP_ENV=dev` with live Stripe, and Valkey keeps nothing across a restart.
+- Daily AWS work uses the root account.
+- Capacity was judged from 14 days of very light traffic, not from a load test at the load balancer.

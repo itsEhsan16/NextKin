@@ -147,6 +147,8 @@ export function createAiGateway(options: GatewayOptions): AiGateway {
         if (developerKey && options.dailyCapUsd >= 0 && (await spentTodayMicros()) >= options.dailyCapUsd * 1_000_000) {
           last = new LlmError('capped', `The daily cap of $${options.dailyCapUsd} on live calls is used up.`, false);
           await trace.record({ ...base(call, provider, step, tag, truncated), outcome: 'capped', error_code: 'capped' });
+          // AI is now off for everyone until tomorrow: an alarm watches for this line (aws/infra/src/alarms.ts).
+          log.error({ event: 'ai.capped', stage: call.stage, provider: provider.name, failure: 'capped' }, 'the daily AI limit is used up');
           throw last;
         }
         // A run past its deadline stops here (pipeline/deadline.ts); the runner fails it as timed out.

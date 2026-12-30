@@ -10,9 +10,9 @@ runs are refused by config in staging and production (rule L3).
 | Piece | Demo choice | Production (aws/architecture.md) |
 |---|---|---|
 | Front door | CloudFront on its `*.cloudfront.net` domain (HTTPS), load balancer accepts only CloudFront's secret header | Own domain, WAF, internal ALB |
-| Compute | ECS Fargate x86_64: `web` (0.5 vCPU / 1 GB), `worker` (1 / 2 GB, Spot) | Graviton, 2–8 web tasks |
+| Compute | ECS Fargate x86_64: 2 × `web` (0.5 vCPU / 1 GB), `worker` (1 / 2 GB, Spot) | Graviton, 2–8 web tasks |
 | Network | Public subnets, no NAT; security groups admit only the load balancer | Private subnets + NAT |
-| Database | Aurora PostgreSQL 17 Serverless v2, 0–2 ACU (scales to zero, ~15 s wake) | 1–8 ACU, no scale-to-zero |
+| Database | Aurora PostgreSQL 17 Serverless v2, 0.5–4 ACU, 7-day backups, deletion protection | 1–8 ACU, no scale-to-zero |
 | Cache | Valkey container (`support` task), no persistence | ElastiCache Serverless |
 | Email | Mailpit container (catches mail, sends nothing) | SES |
 | Malware scan | ClamAV task (1 vCPU / 4 GB, Spot) | GuardDuty Malware Protection |
@@ -23,10 +23,9 @@ runs are refused by config in staging and production (rule L3).
 Images are built from `docker/Dockerfile` on your machine and pushed to the CDK's ECR repository
 on every deploy. Versions come from `docker/versions.env`.
 
-**Cost:** roughly $100–115 a month if left running, most of it Fargate, the load balancer and public
-IPv4 addresses. **The owner's choice is to pause it between demos** (`task pause`, below): about
-$25/month stays (load balancer, secrets, database storage), so a few demo hours a week cost
-~$30–40/month. Aurora idles at zero on its own.
+**Cost:** the bill was $166 in November 2026 (before credits, which are now used up); the second web
+task and the alarms add roughly $20–25 a month (toreview §309). Pausing (`task pause`) stops Fargate and
+its public IPs, but the load balancer, secrets and the database's 0.5 ACU floor (~$44) keep billing.
 
 ## Before you start
 
@@ -121,6 +120,23 @@ theirs up again after a Super Admin resets their sign-in. Invite everyone else f
 | **Pause between demos** | `pnpm --filter @nextkin/infra task pause` (every service to 0) |
 | Resume before a demo | `pnpm --filter @nextkin/infra task resume` (2–4 min; ClamAV needs a few more for uploads) |
 | Tear down | `pnpm --filter @nextkin/infra cdk destroy --profile nextkin`. The buckets are kept and the database leaves a final snapshot |
+
+## Alarms
+
+`src/alarms.ts` emails when web or the worker is down, requests fail, a job lands in a dead-letter
+queue, the database nears its ceiling, the AI provider refuses the key, or the daily AI limit
+(`AI_DAILY_CAP_USD`, shared by all users) runs out. Set the address once, then click the link in the
+confirmation email; later deploys remember it:
+
+```bash
+pnpm --filter @nextkin/infra cdk deploy --profile nextkin --parameters AlarmEmail=<address>
+```
+
+**"AI refused" means the OpenRouter key expired, was revoked or ran out of credit.** Put a new one in the
+`nextkin-demo/openrouter-api-key` secret, then `--force-new-deployment` on web and worker only.
+Restarting `support` signs everyone out.
+
+**Tearing down** needs the database's deletion protection turned off first.
 
 ## The landing page on nextkin.ai
 

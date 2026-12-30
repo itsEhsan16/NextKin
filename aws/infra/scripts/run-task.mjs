@@ -8,10 +8,11 @@
 //                                                 (Super Admin unless --role); prints its temporary
 //                                                 password once (toreview §171.13)
 // And pauses the demo between demos (owner, 2026-10-24), which stops the Fargate and public-IP
-// charges; the load balancer, secrets and database storage keep billing, and Aurora idles at zero:
+// charges; the load balancer, secrets and the database (0.5 ACU floor) keep billing. Pausing also
+// sets off the "web down" and "worker down" alarm emails:
 //   pnpm --filter @nextkin/infra task pause      every service to 0 tasks
-//   pnpm --filter @nextkin/infra task resume     back to 1 each, waiting until they are healthy
-// A `cdk deploy` also resumes, because the stack sets one task per service.
+//   pnpm --filter @nextkin/infra task resume     back to 2 for web and 1 for the rest, waiting until they are healthy
+// A `cdk deploy` also resumes, because the stack sets every service's count.
 // Uses the `nextkin` CLI profile unless AWS_PROFILE says otherwise. Logs: /nextkin-demo/<name>.
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -51,8 +52,9 @@ const stack = aws('cloudformation', 'describe-stacks', '--stack-name', 'NextkinD
 const outputs = Object.fromEntries(stack.Outputs.map((o) => [o.OutputKey, o.OutputValue]));
 
 if (name === 'pause' || name === 'resume') {
-  const count = name === 'pause' ? '0' : '1';
   for (const service of SERVICES) {
+    // Web runs two (src/services.ts); the rest one each.
+    const count = name === 'pause' ? '0' : service === 'nextkin-demo-web' ? '2' : '1';
     aws('ecs', 'update-service', '--cluster', outputs.ClusterName, '--service', service, '--desired-count', count);
     console.log(`${service}: ${count} task${count === '1' ? '' : 's'}`);
   }

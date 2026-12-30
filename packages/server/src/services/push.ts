@@ -6,7 +6,7 @@ import { errors } from '../http/errors';
 import type { Logger } from '../observability/logger';
 import { notificationPrefs } from './profileRead';
 import { inQuietHours, isValidTimeZone, nextLocalHour, NUDGE_HOUR, QUIET_TO_HOUR } from '../push/localTime';
-import type { PushPort } from '../push/push';
+import { PushError, type PushPort } from '../push/push';
 
 /**
  * Push (owner, 2026-11-01). A phone that said yes registers here, and anything it should hear about
@@ -123,7 +123,7 @@ export async function sendDuePushes(deps: PushDeps, now = new Date()): Promise<n
         if (reached) sent++;
       } catch (error) {
         const attempts = row.attempts + 1;
-        log.warn({ event: 'push.failed', attempts, errorName: error instanceof Error ? error.name : typeof error }, 'a push did not leave');
+        log.warn({ event: 'push.failed', attempts, errorName: error instanceof Error ? error.name : typeof error, ...(error instanceof PushError ? { stage: error.stage, reason: error.message } : {}) }, 'a push did not leave');
         await db.withSystem('push: put a message back to try again', (tx) =>
           tx
             .updateTable('push_messages')

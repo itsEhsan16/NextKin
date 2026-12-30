@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, expectTypeOf, it } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { z } from 'zod';
 import { estimateTokens, fitToBudget } from '../src/ai/budget';
 import { createAiGateway, type ProviderRegistry } from '../src/ai/gateway';
@@ -136,11 +136,15 @@ describe('the gateway (P6-07 to P6-10)', () => {
   it('developer calls are tagged dev and stop at the daily cap (D-23)', async () => {
     const live = createFakeProvider();
     const { gw, trace } = gateway([step('m1')], registry({ claude: live }, true), { dailyCapUsd: 0.00002 });
+    const logged = vi.spyOn(log, 'error');
     await gw.generate(call); // the first call is under the cap; its cost uses it up
     expect(trace.rows[0]).toMatchObject({ tag: 'dev', developer: 'dev-1' });
     await expect(gw.generate(call)).rejects.toMatchObject({ failure: 'capped' });
     expect(live.calls).toHaveLength(1);
     expect(trace.rows.at(-1)).toMatchObject({ outcome: 'capped' });
+    // The line the ai-limit-reached alarm counts (aws/infra/src/alarms.ts).
+    expect(logged).toHaveBeenCalledWith(expect.objectContaining({ event: 'ai.capped' }), expect.any(String));
+    logged.mockRestore();
   });
 
   it('marks the last system block as the cache breakpoint and fences untrusted text as data', async () => {

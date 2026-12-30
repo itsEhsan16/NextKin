@@ -2,7 +2,7 @@ import { CreatePlatformEndpointCommand, PublishCommand } from '@aws-sdk/client-s
 import { describe, expect, it, vi } from 'vitest';
 
 import { inQuietHours, nextLocalHour } from '../src/push/localTime';
-import { createSnsPush, snsMessage } from '../src/push/push';
+import { createSnsPush, describePushFailure, snsMessage } from '../src/push/push';
 
 const at = (iso: string) => new Date(iso);
 
@@ -56,6 +56,18 @@ describe('the SNS adapter', () => {
 
     send.mockRejectedValueOnce(named('InvalidParameterException', 'Invalid parameter: Token Reason: Endpoint arn:aws:sns:x:endpoint/2 already exists with the same Token, but different attributes.'));
     expect(await push.endpointFor({ platform: 'android', token: 't' })).toBe('arn:aws:sns:x:endpoint/2');
+  });
+
+  it('says which step was refused, with no device token or account in it', async () => {
+    const refused = named('AuthorizationErrorException', 'User: arn:aws:sts::123456789012:assumed-role/worker/abc is not authorized to perform: SNS:Publish on resource: arn:aws:sns:us-east-1:123456789012:endpoint/GCM/App/1b2c because no identity-based policy allows it');
+    const push = createSnsPush({ client: { send: vi.fn().mockRejectedValue(refused) } as never, androidArn: 'android-app' });
+    await expect(push.endpointFor({ platform: 'android', token: 't' })).rejects.toMatchObject({ stage: 'register', name: 'AuthorizationErrorException' });
+    await expect(push.forget('e')).rejects.toMatchObject({ stage: 'forget' });
+    await expect(push.send('e', { title: 't', body: 'b' })).rejects.toMatchObject({
+      stage: 'send',
+      message: 'User: [arn] is not authorized to perform: SNS:Publish on resource: [endpoint/GCM] because no identity-based policy allows it',
+    });
+    expect(describePushFailure(new Error(`bad token ${'aB3_'.repeat(30)}:x`))).toBe('bad token [token]');
   });
 
   it('refuses a platform with no application', async () => {

@@ -137,8 +137,8 @@ export class Edge extends Construct {
   }
 
   /** Sends CloudFront's requests (and only those) to the web service. */
-  routeTo(web: ecs.FargateService, data: Data): void {
-    this.listener.addTargets('Web', {
+  routeTo(web: ecs.FargateService, data: Data): elbv2.ApplicationTargetGroup {
+    return this.listener.addTargets('Web', {
       priority: 1,
       conditions: [
         elbv2.ListenerCondition.httpHeader(VERIFY_HEADER, [

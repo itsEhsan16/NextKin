@@ -1,6 +1,7 @@
 import { CfnOutput, Fn, Stack, type StackProps, Tags } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 
+import { Alarms } from './alarms';
 import { Data } from './data';
 import { AppDomain } from './domain';
 import { Edge } from './edge';
@@ -67,7 +68,8 @@ export class DemoStack extends Stack {
       webDataSource: props.webDataSource,
       ...(props.clerkPublishableKey ? { clerkPublishableKey: props.clerkPublishableKey } : {}),
     });
-    edge.routeTo(services.web, data);
+    const webTargets = edge.routeTo(services.web, data);
+    new Alarms(this, 'Alarms', { data, services, alb: edge.alb, webTargets });
 
     // Read by scripts/run-task.mjs and aws/infra/README.md.
     const output = (id: string, value: string) => new CfnOutput(this, id, { value });

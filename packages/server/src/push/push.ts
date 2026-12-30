@@ -46,6 +46,29 @@ const KNOWN_ENDPOINT = /Endpoint (arn:aws[^ ]+) already exists/;
 
 const isNamed = (error: unknown, name: string): error is Error => error instanceof Error && error.name === name;
 
+/**
+ * Which step a push failed at and what the provider said, safe for the logs: device tokens and
+ * account-specific ARNs are cut, while the refused action and the kind of resource stay readable.
+ */
+export class PushError extends Error {
+  constructor(
+    readonly stage: 'register' | 'send' | 'forget',
+    cause: unknown,
+  ) {
+    super(describePushFailure(cause), { cause });
+    this.name = cause instanceof Error ? cause.name : 'PushError';
+  }
+}
+
+export function describePushFailure(error: unknown): string {
+  const text = error instanceof Error ? error.message : typeof error;
+  return text
+    .replace(/arn:aws[^\s,;]*:(app|endpoint)\/([A-Z_]+)[^\s,;]*/g, '[$1/$2]')
+    .replace(/arn:aws[^\s,;]*/g, '[arn]')
+    .replace(/[A-Za-z0-9_:-]{40,}/g, '[token]')
+    .slice(0, 300);
+}
+
 type SnsClient = Pick<SNSClient, 'send'>;
 
 export function createSnsPush(deps: { client: SnsClient; androidArn?: string; iosArn?: string }): PushPort {
@@ -61,7 +84,7 @@ export function createSnsPush(deps: { client: SnsClient; androidArn?: string; io
       } catch (error) {
         const known = error instanceof Error ? KNOWN_ENDPOINT.exec(error.message)?.[1] : undefined;
         if (known) return known;
-        throw error;
+        throw new PushError('register', error);
       }
     },
     async send(endpoint, message) {
@@ -70,11 +93,15 @@ export function createSnsPush(deps: { client: SnsClient; androidArn?: string; io
         return 'sent';
       } catch (error) {
         if (isNamed(error, 'EndpointDisabledException') || isNamed(error, 'NotFoundException')) return 'gone';
-        throw error;
+        throw new PushError('send', error);
       }
     },
     async forget(endpoint) {
-      await deps.client.send(new DeleteEndpointCommand({ EndpointArn: endpoint }));
+      try {
+        await deps.client.send(new DeleteEndpointCommand({ EndpointArn: endpoint }));
+      } catch (error) {
+        throw new PushError('forget', error);
+      }
     },
   };
 }
