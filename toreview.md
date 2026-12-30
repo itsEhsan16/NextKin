@@ -21257,4 +21257,5 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - New alarms: `email-bounces`, `email-complaints`, `email-failed`.
 - **Mailpit stays** in the support service, unused: removing it restarts Valkey and signs everyone out.
 - **`support@nextkin.ai` refuses mail.** All five Namecheap forwarders answer "Relay access denied" for it (2026-12-30), though the site and the legal pages show it. Forwarding has to be set up at Namecheap.
-- **Not done:** the deploy, Amazon's production access (the account is in the SES sandbox: verified recipients only, 200 a day), and a real email received.
+- **Deployed 2026-12-30:** the domain is verified (DKIM and bounce domain) and SES accepted a test to its own simulator, sent from the command line, not by the app.
+- **Not done:** Amazon's production access (the account is in the SES sandbox: verified recipients only, 200 a day), and a real email received.
