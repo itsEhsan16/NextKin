@@ -42,7 +42,7 @@ const PLANS = [
     period: null,
     prices: {},
     // §13.3. Interview sets are per generated resume; saved jobs and versions are caps, not meters.
-    quotas: { generation: 3, ats_check: 3, cover_letter: 1, zero_resume: 1, interview_set_per_resume: 1, assistant_message_daily: 20, saved_jobs: 10, versions_visible: 3, docx: false },
+    quotas: { generation: 3, ats_check: 3, cover_letter: 1, zero_resume: 1, interview_set_per_resume: 1, assistant_message_daily: 20, jd_read_daily: 20, resume_read_daily: 10, section_rewrite_daily: 30, saved_jobs: 10, versions_visible: 3, docx: false },
   },
   {
     id: 'pro_monthly',
@@ -50,7 +50,7 @@ const PLANS = [
     name: 'NextKin Pro',
     period: 'month',
     prices: { USD: 1900, EUR: 1900, AUD: 2900 },
-    quotas: { generation: 100, ats_check: 30, cover_letter: null, zero_resume: null, interview_set_per_resume: null, assistant_message_daily: 100, saved_jobs: null, versions_visible: 20, docx: true, priority_queue: true },
+    quotas: { generation: 100, ats_check: 30, cover_letter: null, zero_resume: null, interview_set_per_resume: null, assistant_message_daily: 100, jd_read_daily: 100, resume_read_daily: 30, section_rewrite_daily: 150, saved_jobs: null, versions_visible: 20, docx: true, priority_queue: true },
   },
   {
     id: 'pro_annual',
@@ -59,7 +59,7 @@ const PLANS = [
     period: 'year',
     // toreview §105.19: the midpoints of §13.2's annual bands.
     prices: { USD: 10900, EUR: 10900, AUD: 16500 },
-    quotas: { generation: 100, ats_check: 30, cover_letter: null, zero_resume: null, interview_set_per_resume: null, assistant_message_daily: 100, saved_jobs: null, versions_visible: 20, docx: true, priority_queue: true },
+    quotas: { generation: 100, ats_check: 30, cover_letter: null, zero_resume: null, interview_set_per_resume: null, assistant_message_daily: 100, jd_read_daily: 100, resume_read_daily: 30, section_rewrite_daily: 150, saved_jobs: null, versions_visible: 20, docx: true, priority_queue: true },
   },
 ] as const;
 
@@ -69,7 +69,9 @@ export async function seedReference(db: Database): Promise<{ rubricVersionId: st
       await tx
         .insertInto('plans')
         .values({ id: plan.id, tier: plan.tier, name: plan.name, period: plan.period, prices: JSON.stringify(plan.prices), quotas: JSON.stringify(plan.quotas) })
-        .onConflict((oc) => oc.column('id').doUpdateSet({ name: plan.name, prices: JSON.stringify(plan.prices), quotas: JSON.stringify(plan.quotas) }))
+        // Insert-only: prices and quotas belong to staff once the row exists (Admin → Plans), and a
+        // re-seed for new prompts must not undo their change.
+        .onConflict((oc) => oc.column('id').doNothing())
         .execute();
     }
     // The price book's first version is the seeded Pro prices (migration 0054); staff add the next.

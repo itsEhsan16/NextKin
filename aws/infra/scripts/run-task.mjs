@@ -1,9 +1,8 @@
 // Runs one of the demo's one-off tasks and waits for it (toreview §133):
 //   pnpm --filter @nextkin/infra task db-roles   create the database roles (once, on a new database)
 //   pnpm --filter @nextkin/infra task migrate    apply aws/migrations as the owner role
-//   pnpm --filter @nextkin/infra task seed       reference data, demo accounts and personas
 //   pnpm --filter @nextkin/infra task seed-reference   prompts, routing and other reference rows only;
-//                                                 the demo's accounts are left as they are (toreview §160)
+//                                                 every account is left as it is (toreview §160)
 //   pnpm --filter @nextkin/infra task staff-create --email you@co --name Your_Name   one staff account
 //                                                 (Super Admin unless --role); prints its temporary
 //                                                 password once (toreview §171.13)
@@ -19,7 +18,7 @@ import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const TASKS = { 'db-roles': 'DbRolesTask', migrate: 'MigrateTask', seed: 'SeedTask', 'seed-reference': 'SeedTask', 'staff-create': 'SeedTask' };
+const TASKS = { 'db-roles': 'DbRolesTask', migrate: 'MigrateTask', 'seed-reference': 'SeedTask', 'staff-create': 'SeedTask' };
 // The seed container's command passes `$SEED_ARGS` on to seed.mjs.
 // The seed container expands $SEED_ARGS unquoted, so each argument must be one word: write a name
 // with spaces as Ada_Admin (the seed turns underscores back into spaces).
@@ -30,6 +29,11 @@ const ARGS = {
 // Support (Valkey, Mailpit) and ClamAV first, so web and worker find them when they start.
 const SERVICES = ['support', 'clamav', 'latex', 'links', 'web', 'worker'].map((s) => `nextkin-demo-${s}`);
 const name = process.argv[2];
+if (name === 'seed') {
+  // It deletes and recreates the demo accounts, and real people use this stack (toreview §322).
+  console.error('Refused: the full seed replaces accounts on the live stack. Use `task seed-reference`.');
+  process.exit(2);
+}
 if (!(name in TASKS) && name !== 'pause' && name !== 'resume') {
   console.error(`Usage: task <${[...Object.keys(TASKS), 'pause', 'resume'].join('|')}>`);
   process.exit(2);

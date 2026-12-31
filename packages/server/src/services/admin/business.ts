@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 
 import type { Database, Tx } from '../../db/database';
 import { errors } from '../../http/errors';
+import { notEndedGrant } from '../plan';
 import { writeAudit, type RequestMeta } from './audit';
 import { dbRole, type Staff } from './permissions';
 
@@ -75,7 +76,7 @@ export async function planStats(db: Database) {
     const { rows } = await sql<{ plan_id: string; n: number }>`
       SELECT s.plan_id, count(DISTINCT s.user_id)::int AS n FROM app.subscriptions s
       JOIN app.users u ON u.id = s.user_id AND u.role = 'user' AND u.status = 'active'
-      WHERE s.status IN ('active', 'trialing', 'past_due') GROUP BY 1`.execute(tx);
+      WHERE s.status IN ('active', 'trialing', 'past_due') AND ${notEndedGrant('s')} GROUP BY 1`.execute(tx);
     const users = await sql<{ n: number }>`SELECT count(*)::int AS n FROM app.users WHERE role = 'user' AND status = 'active'`.execute(tx);
     const paying = rows.reduce((sum, row) => sum + Number(row.n), 0);
     const changes = await sql<{ target_id: string; created_at: Date; name: string }>`

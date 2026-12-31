@@ -6,11 +6,11 @@ import { sql } from 'kysely';
 
 import type { AssistantBrain, Turn } from '../assistant/brain';
 import type { Database, Identity } from '../db/database';
-import { AppError, errors } from '../http/errors';
+import { errors } from '../http/errors';
 import type { Logger } from '../observability/logger';
 import { contextFor } from './assistantContext';
 import { currentSession, titleFor, toMessage, UUID } from './assistantThreads';
-import { planOf } from './plan';
+import { chargeDaily, refundDaily } from './quotas';
 import { requireAiConsent } from './consent';
 
 export { clearConversation, getConversation, getMessage, listThreads, openThread, startNew, titleFor } from './assistantThreads';
@@ -41,52 +41,6 @@ const HISTORY_TURNS = 6;
 const TURN_CHARS = 1500;
 const FLUSH_MS = 250;
 
-const nextUtcMidnight = () => {
-  const d = new Date();
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
-};
-
-/** Counts one message against today's cap, atomically; refuses past it. */
-async function chargeDaily(db: Database, identity: Identity): Promise<void> {
-  await db.withUser(identity, async (tx) => {
-    const { assistantDaily, tier } = await planOf(tx, identity.userId);
-    const charged = await tx
-      .insertInto('usage_counters')
-      .values({
-        user_id: identity.userId,
-        metric: 'assistant_message',
-        period_start: sql`(now() at time zone 'utc')::date`,
-        period_end: sql`((now() at time zone 'utc')::date + 1)`,
-        used: 1,
-      })
-      .onConflict((oc) =>
-        oc
-          .columns(['user_id', 'metric', 'period_start'])
-          .doUpdateSet({ used: sql`usage_counters.used + 1`, updated_at: sql`now()` })
-          .where('usage_counters.used', '<', assistantDaily),
-      )
-      .returning('used')
-      .executeTakeFirst();
-    if (!charged) {
-      const resetsAt = nextUtcMidnight();
-      const seconds = Math.max(60, Math.ceil((resetsAt.getTime() - Date.now()) / 1000));
-      const message = tier === 'free' ? `You have used today’s ${assistantDaily} assistant messages. They reset at midnight UTC, or upgrade for more.` : `You have used today’s ${assistantDaily} assistant messages. They reset at midnight UTC.`;
-      throw new AppError('RATE_LIMITED', message, { reason: 'assistant_daily', limit: assistantDaily, resetsAt: resetsAt.toISOString(), retryAfterSeconds: seconds }, { 'Retry-After': String(seconds) });
-    }
-  });
-}
-
-async function refundDaily(db: Database, identity: Identity): Promise<void> {
-  await db.withUser(identity, (tx) =>
-    tx
-      .updateTable('usage_counters')
-      .set({ used: sql`greatest(used - 1, 0)` })
-      .where('metric', '=', 'assistant_message')
-      .where('period_start', '=', sql<Date>`(now() at time zone 'utc')::date`)
-      .execute(),
-  );
-}
-
 export async function sendMessage(
   deps: AssistantDeps,
   identity: Identity,
@@ -96,7 +50,7 @@ export async function sendMessage(
   await db.withUser(identity, (tx) => requireAiConsent(tx, identity.userId)); // P12-12, before the message counts
   const greeting = greetingKind(input.text);
   if (greeting) return answerGreeting(db, identity, input, greeting);
-  await chargeDaily(db, identity);
+  await db.withUser(identity, (tx) => chargeDaily(tx, identity.userId, 'assistant_message'));
 
   const { session, previous } = await db.withUser(identity, async (tx) => {
     const session = await currentSession(tx, identity.userId);
@@ -120,7 +74,7 @@ export async function sendMessage(
     verdict = await brain.classify({ text: input.text, previous, userId: identity.userId, hasAttachment });
   } catch (error) {
     // The message was never answered, so it does not count.
-    await refundDaily(db, identity);
+    await db.withUser(identity, (tx) => refundDaily(tx, identity.userId, 'assistant_message'));
     deps.log.warn({ event: 'assistant.classify_failed', errorName: error instanceof Error ? error.name : typeof error }, 'assistant classifier failed');
     throw errors.unavailable('The assistant is not available right now. Try again in a moment.');
   }

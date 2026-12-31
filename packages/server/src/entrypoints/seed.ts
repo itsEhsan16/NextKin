@@ -25,29 +25,34 @@ import { generateVolume, removeVolume } from '../seed/volume';
  * `pnpm seed` — reference data, the role accounts and the two demo personas (P2-08).
  * `pnpm seed -- --volume 5000` — also adds synthetic volume users for EXPLAIN and load work.
  * `pnpm seed -- --remove-volume` — deletes the volume users again.
- * Local and test, plus a shared `dev` (the AWS demo, toreview §133) when SEED_PASSWORD and
- * SEED_TOTP_SECRET are set, so its accounts never carry the repo's published credentials. The
- * volume paths use the superuser and stay local and test only.
+ * Those are for local and test, plus a shared `dev` that sets SEED_ACCOUNTS, SEED_PASSWORD and
+ * SEED_TOTP_SECRET (so its accounts never carry the repo's published credentials). The volume
+ * paths use the superuser and stay local and test only.
+ *
+ * Every environment, the live one included, may run the two that touch no user's account:
+ * `--reference-only` (prompts, routing and other reference rows) and `--staff-create`.
  */
 const config = loadConfig();
+const args = process.argv.slice(2);
+const keepsAccounts = args.includes('--reference-only') || args.includes('--staff-create');
 const sharedDev = config.APP_ENV === 'dev';
-if (!['local', 'test', 'dev'].includes(config.APP_ENV)) {
-  console.error(`seed: refused in ${config.APP_ENV}. Seeding is for local, test and dev databases only.`);
+const accountsAllowed = ['local', 'test'].includes(config.APP_ENV) || (sharedDev && config.SEED_ACCOUNTS);
+if (!keepsAccounts && !accountsAllowed) {
+  console.error(`seed: refused in ${config.APP_ENV}. It deletes and recreates the demo accounts. Use --reference-only for prompts and settings, or --staff-create for a staff account.`);
   process.exit(1);
 }
 const devCredentials =
   config.SEED_PASSWORD && config.SEED_TOTP_SECRET
     ? { password: config.SEED_PASSWORD, totpSecret: config.SEED_TOTP_SECRET }
     : undefined;
-if (sharedDev && !devCredentials) {
+if (!keepsAccounts && sharedDev && !devCredentials) {
   console.error('seed: dev needs SEED_PASSWORD and SEED_TOTP_SECRET; the published ones are for laptops.');
   process.exit(1);
 }
 
-const args = process.argv.slice(2);
 const volumeArg = args.indexOf('--volume');
 const volume = volumeArg >= 0 ? Number(args[volumeArg + 1] ?? 5000) : 0;
-if (sharedDev && (volume > 0 || args.includes('--remove-volume'))) {
+if (!['local', 'test'].includes(config.APP_ENV) && (volume > 0 || args.includes('--remove-volume'))) {
   console.error('seed: volume users are local and test only.');
   process.exit(1);
 }

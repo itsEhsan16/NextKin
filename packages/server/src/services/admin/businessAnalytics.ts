@@ -1,7 +1,7 @@
 import { sql } from 'kysely';
 
 import type { Database, Tx } from '../../db/database';
-import { FREE_QUOTAS, type PlanQuotas } from '../plan';
+import { FREE_QUOTAS, notEndedGrant, type PlanQuotas } from '../plan';
 import { atsScores, currentRubricVersion, runsByKind, runTimes, SLA, windowsFor, type MetricRange, type Window } from './overviewMetrics';
 
 /**
@@ -96,7 +96,7 @@ async function freeQuota(tx: Tx) {
   const quotas = { ...FREE_QUOTAS, ...((plan?.quotas ?? {}) as Partial<PlanQuotas>) };
   const meters = MONTHLY_METERS.filter((key) => typeof quotas[key] === 'number' && (quotas[key] as number) > 0);
   const free = sql`u.role = 'user' AND u.status = 'active' AND NOT EXISTS (
-    SELECT 1 FROM app.subscriptions s WHERE s.user_id = u.id AND s.plan_id LIKE 'pro%' AND s.status IN ('active', 'trialing', 'past_due'))`;
+    SELECT 1 FROM app.subscriptions s WHERE s.user_id = u.id AND s.plan_id LIKE 'pro%' AND s.status IN ('active', 'trialing', 'past_due') AND ${notEndedGrant('s')})`;
   const people = await sql<{ n: number }>`SELECT count(*)::int AS n FROM app.users u WHERE ${free}`.execute(tx);
   const total = Number(people.rows[0]?.n ?? 0);
   if (!total) return { planLabel: 'Free plan', atCapShare: 0, deltaPoints: null, rows: [] };

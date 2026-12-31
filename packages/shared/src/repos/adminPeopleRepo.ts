@@ -55,6 +55,8 @@ export interface AdminPeopleRepo {
   inviteStaff(input: { name: string; email: string; role: AdminRole }): Promise<StaffInvite>;
   /** A new temporary password and no authenticator: the member sets both up again at sign-in. */
   resetStaff(id: string): Promise<{ temporaryPassword: string; emailed: boolean }>;
+  /** Turns portal access off (their sessions end now) or on again; the account and its history stay. */
+  setStaffStatus(id: string, status: 'active' | 'disabled'): Promise<void>;
   deletionStats(): Promise<AdminDeletionStats | null>;
   listDeletions(filter: AdminDeletionFilter): Promise<AdminDeletionRequest[] | null>;
   processDeletion(requestId: string, input: { reason: string }): Promise<void>;

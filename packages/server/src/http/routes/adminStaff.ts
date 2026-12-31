@@ -73,6 +73,15 @@ export function adminStaffRoutes(deps: AdminRouteDeps): OpenAPIHono<ApiEnv> {
     },
   );
 
+  app.openapi(
+    createRoute({ method: 'put', path: '/admin/staff/{id}/status', tags: ['admin'], summary: roles.describe('Turn a staff member’s portal access off (sessions end now) or on again'), request: { params: idParam, body: json(z.object({ status: z.enum(['active', 'disabled']) }).strict()) }, responses: { 200: ok('The status.'), ...errs } }),
+    async (c) => {
+      const staff = requireStaff(c, 'roles.assign');
+      await requireRecentMfa(c, db);
+      return c.json(await staffAccounts.setStaffStatus(accountDeps, staff, c.req.valid('param').id, c.req.valid('json').status, auditMeta(c)), 200);
+    },
+  );
+
   app.openapi(createRoute({ method: 'get', path: '/admin/staff/names', tags: ['admin'], summary: 'Staff names by user id, for the audit log (any staff role)', responses: { 200: ok('Names.'), ...errs } }), async (c) =>
     c.json({ data: await staffAccounts.staffNames(db, requireStaff(c, 'analytics.read')) }, 200),
   );

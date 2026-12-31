@@ -44,10 +44,10 @@ pnpm --filter @nextkin/infra cdk bootstrap aws://962942593570/us-east-1 --profil
 # The stack. The first run takes 20–30 minutes (Aurora, CloudFront, image builds).
 pnpm --filter @nextkin/infra cdk deploy --profile nextkin
 
-# The database, in this order: roles (once), schema, demo data.
+# The database, in this order: roles (once), schema, reference data.
 pnpm --filter @nextkin/infra task db-roles
 pnpm --filter @nextkin/infra task migrate
-pnpm --filter @nextkin/infra task seed
+pnpm --filter @nextkin/infra task seed-reference
 ```
 
 Then put the real OpenRouter key in. It replaces a generated placeholder, and the services
@@ -114,7 +114,7 @@ theirs up again after a Super Admin resets their sign-in. Invite everyone else f
 | Redeploy after code changes | `pnpm --filter @nextkin/infra cdk deploy --profile nextkin` |
 | New migrations | Deploy, then `pnpm --filter @nextkin/infra task migrate` |
 | First Super Admin of the admin portal | `pnpm --filter @nextkin/infra task staff-create --email you@company.com --name Your_Name` prints a temporary password once (also in the `seed` log); sign in at `/admin/sign-in`, set up an authenticator, choose your own password (toreview §171.13) |
-| New prompt or routing versions | Deploy, then `pnpm --filter @nextkin/infra task seed-reference` (leaves the accounts alone; `task seed` replaces them) |
+| New prompt or routing versions | Deploy, then `pnpm --filter @nextkin/infra task seed-reference` (leaves every account alone; the full seed is refused here, because it replaces accounts) |
 | Logs (Git Bash: prefix `MSYS_NO_PATHCONV=1`) | `aws logs tail /nextkin-demo/web --follow --profile nextkin --region us-east-1` (also `worker`, `clamav`, `valkey`, `migrate`, `seed`) |
 | A shell in a task | `aws ecs execute-command --cluster <ClusterName> --task <id> --container web --interactive --command sh --profile nextkin --region us-east-1` |
 | **Pause between demos** | `pnpm --filter @nextkin/infra task pause` (every service to 0) |

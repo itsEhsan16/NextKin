@@ -19,7 +19,9 @@ import { planOf, type PlanAllowance } from './plan';
  * `quota_released_at` make commit and release happen at most once each, whatever is redelivered.
  */
 
-export type Metric = 'generation' | 'ats_check' | 'cover_letter' | 'zero_resume' | 'interview_set' | 'assistant_message';
+type MonthlyMetric = 'generation' | 'ats_check' | 'cover_letter' | 'zero_resume' | 'interview_set';
+export type DailyMetric = 'assistant_message' | 'jd_read' | 'resume_read' | 'section_rewrite';
+export type Metric = MonthlyMetric | DailyMetric;
 export type RunKindForQuota = 'resume' | 'zero_resume' | 'cover_letter' | 'ats_check' | 'interview' | 'section';
 
 export interface Reserved {
@@ -38,6 +40,9 @@ const NOUN: Record<Metric, [string, string]> = {
   zero_resume: ['Zero Resume draft', 'Zero Resume drafts'],
   interview_set: ['interview practice set', 'interview practice sets'],
   assistant_message: ['assistant message', 'assistant messages'],
+  jd_read: ['job reading', 'job readings'],
+  resume_read: ['resume reading', 'resume readings'],
+  section_rewrite: ['section rewrite', 'section rewrites'],
 };
 
 const nextMonthStart = () => {
@@ -117,6 +122,71 @@ export async function reserveRun(tx: Tx, userId: string, kind: RunKindForQuota, 
     reserved.push({ metric, periodStart: row.period_start });
   }
   return reserved;
+}
+
+// --- Daily limits ----------------------------------------------------------------------------
+
+/** null (staff set no limit) is counted against a number nobody reaches. */
+const dailyLimit = (plan: PlanAllowance, metric: DailyMetric): number =>
+  ({ assistant_message: plan.assistantDaily, jd_read: plan.quotas.jd_read_daily, resume_read: plan.quotas.resume_read_daily, section_rewrite: plan.quotas.section_rewrite_daily })[metric] ?? 1_000_000;
+
+const nextUtcMidnight = () => {
+  const d = new Date();
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
+};
+
+const TODAY = sql<Date>`(now() at time zone 'utc')::date`;
+
+/**
+ * Counts one use against today's limit, atomically. False means the limit is reached and nothing was
+ * counted. Called in the transaction that starts the work, so a start that fails is not counted.
+ */
+async function countDaily(tx: Tx, userId: string, metric: DailyMetric, limit: number): Promise<boolean> {
+  if (limit <= 0) return false; // the first use of the day inserts, which no limit would stop
+  // Until migration 0065 is applied the table's check refuses the newer meters. The code is deployed
+  // first, so that refusal lets the work through uncounted instead of failing it.
+  await sql`savepoint daily_charge`.execute(tx);
+  try {
+    const row = await tx
+      .insertInto('usage_counters')
+      .values({ user_id: userId, metric, period_start: TODAY, period_end: sql<Date>`((now() at time zone 'utc')::date + 1)`, used: 1 })
+      .onConflict((oc) =>
+        oc
+          .columns(['user_id', 'metric', 'period_start'])
+          .doUpdateSet({ used: sql`usage_counters.used + 1`, updated_at: sql`now()` })
+          .where('usage_counters.used', '<', limit),
+      )
+      .returning('used')
+      .executeTakeFirst();
+    await sql`release savepoint daily_charge`.execute(tx);
+    return row !== undefined;
+  } catch (error) {
+    if ((error as { code?: string }).code !== '23514') throw error;
+    await sql`rollback to savepoint daily_charge`.execute(tx);
+    return true;
+  }
+}
+
+/** Counts one use, or refuses with RATE_LIMITED, the limit and when it resets. */
+export async function chargeDaily(tx: Tx, userId: string, metric: DailyMetric): Promise<void> {
+  const plan = await planOf(tx, userId);
+  const limit = dailyLimit(plan, metric);
+  if (await countDaily(tx, userId, metric, limit)) return;
+  const resetsAt = nextUtcMidnight();
+  const seconds = Math.max(60, Math.ceil((resetsAt.getTime() - Date.now()) / 1000));
+  const message = `You have used today’s ${limit} ${NOUN[metric][limit === 1 ? 0 : 1]}. They reset at midnight UTC${plan.tier === 'free' ? ', or upgrade for more' : ''}.`;
+  const reason = metric === 'assistant_message' ? 'assistant_daily' : `${metric}_daily`;
+  throw new AppError('RATE_LIMITED', message, { reason, limit, resetsAt: resetsAt.toISOString(), retryAfterSeconds: seconds }, { 'Retry-After': String(seconds) });
+}
+
+/** Counts one use and says whether there was room, for work that has a way to go on without AI. */
+export async function tryChargeDaily(tx: Tx, userId: string, metric: DailyMetric): Promise<boolean> {
+  return countDaily(tx, userId, metric, dailyLimit(await planOf(tx, userId), metric));
+}
+
+/** Gives one use back: the work was counted and then could not be done. */
+export async function refundDaily(tx: Tx, userId: string, metric: DailyMetric): Promise<void> {
+  await tx.updateTable('usage_counters').set({ used: sql`greatest(used - 1, 0)` }).where('user_id', '=', userId).where('metric', '=', metric).where('period_start', '=', TODAY).execute();
 }
 
 type RunRow = { id: string; user_id: string; quota_reservation: unknown; quota_charged_at: unknown; quota_released_at: unknown };

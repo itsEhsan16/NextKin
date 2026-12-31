@@ -1,7 +1,7 @@
 'use client';
 
 import type { AdminStaffMember } from '@nextkin/shared/models';
-import { useResetStaff } from '@nextkin/shared/queries';
+import { useResetStaff, useSetStaffStatus } from '@nextkin/shared/queries';
 
 import { showToast } from '@/lib/toast';
 import { AdminIcon } from '@/ui/animated/AdminIcon';
@@ -35,7 +35,13 @@ export function TemporaryPasswordDialog({
       onOpenChange={(open) => !open && onClose()}
       icon="Key01"
       tone="success"
-      title={grant?.why === 'reset' ? 'Sign-in reset' : 'Invite sent'}
+      title={
+        grant?.why === 'reset'
+          ? 'Sign-in reset'
+          : grant?.emailed
+            ? 'Invite sent'
+            : 'Staff account created'
+      }
       description={
         grant
           ? `${grant.emailed ? `We emailed ${grant.email} this temporary password.` : `Give ${grant.email} this temporary password yourself; no email was sent.`} It’s shown here once. At their first sign-in they set up an authenticator and choose their own password.`
@@ -60,6 +66,43 @@ export function TemporaryPasswordDialog({
         </button>
       </div>
     </AdminDialog>
+  );
+}
+
+/** Staff & roles › Turn off access: signed out everywhere now, and sign-in refused until it's back on. */
+export function TurnOffAccessDialog({
+  member,
+  onClose,
+}: {
+  member: AdminStaffMember | null;
+  onClose: () => void;
+}) {
+  const setStatus = useSetStaffStatus();
+  return (
+    <AdminDialog
+      open={member !== null}
+      onOpenChange={(open) => !open && onClose()}
+      icon="Lock01"
+      tone="warning"
+      title={`Turn off ${member?.name ?? ''}’s access?`}
+      description="They’re signed out now and can’t sign in again until someone turns their access back on. Their role and history stay. The change is audited."
+      confirm={{
+        label: 'Turn off access',
+        busy: setStatus.isPending,
+        onConfirm: () =>
+          member &&
+          setStatus.mutate(
+            { id: member.id, status: 'disabled' },
+            {
+              onSuccess: () => {
+                showToast(`${member.name}’s access is off`);
+                onClose();
+              },
+              onError: (error) => showToast(errorText(error), { tone: 'error' }),
+            },
+          ),
+      }}
+    />
   );
 }
 

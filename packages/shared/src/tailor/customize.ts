@@ -293,6 +293,12 @@ const REFUSED: [RegExp, string][] = [
   [/^tailoring\.header/, 'One of your answers about the header couldn’t be read. Answer it again and try again.'],
 ];
 
+/** A refusal for a used-up daily allowance (`services/quotas.ts` chargeDaily), not a burst of requests. */
+export const isDailyLimit = (error: unknown): boolean => {
+  const e = error as { code?: unknown; details?: { resetsAt?: unknown } | null } | null;
+  return e?.code === 'RATE_LIMITED' && typeof e.details?.resetsAt === 'string';
+};
+
 /**
  * Why a run did not start, as a line for the user. A refused request (400) says which part was
  * refused; a spent allowance, a busy service, a rate limit, a slow answer and a lost connection
@@ -310,6 +316,8 @@ export function startErrorLine(error: unknown, fallback = 'We couldn’t start t
     case 'CONSENT_REQUIRED':
       return 'Agree to how NextKin uses AI, then try again.';
     case 'RATE_LIMITED':
+      // A daily limit names itself and when it resets; a burst limit clears in a minute.
+      if (isDailyLimit(error) && typeof e.message === 'string') return e.message;
       return 'That’s a lot of runs in a short time. Wait a minute, then try again.';
     case 'UNAVAILABLE':
       return 'NextKin is busy right now. Try again in a minute.';

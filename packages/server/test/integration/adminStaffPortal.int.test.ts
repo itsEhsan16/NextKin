@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { totpAt } from '../../src/auth/totp';
 import { readSessionCookie } from '../../src/auth/sessions';
@@ -116,6 +116,38 @@ describe('staff management (Super Admin)', () => {
     const { temporaryPassword } = await reset.json();
     expect(await (await login({ email: target.email, password: temporaryPassword })).json()).toMatchObject({ status: 'enroll_totp' });
     expect((await login({ email: target.email, password: target.password })).status).toBe(401);
+  });
+
+  it('turns access off mid-session, refuses sign-in, and turns it on again', async () => {
+    const bossMember = await makeStaff(h, 'super_admin');
+    const boss = await staffLogin(h, bossMember);
+    const target = await makeStaff(h, 'support');
+    const targetCookie = await staffLogin(h, target);
+    const put = (id: string, status: string) => call(h, `/admin/staff/${id}/status`, { method: 'PUT', body: { status }, headers: withCookie(boss, true) });
+
+    expect(await (await put(target.userId, 'disabled')).json()).toEqual({ status: 'disabled' });
+    expect((await call(h, '/admin/me', { headers: withCookie(targetCookie) })).status).toBe(401);
+    expect((await login({ email: target.email, password: target.password })).status).toBe(401);
+
+    expect(await (await put(target.userId, 'active')).json()).toEqual({ status: 'active' });
+    expect((await login({ email: target.email, password: target.password, totp: nextCode(target.secret) })).status).toBe(200);
+    const audited = await h.db.withSystem('test: read the audit log', (tx) => tx.selectFrom('audit_logs').select('action').where('target_id', '=', target.userId).where('action', 'like', 'staff.%').orderBy('created_at').execute());
+    expect(audited.map((r) => r.action)).toEqual(['staff.disable', 'staff.enable']);
+
+    // Someone who never signed in goes back to invited, and nobody turns off their own access.
+    const invited = await makeStaff(h, 'support', { mustChange: true });
+    await put(invited.userId, 'disabled');
+    expect(await (await put(invited.userId, 'active')).json()).toEqual({ status: 'invited' });
+    expect((await put(bossMember.userId, 'disabled')).status).toBe(409);
+  });
+
+  it('says so when the invite email could not be sent', async () => {
+    const boss = await staffLogin(h, await makeStaff(h, 'super_admin'));
+    const send = vi.spyOn(h.email, 'send').mockRejectedValueOnce(new Error('refused'));
+    const res = await call(h, '/admin/staff', { body: { name: 'No Mail', email: `nomail-${Date.now()}@${DOMAIN}`, role: 'support' }, headers: withCookie(boss, true) });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ emailed: false, temporaryPassword: expect.any(String) });
+    send.mockRestore();
   });
 
   it('is Super Admin only', async () => {

@@ -23,11 +23,14 @@ const resetSchema = z.object({ temporaryPassword: z.string(), emailed: z.boolean
 
 const member = (id: string) => `/admin/staff/${encodeURIComponent(id)}`;
 
-export function createStaffOps(http: HttpClient): Pick<AdminPeopleRepo, 'listStaff' | 'setStaffRole' | 'inviteStaff' | 'resetStaff'> {
+export function createStaffOps(http: HttpClient): Pick<AdminPeopleRepo, 'listStaff' | 'setStaffRole' | 'inviteStaff' | 'resetStaff' | 'setStaffStatus'> {
   return {
     listStaff: async () => z.object({ data: z.array(staffMemberSchema) }).parse(await http.request('/admin/staff')).data,
     setStaffRole: async (id, next) => {
       await http.request(`${member(id)}/role`, { method: 'PUT', body: { role: next } });
+    },
+    setStaffStatus: async (id, status) => {
+      await http.request(`${member(id)}/status`, { method: 'PUT', body: { status } });
     },
     inviteStaff: async (input) => inviteSchema.parse(await http.request('/admin/staff', { method: 'POST', body: { name: input.name.trim(), email: input.email.trim(), role: input.role } })),
     resetStaff: async (id) => resetSchema.parse(await http.request(`${member(id)}/reset`, { method: 'POST' })),

@@ -102,6 +102,12 @@ export const useInviteStaff = () =>
     repos.adminPeople.inviteStaff(args),
   );
 
+/** Staff & roles › Turn off access, or on again. */
+export const useSetStaffStatus = () =>
+  usePeopleAction((args: { id: string; status: 'active' | 'disabled' }) =>
+    repos.adminPeople.setStaffStatus(args.id, args.status),
+  );
+
 /** Staff & roles › Reset sign-in: a new temporary password, shown once. */
 export const useResetStaff = () => usePeopleAction((id: string) => repos.adminPeople.resetStaff(id));
 

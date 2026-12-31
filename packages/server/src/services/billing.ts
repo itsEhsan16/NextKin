@@ -9,7 +9,7 @@ import { AppError, errors } from '../http/errors';
 import type { Logger } from '../observability/logger';
 import { currencyFor, toMajor } from '../payments/priceBook';
 import type { Currency, PaidPlanId, PaymentProvider } from '../payments/types';
-import { GRANTING, planOf } from './plan';
+import { GRANTING, notEndedGrant, planOf } from './plan';
 
 /**
  * Billing (ImBackendImplementationPlan P12-06…P12-10; V2 §13). The account, its subscription and
@@ -92,7 +92,7 @@ const dayEnd = () => {
 export async function getSubscription(db: Database, identity: Identity): Promise<Subscription> {
   return db.withUser(identity, async (tx) => {
     const plan = await planOf(tx, identity.userId);
-    const sub = await tx.selectFrom('subscriptions').selectAll().where('user_id', '=', identity.userId).orderBy('created_at', 'desc').executeTakeFirst();
+    const sub = await tx.selectFrom('subscriptions').selectAll().where('user_id', '=', identity.userId).where(notEndedGrant()).orderBy('created_at', 'desc').executeTakeFirst();
     const counters = await tx
       .selectFrom('usage_counters')
       .select(['metric', 'used', sql<string>`period_start::text`.as('period_start')])
@@ -140,7 +140,7 @@ export async function startCheckout(deps: BillingDeps, identity: Identity, planI
   const { account, email, current } = await deps.db.withUser(identity, async (tx) => {
     const account = await accountOf(tx, identity.userId, options.country ?? null);
     const user = await tx.selectFrom('users').select(['email']).where('id', '=', identity.userId).executeTakeFirstOrThrow();
-    const current = await tx.selectFrom('subscriptions').select(['plan_id', 'status']).where('user_id', '=', identity.userId).where('status', 'in', [...GRANTING, 'paused']).executeTakeFirst();
+    const current = await tx.selectFrom('subscriptions').select(['plan_id', 'status']).where('user_id', '=', identity.userId).where('status', 'in', [...GRANTING, 'paused']).where(notEndedGrant()).executeTakeFirst();
     return { account, email: user.email, current };
   });
   if (current) throw errors.conflict('You already have NextKin Pro. Change the billing cycle in Billing settings instead.');
@@ -184,7 +184,7 @@ async function gatewayCall<T>(deps: BillingDeps, call: () => Promise<T>): Promis
 
 async function liveSubscription(db: Database, identity: Identity) {
   const sub = await db.withUser(identity, (tx) =>
-    tx.selectFrom('subscriptions').selectAll().where('user_id', '=', identity.userId).where('status', 'in', [...GRANTING, 'paused']).orderBy('created_at', 'desc').executeTakeFirst(),
+    tx.selectFrom('subscriptions').selectAll().where('user_id', '=', identity.userId).where('status', 'in', [...GRANTING, 'paused']).where(notEndedGrant()).orderBy('created_at', 'desc').executeTakeFirst(),
   );
   if (!sub?.gateway_subscription_id) throw errors.conflict('There is no paid subscription to change.');
   return sub as typeof sub & { gateway_subscription_id: string };
@@ -194,7 +194,7 @@ async function liveSubscription(db: Database, identity: Identity) {
 export async function getBilling(db: Database, identity: Identity): Promise<Billing> {
   return db.withUser(identity, async (tx) => {
     const account = await tx.selectFrom('billing_accounts').select(['card']).where('owner_user_id', '=', identity.userId).executeTakeFirst();
-    const sub = await tx.selectFrom('subscriptions as s').innerJoin('plans as p', 'p.id', 's.plan_id').select(['s.cancel_at_period_end', 'p.period']).where('s.user_id', '=', identity.userId).orderBy('s.created_at', 'desc').executeTakeFirst();
+    const sub = await tx.selectFrom('subscriptions as s').innerJoin('plans as p', 'p.id', 's.plan_id').select(['s.cancel_at_period_end', 'p.period']).where('s.user_id', '=', identity.userId).where(notEndedGrant('s')).orderBy('s.created_at', 'desc').executeTakeFirst();
     const payments = await tx.selectFrom('payments').selectAll().where('user_id', '=', identity.userId).orderBy('occurred_at', 'desc').limit(100).execute();
     const card = account?.card as { brand: CardBrand; last4: string; expMonth: number; expYear: number } | null | undefined;
     const invoices: Invoice[] = payments

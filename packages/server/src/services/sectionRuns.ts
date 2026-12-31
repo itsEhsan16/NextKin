@@ -9,6 +9,7 @@ import { errors } from '../http/errors';
 import { loadFacts } from '../pipeline/facts';
 import { announce } from './generations';
 import { requireAiConsent } from './consent';
+import { chargeDaily } from './quotas';
 
 /**
  * `regenerateSection` over HTTP (ImBackendImplementationPlan P10-02): an async job the repository
@@ -51,6 +52,7 @@ export async function startSectionRun(
     const doc = current ? canonicalResumeSchema.safeParse(current.content) : undefined;
     if (instruction && !doc?.success) throw errors.notFound('resume section');
     const snapshot = doc?.success ? { ...profile, facts: factsOfDocument(doc.data, { redact: redactContact }) } : profile;
+    await chargeDaily(tx, identity.userId, 'section_rewrite');
     const now = new Date();
     const asOf = { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1 };
     const row = await tx

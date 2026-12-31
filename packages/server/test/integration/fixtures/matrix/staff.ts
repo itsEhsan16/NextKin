@@ -9,6 +9,7 @@ export const staffMatrix: Record<string, MatrixEntry> = {
   'POST /api/v1/admin/staff': { access: 'admin', permission: 'roles.assign', body: { name: 'Matrix Probe', email: 'matrix-invite@authflow.test', role: 'support' } },
   'POST /api/v1/admin/staff/{id}/reset': { access: 'admin', permission: 'roles.assign' },
   'PUT /api/v1/admin/staff/{id}/role': { access: 'admin', permission: 'roles.assign', body: { role: 'support' } },
+  'PUT /api/v1/admin/staff/{id}/status': { access: 'admin', permission: 'roles.assign', body: { status: 'disabled' } },
   'GET /api/v1/admin/staff/names': { access: 'admin', permission: 'analytics.read' },
   'GET /api/v1/admin/settings': { access: 'admin', permission: 'analytics.read' },
   'PATCH /api/v1/admin/settings': { access: 'admin', permission: 'roles.assign', body: {} },

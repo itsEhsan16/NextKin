@@ -3,9 +3,10 @@
 import { useDeferredValue, useState } from 'react';
 
 import type { AdminRole, AdminStaffMember } from '@nextkin/shared/models';
-import { useAdminMe, useAdminStaff } from '@nextkin/shared/queries';
+import { useAdminMe, useAdminStaff, useSetStaffStatus } from '@nextkin/shared/queries';
 
 import { cn } from '@/lib/cn';
+import { showToast } from '@/lib/toast';
 import { AdminIcon, useIconHover } from '@/ui/animated/AdminIcon';
 import type { AdminIconName } from '@/ui/animated/iconMap';
 import { Skeleton } from '@/ui/Skeleton';
@@ -25,8 +26,10 @@ import { RowMenu } from '../components/RowMenu';
 import {
   ResetSignInDialog,
   TemporaryPasswordDialog,
+  TurnOffAccessDialog,
   type StaffGrant,
 } from '../components/StaffAccess';
+import { errorText } from '../dialogs/SuspendDialogs';
 import { copyWithToast } from '../components/StatsCaption';
 import {
   InviteDialog,
@@ -62,6 +65,16 @@ export function StaffScreen() {
   const [inviting, setInviting] = useState(false);
   const [editing, setEditing] = useState<AdminStaffMember | null>(null);
   const [resetting, setResetting] = useState<AdminStaffMember | null>(null);
+  const [turningOff, setTurningOff] = useState<AdminStaffMember | null>(null);
+  const setStatus = useSetStaffStatus();
+  const turnOn = (member: AdminStaffMember) =>
+    setStatus.mutate(
+      { id: member.id, status: 'active' },
+      {
+        onSuccess: () => showToast(`${member.name}’s access is on`),
+        onError: (error) => showToast(errorText(error), { tone: 'error' }),
+      },
+    );
   const [grant, setGrant] = useState<StaffGrant | null>(null);
   const assign = me.data?.permissions.includes('roles.assign') ?? false;
 
@@ -207,6 +220,10 @@ export function StaffScreen() {
                         <AdminBadge tone="success" dot>
                           Active
                         </AdminBadge>
+                      ) : member.status === 'disabled' ? (
+                        <AdminBadge tone="neutral" dot>
+                          Access off
+                        </AdminBadge>
                       ) : (
                         <AdminBadge tone="warning" dot>
                           Invited
@@ -227,6 +244,17 @@ export function StaffScreen() {
                             disabled: !assign || member.email === me.data?.email,
                             onSelect: () => setResetting(member),
                           },
+                          member.status === 'disabled'
+                            ? {
+                                label: 'Turn access back on',
+                                disabled: !assign || setStatus.isPending,
+                                onSelect: () => turnOn(member),
+                              }
+                            : {
+                                label: 'Turn off access…',
+                                disabled: !assign || member.email === me.data?.email,
+                                onSelect: () => setTurningOff(member),
+                              },
                           {
                             label: 'Copy email',
                             onSelect: () => copyWithToast(member.email, 'Email copied'),
@@ -270,6 +298,7 @@ export function StaffScreen() {
           setGrant(next);
         }}
       />
+      <TurnOffAccessDialog member={turningOff} onClose={() => setTurningOff(null)} />
       <TemporaryPasswordDialog grant={grant} onClose={() => setGrant(null)} />
       <RoleDialog member={editing} onClose={() => setEditing(null)} />
     </AdminPage>

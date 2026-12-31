@@ -47,6 +47,8 @@ const ACTION_LABEL: Record<string, string> = {
   'user.comp': 'Granted comp',
   'user.content_read': 'Opened resume content',
   'staff.roles': 'Changed role',
+  'staff.disable': 'Turned off staff access',
+  'staff.enable': 'Turned on staff access',
   'prompt.draft': 'Drafted prompt',
   'prompt.stage': 'Staged prompt',
   'prompt.evaluate': 'Evaluated prompt',
@@ -153,7 +155,7 @@ function targetOf(row: AuditRow): AuditEvent['target'] {
   const after = asRecord(row.after);
   switch (row.targetType) {
     case 'user':
-      return row.action === 'staff.roles' ? masked('staff') : masked('user');
+      return row.action.startsWith('staff.') ? masked('staff') : masked('user');
     case 'resume':
       return masked('resume');
     case 'technology':

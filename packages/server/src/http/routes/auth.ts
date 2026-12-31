@@ -255,6 +255,9 @@ export function authRoutes(deps: AuthRouteDeps): OpenAPIHono<ApiEnv> {
     async (c) => {
       const { identity, sessionId } = requireAuth(c);
       const ended = await deps.sessions.destroyAllForUser(identity.userId, sessionId);
+      // Signed-out phones stop getting this person's notifications. A phone still signed in
+      // registers itself again the next time the app opens.
+      await deps.db.withUser(identity, (tx) => removeAllDevices(tx, identity.userId));
       for (const record of ended) await deps.idp.revokeSession(record.sessionRef);
       await deps.auth.securityEvent(identity.userId, 'sign_out_others', requestMeta(c));
       return c.body(null, 204);

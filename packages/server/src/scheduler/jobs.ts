@@ -11,6 +11,7 @@ import type { BoardFetch } from '../jobs/boards/sources';
 import { purgePushMessages, runWeeklyDigest, sendDuePushes } from '../services/push';
 import { runKbCandidates } from '../services/kbCandidates';
 import { purgeEvents } from '../services/events';
+import { expireEndedGrants } from '../services/plan';
 import { purgeNotifications, runClosingAlerts } from '../services/notifications';
 import { computeSkillTrends } from '../services/skillsExplorer';
 import { purgeDeletedAccounts, purgeExpiredExports } from '../services/privacy';
@@ -125,6 +126,8 @@ export async function runMaintenanceJob(job: MaintenanceJob, deps: JobDeps): Pro
       const privacyDeps = { db, storage: deps.documents.storage, exportsBucket: deps.documents.exportsBucket, uploadsBucket: deps.uploads.bucket, log };
       return (await purgeDeletedAccounts(privacyDeps)) + (await purgeExpiredExports(privacyDeps));
     }
+    case 'comp_expiry':
+      return expireEndedGrants(db);
     case 'board_fetch':
       return deps.boards ? runBoardFetch({ db, log, fetchBoard: deps.boards.fetchBoard }) : 0;
     case 'job_matching':

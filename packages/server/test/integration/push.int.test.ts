@@ -132,6 +132,26 @@ describe('sending', () => {
     expect((await waiting(userId))[0]).toMatchObject({ outcome: 'no_device' });
   });
 
+  it('does not send again to the phone that got it when another phone fails', async () => {
+    const { userId, token } = await phone();
+    await withoutQuietHours(userId);
+    await push.registerDevice(db, as(userId), { platform: 'android', token: 'broken-' + randomUUID(), timeZone: 'UTC' });
+    await file(userId, 'ai', 'two phones');
+    const sent: string[] = [];
+    const flaky = {
+      ...port,
+      send: async (endpoint: string) => {
+        if (endpoint.includes('broken-')) throw new Error('throttled');
+        sent.push(endpoint);
+        return 'sent' as const;
+      },
+    } as unknown as typeof port;
+    await push.sendDuePushes({ db, push: flaky, log }, new Date(Date.now() + MINUTE));
+    await push.sendDuePushes({ db, push: flaky, log }, new Date(Date.now() + 30 * MINUTE));
+    expect(sent).toEqual([`memory:android:${token}`]);
+    expect((await waiting(userId))[0]).toMatchObject({ outcome: 'sent' });
+  });
+
   it('tries a failed send again, and gives up after three', async () => {
     const { userId } = await phone();
     await withoutQuietHours(userId);

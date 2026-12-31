@@ -145,11 +145,16 @@ async function nudgedLately(db: Database, userId: string, now: Date): Promise<bo
   return recent !== undefined;
 }
 
-/** True when at least one phone took it. A device the provider has lost is forgotten here too. */
-async function deliver({ db }: PushDeps, push: PushPort, row: DueRow): Promise<boolean> {
+/**
+ * True when at least one phone took it. A device the provider has lost is forgotten here too. One
+ * phone's failure is logged and left when another took the push: trying again would send it to the
+ * phone that has it already. Only a push no phone took is tried again.
+ */
+async function deliver({ db, log }: PushDeps, push: PushPort, row: DueRow): Promise<boolean> {
   const devices = await db.withSystem('push: the devices a message goes to', (tx) => tx.selectFrom('push_devices').select(['id', 'platform', 'token', 'endpoint_arn']).where('user_id', '=', row.user_id).execute());
   let reached = false;
-  for (const device of devices) {
+  const failures: unknown[] = [];
+  const sendTo = async (device: (typeof devices)[number]) => {
     let endpoint = device.endpoint_arn;
     if (!endpoint) {
       endpoint = await push.endpointFor({ platform: device.platform as 'android' | 'ios', token: device.token });
@@ -159,11 +164,14 @@ async function deliver({ db }: PushDeps, push: PushPort, row: DueRow): Promise<b
     const result = await push.send(endpoint, { title: row.title, body: row.body, ...(row.url ? { url: row.url } : {}), ...(row.notification_id ? { notificationId: row.notification_id } : {}) });
     if (result === 'sent') {
       reached = true;
-      continue;
+      return;
     }
     await db.withSystem('push: forget a device that has left', (tx) => tx.deleteFrom('push_devices').where('id', '=', device.id).execute());
     await push.forget(endpoint);
-  }
+  };
+  for (const device of devices) await sendTo(device).catch((error: unknown) => failures.push(error));
+  if (!reached && failures.length) throw failures[0];
+  if (failures.length) log.warn({ event: 'push.partial', failed: failures.length, devices: devices.length }, 'a push reached some of a person’s phones');
   return reached;
 }
 

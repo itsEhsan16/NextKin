@@ -40,6 +40,7 @@ export const SCHEDULE: readonly { job: MaintenanceJob; every: Every }[] = [
   { job: 'eval_nightly', every: 'day' },
   { job: 'kb_candidates', every: 'week' },
   { job: 'account_purge', every: 'day' },
+  { job: 'comp_expiry', every: 'day' },
   { job: 'audit_export', every: 'day' },
 ];
 

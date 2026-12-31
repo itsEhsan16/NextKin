@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 
 import { hashPassword } from '../../auth/password';
 import type { SessionStore } from '../../auth/sessions';
-import type { Database } from '../../db/database';
+import type { Database, Tx } from '../../db/database';
 import type { EmailPort } from '../../email/email';
 import { errors } from '../../http/errors';
 import { newTemporaryPassword } from '../../auth/staff/crypto';
@@ -67,17 +67,20 @@ export async function listStaff(db: Database, staff: Staff): Promise<StaffMember
 }
 
 async function mailTemporaryPassword(deps: StaffDeps, to: string, name: string, password: string, why: 'invite' | 'reset') {
-  if (!deps.email) return false;
+  if (!deps.email) return false; // nothing to send it with: the Super Admin passes it on
   const portal = `${deps.appOrigin ?? ''}/admin/sign-in`;
   const opening = why === 'invite' ? `You've been invited to the NextKin admin portal.` : 'Your NextKin admin sign-in was reset.';
-  await deps.email
+  // The answer says whether it went, so a refused email never reads as "We emailed them".
+  return deps.email
     .send({
       to,
       subject: why === 'invite' ? 'Your NextKin staff account' : 'Your NextKin staff sign-in was reset',
       text: `Hi ${name},\n\n${opening}\n\nSign in at ${portal} with this temporary password:\n\n  ${password}\n\nYou'll set up an authenticator app and choose your own password the first time you sign in. The temporary password stops working once you do.\n\nIf you weren't expecting this, tell your NextKin admin.`,
     })
-    .catch(() => undefined); // the Super Admin sees the password once either way
-  return true;
+    .then(
+      () => true,
+      () => false,
+    );
 }
 
 /**
@@ -159,8 +162,7 @@ export async function setStaffRole(deps: StaffDeps, staff: Staff, userId: string
     const row = await tx.selectFrom('staff_accounts').select(['id', 'role']).where('user_id', '=', userId).executeTakeFirst();
     if (!row) throw errors.notFound('staff account');
     if (row.role === 'super_admin' && level !== 'super_admin') {
-      const others = await tx.selectFrom('staff_accounts').select(sql<number>`count(*)::int`.as('n')).where('role', '=', 'super_admin').where('status', '!=', 'disabled').executeTakeFirstOrThrow();
-      if (others.n <= 1) throw errors.conflict('Keep at least one Super Admin.');
+      await keepOneSuperAdmin(tx, userId);
     }
     await tx.updateTable('staff_accounts').set({ role: level, updated_at: sql`now()` }).where('id', '=', row.id).execute();
     await tx.updateTable('users').set({ role: userRole(level) }).where('id', '=', userId).execute();
@@ -168,6 +170,33 @@ export async function setStaffRole(deps: StaffDeps, staff: Staff, userId: string
   });
   await deps.sessions?.destroyAllForUser(userId);
   return { groups: level === 'super_admin' ? ['admin', 'super_admin'] : [level], role: level };
+}
+
+/** Refuses to leave the portal without an active Super Admin. The rows are locked, so two changes at once cannot both pass. */
+async function keepOneSuperAdmin(tx: Tx, exceptUserId: string) {
+  const others = await tx.selectFrom('staff_accounts').select('id').where('role', '=', 'super_admin').where('status', '=', 'active').where('user_id', '!=', exceptUserId).forUpdate().execute();
+  if (others.length === 0) throw errors.conflict('Keep at least one active Super Admin.');
+}
+
+/**
+ * Turns a member's portal access off or on again (toreview §322). Off ends their sessions at once and
+ * refuses sign-in; their row, role and audit trail stay. On again, someone who never finished their
+ * first sign-in goes back to invited.
+ */
+export async function setStaffStatus(deps: StaffDeps, staff: Staff, userId: string, status: 'active' | 'disabled', meta: RequestMeta) {
+  if (userId === staff.identity.userId) throw errors.conflict('You cannot turn off your own access.');
+  const result = await deps.db.withSystem(`admin ${staff.identity.userId}: turn a staff account ${status === 'disabled' ? 'off' : 'on'}`, async (tx) => {
+    const row = await tx.selectFrom('staff_accounts').select(['id', 'role', 'status', 'last_sign_in_at']).where('user_id', '=', userId).forUpdate().executeTakeFirst();
+    if (!row) throw errors.notFound('staff account');
+    const next = status === 'disabled' ? 'disabled' : row.status !== 'disabled' ? row.status : row.last_sign_in_at ? 'active' : 'invited';
+    if (next === row.status) return next;
+    if (status === 'disabled' && row.role === 'super_admin') await keepOneSuperAdmin(tx, userId);
+    await tx.updateTable('staff_accounts').set({ status: next, updated_at: sql`now()` }).where('id', '=', row.id).execute();
+    await writeAudit(tx, staff, { action: status === 'disabled' ? 'staff.disable' : 'staff.enable', targetType: 'user', targetId: userId, before: { status: row.status }, after: { status: next } }, meta);
+    return next;
+  });
+  if (result === 'disabled') await deps.sessions?.destroyAllForUser(userId);
+  return { status: result as StaffMemberWire['status'] };
 }
 
 /** Staff names by user id, for the audit log and the activity feed. */

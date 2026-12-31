@@ -106,6 +106,18 @@ export function createAiGateway(options: GatewayOptions): AiGateway {
     return trace.developerSpendTodayMicros(options.developer);
   }
 
+  // Each share of the day's limit is logged once a day; alarms watch for these lines (aws/infra/src/alarms.ts).
+  const warned = new Set<string>();
+  function warnSpend(spentMicros: number): void {
+    const share = spentMicros / (options.dailyCapUsd * 1_000_000);
+    const level = share >= 0.8 ? 80 : share >= 0.5 ? 50 : 0;
+    const key = `${new Date().toISOString().slice(0, 10)}:${level}`;
+    if (!level || warned.has(key)) return;
+    warned.clear();
+    warned.add(key);
+    log.warn({ event: `ai.spend_${level}` }, `${level}% of the daily AI limit is used`);
+  }
+
   async function run<T>(call: StageCall, mode: { schema?: z.ZodType<T>; name?: string; description?: string; onText?: (d: string) => void; onRestart?: () => void }) {
     // Whether the current attempt has streamed anything yet: a retry after it has must start the
     // caller's text again, or the second answer is appended to the first.
@@ -144,7 +156,9 @@ export function createAiGateway(options: GatewayOptions): AiGateway {
       let roomy = false;
       for (let attempt = 0; attempt < 3; attempt++) {
         attempts++;
-        if (developerKey && options.dailyCapUsd >= 0 && (await spentTodayMicros()) >= options.dailyCapUsd * 1_000_000) {
+        const spent = developerKey && options.dailyCapUsd >= 0 ? await spentTodayMicros() : null;
+        if (spent !== null && options.dailyCapUsd > 0) warnSpend(spent);
+        if (spent !== null && spent >= options.dailyCapUsd * 1_000_000) {
           last = new LlmError('capped', `The daily cap of $${options.dailyCapUsd} on live calls is used up.`, false);
           await trace.record({ ...base(call, provider, step, tag, truncated), outcome: 'capped', error_code: 'capped' });
           // AI is now off for everyone until tomorrow: an alarm watches for this line (aws/infra/src/alarms.ts).

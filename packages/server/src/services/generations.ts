@@ -22,7 +22,8 @@ import { loadFacts } from "../pipeline/facts";
 import { PIPELINES } from "../pipeline/pipelines";
 import type { RunKind } from "../pipeline/stages";
 import { generationGroup, type QueueName } from "../queue/envelope";
-import { reserveRun } from "./quotas";
+import { GRANTING, notEndedGrant } from "./plan";
+import { chargeDaily, reserveRun } from "./quotas";
 import { requireAiConsent } from "./consent";
 import { asOfNow } from "./tailorBase";
 import { letterFacts } from "./letterFacts";
@@ -73,7 +74,8 @@ async function queueFor(tx: Tx, userId: string): Promise<QueueName> {
     .selectFrom("subscriptions")
     .select("plan_id")
     .where("user_id", "=", userId)
-    .where("status", "in", ["active", "trialing"])
+    .where("status", "in", [...GRANTING])
+    .where(notEndedGrant())
     .where("plan_id", "like", "pro%")
     .executeTakeFirst();
   return pro ? "generation-priority" : "generation-standard";
@@ -324,6 +326,7 @@ export function retryGeneration(
   return mutate(db, identity, publisher, id, async (tx, row) => {
     if (row.status !== "failed")
       throw errors.conflict("Only a failed run can be retried.");
+    if (row.kind === "section") await chargeDaily(tx, row.user_id, "section_rewrite");
     // Its slots went back when it failed, so a retry reserves again (and may meet the cap).
     const reserved =
       row.kind === "section"

@@ -213,6 +213,9 @@ const schema = z.object({
   // --- Seeding a shared dev environment (toreview §133) ---
   // The seed's published password and TOTP secret are for laptops. A shared `dev` (the AWS demo)
   // seeds only when both are given, from Secrets Manager, so its accounts are not the repo's.
+  // The full seed deletes and recreates the demo accounts, so a shared `dev` must also ask for it by
+  // name. The live stack never sets this: real people have accounts there (toreview §322).
+  SEED_ACCOUNTS: z.stringbool().default(false),
   SEED_PASSWORD: z.string().min(16).optional(),
   SEED_TOTP_SECRET: z
     .string()

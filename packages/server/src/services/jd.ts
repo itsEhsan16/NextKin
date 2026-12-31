@@ -26,6 +26,7 @@ import type { StoragePort } from '../storage/storage';
 import { findListing } from './jobs';
 import { activePrompt, type PromptVersion } from './prompts';
 import { hasAiConsent, requireAiConsent } from './consent';
+import { chargeDaily, tryChargeDaily } from './quotas';
 import { looksLikeAResume } from './resumeLike';
 import { COLUMNS, findRow, toDraft, type Row } from './jdDraft';
 
@@ -144,6 +145,7 @@ export async function createJd(db: Database, identity: Identity, input: JdCreate
       if (upload.status === 'infected' || upload.status === 'failed') throw new AppError('UNREADABLE_FILE', 'This file can’t be read. Paste the description instead.');
       s3Key = upload.object_key;
     }
+    await chargeDaily(tx, identity.userId, 'jd_read');
     const row = await tx
       .insertInto('job_descriptions')
       .values({
@@ -202,6 +204,7 @@ async function jdFromLink(db: Database, identity: Identity, raw: string, details
       .where('created_at', '>', sql<Date>`now() - interval '1 hour'`)
       .executeTakeFirstOrThrow();
     if (Number(recent.n) >= LINKS_PER_HOUR) throw errors.rateLimited(3600);
+    await chargeDaily(tx, identity.userId, 'jd_read');
     const row = await tx
       .insertInto('job_descriptions')
       .values({ user_id: identity.userId, source: 'link', raw_text: '', source_url: url.href, job_id: jobId, status: 'extracting', edited: details ? JSON.stringify(details) : null })
@@ -616,8 +619,8 @@ export function listingDraftReusable(row: Pick<Row, 'status' | 'source' | 'extra
 /**
  * A JD read from a listing on NextKin (P11; `jd.forJob`, `extract({source: 'job'})`). The posting is
  * read by the model, as a pasted description is, so it asks for the same keywords (toreview §320);
- * the draft comes back `extracting` and the client awaits it. Without AI consent, or with too
- * little text, code reads it at once (`listingFallback`). One draft per user and listing is reused,
+ * the draft comes back `extracting` and the client awaits it. Without AI consent, with too little
+ * text, or past the day's readings, code reads it at once (`listingFallback`). One draft per user and listing is reused,
  * so the comparison and the run that follows read the same JD.
  */
 export async function jdForListing(db: Database, identity: Identity, jobId: string, details?: JdDraftPatch, correlationId: string | null = null): Promise<JdDraft> {
@@ -641,7 +644,7 @@ export async function jdForListing(db: Database, identity: Identity, jobId: stri
     const n = found.normalized;
     const shared = { user_id: identity.userId, source: 'job', edited: details ? JSON.stringify(details) : null, job_id: jobId, jobs_cache_id: found.cacheId };
     const text = listingText(n);
-    if ((n.description ?? '').trim().length < MIN_LISTING_TEXT || !(await hasAiConsent(tx, identity.userId))) {
+    if ((n.description ?? '').trim().length < MIN_LISTING_TEXT || !(await hasAiConsent(tx, identity.userId)) || !(await tryChargeDaily(tx, identity.userId, 'jd_read'))) {
       const row = await tx
         .insertInto('job_descriptions')
         .values({ ...shared, ...fallbackColumns(n) })

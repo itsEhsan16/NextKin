@@ -1,7 +1,7 @@
 import { sql } from 'kysely';
 
 import type { Database, Tx } from '../../db/database';
-import { FREE_QUOTAS, GRANTING } from '../plan';
+import { FREE_QUOTAS, GRANTING, notEndedGrant } from '../plan';
 import { dbRole, type Staff } from './permissions';
 
 /**
@@ -43,6 +43,7 @@ const proSubscribers = (tx: Tx) =>
     .innerJoin('plans as p', 'p.id', 's.plan_id')
     .select('s.user_id')
     .where('s.status', 'in', [...GRANTING])
+    .where(notEndedGrant('s'))
     .where('p.tier', '=', 'pro');
 
 /** A percentage change, to a tenth; `null` when there is nothing to compare against. */
@@ -76,7 +77,7 @@ export async function userStats(db: Database, staff: Staff) {
       from subscriptions s
       join plans p on p.id = s.plan_id
       join users u on u.id = s.user_id and u.role = 'user' and u.status <> 'deleted'
-      where s.status in ('active', 'trialing', 'past_due') and p.tier = 'pro'`.execute(tx);
+      where s.status in ('active', 'trialing', 'past_due') and ${notEndedGrant('s')} and p.tier = 'pro'`.execute(tx);
 
     // A suspension's reason code is the first part of its audit row's reason ("abuse: …").
     const reasons = await sql<{ code: string; n: number }>`
@@ -143,6 +144,7 @@ export async function rowFacts(tx: Tx, ids: string[]) {
     .select(['s.user_id', 's.gateway_subscription_id', 's.current_period_end', 's.created_at', 'p.quotas'])
     .where('s.user_id', 'in', ids)
     .where('s.status', 'in', [...GRANTING])
+    .where(notEndedGrant('s'))
     .where('p.tier', '=', 'pro')
     .orderBy('s.created_at', 'desc')
     .execute();

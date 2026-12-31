@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { JdDraft, JdDraftPatch, JdInput } from '../models';
 import { JD_FAILURE_REASONS, type JdFailureReason } from '../models/jd';
 import { repos } from '../repos';
+import { isDailyLimit } from '../tailor/customize';
 
 import { qk } from './keys';
 import { track } from './track';
@@ -118,7 +119,8 @@ export function jdFailureReason(error: unknown): JdFailureReason | null {
 /** The server's sentence for a job description it could not read, whatever the source was. */
 export function jdFailureMessage(error: unknown): string | null {
   const code = (error as { code?: unknown } | null)?.code;
-  return error instanceof Error && (code === 'UNREADABLE_LINK' || code === 'UNREADABLE_FILE')
+  return error instanceof Error &&
+    (code === 'UNREADABLE_LINK' || code === 'UNREADABLE_FILE' || isDailyLimit(error))
     ? error.message
     : null;
 }

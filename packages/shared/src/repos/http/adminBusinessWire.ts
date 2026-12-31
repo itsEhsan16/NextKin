@@ -77,6 +77,9 @@ const QUOTAS: Omit<PlanQuota, 'limit'>[] = [
   { key: 'interview_set_per_resume', label: 'Interview question sets', per: 'resume' },
   { key: 'zero_resume', label: 'Zero Resume', per: 'month' },
   { key: 'assistant_message_daily', label: 'Assistant messages per day', per: 'month' },
+  { key: 'jd_read_daily', label: 'Job readings per day', per: 'month' },
+  { key: 'resume_read_daily', label: 'Resume readings per day', per: 'month' },
+  { key: 'section_rewrite_daily', label: 'Section rewrites per day', per: 'month' },
   { key: 'saved_jobs', label: 'Saved jobs per account', per: 'month' },
   { key: 'versions_visible', label: 'Visible versions', per: 'resume' },
 ];

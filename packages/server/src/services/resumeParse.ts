@@ -19,6 +19,7 @@ import { generationGroup } from '../queue/envelope';
 import type { StoragePort } from '../storage/storage';
 import { applyDraft } from './profile';
 import { requireAiConsent } from './consent';
+import { chargeDaily } from './quotas';
 
 /**
  * Resume parsing (spec §7.4, §11 `/api/v1/resume-parse`; ImBackendImplementationPlan P7-04 to P7-07).
@@ -179,6 +180,7 @@ export async function startParse(db: Database, identity: Identity, uploadId: str
     if (upload.purpose !== 'resume') throw errors.validation({ uploadId: 'not a resume upload' }, 'That upload is not a resume.');
     if (upload.status === 'infected' || upload.status === 'failed' || upload.status === 'deleted') throw new AppError('UNREADABLE_FILE', FAILURE.unreadable);
     if (upload.status === 'pending') throw errors.conflict('Confirm the upload first.');
+    await chargeDaily(tx, identity.userId, 'resume_read');
     const clean = upload.status === 'clean';
     const row = await tx
       .insertInto('resume_parses')

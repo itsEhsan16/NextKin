@@ -54,7 +54,7 @@ export async function setPlanPrices(db: Database, staff: Staff, planId: string, 
   });
 }
 
-const QUOTA_KEYS = ['generation', 'ats_check', 'cover_letter', 'zero_resume', 'interview_set_per_resume', 'interview_set', 'assistant_message_daily', 'saved_jobs', 'versions_visible'] as const;
+const QUOTA_KEYS = ['generation', 'ats_check', 'cover_letter', 'zero_resume', 'interview_set_per_resume', 'interview_set', 'assistant_message_daily', 'jd_read_daily', 'resume_read_daily', 'section_rewrite_daily', 'saved_jobs', 'versions_visible'] as const;
 
 /** Per-plan quotas (§7.17). null is unlimited; every cap stays published (§13.1). */
 export async function setPlanQuotas(db: Database, staff: Staff, planId: string, quotas: Partial<Record<(typeof QUOTA_KEYS)[number], number | null>>, meta: RequestMeta) {

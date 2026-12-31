@@ -284,6 +284,23 @@ export function createMockAdminPeopleRepo(): AdminPeopleRepo {
         recordAdminAudit('Changed role', 'staff', auditRef('staff', id), role);
       }),
 
+    setStaffStatus: (id, status) =>
+      simulate(() => {
+        if (id === 'stf_ehsan')
+          throw new MockError('CONFLICT', 'You can’t turn off your own access.');
+        state.staff = state.staff.map((member) =>
+          member.id === id
+            ? { ...member, status: status === 'active' && !member.lastActiveAt ? 'invited' : status }
+            : member,
+        );
+        recordAdminAudit(
+          status === 'disabled' ? 'Turned off staff access' : 'Turned on staff access',
+          'staff',
+          auditRef('staff', id),
+          status,
+        );
+      }),
+
     inviteStaff: (input) =>
       simulate(() => {
         const email = input.email.trim().toLowerCase();

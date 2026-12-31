@@ -41,6 +41,7 @@ export const MAINTENANCE_JOBS = [
   'job_matching',
   'board_ai_sort',
   'category_discovery',
+  'comp_expiry',
 ] as const;
 export type MaintenanceJob = (typeof MAINTENANCE_JOBS)[number];
 
