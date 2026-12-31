@@ -1,7 +1,7 @@
 'use client';
 
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
 import { Check } from '@/ui/lineIcons';
@@ -90,6 +90,26 @@ export function FilterCheckboxItem({
       </span>
       <span className="truncate">{children}</span>
     </Dropdown.CheckboxItem>
+  );
+}
+
+/** One named group in a menu that holds several filters: Jobs' More filters. */
+export function FilterMenuSection({ label, children }: { label?: string; children: ReactNode }) {
+  const id = useId();
+  if (!label) return children;
+  return (
+    <Dropdown.Group
+      aria-labelledby={id}
+      className="border-t border-border-subtle py-1.5 first:border-t-0 first:pt-0 last:pb-0"
+    >
+      <Dropdown.Label
+        id={id}
+        className="px-3 pb-1 pt-1.5 text-caption-m font-semibold text-text-tertiary"
+      >
+        {label}
+      </Dropdown.Label>
+      {children}
+    </Dropdown.Group>
   );
 }
 

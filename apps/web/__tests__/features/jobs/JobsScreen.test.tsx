@@ -104,6 +104,30 @@ describe('JobsScreen', () => {
     expect(screen.getByRole('button', { name: 'Sort by: Most relevant' })).toBeInTheDocument();
   });
 
+  it('keeps the filters on one line and moves the rest into More filters', async () => {
+    const widths = [
+      jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(420),
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100),
+    ];
+    try {
+      const user = userEvent.setup();
+      renderWithQuery(<JobsScreen />);
+      expect(screen.getByRole('button', { name: /^Job type/ })).toBeInTheDocument();
+      for (const label of ['Experience', 'Salary', 'Company'])
+        expect(screen.queryByRole('button', { name: new RegExp(`^${label}`) })).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: /^More filters/ }));
+      const experience = await screen.findByRole('group', { name: 'Experience' });
+      expect(screen.getByRole('group', { name: 'Date posted' })).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Company' })).toBeInTheDocument();
+      const option = within(experience).getAllByRole('menuitemcheckbox')[0]!;
+      await user.click(option);
+      expect(option).toBeChecked();
+    } finally {
+      widths.forEach((spy) => spy.mockRestore());
+    }
+  });
+
   it('shows the loading state before the mock layer settles', () => {
     renderWithQuery(<JobsScreen />);
     expect(screen.queryByText(/results$/)).not.toBeInTheDocument();

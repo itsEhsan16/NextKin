@@ -21291,3 +21291,8 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - **Scores change:** `MATCH_REQUIREMENTS_VERSION` is 2, so stored jobs are read again in the background after a deploy. On 541 engineering jobs rated both before and after, for one test profile: 243 the same, 232 up, 66 down, median shift 0.
 - **Not done:** the mobile job screen still shows the description as one block (web first, owner). Text already stored keeps marks like "&mdash;" until its board is next fetched.
 - **Merged to main and deployed 2026-12-31** (with §312 and §313). All services healthy, no errors logged; the worker re-reads stored jobs at 500 a minute against the live database. Not seen by eye on the live site: Chrome was signed out.
+
+## §315 — Job filters on one line (owner, 2026-12-31: "what not fits goes under more filters")
+- The row never wraps. Chips that don't fit move, last first, into More filters as named sections (`useFitCount`); they come back when the window is wider. More filters lights up when a filter inside it is on.
+- **Judgement call:** 56px is always kept for Reset. Without it, ticking a filter would make Reset appear and push the chip whose menu is open into More filters. The cost is that a chip can move while there still looks to be just enough room.
+- Checked in the browser at 1024, 1440 and 1920. Applications' own filter row is unchanged and still wraps.
