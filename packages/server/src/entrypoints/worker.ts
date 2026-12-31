@@ -18,12 +18,13 @@ import { buildStorage, teaserSalt } from '../storage/build';
 import { createLatexCompiler } from '../export/latex/compile';
 import { createPdfRenderer } from '../export/renderPdf';
 import { createLinkReader } from '../links/client';
-import { boardEgressHosts, egressHostsFor, latexEgressHosts, linkReaderEgressHosts, setEgressAllowlist } from '../net/egress';
+import { analyticsErasureHosts, boardEgressHosts, egressHostsFor, latexEgressHosts, linkReaderEgressHosts, setEgressAllowlist } from '../net/egress';
 import { buildWorker } from '../worker/build';
 import { createDegradedSignal } from '../health/degraded';
 import { buildEmail } from '../email/email';
 import { buildPaymentProvider } from '../payments/build';
 import { buildPush } from '../push/push';
+import { createAnalyticsErasure } from '../services/analyticsErasure';
 
 /**
  * The worker process (same image as `web`, its own entrypoint — V2 §9.5; ImBackendImplementationPlan
@@ -32,7 +33,7 @@ import { buildPush } from '../push/push';
  */
 
 const config = loadConfig();
-setEgressAllowlist([...egressHostsFor(config), ...latexEgressHosts(config), ...linkReaderEgressHosts(config), ...boardEgressHosts(config)]);
+setEgressAllowlist([...egressHostsFor(config), ...latexEgressHosts(config), ...linkReaderEgressHosts(config), ...boardEgressHosts(config), ...analyticsErasureHosts(config)]);
 const log = createLogger(config.LOG_LEVEL, 'worker');
 startErrorReports({ dsn: config.SENTRY_DSN, environment: config.SENTRY_ENVIRONMENT ?? config.APP_ENV, process: 'worker' });
 const checks = createDependencyChecks(config);
@@ -82,6 +83,9 @@ const worker = buildWorker({
   ...(links ? { links } : {}),
   liveEvals: isLiveRoute(config),
   auditBucket: config.S3_BUCKET_AUDIT,
+  ...(config.POSTHOG_ERASE_KEY && config.POSTHOG_PROJECT_ID
+    ? { forgetAnalytics: createAnalyticsErasure({ host: config.POSTHOG_API_HOST, projectId: config.POSTHOG_PROJECT_ID, key: config.POSTHOG_ERASE_KEY }) }
+    : {}),
   push: buildPush(config, log),
   boards: boardFetchOn(config) ? { fetchBoard: createBoardFetch() } : null,
   boardSorter: buildBoardSorter(config),

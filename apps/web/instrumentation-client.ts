@@ -12,6 +12,11 @@ if (dsn) {
     dsn,
     environment: process.env.NEXT_PUBLIC_APP_ENV ?? process.env.NODE_ENV,
     tracesSampleRate: 0,
+    // No account, address or page query leaves with a report (privacy policy, toreview §322).
+    beforeSend: ({ user: _user, request, ...event }) => ({
+      ...event,
+      ...(request?.url ? { request: { url: request.url.split(/[?#]/)[0] } } : {}),
+    }),
   });
 }
 

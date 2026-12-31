@@ -10,6 +10,7 @@ import type { Logger } from '../observability/logger';
 import { enqueue } from '../outbox/outbox';
 import type { PaymentProvider } from '../payments/types';
 import type { StoragePort } from '../storage/storage';
+import type { ForgetAnalytics } from './analyticsErasure';
 import { purgeDocuments } from './resumes';
 
 /**
@@ -28,6 +29,10 @@ import { purgeDocuments } from './resumes';
  */
 
 const EXPORT_DAYS = 7;
+/** A build older than this was lost (a worker stopped mid-way): it reads as failed and can be asked for again. */
+const BUILD_MINUTES = 60;
+const lostBuild = (requestedAt: Date | string) => Date.now() - new Date(requestedAt).getTime() > BUILD_MINUTES * 60_000;
+const BUILD_FAILED = 'The archive failed to build. Try again.';
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 /** Tables the archive leaves out: secrets and transient plumbing, not the user's data. */
 const NOT_EXPORTED = new Set(['idempotency_keys']);
@@ -51,8 +56,9 @@ async function toStatus(deps: Pick<PrivacyDeps, 'storage' | 'exportsBucket'>, ro
   const expired = row.expires_at !== null && new Date(row.expires_at).getTime() < Date.now();
   if (expired) return { status: 'idle' };
   const base = { requestedAt: new Date(row.requested_at).toISOString(), fileName: 'nextkin-export.zip' };
+  if (row.status === 'preparing' && lostBuild(row.requested_at)) return { status: 'failed', ...base, error: BUILD_FAILED };
   if (row.status === 'preparing') return { status: 'preparing', ...base };
-  if (row.status === 'failed') return { status: 'failed', ...base, error: row.error ?? 'The archive failed to build. Try again.' };
+  if (row.status === 'failed') return { status: 'failed', ...base, error: row.error ?? BUILD_FAILED };
   const url = await deps.storage.presignGet(deps.exportsBucket, row.object_key!, { seconds: 900, downloadName: 'nextkin-export.zip' });
   return { status: 'ready', ...base, readyAt: new Date(row.ready_at!).toISOString(), expiresAt: new Date(row.expires_at!).toISOString(), sizeLabel: sizeLabel(Number(row.size_bytes ?? 0)), url };
 }
@@ -65,6 +71,7 @@ export async function getDataExport(deps: Pick<PrivacyDeps, 'db' | 'storage' | '
 /** Asks for an archive; one already being built is returned rather than started twice. */
 export async function requestDataExport(deps: Pick<PrivacyDeps, 'db' | 'storage' | 'exportsBucket'>, identity: Identity, correlationId: string | null) {
   const row = await deps.db.withUser(identity, async (tx) => {
+    await tx.updateTable('data_exports').set({ status: 'failed', error: BUILD_FAILED }).where('status', '=', 'preparing').where('requested_at', '<', sql<Date>`now() - make_interval(mins => ${BUILD_MINUTES})`).execute();
     const building = await tx.selectFrom('data_exports').selectAll().where('status', '=', 'preparing').executeTakeFirst();
     if (building) return building;
     const created = await tx.insertInto('data_exports').values({ user_id: identity.userId }).returningAll().executeTakeFirstOrThrow();
@@ -134,7 +141,7 @@ export async function buildDataExport(deps: PrivacyDeps, input: { exportId: stri
     return 'built';
   } catch (error) {
     deps.log.warn({ event: 'privacy.export_failed', errorName: error instanceof Error ? error.name : typeof error }, 'data export failed');
-    await deps.db.withUser(identity, (tx) => tx.updateTable('data_exports').set({ status: 'failed', error: 'The archive failed to build. Try again.' }).where('id', '=', input.exportId).execute());
+    await deps.db.withUser(identity, (tx) => tx.updateTable('data_exports').set({ status: 'failed', error: BUILD_FAILED }).where('id', '=', input.exportId).execute());
     return 'built';
   }
 }
@@ -184,36 +191,52 @@ export async function deleteAccount(deps: DeletionDeps, identity: Identity, requ
   );
 }
 
-/** The daily purge: files by reference, then the user row (cascading through every owned table). */
-export async function purgeDeletedAccounts(deps: PrivacyDeps & { avatarsBucket?: string }): Promise<number> {
-  const due = await deps.db.withSystem('privacy: find accounts to purge', (tx) => tx.selectFrom('users').select(['id', 'avatar_key']).where('status', '=', 'deleted').limit(100).execute());
+/**
+ * The daily purge: files by reference, the person's analytics, then the user row (cascading through
+ * every owned table). Each account stands alone: when a file or the analytics cannot be deleted, that
+ * account's record stays and is tried again tomorrow, and the others go on.
+ */
+export async function purgeDeletedAccounts(deps: PrivacyDeps & { forgetAnalytics?: ForgetAnalytics }): Promise<number> {
+  const due = await deps.db.withSystem('privacy: find accounts to purge', (tx) => tx.selectFrom('users').select('id').where('status', '=', 'deleted').orderBy(sql`random()`).limit(100).execute());
   let purged = 0;
   for (const user of due) {
-    await deps.db.withSystem('privacy: purge a deleted account', async (tx) => {
+    if (!deps.forgetAnalytics) deps.log.warn({ event: 'privacy.analytics_kept' }, 'no PostHog key is set, so this person’s analytics were not deleted');
+    const gone = await deps.db.withSystem('privacy: purge a deleted account', async (tx) => {
       const resumes = await tx.selectFrom('resumes').select('id').where('user_id', '=', user.id).execute();
       await purgeDocuments(tx, deps, resumes.map((r) => r.id));
       const uploads = await tx.selectFrom('uploads').select(['bucket', 'object_key']).where('user_id', '=', user.id).execute();
-      for (const u of uploads) await deps.storage.remove(u.bucket, u.object_key).catch(() => undefined);
+      for (const u of uploads) await deps.storage.remove(u.bucket, u.object_key); // photos included
       const archives = await tx.selectFrom('data_exports').select('object_key').where('user_id', '=', user.id).where('object_key', 'is not', null).execute();
-      for (const a of archives) await deps.storage.remove(deps.exportsBucket, a.object_key!).catch(() => undefined);
-      if (user.avatar_key && deps.avatarsBucket) await deps.storage.remove(deps.avatarsBucket, user.avatar_key).catch(() => undefined);
+      for (const a of archives) await deps.storage.remove(deps.exportsBucket, a.object_key!);
+      await deps.forgetAnalytics?.(user.id);
       await tx.deleteFrom('users').where('id', '=', user.id).execute();
       // The request's record stays, now finished (the admin deletion queue, §8.5's 30 days).
       await tx.updateTable('account_deletions').set({ completed_at: sql`now()` }).where('subject_user_id', '=', user.id).where('completed_at', 'is', null).execute();
+      return true;
+    }).catch((error: unknown) => {
+      deps.log.error({ event: 'privacy.purge_failed', errorName: error instanceof Error ? error.name : typeof error }, 'a deleted account was not purged; it is tried again tomorrow');
+      return false;
     });
-    purged++;
+    if (gone) purged++;
   }
   return purged;
 }
 
 /** Expired archives leave the bucket; the row stays as the record that one was made. */
-export async function purgeExpiredExports(deps: Pick<PrivacyDeps, 'db' | 'storage' | 'exportsBucket'>): Promise<number> {
+export async function purgeExpiredExports(deps: Pick<PrivacyDeps, 'db' | 'storage' | 'exportsBucket' | 'log'>): Promise<number> {
   const expired = await deps.db.withSystem('privacy: find expired archives', (tx) =>
     tx.selectFrom('data_exports').select(['id', 'object_key']).where('expires_at', '<', sql<Date>`now()`).where('object_key', 'is not', null).limit(500).execute(),
   );
+  let removed = 0;
   for (const e of expired) {
-    await deps.storage.remove(deps.exportsBucket, e.object_key!).catch(() => undefined);
+    try {
+      await deps.storage.remove(deps.exportsBucket, e.object_key!);
+    } catch (error) {
+      deps.log.error({ event: 'privacy.purge_failed', errorName: error instanceof Error ? error.name : typeof error }, 'an expired archive was not deleted; it is tried again tomorrow');
+      continue;
+    }
     await deps.db.withSystem('privacy: forget an expired archive', (tx) => tx.updateTable('data_exports').set({ object_key: null, status: 'failed', error: 'This archive expired. Ask for a new one.' }).where('id', '=', e.id).execute());
+    removed++;
   }
-  return expired.length;
+  return removed;
 }

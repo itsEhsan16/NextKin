@@ -1,5 +1,6 @@
 import type { EmailPort } from '../email/email';
 import type { PaymentProvider } from '../payments/types';
+import type { ForgetAnalytics } from '../services/analyticsErasure';
 import { processWebhook } from '../services/billingWebhooks';
 import { buildDataExport } from '../services/privacy';
 import { runPromptEvaluation } from '../services/admin/prompts';
@@ -55,6 +56,8 @@ export interface WorkerDeps {
   cache?: KvCache;
   /** Export rendering and the trash purge (P10). Without it, export messages fail and dead-letter. */
   documents?: { storage: StoragePort; exportsBucket: string; pdf: PdfRenderer; latex?: LatexCompiler };
+  /** Deletes a purged account's analytics (toreview §322). Without it, the purge logs a skip. */
+  forgetAnalytics?: ForgetAnalytics;
   /** The link reader (toreview §144.3). Without it, a link fails with a plain message. */
   links?: LinkReader;
   /** Billing (P12-07): stored webhooks are applied here. Without it, webhook messages fail and dead-letter. */
@@ -206,6 +209,7 @@ export function buildWorker(deps: WorkerDeps) {
         gateway: deps.gateway,
         ...(deps.documents ? { documents: { storage: deps.documents.storage, exportsBucket: deps.documents.exportsBucket } } : {}),
         ...(deps.auditBucket ? { auditBucket: deps.auditBucket } : {}),
+        ...(deps.forgetAnalytics ? { forgetAnalytics: deps.forgetAnalytics } : {}),
         push: deps.push ?? null,
         boards: deps.boards ?? null,
         boardSorter: deps.boardSorter ?? null,

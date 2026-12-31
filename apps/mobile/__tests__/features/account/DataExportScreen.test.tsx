@@ -5,12 +5,12 @@ import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { useMockModeStore } from '@/data/mock';
 import { createQueryClient } from '@/data/queries';
-import { DATA_EXPORT_MS, resetMockRepos } from '@/data/repos';
+import { DATA_EXPORT_MS, repos, resetMockRepos } from '@/data/repos';
 import { DataExportScreen } from '@/features/account';
 import {
   DATA_EXPORT_SHARE_UNAVAILABLE,
   DATA_EXPORT_TITLE,
-  DATA_EXPORT_WRITE_FAILED,
+  DATA_EXPORT_DOWNLOAD_FAILED,
 } from '@/features/account/dataExportCopy';
 
 /**
@@ -19,13 +19,13 @@ import {
  */
 jest.mock('@/lib', () => ({
   ...jest.requireActual('@/lib'),
-  writeTextFile: jest.fn(),
+  downloadFile: jest.fn(),
   saveToDevice: jest.fn(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const lib = require('@/lib') as {
-  writeTextFile: jest.Mock;
+  downloadFile: jest.Mock;
   saveToDevice: jest.Mock;
 };
 
@@ -49,9 +49,9 @@ describe('DataExportScreen (V2 §8.5 — ACCOUNT 02/03)', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     resetMockRepos();
-    lib.writeTextFile.mockReset();
+    lib.downloadFile.mockReset();
     lib.saveToDevice.mockReset();
-    lib.writeTextFile.mockResolvedValue({ uri: 'file:///cache/nextkin-export.json', name: 'x' });
+    lib.downloadFile.mockResolvedValue({ uri: 'file:///cache/nextkin-export.zip', name: 'x' });
     lib.saveToDevice.mockResolvedValue({ kind: 'saved', folder: 'Download' });
   });
 
@@ -77,10 +77,10 @@ describe('DataExportScreen (V2 §8.5 — ACCOUNT 02/03)', () => {
 
     // — Idle: the hero names the file, and the rows below name what is in it —
     expect(screen.getByRole('header', { name: DATA_EXPORT_TITLE })).toBeOnTheScreen();
-    expect(screen.getByText(/A JSON file of what NextKin holds about you/)).toBeOnTheScreen();
+    expect(screen.getByText(/A zip of what NextKin holds about you/)).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'What the file holds' })).toBeOnTheScreen();
     expect(screen.getByText('Your activity history')).toBeOnTheScreen();
-    expect(lib.writeTextFile).not.toHaveBeenCalled();
+    expect(lib.downloadFile).not.toHaveBeenCalled();
 
     await press('Request export');
     await settle();
@@ -95,13 +95,19 @@ describe('DataExportScreen (V2 §8.5 — ACCOUNT 02/03)', () => {
     // ACCOUNT 03 drops the contents list once there is a file to take.
     expect(screen.queryByText('Your activity history')).toBeNull();
 
+    // The link is asked for on the press; the mock holds no file, so it is given one here.
+    const ready = await act(async () => {
+      const read = repos.user.getDataExport();
+      await jest.advanceTimersByTimeAsync(1000);
+      return read;
+    });
+    const link = 'https://files.example/fresh';
+    jest.spyOn(repos.user, 'getDataExport').mockResolvedValue({ ...ready, url: link });
     await press('Download export');
     await settle();
-    expect(lib.writeTextFile).toHaveBeenCalledTimes(1);
-    // The file is the payload this screen assembled, not bytes from the repo.
-    const [fileName, contents] = lib.writeTextFile.mock.calls[0] as [string, string];
-    expect(fileName).toMatch(/\.json$/);
-    expect(JSON.parse(contents)).toMatchObject({ format: 'nextkin-account-export' });
+    expect(lib.downloadFile).toHaveBeenCalledTimes(1);
+    // The server's own archive, by the fresh link.
+    expect(lib.downloadFile).toHaveBeenCalledWith(link, 'nextkin-export.zip');
     expect(lib.saveToDevice).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Saved to Download')).toBeOnTheScreen();
 
@@ -112,9 +118,9 @@ describe('DataExportScreen (V2 §8.5 — ACCOUNT 02/03)', () => {
     expect(screen.getByText(DATA_EXPORT_SHARE_UNAVAILABLE)).toBeOnTheScreen();
 
     // — And a file that could not be written is a different sentence again —
-    lib.writeTextFile.mockResolvedValue(null);
+    lib.downloadFile.mockResolvedValue(null);
     await press('Download export');
     await settle();
-    expect(screen.getByText(DATA_EXPORT_WRITE_FAILED)).toBeOnTheScreen();
+    expect(screen.getByText(DATA_EXPORT_DOWNLOAD_FAILED)).toBeOnTheScreen();
   }, 60000);
 });

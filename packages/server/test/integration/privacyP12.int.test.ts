@@ -100,6 +100,39 @@ describe('the data export (P12-11)', () => {
   }, 90_000);
 });
 
+describe('a lost export build (toreview §322)', () => {
+  it('reads as failed after an hour, and can be asked for again', async () => {
+    const userId = await createUser(h.db, users);
+    const identity = { userId, role: 'user' as const };
+    const deps = { db: h.db, storage, exportsBucket: config.S3_BUCKET_EXPORTS };
+    await requestDataExport(deps, identity, null);
+    await h.db.withUser(identity, (tx) => tx.updateTable('data_exports').set({ requested_at: sql`now() - interval '61 minutes'` }).execute());
+    expect(await getDataExport(deps, identity)).toMatchObject({ status: 'failed' });
+    expect(await requestDataExport(deps, identity, null)).toMatchObject({ status: 'preparing' });
+    const rows = await h.db.withUser(identity, (tx) => tx.selectFrom('data_exports').select('status').orderBy('requested_at').execute());
+    expect(rows.map((r) => r.status)).toEqual(['failed', 'preparing']);
+  });
+});
+
+describe('a purge that cannot finish (toreview §322)', () => {
+  it('keeps the account whose analytics or files would not delete, purges the rest, and tries again', async () => {
+    const [stuck, fine] = [await createUser(h.db, users), await createUser(h.db, users)];
+    await h.db.withSystem('test: delete two accounts', (tx) => tx.updateTable('users').set({ status: 'deleted' }).where('id', 'in', [stuck, fine]).execute());
+    await h.db.withUser({ userId: stuck, role: 'user' }, (tx) => tx.insertInto('data_exports').values({ user_id: stuck, status: 'ready', object_key: 'stuck.zip', ready_at: new Date(), expires_at: new Date(Date.now() + 1e6) }).execute());
+    const left = () => h.db.withSystem('test: who is left', (tx) => tx.selectFrom('users').select('id').where('id', 'in', [stuck, fine]).execute()).then((rows) => rows.map((r) => r.id));
+    const deps = { db: h.db, exportsBucket: config.S3_BUCKET_EXPORTS, uploadsBucket: config.S3_BUCKET_UPLOADS, log };
+    const broken = { ...storage, remove: async (bucket: string, key: string) => (key === 'stuck.zip' ? Promise.reject(new Error('storage is down')) : storage.remove(bucket, key)) };
+    await purgeDeletedAccounts({ ...deps, storage: broken });
+    expect(await left()).toEqual([stuck]);
+    const forgotten: string[] = [];
+    await purgeDeletedAccounts({ ...deps, storage, forgetAnalytics: async () => Promise.reject(new Error('PostHog answered 500')) });
+    expect(await left()).toEqual([stuck]);
+    await purgeDeletedAccounts({ ...deps, storage, forgetAnalytics: async (id) => void forgotten.push(id) });
+    expect(await left()).toEqual([]);
+    expect(forgotten).toContain(stuck);
+  });
+});
+
 describe('account deletion (P12-11)', () => {
   it('ends every session now, releases the email, and the purge leaves nothing', async () => {
     const email = await registered(h);

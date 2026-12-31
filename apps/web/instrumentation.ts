@@ -15,6 +15,8 @@ export function register(): void {
     // The API runs its own OpenTelemetry tracing (packages/server observability/tracing.ts).
     enableOpenTelemetrySetup: false,
     tracesSampleRate: 0,
+    // No account, address or page query leaves with a report (privacy policy, toreview §322).
+    beforeSend: ({ user: _user, request: _request, ...event }) => event,
   });
   // The slot packages/server/src/observability/errors.ts reads.
   (globalThis as Record<symbol, unknown>)[Symbol.for('nextkin.errorReporter')] = (

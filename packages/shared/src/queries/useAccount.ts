@@ -129,6 +129,22 @@ export function useDataExport() {
 }
 
 /**
+ * A fresh link to the finished archive. Each link lasts 15 minutes, so it is asked for on the press
+ * rather than taken from the last read, which may be hours old on a page left open.
+ */
+export function useDataExportLink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<{ url: string; fileName: string }> => {
+      const status = await repos.user.getDataExport();
+      queryClient.setQueryData(qk.user.dataExport(), status);
+      if (status.status !== 'ready' || !status.url) throw new Error('The archive is not ready to download.');
+      return { url: status.url, fileName: status.fileName ?? 'nextkin-export.zip' };
+    },
+  });
+}
+
+/**
  * Asks for the archive. Write-through: the returned status is what starts the poll above, so it
  * is seeded into the cache the moment it arrives rather than guessed at on tap.
  */

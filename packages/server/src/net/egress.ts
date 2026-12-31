@@ -61,6 +61,10 @@ export function linkReaderEgressHosts(config: Pick<Config, 'LINK_READER_URL'>): 
   return [new URL(config.LINK_READER_URL).hostname];
 }
 
+/** PostHog's own API, for deleting a person with their account: the worker's allowlist only. */
+export const analyticsErasureHosts = (config: Pick<Config, 'POSTHOG_ERASE_KEY' | 'POSTHOG_PROJECT_ID' | 'POSTHOG_API_HOST'>): string[] =>
+  config.POSTHOG_ERASE_KEY && config.POSTHOG_PROJECT_ID ? [new URL(config.POSTHOG_API_HOST).hostname] : [];
+
 const JOB_PROVIDER_HOSTS =['api.adzuna.com', 'jsearch.p.rapidapi.com'];
 
 /** The hosts the configured adapters need, and nothing else. */

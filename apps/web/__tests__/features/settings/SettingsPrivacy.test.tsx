@@ -7,6 +7,7 @@ import { PrivacySection } from '@/features/settings/components/PrivacySection';
 import { SettingsScreen } from '@/features/settings/screens/SettingsScreen';
 import { recordValues } from '../../../testSupport/recordValues';
 import { renderWithQuery, SETTLE_MS } from '../../../testSupport/render';
+import { Toaster } from '@/ui/Toaster';
 
 /**
  * Saves and the data export run through the mock layer's 300–900ms latency, and the archive takes
@@ -57,7 +58,7 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
     expect(
       within(data).getByText('Get a copy of your profile, resumes, and activity data.'),
     ).toBeInTheDocument();
-    expect(within(data).getByRole('button', { name: 'Download data' })).toBeInTheDocument();
+    expect(within(data).getByRole('button', { name: 'Prepare my data' })).toBeInTheDocument();
     // Nothing behind it yet, so no chevron that looks like a link (ST-04); deleting is one place,
     // the Delete account section (ST-19).
     expect(within(data).queryByRole('button', { name: 'Manage data preferences' })).toBeNull();
@@ -117,11 +118,16 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
     'builds the data export from the Download row and says when it is ready',
     async () => {
       const user = userEvent.setup();
-      renderWithQuery(<SettingsScreen initialSection="privacy" />);
+      renderWithQuery(
+        <>
+          <SettingsScreen initialSection="privacy" />
+          <Toaster />
+        </>,
+      );
       await settle();
       const data = card('Your data');
 
-      const download = within(data).getByRole('button', { name: 'Download data' });
+      const download = within(data).getByRole('button', { name: 'Prepare my data' });
       await user.click(download);
       expect(
         await within(data).findByText('Preparing your archive…', {}, { timeout: 3000 }),
@@ -131,7 +137,7 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
       expect(download).toHaveFocus();
       expect(
         await within(data).findByText(
-          /^nextkin-export\.json · 4\.2 MB is ready/,
+          /^nextkin-export\.zip · 4\.2 MB is ready/,
           {},
           { timeout: 12_000 },
         ),
@@ -140,6 +146,12 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
         'aria-disabled',
         'false',
       );
+
+      // The link is asked for on the press. The mock holds no file, so it says so instead of nothing.
+      const read = jest.spyOn(repos.user, 'getDataExport');
+      await user.click(within(data).getByRole('button', { name: 'Download zip' }));
+      await waitFor(() => expect(read).toHaveBeenCalled());
+      expect(await screen.findByText(/couldn’t get the download/)).toBeInTheDocument();
     },
     ROUND_TRIPS_MS,
   );
@@ -161,7 +173,7 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
         { timeout: SETTLE_MS.normal * 2 },
       ),
     ).toBeInTheDocument();
-    expect(within(data).getByRole('button', { name: 'Download data' })).toHaveAttribute(
+    expect(within(data).getByRole('button', { name: 'Prepare my data' })).toHaveAttribute(
       'aria-disabled',
       'false',
     );

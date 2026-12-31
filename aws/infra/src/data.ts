@@ -136,7 +136,15 @@ export class Data extends Construct {
         ...props,
       });
     this.buckets = {
-      uploads: bucket('Uploads', { versioned: true }),
+      // A deleted file's old version goes after 21 days, so an account is gone within the 30 days the
+      // privacy policy promises (toreview §322).
+      uploads: bucket('Uploads', {
+        versioned: true,
+        lifecycleRules: [
+          { noncurrentVersionExpiration: Duration.days(21), abortIncompleteMultipartUploadAfter: Duration.days(7) },
+          { expiredObjectDeleteMarker: true },
+        ],
+      }),
       // Try-before-signup uploads: purged after a day (spec §9.4.3).
       anonymous: bucket('AnonymousUploads', { lifecycleRules: [{ expiration: Duration.days(1) }] }),
       exports: bucket('Exports'),

@@ -23,6 +23,7 @@ export {
   useActivity,
   useChangePassword,
   useDataExport,
+  useDataExportLink,
   useDeleteAccount,
   useRequestDataExport,
   useSignOutEverywhere,

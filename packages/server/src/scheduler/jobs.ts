@@ -14,6 +14,7 @@ import { purgeEvents } from '../services/events';
 import { expireEndedGrants } from '../services/plan';
 import { purgeNotifications, runClosingAlerts } from '../services/notifications';
 import { computeSkillTrends } from '../services/skillsExplorer';
+import type { ForgetAnalytics } from '../services/analyticsErasure';
 import { purgeDeletedAccounts, purgeExpiredExports } from '../services/privacy';
 import { exportAuditDay } from '../services/admin/audit';
 import type { Database } from '../db/database';
@@ -47,6 +48,8 @@ export interface JobDeps {
   gateway?: AiGateway;
   /** P10-03: the trash purge deletes exported files by reference. Without storage it does nothing. */
   documents?: { storage: StoragePort; exportsBucket: string };
+  /** Deletes a purged account's analytics (toreview §322). */
+  forgetAnalytics?: ForgetAnalytics;
   /** P12-02: the bucket the nightly audit export writes to (Object Lock at X-05). */
   auditBucket?: string;
   /** Null where push is off: what's due is closed as `off`, so it doesn't wait for ever. */
@@ -83,10 +86,16 @@ export async function runMaintenanceJob(job: MaintenanceJob, deps: JobDeps): Pro
       }
       const documents = deps.documents;
       const cutoff = new Date((deps.now?.() ?? new Date()).getTime() - TRASH_DAYS * 24 * 3600 * 1000);
-      return db.withSystem('maintenance: purge resumes past the 30-day trash', async (tx) => {
-        const due = await tx.selectFrom('resumes').select('id').where('trashed_at', '<', cutoff).limit(500).execute();
-        return purgeDocuments(tx, documents, due.map((r) => r.id));
-      });
+      const due = await db.withSystem('maintenance: find resumes past the 30-day trash', (tx) => tx.selectFrom('resumes').select('id').where('trashed_at', '<', cutoff).limit(500).execute());
+      // One at a time: a file that won't delete keeps its own resume for tomorrow, not everyone's.
+      let purged = 0;
+      for (const { id } of due) {
+        purged += await db.withSystem('maintenance: purge a resume past the 30-day trash', (tx) => purgeDocuments(tx, documents, [id])).catch((error: unknown) => {
+          log.error({ event: 'privacy.purge_failed', errorName: error instanceof Error ? error.name : typeof error }, 'a trashed resume was not purged; it is tried again tomorrow');
+          return 0;
+        });
+      }
+      return purged;
     }
     case 'closing_alerts':
       return runClosingAlerts(db, log, deps.now?.());
@@ -123,7 +132,7 @@ export async function runMaintenanceJob(job: MaintenanceJob, deps: JobDeps): Pro
         log.warn({ event: 'maintenance.skipped', job }, 'account purge needs storage to delete files; skipped');
         return 0;
       }
-      const privacyDeps = { db, storage: deps.documents.storage, exportsBucket: deps.documents.exportsBucket, uploadsBucket: deps.uploads.bucket, log };
+      const privacyDeps = { db, storage: deps.documents.storage, exportsBucket: deps.documents.exportsBucket, uploadsBucket: deps.uploads.bucket, log, ...(deps.forgetAnalytics ? { forgetAnalytics: deps.forgetAnalytics } : {}) };
       return (await purgeDeletedAccounts(privacyDeps)) + (await purgeExpiredExports(privacyDeps));
     }
     case 'comp_expiry':

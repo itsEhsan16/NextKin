@@ -193,6 +193,11 @@ const schema = z.object({
   SENTRY_DSN: z.url().optional(),
   // The environment a report is filed under in Sentry ("demo", "production"). Defaults to APP_ENV.
   SENTRY_ENVIRONMENT: z.string().min(1).optional(),
+  // Deleting a person's analytics with their account (toreview §322): a PostHog personal API key
+  // that may write persons, and the project's number. Unset: the purge logs that it was skipped.
+  POSTHOG_ERASE_KEY: z.string().min(1).optional(),
+  POSTHOG_PROJECT_ID: z.string().regex(/^\d+$/).optional(),
+  POSTHOG_API_HOST: z.url().default('https://us.posthog.com'),
   // How long a SIGTERM waits for in-flight requests before closing pools.
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(60_000).default(10_000),
 

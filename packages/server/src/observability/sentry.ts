@@ -14,6 +14,8 @@ export function startErrorReports(options: { dsn: string | undefined; environmen
     environment: options.environment,
     serverName: options.process,
     tracesSampleRate: 0,
+    // No account, address or page query leaves with a report (privacy policy, toreview §322).
+    beforeSend: ({ user: _user, request: _request, ...event }) => event,
   });
   setErrorReporter((error, context) => Sentry.captureException(error, { extra: context }));
 }

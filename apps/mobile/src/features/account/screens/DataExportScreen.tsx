@@ -1,16 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Animated from 'react-native-reanimated';
 
-import {
-  useActivity,
-  useCurrentUser,
-  useDataExport,
-  useProfile,
-  useRequestDataExport,
-  useResumes,
-  useSavedJobs,
-} from '@/data/queries';
-import { saveToDevice, savedToFolder, writeTextFile } from '@/lib';
+import { useDataExport, useDataExportLink, useRequestDataExport } from '@/data/queries';
+import { downloadFile, saveToDevice, savedToFolder } from '@/lib';
 import type { FlowArt } from '@/features/create/components/FlowHero';
 import { PROFILE_ROW_ART } from '@/features/profile/profileRowArt';
 import { useTheme } from '@/theme';
@@ -33,21 +25,19 @@ import {
   DataExportSkeleton,
 } from '../components/DataExportState';
 import {
-  buildDataExportPayload,
   dataExportBlock,
-  dataExportJson,
+  DATA_EXPORT_DOWNLOAD_FAILED,
   DATA_EXPORT_FAILED_NOTE,
   DATA_EXPORT_REQUEST_FAILED,
   DATA_EXPORT_SHARE_UNAVAILABLE,
   DATA_EXPORT_SHARED,
   DATA_EXPORT_TITLE,
-  DATA_EXPORT_WRITE_FAILED,
 } from '../dataExportCopy';
 import { useAccountActions } from '../hooks/useAccountActions';
 
 export type DataExportScreenProps = Record<string, never>;
 
-const EXPORT_MIME = 'application/json';
+const EXPORT_MIME = 'application/zip';
 
 // ACCOUNT 02 (577:3071) and ACCOUNT 03 (577:3801) at 390, in artboard units.
 const HEADER_TO_HERO = 26 / 0.75;
@@ -90,47 +80,30 @@ export function DataExportScreen(_props: DataExportScreenProps = {}) {
   const status = useDataExport();
   const request = useRequestDataExport();
 
-  // The sections the file is assembled from. The repo hands back no bytes — the real API will
-  // return a presigned URL through the same shape — so the file is built here, from exactly what
-  // the app can read through its own hooks. A section that has not loaded is recorded as missing
-  // in the payload rather than silently written out as empty.
-  const user = useCurrentUser();
-  const profile = useProfile();
-  const resumes = useResumes();
-  const savedJobs = useSavedJobs();
-  const activity = useActivity();
+  // A link lasts 15 minutes, so the press asks for a fresh one.
+  const { mutateAsync: freshLink } = useDataExportLink();
 
   const [note, setNote] = useState<string | undefined>(undefined);
   // True when the note reports a file that got out, so it is not drawn as an error.
   const [savedOk, setSavedOk] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const fileName = status.data?.fileName;
-
   const download = useCallback(async () => {
-    if (!fileName) return;
     setSaving(true);
     setNote(undefined);
     setSavedOk(false);
     try {
-      const payload = buildDataExportPayload({
-        user: user.data,
-        profile: profile.data,
-        resumes: resumes.data,
-        savedJobs: savedJobs.data,
-        activity: activity.data,
-      });
-      const written = await writeTextFile(fileName, dataExportJson(payload));
-      // Both wrappers degrade rather than throw, so each silent failure gets a sentence.
-      if (!written) {
-        setNote(DATA_EXPORT_WRITE_FAILED);
+      const link = await freshLink().catch(() => null);
+      const file = link ? await downloadFile(link.url, link.fileName) : null;
+      if (!file) {
+        setNote(DATA_EXPORT_DOWNLOAD_FAILED);
         return;
       }
       // Saved like every other download: on Android straight into the folder picked once.
-      const kept = await saveToDevice(written.uri, {
-        name: written.name,
+      const kept = await saveToDevice(file.uri, {
+        name: file.name,
         mimeType: EXPORT_MIME,
-        dialogTitle: `Save ${written.name}`,
+        dialogTitle: `Save ${file.name}`,
       });
       setSavedOk(kept.kind !== 'unavailable');
       setNote(
@@ -143,7 +116,7 @@ export function DataExportScreen(_props: DataExportScreenProps = {}) {
     } finally {
       setSaving(false);
     }
-  }, [activity.data, fileName, profile.data, resumes.data, savedJobs.data, user.data]);
+  }, [freshLink]);
 
   // Sections fade up in turn only when loaded data replaces the skeleton; a screen that opens
   // with its data already here slides in whole with the push.

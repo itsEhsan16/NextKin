@@ -27,7 +27,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const DATA_EXPORT_MS = 4000;
 
 /** One JSON document of the account's own data, behind a link that stops working after a day. */
-const EXPORT_FILE_NAME = 'nextkin-export.json';
+const EXPORT_FILE_NAME = 'nextkin-export.zip';
 const EXPORT_SIZE_LABEL = '4.2 MB';
 const EXPORT_TTL_DAYS = 1;
 
