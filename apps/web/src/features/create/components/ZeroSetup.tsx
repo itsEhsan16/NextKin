@@ -95,10 +95,13 @@ function TextInput({
 export function ZeroSetup({
   role,
   jobId,
+  jdId,
   onStarted,
 }: {
   role?: string;
   jobId?: string;
+  /** A pasted job description the draft is written towards, when it was opened from one. */
+  jdId?: string;
   onStarted: (runId: string) => void;
 }) {
   const user = useCurrentUser();
@@ -121,7 +124,12 @@ export function ZeroSetup({
   const write = () => {
     if (Object.keys(validateZeroAbout(about)).length > 0) return setRefused(true);
     start.mutate(
-      { kind: 'zero_resume', zero: zeroSeedFrom(about), ...(jobId ? { jobId } : {}) },
+      {
+        kind: 'zero_resume',
+        zero: zeroSeedFrom(about),
+        ...(jobId ? { jobId } : {}),
+        ...(jdId ? { jdId } : {}),
+      },
       { onSuccess: (g) => onStarted(g.id) },
     );
   };

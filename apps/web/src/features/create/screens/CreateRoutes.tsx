@@ -23,7 +23,12 @@ const runOf = (params: Params) => {
 export function ZeroResumeRoute() {
   const params = useSearchParams();
   return (
-    <ZeroResumeScreen {...read(params, 'role')} {...read(params, 'jobId')} {...runOf(params)} />
+    <ZeroResumeScreen
+      {...read(params, 'role')}
+      {...read(params, 'jobId')}
+      {...read(params, 'jdId')}
+      {...runOf(params)}
+    />
   );
 }
 

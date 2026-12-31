@@ -21319,3 +21319,16 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - The empty Applications page says how a job gets there. The phone's old line promised updates "as employers respond", which NextKin can't see.
 - **No undo:** an application marked by mistake can't be deleted; there was no way before either.
 - **Left out:** a pasted job description's own page, which is not a listing.
+
+## §320 — A job-board job is read like a pasted description (owner, 2026-12-31: tailoring from the job board suggested 6–10 keywords, the same text pasted suggested 32–33)
+- **Cause:** a job-board job never reached the AI reader. Its keywords were the listing's own skill lists, which are only what the ~190-row skill taxonomy knows by name. A pasted description got the full reading (§153, §211, §212). The keyword screens were not at fault: both show the whole list they are given.
+- **Now:** `jdForListing` queues `jd.extract` on the posting's text, and the client waits for it as it does for a paste. This covers all four start options, the ATS check, and the phone, since they share the path. The board's own title, company, place and level are kept over the model's.
+- **Fallback:** the old code reading stays, marked `listingReading: 'code'`. It is used without AI consent, for a description under 200 characters, and when the model's reading fails (no retries: the candidate is waiting). A fallback is asked again after an hour. A job-board job never ends `failed` while its listing can be found.
+- **Jobs already opened:** old drafts carry no mark, so each is read again once. The old rows are left in place, so runs that point at them still open.
+- **Cost and wait:** one AI reading per job a candidate opens for tailoring (the same text is cached for 30 days across users), and about 10–20 seconds longer on the first open. Job cards and match scores still make no AI call.
+- **Fixed alongside:** "Start from scratch with AI" opened from a pasted description dropped the description; web now passes it to the draft. **Mobile's equivalent was not checked.**
+- **Run on the local stack (2026-12-31):** `jobsApi`, `coreLoop`, `tailorCompareP14` and `links` integration suites pass (28 tests). On a real ClickHouse board job (7,248 characters; code reads 3 keywords from it): with the reference model the listing and the same text pasted gave the same list, the board's title was kept, and the draft was reused; with the model refused, the listing came back ready with the code reading in a second.
+- **Not seen with the real model:** the local OpenRouter key is refused (a plain paste fails with `service_down` too), and the "Support Operations" posting is not in the local data. So the keyword count for that job must be checked on the demo after a deploy.
+- The local database is one migration behind (`0064_ai_report_ticket_topic`); it was left as it was.
+- **Not promised:** a Jobscan score. The two keyword lists now match; the score still follows what the candidate ticks.
+- **Left for later:** a saved job keeps only 600 characters of its description (`snapshotOf`), so a saved job that has left the cache and the board gets the code reading. The JD draft's `structured.title` is the model's, not the board's; only the top-level fields are overlaid.

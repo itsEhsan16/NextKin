@@ -8,7 +8,8 @@ import type { AdoptedDocument } from '../adopt';
 import type { GenerationsRepo } from '../types';
 import { NotFoundError } from '../state';
 import { ApiError, type HttpClient } from './client';
-import { isServerId } from './jdRepo';
+import type { JdDraft } from '../../models/jd';
+import { awaitJdReady, isServerId } from './jdRepo';
 import { fetchDocument } from './serverDocs';
 
 /**
@@ -112,8 +113,11 @@ export function createHttpGenerationsRepo(
       }
       const { tailor, ...rest } = input;
       const body: GenerationRequest = { ...rest, ...(tailor ? { tailoring: toTailoring(tailor) } : {}) };
-      // A listing the server serves: its JD first (made from the listing, no model call), then the run.
-      if (body.jobId && !body.jdId) body.jdId = (jdDraftSchema.parse(await http.request('/jd', { body: { source: 'job', jobId: body.jobId } })) as { id: string }).id;
+      // A listing the server serves: its JD first, awaited while it is read (toreview §320), then the run.
+      if (body.jobId && !body.jdId) {
+        const draft = jdDraftSchema.parse(await http.request('/jd', { body: { source: 'job', jobId: body.jobId } })) as JdDraft;
+        body.jdId = (await awaitJdReady(http, draft, options.everyMs ? { everyMs: options.everyMs } : {})).id;
+      }
       const signature = JSON.stringify(body);
       const earlier = unanswered.get(signature);
       const key = earlier && Date.now() - earlier.at < UNANSWERED_REUSE_MS ? earlier.key : uuid();

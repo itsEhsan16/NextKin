@@ -18,13 +18,19 @@ import { createHref } from '../createLibrary';
 
 const STEPS = ['Basics', 'First draft', 'Check it', 'Done'] as const;
 
-export type ZeroResumeScreenProps = { runId?: string; role?: string; jobId?: string };
+/** `jdId`: opened from a pasted job description, which the draft is then written towards. */
+export type ZeroResumeScreenProps = {
+  runId?: string;
+  role?: string;
+  jobId?: string;
+  jdId?: string;
+};
 
 /**
  * Zero Resume on the web (toreview §125, mobile ZERO 01–05): a first resume from three answers,
  * written, checked guess by guess, then downloaded. `?run=` reopens a started run where it is.
  */
-export function ZeroResumeScreen({ runId, role, jobId }: ZeroResumeScreenProps) {
+export function ZeroResumeScreen({ runId, role, jobId, jdId }: ZeroResumeScreenProps) {
   const router = useRouter();
   const run = useGeneration(runId ?? '');
   const ready = run.data?.status === 'ready';
@@ -40,6 +46,7 @@ export function ZeroResumeScreen({ runId, role, jobId }: ZeroResumeScreenProps) 
       <ZeroSetup
         {...(role ? { role } : {})}
         {...(jobId ? { jobId } : {})}
+        {...(jdId ? { jdId } : {})}
         onStarted={(id) => router.replace(createHref('zero-resume', { run: id }))}
       />
     );

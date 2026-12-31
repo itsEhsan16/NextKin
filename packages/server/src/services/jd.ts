@@ -25,7 +25,7 @@ import { toGrayPng } from '../ocr/png';
 import type { StoragePort } from '../storage/storage';
 import { findListing } from './jobs';
 import { activePrompt, type PromptVersion } from './prompts';
-import { requireAiConsent } from './consent';
+import { hasAiConsent, requireAiConsent } from './consent';
 import { looksLikeAResume } from './resumeLike';
 import { COLUMNS, findRow, toDraft, type Row } from './jdDraft';
 
@@ -132,10 +132,10 @@ export const LINKS_PER_HOUR = 30;
 const LINK_REUSE_DAYS = 7;
 
 export async function createJd(db: Database, identity: Identity, input: JdCreate, correlationId: string | null): Promise<JdDraft> {
-  if (input.source === 'job') return jdForListing(db, identity, input.jobId, input.details);
+  if (input.source === 'job') return jdForListing(db, identity, input.jobId, input.details, correlationId);
   if (input.source === 'link') return jdFromLink(db, identity, input.url, input.details, correlationId);
   return db.withUser(identity, async (tx) => {
-    // P12-12: reading a JD from text or a file is AI work (a listing's JD is not).
+    // P12-12: reading a JD from text or a file is AI work. A listing is read by code without consent.
     await requireAiConsent(tx, identity.userId);
     let s3Key: string | null = null;
     if (input.source === 'file') {
@@ -342,7 +342,7 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
     tx
       .selectFrom('job_descriptions as j')
       .leftJoin('uploads as u', 'u.id', 'j.upload_id')
-      .select(['j.id', 'j.status', 'j.source', 'j.raw_text', 'j.source_url', 'u.bucket', 'u.object_key', 'u.status as upload_status'])
+      .select(['j.id', 'j.status', 'j.source', 'j.raw_text', 'j.source_url', 'j.job_id', 'u.bucket', 'u.object_key', 'u.status as upload_status'])
       .where('j.id', '=', message.jdId)
       .executeTakeFirst(),
   );
@@ -350,7 +350,24 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
 
   const finish = (set: Record<string, unknown>) =>
     deps.db.withUser(identity, (tx) => tx.updateTable('job_descriptions').set(set).where('id', '=', message.jdId).where('status', '=', 'extracting').execute());
+  // A job-board listing (toreview §320): read as a paste is, and never left failed while the
+  // listing can still be read by code.
+  const isListing = found.source === 'job';
+  let listing: Listing | null | undefined;
+  const listingOf = async (): Promise<Listing | null> => {
+    if (listing === undefined) {
+      const jobId = found.job_id;
+      listing = jobId ? ((await deps.db.withUser(identity, (tx) => findListing(tx, message.userId, jobId)))?.normalized ?? null) : null;
+    }
+    return listing;
+  };
   const fail = async (text: string, reason: JdFailureReason) => {
+    const n = isListing ? await listingOf().catch(() => null) : null;
+    if (n) {
+      await finish({ ...fallbackColumns(n), stage: null });
+      deps.log.warn({ event: 'jd.listing_fallback', jdId: message.jdId, reason }, 'the listing could not be read by the model; code read it instead');
+      return 'ready' as const;
+    }
     await finish({ status: 'failed', error_message: text, failure_reason: reason, stage: null });
     return 'failed' as const;
   };
@@ -370,7 +387,7 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
     let closesAt: string | undefined;
     let closedNote: string | undefined;
     let pageKind: LinkReading['pageKind'];
-    if (found.source !== 'paste') await stage('reading');
+    if (found.source !== 'paste' && !isListing) await stage('reading');
     if (found.source === 'link') {
       if (!deps.links || !found.source_url) return fail(NO_ANSWER, 'unreachable');
       const reading = await deps.links.read(found.source_url);
@@ -390,7 +407,7 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
       if (text.replace(/\s+/g, '').length < 40) return fail(JD_FAILURE.unreadable, 'unreadable');
     }
     // A resume given as the job would be read as one and tailored against itself; stop first.
-    if (found.source !== 'link' && looksLikeAResume(text)) return fail(A_RESUME, 'not_a_job');
+    if (found.source !== 'link' && !isListing && looksLikeAResume(text)) return fail(A_RESUME, 'not_a_job');
     await stage('understanding');
     const prompt = await deps.db.withSystem('jd: read the extraction prompt', (tx) => activePrompt(tx, JD_TEMPLATE));
     const recall = await recallPrompt(deps);
@@ -398,9 +415,12 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
     // What the text is comes before what it says (toreview §206). The page's own data is believed
     // first: one JobPosting block is one job, whatever else the page lists beside it.
     const link = found.source === 'link';
-    if (jd.page?.kind === 'several_jobs' && pageKind !== 'job' && pageKind !== 'closed_job') return fail(link ? JOB_LIST : SEVERAL_JOBS, 'listing');
+    // A board listing is one job whatever the model makes of its text.
+    if (!isListing && jd.page?.kind === 'several_jobs' && pageKind !== 'job' && pageKind !== 'closed_job') return fail(link ? JOB_LIST : SEVERAL_JOBS, 'listing');
     // The model is the last check: a sign-in page or a taken-down posting has text, not a job.
     if (!looksLikeAJob(jd)) {
+      // A listing read to nothing falls back to the code reading (`fail` does that).
+      if (isListing) return fail(NO_JOB_HERE, 'not_a_job');
       if (jd.page?.kind === 'closed') return fail(POSTING_GONE, 'removed');
       if (link) return fail(NOT_A_JOB, 'not_a_job');
       if (jd.page?.kind === 'not_a_job') return fail(NO_JOB_HERE, 'not_a_job');
@@ -409,12 +429,20 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
     // The structure places every line, so the separate section grouping (§129) runs only for a
     // reading without one.
     const reading = jd.structured ? undefined : await sectionsByModel(deps, text, jd.title, message);
+    // The board's own title, company, place and level are kept: they are data, not a reading.
+    const n = isListing ? await listingOf().catch(() => null) : null;
+    const listed: Partial<VerifiedJd> = isListing
+      ? {
+          listingReading: 'ai',
+          ...(n ? { title: n.title, company: n.company, location: n.location || jd.location, experienceLevel: n.experienceLevel ?? jd.experienceLevel, employmentType: n.employmentType ?? jd.employmentType } : {}),
+        }
+      : {};
     await finish({
       status: 'ready',
       stage: null,
       structure_version: jd.structured ? JD_READING_VERSION : null,
       raw_text: text,
-      extracted: JSON.stringify({ ...jd, ...(reading ? { reading } : {}), ...(closesAt ? { closesAt } : {}) }),
+      extracted: JSON.stringify({ ...jd, ...listed, ...(reading ? { reading } : {}), ...(closesAt ? { closesAt } : {}) }),
       stats: JSON.stringify(jd.stats),
       language: jd.language === 'other' ? null : jd.language,
       content_hash: contentHash(text),
@@ -438,7 +466,9 @@ export async function runJdExtract(deps: JdExtractDeps, message: { jdId: string;
     const bug = error instanceof TypeError || error instanceof RangeError || (error instanceof Error && error.name === 'ZodError');
     const transient = error instanceof LlmError ? error.retryable : !bug;
     const failure = error instanceof LlmError ? error.failure : error instanceof Error ? error.name : typeof error;
-    if (transient && !lastAttempt) {
+    // A listing does not wait on retries: the candidate is waiting, and the code reading is usable
+    // now. It is read by the model again when the draft is next asked for after an hour.
+    if (transient && !lastAttempt && !isListing) {
       deps.log.warn({ event: 'jd.read_retry', jdId: message.jdId, failure }, 'job description reading failed; it will be retried');
       throw error;
     }
@@ -505,72 +535,126 @@ function listingStructure(rawText: string, n: Listing) {
 }
 
 /**
- * A JD read from a listing on NextKin (P11; `jd.forJob`, `extract({source: 'job'})`). The listing's
- * own fields are the extraction, with no model call: its title, company, place, level, skill lists
- * and responsibilities. The text stored carries a skills line, so each requirement still quotes
- * its source (P9-01). One draft per user and listing is reused, so the comparison and the run that
- * follows read the same JD.
+ * A listing read by code alone: its own title, company, place, level, skill lists and
+ * responsibilities, with no model call. The text carries a skills line, so each requirement still
+ * quotes its source (P9-01). The skill lists are only what the skill taxonomy knows by name, so this
+ * is the fallback (toreview §320): used without AI consent, and when the model's reading fails.
  */
-export async function jdForListing(db: Database, identity: Identity, jobId: string, details?: JdDraftPatch): Promise<JdDraft> {
+export function listingFallback(n: Listing): { rawText: string; extracted: VerifiedJd } {
+  const rawText = [
+    `${n.title} at ${n.company}`,
+    n.location,
+    n.description,
+    ...n.responsibilities,
+    ...n.requirements,
+    n.requiredSkills.length ? `Skills: ${n.requiredSkills.join(', ')}` : '',
+    n.preferredSkills.length ? `Nice to have: ${n.preferredSkills.join(', ')}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, MAX_TEXT);
+  const extracted: VerifiedJd = {
+    title: n.title,
+    company: n.company,
+    location: n.location || null,
+    experienceLevel: n.experienceLevel,
+    employmentType: n.employmentType,
+    domain: null,
+    language: 'en',
+    requiredSkills: n.requiredSkills,
+    preferredSkills: n.preferredSkills,
+    tools: [],
+    responsibilities: n.responsibilities.slice(0, 30),
+    stats: { kept: n.requiredSkills.length + n.preferredSkills.length, dropped: 0, droppedItems: [] },
+    // The listing's own fields, placed in the structure by code (toreview §153): no model call.
+    structured: listingStructure(rawText, n),
+    listingReading: 'code',
+  };
+  return { rawText, extracted };
+}
+
+/** The columns a code-read listing fills, for a new row or one whose model reading failed. */
+const fallbackColumns = (n: Listing) => {
+  const { rawText, extracted } = listingFallback(n);
+  return {
+    raw_text: rawText,
+    status: 'ready',
+    extracted: JSON.stringify(extracted),
+    stats: JSON.stringify(extracted.stats),
+    content_hash: contentHash(rawText),
+    language: 'en',
+    structure_version: extracted.structured ? JD_READING_VERSION : null,
+  };
+};
+
+/**
+ * What the model reads of a listing: the posting as the board gave it. The listing's split-out
+ * lines and skill lists are left out, since they repeat the description and would be counted twice.
+ */
+export const listingText = (n: Listing): string =>
+  repairText([`${n.title} at ${n.company}`, n.location, n.description].filter(Boolean).join('\n')).slice(0, MAX_TEXT);
+
+/** A description shorter than this (a saved job's 600-character copy, cut further) is not worth a model call. */
+const MIN_LISTING_TEXT = 200;
+/** A code-read draft is kept this long before the model is asked again, so an outage isn't hammered. */
+const FALLBACK_REUSE_MS = 3_600_000;
+/** A reading still running after this is taken as lost, and a new one is started. */
+const IN_FLIGHT_MS = 120_000;
+
+/** Whether a stored draft for a listing can be handed back as it is. */
+export function listingDraftReusable(row: Pick<Row, 'status' | 'source' | 'extracted' | 'created_at'>, now: number): boolean {
+  const age = now - row.created_at.getTime();
+  if (row.status === 'extracting') return row.source === 'job' && age < IN_FLIGHT_MS;
+  if (row.status !== 'ready') return false;
+  // A link that resolved to this listing was read by the model already.
+  if (row.source !== 'job') return true;
+  const how = (row.extracted as { listingReading?: string } | null)?.listingReading;
+  // A draft with no mark was read by code before §320: it is read again, once.
+  return how === 'ai' || (how === 'code' && age < FALLBACK_REUSE_MS);
+}
+
+/**
+ * A JD read from a listing on NextKin (P11; `jd.forJob`, `extract({source: 'job'})`). The posting is
+ * read by the model, as a pasted description is, so it asks for the same keywords (toreview §320);
+ * the draft comes back `extracting` and the client awaits it. Without AI consent, or with too
+ * little text, code reads it at once (`listingFallback`). One draft per user and listing is reused,
+ * so the comparison and the run that follows read the same JD.
+ */
+export async function jdForListing(db: Database, identity: Identity, jobId: string, details?: JdDraftPatch, correlationId: string | null = null): Promise<JdDraft> {
   return db.withUser(identity, async (tx) => {
-    const known = await tx
-      .selectFrom('job_descriptions')
-      .select(COLUMNS)
-      .where('user_id', '=', identity.userId)
-      .where('job_id', '=', jobId)
-      .where('status', '=', 'ready')
-      .orderBy('created_at', 'desc')
-      .executeTakeFirst();
-    if (known && !details) return toDraft(known as Row);
+    if (!details) {
+      const recent = await tx
+        .selectFrom('job_descriptions')
+        .select(COLUMNS)
+        .where('user_id', '=', identity.userId)
+        .where('job_id', '=', jobId)
+        .where('status', 'in', ['ready', 'extracting'])
+        .orderBy('created_at', 'desc')
+        .limit(5)
+        .execute();
+      const now = Date.now();
+      const known = (recent as Row[]).find((row) => listingDraftReusable(row, now));
+      if (known) return toDraft(known);
+    }
     const found = await findListing(tx, identity.userId, jobId);
     if (!found) throw errors.notFound('job');
     const n = found.normalized;
-    const rawText = [
-      `${n.title} at ${n.company}`,
-      n.location,
-      n.description,
-      ...n.responsibilities,
-      ...n.requirements,
-      n.requiredSkills.length ? `Skills: ${n.requiredSkills.join(', ')}` : '',
-      n.preferredSkills.length ? `Nice to have: ${n.preferredSkills.join(', ')}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n')
-      .slice(0, MAX_TEXT);
-    const extracted: VerifiedJd = {
-      title: n.title,
-      company: n.company,
-      location: n.location || null,
-      experienceLevel: n.experienceLevel,
-      employmentType: n.employmentType,
-      domain: null,
-      language: 'en',
-      requiredSkills: n.requiredSkills,
-      preferredSkills: n.preferredSkills,
-      tools: [],
-      responsibilities: n.responsibilities.slice(0, 30),
-      stats: { kept: n.requiredSkills.length + n.preferredSkills.length, dropped: 0, droppedItems: [] },
-      // The listing's own fields, placed in the structure by code (toreview §153): no model call.
-      structured: listingStructure(rawText, n),
-    };
+    const shared = { user_id: identity.userId, source: 'job', edited: details ? JSON.stringify(details) : null, job_id: jobId, jobs_cache_id: found.cacheId };
+    const text = listingText(n);
+    if ((n.description ?? '').trim().length < MIN_LISTING_TEXT || !(await hasAiConsent(tx, identity.userId))) {
+      const row = await tx
+        .insertInto('job_descriptions')
+        .values({ ...shared, ...fallbackColumns(n) })
+        .returning(COLUMNS)
+        .executeTakeFirstOrThrow();
+      return toDraft(row as Row);
+    }
     const row = await tx
       .insertInto('job_descriptions')
-      .values({
-        user_id: identity.userId,
-        source: 'job',
-        raw_text: rawText,
-        status: 'ready',
-        extracted: JSON.stringify(extracted),
-        edited: details ? JSON.stringify(details) : null,
-        stats: JSON.stringify(extracted.stats),
-        content_hash: contentHash(rawText),
-        language: 'en',
-        structure_version: extracted.structured ? JD_READING_VERSION : null,
-        job_id: jobId,
-        jobs_cache_id: found.cacheId,
-      })
+      .values({ ...shared, raw_text: text, status: 'extracting' })
       .returning(COLUMNS)
       .executeTakeFirstOrThrow();
+    await enqueue(tx, { queue: 'generation-standard', groupId: `${identity.userId}#jd`, type: 'jd.extract', payload: { jdId: row.id, userId: identity.userId }, correlationId });
     return toDraft(row as Row);
   });
 }

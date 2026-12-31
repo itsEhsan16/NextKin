@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { groundedModel } from '../../evals/referenceModel';
+import { createMemoryKv } from '../../src/cache/kv';
+import { runJdExtract } from '../../src/services/jd';
 import { mobileLogin, registered, startHarness, type Harness } from './fixtures/authHarness';
+import { fakeGateway, log } from './fixtures/pipeline';
 
 /**
  * P11-11's done-when for jobs, through the shared client both apps run: search, counts, picks,
@@ -64,8 +68,18 @@ describe('jobs over the apps’ HTTP repositories (P11-11)', () => {
     expect((await repos.jobs.listSaved()).length).toBe(10);
     expect((await repos.jobs.setSaved(job.id, false)).isSaved).toBe(false);
 
-    // A listing's JD is made on the server from the listing, at once, and reused.
-    const draft = await repos.jd.forJob(job.id);
+    // A listing's JD is read by the model on the server, as a paste is (toreview §320); the client
+    // waits for it, and it is reused. No worker runs in this harness, so the test does its job.
+    // A listing with too little text to read is read by code at once; then nothing is queued.
+    let settled = false;
+    const reading = repos.jd.forJob(job.id).finally(() => (settled = true));
+    let queued: { id: string; user_id: string } | undefined;
+    for (let i = 0; i < 100 && !queued && !settled; i++) {
+      queued = await h.db.withSystem('test: the queued listing JD', (tx) => tx.selectFrom('job_descriptions').select(['id', 'user_id']).where('job_id', '=', job.id).where('source', '=', 'job').where('status', '=', 'extracting').executeTakeFirst());
+      if (!queued) await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    if (queued) expect(await runJdExtract({ db: h.db, gateway: fakeGateway(h.db, groundedModel), cache: createMemoryKv(), log }, { jdId: queued.id, userId: queued.user_id, correlationId: null }, false)).toBe('ready');
+    const draft = await reading;
     expect(draft).toMatchObject({ source: 'job', status: 'ready', jobId: job.id, title: job.title });
     expect((await repos.jd.forJob(job.id)).id).toBe(draft.id);
 

@@ -11,8 +11,8 @@ import { poll, uploadFile, type FileUploader } from './uploads';
 
 /**
  * `JdRepo` over HTTP (ImBackendImplementationPlan P9-01, P9-08, P11-11). A pasted or uploaded JD is
- * read on the server, as a job this repository awaits (near-synchronously, by polling), and a
- * listing the server serves gives its JD at once (`forJob`, `extract({source: 'job'})`). The tailor
+ * read on the server, as a job this repository awaits (near-synchronously, by polling), and so is a
+ * listing the server serves (`forJob`, `extract({source: 'job'})`; toreview §320). The tailor
  * comparison of server documents is the server's too (toreview §110): a listing is measured
  * through its JD. What stays on the mock is listed below:
  * and a comparison that names a mock document or listing. A draft keeps the id space it was made in.
@@ -23,6 +23,20 @@ const SERVER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 export const isServerId = (id: string | undefined): id is string => typeof id === 'string' && SERVER_ID.test(id);
 
 const parse = (data: unknown): JdDraft => jdDraftSchema.parse(data) as JdDraft;
+
+/**
+ * Waits for a draft the server is still reading. A listing is read by the model too (toreview
+ * §320), so the run that starts from one waits here as the tailor comparison does.
+ */
+export async function awaitJdReady(http: HttpClient, draft: JdDraft, options: { everyMs?: number; timeoutMs?: number } = {}): Promise<JdDraft> {
+  if (draft.status !== 'extracting') return draft;
+  // A link waits for the page as well as the model.
+  const timeoutMs = options.timeoutMs ?? (draft.source === 'link' ? 75_000 : 45_000);
+  const done = await poll(async () => parse(await http.request(`/jd/${draft.id}`)), (d) => d.status !== 'extracting', { everyMs: options.everyMs ?? 800, timeoutMs });
+  // The draft stays: §7.5 lets the user enter its fields by hand (`details.jdId`).
+  if (done.status === 'failed') throw new ApiError(draft.source === 'link' ? 'UNREADABLE_LINK' : 'UNREADABLE_FILE', done.error ?? 'We couldn’t read this job description.', 422, { jdId: done.id, ...(done.failureReason ? { reason: done.failureReason } : {}) });
+  return done;
+}
 
 export interface JdBridge {
   adoptJob: (job: Job) => void;
@@ -35,17 +49,10 @@ export function createHttpJdRepo(
   mock: JdRepo,
   options: { everyMs?: number; timeoutMs?: number; bridge?: JdBridge; strict?: boolean } = {},
 ): Pick<JdRepo, 'extract' | 'get' | 'update' | 'forJob' | 'compare' | 'compareToJd' | 'match' | 'draftFigure' | 'keywordQuestions'> {
-  const fromListing = async (jobId: string, details?: object) => parse(await http.request('/jd', { body: { source: 'job', jobId, ...(details ? { details } : {}) } }));
+  const awaitReady = (draft: JdDraft) => awaitJdReady(http, draft, options);
+  const fromListing = async (jobId: string, details?: object) => awaitReady(parse(await http.request('/jd', { body: { source: 'job', jobId, ...(details ? { details } : {}) } })));
   const compareOnServer = async (resumeId: string, jdId: string): Promise<TailorComparison> =>
     tailorComparisonSchema.parse(await http.request(`/jd/${jdId}/comparison?resumeId=${encodeURIComponent(resumeId)}`)) as TailorComparison;
-  const awaitReady = async (draft: JdDraft) => {
-    // A link waits for the page as well as the model.
-    const timeoutMs = options.timeoutMs ?? (draft.source === 'link' ? 75_000 : 45_000);
-    const done = await poll(async () => parse(await http.request(`/jd/${draft.id}`)), (d) => d.status !== 'extracting', { everyMs: options.everyMs ?? 800, timeoutMs });
-    // The draft stays: §7.5 lets the user enter its fields by hand (`details.jdId`).
-    if (done.status === 'failed') throw new ApiError(draft.source === 'link' ? 'UNREADABLE_LINK' : 'UNREADABLE_FILE', done.error ?? 'We couldn’t read this job description.', 422, { jdId: done.id, ...(done.failureReason ? { reason: done.failureReason } : {}) });
-    return done;
-  };
   return {
     async extract(input) {
       if (input.source === 'paste') {
@@ -64,7 +71,7 @@ export function createHttpJdRepo(
     },
     forJob: async (jobId) => (isServerId(jobId) ? fromListing(jobId) : mock.forJob(jobId)),
     async compare(resumeId, jobId) {
-      // Both on the server: the listing's JD (made from it, no model call), then the server's measure.
+      // Both on the server: the listing's JD (awaited while it is read), then the server's measure.
       if (isServerId(jobId) && isServerId(resumeId)) return compareOnServer(resumeId, (await fromListing(jobId)).id);
       if (options.strict) throw new ApiError('UNAVAILABLE', 'This can’t be compared right now.', 503);
       // A mock document or listing is compared on the mock; file the server's half there first.

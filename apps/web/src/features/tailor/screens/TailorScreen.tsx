@@ -115,7 +115,8 @@ export function TailorScreen({
   const noResumes = resumes.data != null && tailorable.length === 0;
   const zeroHref = createHref('zero-resume', {
     role: job?.title,
-    ...(target.kind === 'job' ? { jobId: target.id } : {}),
+    // A pasted description goes with it too, so the draft is written towards the same job.
+    ...(target.kind === 'job' ? { jobId: target.id } : { jdId: target.id }),
   });
 
   // Each failure names what didn't load (toreview §131); one retry fetches everything again.

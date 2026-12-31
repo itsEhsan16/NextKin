@@ -113,6 +113,11 @@ export interface VerifiedJd extends Omit<JdLegacyFields, 'softSkills'> {
   closesAt?: string;
   /** What the text turned out to be, where the model said so and code could confirm it (§206). */
   page?: PageVerdict;
+  /**
+   * How a job-board listing was read (toreview §320): by the model, as a pasted description is, or
+   * by code alone as the fallback. A listing draft without it was read by code before §320.
+   */
+  listingReading?: 'ai' | 'code';
 }
 
 /**
