@@ -13,6 +13,7 @@ import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { PRO_ON_SALE } from '@/lib/sales';
 import { storage } from '@/lib/storage';
 import { showToast } from '@/lib/toast';
 
@@ -52,7 +53,7 @@ export function OfferPopupHost() {
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const now = new Date();
       const seen = storage.get<OfferSeen>(OFFER_STORAGE_KEY) ?? EMPTY_OFFER_SEEN;
-      const next = pickOfferPopup({ subscription, plans, now, seen, canSell: true });
+      const next = pickOfferPopup({ subscription, plans, now, seen, canSell: PRO_ON_SALE });
       if (!next) return;
       storage.set(OFFER_STORAGE_KEY, markOfferSeen(seen, next.key, now));
       setOffer(next);

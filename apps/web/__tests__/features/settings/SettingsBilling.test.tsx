@@ -8,15 +8,29 @@ import { renderWithQuery, SETTLE_MS } from '../../../testSupport/render';
 
 const region = (name: string) => screen.getByRole('region', { name });
 
-/** Resolves once billing has loaded: the card on file is its first row. */
-const settle = () => screen.findByText('Expires 04/2027', {}, { timeout: SETTLE_MS.normal * 2 });
+/** Resolves once billing has loaded: every plan draws the invoices. */
+const settle = () =>
+  screen.findByRole('region', { name: 'Billing history' }, { timeout: SETTLE_MS.normal * 2 });
+
+const onPro = () => {
+  mockStore.state.subscription = {
+    ...mockStore.state.subscription,
+    plan: 'pro',
+    planId: 'pro_monthly',
+  };
+};
 
 describe('SettingsScreen — Billing & plan (470:3)', () => {
   beforeEach(() => {
     resetMockRepos();
   });
 
-  it('shows the Free plan, its limits and usage, with Upgrade still coming soon', async () => {
+  it('shows the Free plan, its limits and usage, and nothing that needs a paid plan', async () => {
+    const { subscription } = mockStore.state;
+    mockStore.state.subscription = {
+      ...subscription,
+      usage: { ...subscription.usage, resetsAt: '2027-02-01T00:00:00.000Z' },
+    };
     renderWithQuery(<SettingsScreen initialSection="billing" />);
     await settle();
 
@@ -24,7 +38,7 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
     const current = region('Current plan');
     expect(within(current).getByRole('heading', { name: 'Free plan' })).toBeInTheDocument();
     expect(within(current).getByText('3 resume generations a month')).toBeInTheDocument();
-    expect(within(current).getByText('DOCX export').closest('li')).toHaveTextContent(
+    expect(within(current).getByText('Unlimited saved jobs').closest('li')).toHaveTextContent(
       'not included',
     );
     // No billing facts on Free: nothing renews and nothing was bought.
@@ -33,23 +47,19 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
     expect(
       within(usage).getByRole('progressbar', { name: 'Resume generations: 2 of 3 used' }),
     ).toBeInTheDocument();
-    expect(within(usage).getByText(/^Resets on /)).toBeInTheDocument();
-    // No checkout yet, and /upgrade is still coming soon: nothing links there (audit ST-08).
+    // The usage's own reset, not the plan's renewal (audit M13), as the day the server counts.
+    expect(within(usage).getByText('Resets on Feb 1, 2027')).toBeInTheDocument();
+    // Nothing to press until Pro is on sale, and no renewal or card for a plan nobody pays for
+    // (audit M8).
     expect(within(current).queryByRole('link')).toBeNull();
-    expect(within(current).getByRole('button', { name: 'Upgrade to Pro' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    expect(within(current).queryByRole('button', { name: 'Cancel subscription' })).toBeNull();
+    expect(within(current).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Payment method' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Auto-renewal' })).toBeNull();
   });
 
   it('shows Pro with its price, renewal and start, and cancels behind a confirmation', async () => {
     const user = userEvent.setup();
-    mockStore.state.subscription = {
-      ...mockStore.state.subscription,
-      plan: 'pro',
-      planId: 'pro_monthly',
-    };
+    onPro();
     renderWithQuery(<SettingsScreen initialSection="billing" />);
     await settle();
 
@@ -63,10 +73,6 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
     expect(within(current).getByText('(in 30 days)')).toBeInTheDocument();
     // The oldest paid invoice.
     expect(within(current).getByText('Mar 1, 2024')).toBeInTheDocument();
-    expect(within(current).getByRole('button', { name: 'Change plan' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
 
     await user.click(within(current).getByRole('button', { name: 'Cancel subscription' }));
     const dialog = await screen.findByRole('dialog', { name: 'Cancel your subscription?' });
@@ -85,16 +91,14 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
   });
 
   it('shows the card on file and the invoices', async () => {
+    onPro();
     renderWithQuery(<SettingsScreen initialSection="billing" />);
     await settle();
 
     const method = region('Payment method');
     expect(within(method).getByText('Visa ending in 4242')).toBeInTheDocument();
     expect(within(method).getByText('Default')).toBeInTheDocument();
-    expect(within(method).getByRole('button', { name: 'Update' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(within(method).queryByRole('button')).toBeNull();
 
     const rows = within(region('Billing history')).getAllByRole('row');
     expect(rows).toHaveLength(3);
@@ -103,13 +107,12 @@ describe('SettingsScreen — Billing & plan (470:3)', () => {
     expect(rows[1]).toHaveTextContent('NextKin Pro (Monthly)');
     expect(rows[1]).toHaveTextContent('$19');
     expect(rows[1]).toHaveTextContent('Paid');
-    expect(
-      within(rows[2]!).getByRole('button', { name: 'Download the Mar 1, 2024 invoice' }),
-    ).toBeInTheDocument();
+    expect(within(region('Billing history')).queryByRole('button')).toBeNull();
   });
 
   it('saves auto-renewal and the billing cycle as they change', async () => {
     const user = userEvent.setup();
+    onPro();
     renderWithQuery(<SettingsScreen initialSection="billing" />);
     await settle();
 

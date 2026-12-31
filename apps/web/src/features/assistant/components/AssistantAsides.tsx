@@ -1,8 +1,8 @@
 import type { SubscriptionPlan } from '@nextkin/shared/models';
-import type { Route } from 'next';
 import Link from 'next/link';
 
 import { cn } from '@/lib/cn';
+import { PLANS_LINK } from '@/lib/sales';
 import { cardSurface } from '@/ui/Card';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { ProfilePaperPlaneIllustration, SettingsPrivacyIllustration } from '@/ui/illustrations';
@@ -52,10 +52,10 @@ export function DailyMessagesCard({
         </span>
         {plan === 'free' && (
           <Link
-            href={'/settings?tab=billing' as Route}
+            href={PLANS_LINK.href}
             className="rounded-sm font-semibold text-text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
-            See Pro plans
+            {PLANS_LINK.label}
           </Link>
         )}
       </div>

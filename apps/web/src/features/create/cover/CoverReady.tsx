@@ -18,6 +18,7 @@ import { resumeEditorHref } from '@/features/resumes/resumeHref';
 import { useConfirmedDownload } from '@/features/resumes/useConfirmedDownload';
 import { JobLogoTile } from '@/features/tailor/flow/EntityRow';
 import { cn } from '@/lib/cn';
+import { PRO_ON_SALE } from '@/lib/sales';
 import { Callout } from '@/ui/Callout';
 import { showToast } from '@/lib/toast';
 import { iconButton } from '@/ui/iconButton';
@@ -212,7 +213,8 @@ export function CoverReady({
           </ul>
           {spent && (
             <p className="text-body-s text-text-tertiary">
-              This month’s cover letters are used. Pro raises the monthly cap.
+              This month’s cover letters are used.
+              {PRO_ON_SALE && ' Pro raises the monthly cap.'}
             </p>
           )}
           <div className="flex flex-col gap-2.5 pt-2">

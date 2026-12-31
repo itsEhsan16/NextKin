@@ -6,15 +6,12 @@ import { useState } from 'react';
 import type { AdminUserRow, AdminUsersFilter, AdminUsersPage } from '@nextkin/shared/models';
 
 import { cn } from '@/lib/cn';
-import { AdminIcon } from '@/ui/animated/AdminIcon';
 import { Skeleton } from '@/ui/Skeleton';
-import { Soon } from '@/ui/Soon';
 import { StateView } from '@/ui/StateView';
 
 import { formatCount } from '../../format';
 import { AdminBadge } from '../../ui/AdminBadge';
 import { AdminCard, CardEmpty, NotConnected } from '../../ui/AdminCard';
-import { adminButton, adminSoon } from '../../ui/adminButton';
 import { AdminCheckbox, adminTable, Pager, SortHeader, TableToolbar } from '../../ui/AdminTable';
 import { ButtonGroup } from '../../ui/ButtonGroup';
 import { SearchField } from '../../ui/SearchField';
@@ -101,16 +98,6 @@ export function UsersTableCard(props: UsersTableCardProps) {
         />
         <span className="flex-1" />
         <SearchField value={search} onChange={onSearch} placeholder="Email, name or user ID" />
-        <Soon label="More filters are coming soon">
-          <button
-            type="button"
-            aria-disabled="true"
-            className={cn(adminButton.secondary, adminSoon)}
-          >
-            <AdminIcon name="FilterLines" />
-            Filters
-          </button>
-        </Soon>
       </TableToolbar>
 
       {query.isPending ? (

@@ -9,11 +9,8 @@ import { useId } from 'react';
 
 import { AccountCard } from '@/features/account/components/AccountCard';
 import { cn } from '@/lib/cn';
-import { buttonClass } from '@/ui/Button';
-import { iconButton } from '@/ui/iconButton';
-import { ArrowRight, CreditCard02, Download01, Edit03, Receipt, Settings01 } from '@/ui/lineIcons';
+import { CreditCard02, Receipt, Settings01 } from '@/ui/lineIcons';
 import { SelectField } from '@/ui/SelectField';
-import { Soon, soonControl } from '@/ui/Soon';
 import { Switch } from '@/ui/Switch';
 import { Tag } from '@/ui/Tag';
 
@@ -22,8 +19,8 @@ import { CARD_BRAND_LABEL, cardExpiry, formatMoney, invoiceDate } from '../billi
 const CYCLES: readonly BillingCycle[] = ['monthly', 'annual'];
 
 /**
- * "Payment method" (owner's reference, toreview §216): the default card on file. Changing it is
- * Stripe's checkout (V2 §13.4), which has no client yet, so "Update" says "coming soon".
+ * "Payment method" (owner's reference, toreview §216): the default card on file. Changing it needs
+ * Stripe's own page, which nothing opens yet, so there is no "Update" (`toreview.md` §321).
  */
 export function PaymentMethodCard({ billing }: { billing: Billing }) {
   const card =
@@ -35,20 +32,6 @@ export function PaymentMethodCard({ billing }: { billing: Billing }) {
       tile
       title="Payment method"
       description="The card used for your subscription and renewals."
-      action={
-        card && (
-          <Soon>
-            <button
-              type="button"
-              aria-disabled="true"
-              className={cn(buttonClass({ variant: 'secondary', size: 'sm' }), soonControl)}
-            >
-              <Edit03 aria-hidden className="size-4" />
-              Update
-            </button>
-          </Soon>
-        )
-      }
       className="h-full"
     >
       {card ? (
@@ -75,7 +58,7 @@ export function PaymentMethodCard({ billing }: { billing: Billing }) {
         </div>
       ) : (
         <p className="mt-5 rounded-md bg-neutral-50 px-4 py-4 text-body-m text-text-tertiary">
-          No card on file. You add one at checkout when you upgrade.
+          No card on file.
         </p>
       )}
     </AccountCard>
@@ -138,35 +121,14 @@ const CELL = 'whitespace-nowrap px-5 py-3.5 text-body-m text-text-primary';
 
 /**
  * "Billing history": each invoice's number, date, what it was for, the amount and whether it's
- * paid. Stripe emails every invoice (V2 §13.4); nothing serves the PDF yet, so download and
- * "View all invoices" say "coming soon" (`toreview.md` §92).
+ * paid. Nothing serves the PDF yet, so there is no download (`toreview.md` §92, §321).
  */
 export function BillingHistoryCard({ billing }: { billing: Billing }) {
   return (
-    <AccountCard
-      Icon={Receipt}
-      tile
-      title="Billing history"
-      description="View and download your past invoices."
-      action={
-        <Soon>
-          <button
-            aria-disabled="true"
-            type="button"
-            className={cn(
-              'flex shrink-0 items-center gap-2 self-center rounded-sm text-body-m font-semibold text-text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-              soonControl,
-            )}
-          >
-            View all invoices
-            <ArrowRight aria-hidden className="size-4" />
-          </button>
-        </Soon>
-      }
-    >
+    <AccountCard Icon={Receipt} tile title="Billing history" description="Your past payments.">
       {billing.invoices.length === 0 ? (
         <p className="mt-5 rounded-md bg-neutral-50 px-4 py-4 text-body-m text-text-tertiary">
-          No invoices yet. Each one appears here, and in your email, after a payment.
+          No invoices yet. Each one appears here after a payment.
         </p>
       ) : (
         <div className="mt-5 overflow-x-auto rounded-md border border-border-subtle">
@@ -187,9 +149,6 @@ export function BillingHistoryCard({ billing }: { billing: Billing }) {
                 </th>
                 <th scope="col" className={HEAD}>
                   Status
-                </th>
-                <th scope="col" className={cn(HEAD, 'text-right')}>
-                  Actions
                 </th>
               </tr>
             </thead>
@@ -217,22 +176,6 @@ export function BillingHistoryCard({ billing }: { billing: Billing }) {
                       <span aria-hidden className="size-2 rounded-full bg-current" />
                       {INVOICE_STATUS_LABEL[invoice.status]}
                     </Tag>
-                  </td>
-                  <td className={cn(CELL, 'text-right')}>
-                    <Soon>
-                      <button
-                        aria-disabled="true"
-                        type="button"
-                        aria-label={`Download the ${invoiceDate(invoice.issuedOn)} invoice`}
-                        className={cn(
-                          soonControl,
-                          iconButton,
-                          'ml-auto border border-border-subtle text-text-brand',
-                        )}
-                      >
-                        <Download01 aria-hidden className="size-4" />
-                      </button>
-                    </Soon>
                   </td>
                 </tr>
               ))}

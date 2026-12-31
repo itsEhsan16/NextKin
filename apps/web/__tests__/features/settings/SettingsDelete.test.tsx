@@ -15,7 +15,7 @@ describe('SettingsScreen — Delete account (467:3)', () => {
     resetMockRepos();
   });
 
-  it("draws the board's warning, losses and alternative", () => {
+  it("draws the board's warning and losses", () => {
     renderWithQuery(<SettingsScreen initialSection="delete" />);
 
     expect(screen.getByRole('tab', { name: 'Delete account', selected: true })).toBeInTheDocument();
@@ -25,11 +25,11 @@ describe('SettingsScreen — Delete account (467:3)', () => {
       'Your profile information',
       'Your resumes',
       'Your applications',
-      'Your insights and activity',
+      'Your activity',
       'Settings and preferences',
       'Connected accounts',
     ]);
-    expect(screen.getByRole('button', { name: 'Deactivate account' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Deactivate account' })).toBeNull();
   });
 
   it('wakes the red button only once DELETE is typed, then deletes', async () => {

@@ -21,7 +21,7 @@ import {
 const STEPS: { title: string; body: string; fragment: ReactNode }[] = [
   {
     title: 'Paste the job',
-    body: 'A link from any board, or the text itself.',
+    body: 'A link to the posting, or the text itself.',
     fragment: <PasteScene />,
   },
   {

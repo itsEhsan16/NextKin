@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-import { useApplications, useDocuments, useSubscription } from '@nextkin/shared/queries';
+import { useApplications, useSubscription } from '@nextkin/shared/queries';
 
 import { stageOf, type ApplicationStage } from '@/features/applications/applicationStage';
 import { cn } from '@/lib/cn';
@@ -85,7 +85,6 @@ export function Sidebar() {
   };
 
   const subscription = useSubscription();
-  const documents = useDocuments();
   const applications = useApplications();
 
   // The board draws 3 here, which no subset of the statuses yields, so the badge counts what is
@@ -95,8 +94,6 @@ export function Sidebar() {
 
   const badgeCounts: Record<string, number | undefined> = {
     applications: openApplications,
-    // What the Documents page lists, as its "All Documents (12)" pill counts it (`toreview.md` §19).
-    documents: documents.data?.length,
   };
 
   // 7px of margin either side: 240 - 14 = the 226 panel, 72 - 14 = the 58 rail. Less the 1px

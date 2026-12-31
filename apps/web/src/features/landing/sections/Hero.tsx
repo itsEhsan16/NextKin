@@ -9,12 +9,12 @@ import { AnnotationTag } from '../parts/AnnotationTag';
 import { Eyebrow } from '../parts/Eyebrow';
 import { gsap, MOTION_OK, SplitText, useLandingMotion } from '../motion/gsap';
 
-/** The field's own placeholder (525:428), then example links typed in turn. */
-const PLACEHOLDER = 'Paste a job link from LinkedIn, Indeed, Naukri…';
+/** The field's own placeholder (525:428), then example links typed in turn: sites the reader can read. */
+const PLACEHOLDER = 'Paste a job link from Greenhouse, Lever, Workday…';
 const TYPED = [
-  'linkedin.com/jobs/view/senior-product-designer',
-  'naukri.com/job-listings-frontend-engineer-bengaluru',
-  'indeed.com/viewjob?jk=data-analyst-remote',
+  'boards.greenhouse.io/acme/jobs/senior-product-designer',
+  'jobs.lever.co/acme/frontend-engineer',
+  'acme.myworkdayjobs.com/careers/job/data-analyst',
   'wellfound.com/jobs/ux-researcher',
 ];
 
@@ -266,7 +266,7 @@ export function Hero() {
             className="mt-6 max-w-[658px] text-[17px] leading-[27px] text-lp-white/88 sm:text-lp-body-l sm:leading-[30px]"
           >
             Paste a job and NextKin rewrites your resume to match it — then shows you why, line by
-            line. It never adds a skill you don’t have.
+            line. Nothing is added unless you accept it.
           </p>
 
           <div className="mt-9 flex w-full justify-center">

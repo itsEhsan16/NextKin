@@ -5,6 +5,8 @@ import type { CardBrand, Plan } from '@nextkin/shared/models';
  * promises V2 §13 doesn't ("Up to 5 resumes", "Unlimited resumes", "Unlimited document storage")
  * and priced Pro at $9.99. By the owner's call the spec wins (`toreview.md` §92): each line below
  * restates a row of the §13.3 gating table (`PLAN_FEATURES`), and the price is the plan's own.
+ * Two rows are left out (`toreview.md` §321): every plan has the same templates, and the web can't
+ * download DOCX yet.
  */
 
 export type PlanLine = { label: string; included: boolean };
@@ -14,8 +16,8 @@ export const FREE_LINES: readonly PlanLine[] = [
   { label: '3 resume generations a month', included: true },
   { label: 'Clean PDF downloads, no watermark', included: true },
   { label: 'ATS score and report on every resume', included: true },
-  { label: 'DOCX export', included: false },
-  { label: 'Full template library', included: false },
+  { label: '30 standalone ATS checks a month', included: false },
+  { label: 'Unlimited saved jobs', included: false },
   { label: 'Priority generation queue', included: false },
 ];
 
@@ -25,13 +27,12 @@ export const FREE_LINES: readonly PlanLine[] = [
  * promise "unlimited generations" and "unlimited cover letters", which the plan doesn't give.
  */
 export const PRO_SUMMARY =
-  '100 resume generations a month, DOCX export, the full template library and a priority queue.';
+  '100 resume generations a month, unlimited saved jobs and a priority queue.';
 
 /** The Pro card's list, every line included. */
 export const PRO_LINES: readonly PlanLine[] = [
   { label: '100 resume generations a month', included: true },
-  { label: 'DOCX export', included: true },
-  { label: 'Full template library', included: true },
+  { label: 'Last 20 versions of each resume', included: true },
   { label: '30 standalone ATS checks a month', included: true },
   { label: 'Unlimited saved jobs', included: true },
   { label: 'Priority generation queue', included: true },
@@ -70,6 +71,9 @@ const DAY = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   timeZone: 'UTC',
 });
+
+/** An ISO timestamp's day, in UTC as the server counts it: "Feb 1, 2027". */
+export const utcDay = (iso: string): string => DAY.format(new Date(iso));
 
 /** "Apr 1, 2024" (471:100). */
 export const invoiceDate = (iso: string): string => DAY.format(new Date(`${iso}T00:00:00Z`));

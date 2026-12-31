@@ -14,12 +14,11 @@ import { useAdminActivity } from '@nextkin/shared/queries';
 import { cn } from '@/lib/cn';
 import { AdminIcon } from '@/ui/animated/AdminIcon';
 import { Skeleton } from '@/ui/Skeleton';
-import { Soon } from '@/ui/Soon';
 import { StateView } from '@/ui/StateView';
 
 import { activityRows, downloadCsv } from '../../exportCsv';
 import { initialsOf, maskTarget } from '../../format';
-import { adminButton, adminSoon } from '../../ui/adminButton';
+import { adminButton } from '../../ui/adminButton';
 import { AdminBadge, type AdminBadgeTone } from '../../ui/AdminBadge';
 import { AdminCard, CardEmpty } from '../../ui/AdminCard';
 import { CardMenu } from '../../ui/CardMenu';
@@ -92,12 +91,6 @@ export function ActivityCard({ enabled = true }: { enabled?: boolean }) {
               className="min-w-0 flex-1 bg-transparent text-body-m text-text-primary outline-none placeholder:text-text-tertiary"
             />
           </label>
-          <Soon label="Filters are on the Audit log page, coming soon">
-            <button type="button" aria-disabled="true" className={cn(adminButton.small, adminSoon)}>
-              <AdminIcon name="FilterLines" />
-              Filters
-            </button>
-          </Soon>
           {/* The rows on screen, as the table shows them; the full log's export is the Audit log's. */}
           <button
             type="button"

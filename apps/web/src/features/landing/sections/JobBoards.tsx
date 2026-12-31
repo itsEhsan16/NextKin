@@ -16,16 +16,24 @@ const imgMark = (src: string) => (
   />
 );
 
+/** A logo that already spells the name, so its chip prints none beside it. */
+const wordMark = (src: string) => (
+  <img
+    src={src}
+    alt=""
+    className="h-6 w-auto max-w-28 shrink-0 object-contain sm:h-8 sm:max-w-36"
+  />
+);
+
 /**
- * The five board chips (525:619), in the board's order. LinkedIn and Naukri use the companies'
- * own logos (LinkedIn's from Wikimedia Commons, Naukri's from naukri.com), replacing the
- * board's drawn stand-ins.
+ * The board chips (525:619): only sites whose postings NextKin can read from a link, each checked
+ * on 2027-01-01 (toreview §321). The board's LinkedIn, Indeed, Naukri and Glassdoor refuse to be
+ * read, so their jobs come in as pasted text.
  */
-const BOARDS: { name: string; mark: ReactNode }[] = [
-  { name: 'LinkedIn', mark: imgMark('/landing/logo-linkedin.svg') },
-  { name: 'Indeed', mark: imgMark('/landing/boards-indeed.svg') },
-  { name: 'Naukri', mark: imgMark('/landing/logo-naukri-mark.svg') },
-  { name: 'Glassdoor', mark: imgMark('/landing/boards-glassdoor.svg') },
+const BOARDS: { name: string; mark: ReactNode; wordmark?: boolean }[] = [
+  { name: 'Greenhouse', mark: imgMark('/landing/integrations-greenhouse.svg') },
+  { name: 'Lever', mark: wordMark('/landing/logo-lever.png'), wordmark: true },
+  { name: 'Workday', mark: wordMark('/landing/logo-workday.svg'), wordmark: true },
   { name: 'Wellfound', mark: imgMark('/landing/boards-wellfound.svg') },
 ];
 
@@ -36,10 +44,12 @@ const BOARDS: { name: string; mark: ReactNode }[] = [
 function BoardChip({
   name,
   mark,
+  wordmark = false,
   entry = true,
 }: {
   name: string;
   mark: ReactNode;
+  wordmark?: boolean;
   entry?: boolean;
 }) {
   return (
@@ -48,7 +58,13 @@ function BoardChip({
       className="flex h-14 shrink-0 items-center justify-center gap-3 rounded-full border-[1.5px] border-[#e7e6f3] bg-lp-white px-5 shadow-[0_6px_14px_-6px_rgba(27,22,80,0.1)] sm:h-20 sm:w-[240px] sm:gap-3.5 sm:px-7"
     >
       {mark}
-      <span className="text-[17px] font-bold whitespace-nowrap text-lp-heading sm:text-[22px]">
+      <span
+        className={
+          wordmark
+            ? 'sr-only'
+            : 'text-[17px] font-bold whitespace-nowrap text-lp-heading sm:text-[22px]'
+        }
+      >
         {name}
       </span>
     </div>
@@ -56,9 +72,9 @@ function BoardChip({
 }
 
 /**
- * 02 Job boards (Figma 525:617): a lilac inset card naming the boards a link can come from.
+ * 02 Job boards (Figma 525:617): a lilac inset card naming the sites a link can come from.
  *
- * At rest it is the board: the heading over one row of five chips (wrapping on narrow screens).
+ * At rest it is the board: the heading over one row of chips (wrapping on narrow screens).
  * Motion only brings it in: the card rises, the heading lands, the chips follow one by one.
  */
 export function JobBoards() {
@@ -103,7 +119,7 @@ export function JobBoards() {
           data-boards-title
           className="px-6 text-center text-[24px] leading-[32px] font-semibold tracking-[-0.68px] text-lp-heading sm:text-[28px] lg:text-[34px] lg:whitespace-nowrap"
         >
-          <span className="inline-block">Paste a link from the boards you</span>{' '}
+          <span className="inline-block">Paste a link from the sites you</span>{' '}
           <span className="inline-block">
             <AccentWord className="text-lp-violet">already</AccentWord> use
           </span>

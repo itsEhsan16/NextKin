@@ -9,14 +9,16 @@ import { useSceneOnce } from '../../motion/loop';
 import { AccentWord } from '../../parts/AccentWord';
 import { LightBeam } from '../../parts/GlassCard';
 
-type Layout = 'modern' | 'tech' | 'bold' | 'minimal';
+type Layout = 'modern' | 'classic' | 'elegant';
 
-/** Template sheets (528:995), in board order. */
-const TEMPLATES: readonly { name: string; plan: 'Free' | 'Pro'; layout: Layout }[] = [
-  { name: 'Modern professional', plan: 'Free', layout: 'modern' },
-  { name: 'Tech friendly', plan: 'Free', layout: 'tech' },
-  { name: 'Bold impact', plan: 'Pro', layout: 'bold' },
-  { name: 'Minimalist focus', plan: 'Free', layout: 'minimal' },
+/**
+ * The app's three templates (`RESUME_TEMPLATES`), the same on every plan. The board drew four and
+ * sold one with Pro; that one doesn't exist (toreview §321).
+ */
+const TEMPLATES: readonly { name: string; layout: Layout }[] = [
+  { name: 'Classic', layout: 'classic' },
+  { name: 'Modern', layout: 'modern' },
+  { name: 'Elegant', layout: 'elegant' },
 ];
 
 const SPRING = { stiffness: 220, damping: 18, mass: 0.5 };
@@ -68,20 +70,12 @@ function Heading({ layout, children }: { layout: Layout; children: string }) {
         <Tick />
       </span>
     );
-  if (layout === 'tech')
+  if (layout === 'classic')
     return (
-      <span data-tk-heading className={cn(row, 'gap-1')}>
-        <span className="font-mono text-[6.5px] font-semibold text-lp-violet">
-          {`// ${children.toLowerCase()}`}
+      <span data-tk-heading className={cn(row, 'gap-1.5 border-b border-lp-heading/70 pb-[2px]')}>
+        <span className="font-serif text-[7px] tracking-[0.04em] text-lp-heading [font-variant:small-caps]">
+          {children}
         </span>
-        <Tick />
-      </span>
-    );
-  if (layout === 'bold')
-    return (
-      <span data-tk-heading className={cn(row, 'gap-1.5')}>
-        <span className="h-[9px] w-[3px] rounded-full bg-lp-heading" />
-        <span className="text-[7.5px] font-extrabold text-lp-heading">{children}</span>
         <Tick />
       </span>
     );
@@ -109,7 +103,7 @@ function Role({ title, dates, bullets }: { title: string; dates: string; bullets
 }
 
 /**
- * The resume on a sheet, one per template (owner, 2026-11-21: "more detailed"). All four keep
+ * The resume on a sheet, one per template (owner, 2026-11-21: "more detailed"). All three keep
  * what the band promises (single column, standard headings, no photos, no tables) and differ in
  * their header, heading style and accents. The people and employers are made up.
  */
@@ -131,55 +125,27 @@ function Resume({ layout }: { layout: Layout }) {
         <Role title="B.Des · NID" dates="2019" bullets={[60]} />
       </span>
     );
-  if (layout === 'tech')
+  if (layout === 'classic')
     return (
-      <span className="flex flex-col gap-[7px] px-4 pt-4">
-        <span className="flex flex-col gap-[2px]">
-          <span className="text-[10.5px] leading-none font-bold text-lp-heading">
+      <span className="flex flex-col gap-[7px] px-4 pt-4 font-serif">
+        <span className="flex flex-col items-center gap-[2px] text-center">
+          <span className="text-[12px] leading-none font-semibold text-lp-heading">
             Daniel Okafor
           </span>
-          <span className="font-mono text-[5.5px] text-lp-violet">full-stack engineer</span>
-          <span className="text-[5px] text-lp-muted">github.com/dokafor · Lagos</span>
-        </span>
-        <Heading layout="tech">Skills</Heading>
-        <span className="flex flex-wrap gap-[3px]">
-          {['React', 'TypeScript', 'Node', 'PostgreSQL', 'AWS'].map((skill) => (
-            <span
-              key={skill}
-              className="rounded-[3px] bg-lp-violet-soft px-[4px] py-[1.5px] font-mono text-[5px] text-lp-violet"
-            >
-              {skill}
-            </span>
-          ))}
-        </span>
-        <Heading layout="tech">Experience</Heading>
-        <Role title="Engineer · Kestrel Pay" dates="2021 – now" bullets={[94, 80, 66]} />
-        <Heading layout="tech">Projects</Heading>
-        <Role title="queue-lite (open source)" dates="1.2k stars" bullets={[84]} />
-      </span>
-    );
-  if (layout === 'bold')
-    return (
-      <span className="flex flex-col gap-[7px]">
-        <span className="flex flex-col gap-[3px] bg-lp-heading px-4 pt-4 pb-3">
-          <span className="text-[12px] leading-none font-extrabold tracking-[0.02em] text-lp-white">
-            MAYA CHEN
+          <span className="text-[5px] text-lp-copy">
+            daniel@mail.com · github.com/dokafor · Lagos
           </span>
-          <span className="text-[6px] font-semibold text-lp-beam-hot">Sales lead · B2B SaaS</span>
-          <span className="text-[5px] text-lp-white/60">maya@mail.com · Singapore</span>
         </span>
-        <span className="flex flex-col gap-[7px] px-4">
-          <Heading layout="bold">Experience</Heading>
-          <Role title="Sales lead · Northbeam" dates="2020 – now" bullets={[92, 84, 70]} />
-          <Heading layout="bold">Skills</Heading>
-          <Lines widths={[80, 62]} />
-          <Heading layout="bold">Education</Heading>
-          <Role title="BBA · NUS" dates="2016" bullets={[56]} />
-        </span>
+        <Heading layout="classic">Experience</Heading>
+        <Role title="Engineer · Kestrel Pay" dates="2021 – now" bullets={[94, 80, 66]} />
+        <Heading layout="classic">Projects</Heading>
+        <Role title="queue-lite (open source)" dates="2020" bullets={[84]} />
+        <Heading layout="classic">Technical skills</Heading>
+        <Lines widths={[88, 64]} />
       </span>
     );
   return (
-    <span className="flex flex-col gap-[8px] px-5 pt-[18px]">
+    <span className="flex flex-col gap-[8px] px-5 pt-[18px] font-serif">
       <span className="flex flex-col items-center gap-[3px] text-center">
         <span className="text-[10px] leading-none font-medium tracking-[0.08em] text-lp-heading">
           Sam Rivera
@@ -188,18 +154,18 @@ function Resume({ layout }: { layout: Layout }) {
           Data analyst · Austin
         </span>
       </span>
-      <Heading layout="minimal">Experience</Heading>
+      <Heading layout="elegant">Experience</Heading>
       <Role title="Analyst · Fieldline" dates="2021 – now" bullets={[90, 74]} />
-      <Heading layout="minimal">Skills</Heading>
+      <Heading layout="elegant">Skills</Heading>
       <Lines widths={[78, 58]} tone="bg-[#ebeaf2]" />
-      <Heading layout="minimal">Education</Heading>
+      <Heading layout="elegant">Education</Heading>
       <Role title="BS Statistics · UT" dates="2021" bullets={[54]} />
     </span>
   );
 }
 
 /** One paper sheet that tilts toward the pointer like a page lifted off a desk. */
-function Sheet({ name, plan, layout }: { name: string; plan: 'Free' | 'Pro'; layout: Layout }) {
+function Sheet({ name, layout }: { name: string; layout: Layout }) {
   const reduce = useReducedMotion();
   const rx = useSpring(useMotionValue(0), SPRING);
   const ry = useSpring(useMotionValue(0), SPRING);
@@ -243,15 +209,6 @@ function Sheet({ name, plan, layout }: { name: string; plan: 'Free' | 'Pro'; lay
       </motion.div>
       <figcaption className="flex items-center gap-2">
         <span className="text-[14px] font-semibold whitespace-nowrap text-lp-heading">{name}</span>
-        <span
-          className={
-            plan === 'Pro'
-              ? 'rounded-full bg-lp-violet px-2 py-[3px] text-[11px] font-bold text-lp-white'
-              : 'rounded-full bg-lp-violet-soft px-2 py-[3px] text-[11px] font-bold text-lp-violet'
-          }
-        >
-          {plan}
-        </span>
       </figcaption>
     </figure>
   );
@@ -274,7 +231,7 @@ export function TemplatesBand() {
       tl.from(sheets, {
         x: (i: number) => -i * step + i * 8,
         y: (i: number) => i * -4,
-        rotate: (i: number) => (i - 1.5) * 5,
+        rotate: (i: number) => (i - 1) * 5,
         duration: 1.1,
         ease: 'expo.out',
         stagger: 0.07,
@@ -352,16 +309,15 @@ export function TemplatesBand() {
           Templates the <AccentWord className="text-lp-violet">parser</AccentWord> can read.
         </h3>
         <p className="text-[15px] leading-[24px] text-lp-on-glass-dim sm:text-lp-body sm:leading-[27px]">
-          Single column, standard headings, no photos, no tables. Free gets three; Pro gets the full
-          library.
+          Single column, standard headings, no photos, no tables. All three come with every plan.
         </p>
       </div>
       <div
         data-tk-strip
-        className="scrollbar-none relative z-[2] flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 pt-3 pb-1 sm:scroll-px-10 sm:px-10 xl:overflow-visible xl:p-0"
+        className="scrollbar-none relative z-[2] flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 pt-3 pb-1 sm:scroll-px-10 sm:px-10 xl:flex-1 xl:justify-evenly xl:overflow-visible xl:p-0"
       >
         {TEMPLATES.map((t) => (
-          <Sheet key={t.name} name={t.name} plan={t.plan} layout={t.layout} />
+          <Sheet key={t.name} name={t.name} layout={t.layout} />
         ))}
       </div>
     </div>

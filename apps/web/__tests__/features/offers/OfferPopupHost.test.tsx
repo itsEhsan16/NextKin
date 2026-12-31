@@ -20,6 +20,14 @@ jest.mock('next/navigation', () => ({
   usePathname: () => pathname,
 }));
 
+/** Pro isn't on sale yet (`toreview.md` §321); these hold for when it is. */
+const mockSales = { on: true };
+jest.mock('@/lib/sales', () => ({
+  get PRO_ON_SALE() {
+    return mockSales.on;
+  },
+}));
+
 jest.setTimeout(20_000);
 
 async function settle() {
@@ -35,6 +43,7 @@ describe('OfferPopupHost', () => {
     window.localStorage.clear();
     pathname = '/home';
     push.mockClear();
+    mockSales.on = true;
   });
   afterEach(() => jest.useRealTimers());
 
@@ -59,6 +68,14 @@ describe('OfferPopupHost', () => {
     renderWithQuery(<OfferPopupHost />);
     await settle();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('offers nothing while Pro can’t be bought', async () => {
+    mockSales.on = false;
+    renderWithQuery(<OfferPopupHost />);
+    await settle();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(window.localStorage.getItem(OFFER_STORAGE_KEY)).toBeNull();
   });
 
   it('stays quiet on the plan page and inside a flow', async () => {

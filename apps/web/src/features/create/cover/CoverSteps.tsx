@@ -7,6 +7,7 @@ import Link from 'next/link';
 
 import { JobLogoTile } from '@/features/tailor/flow/EntityRow';
 import { cn } from '@/lib/cn';
+import { PLANS_LINK } from '@/lib/sales';
 import { ArrowRight, Check } from '@/ui/lineIcons';
 import { SparkleIllustration } from '@/ui/illustrations';
 import { StableLabel } from '@/ui/StableLabel';
@@ -188,8 +189,8 @@ export function CoverToneStep({
           Back
         </Link>
         {spent ? (
-          <Link href={'/upgrade' as Route} className={upgradeButton}>
-            See Pro plans
+          <Link href={PLANS_LINK.href} className={upgradeButton}>
+            {PLANS_LINK.label}
           </Link>
         ) : (
           <button type="button" onClick={onWrite} disabled={pending} className={finalButton}>

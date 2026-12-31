@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { DEFAULT_NOTIFICATION_PREFS } from '@nextkin/shared/models';
 import { mockStore, resetMockRepos } from '@nextkin/shared/repos';
 
 import { NotificationPreferences } from '@/features/settings/components/NotificationPreferences';
@@ -26,58 +27,40 @@ const settle = () =>
 
 const toggle = (name: string) => screen.getByRole('switch', { name });
 
-const CHANNELS = ['In-app', 'Push'] as const;
-
-/** The board's topic switches, In-app / Push (247:1339-1498). */
-const BOARD: readonly (readonly [string, readonly [boolean, boolean]])[] = [
-  ['Job matches', [true, true]],
-  ['Application updates', [true, true]],
-  ['Interview reminders', [true, true]],
-  ['Resume insights', [true, false]],
-  ['Product updates', [true, false]],
-  ['Tips & recommendations', [true, false]],
-  ['Account & security', [true, true]],
-];
+const ROWS = [
+  ['Job matches', 'true'],
+  ['Saved job closing soon', 'true'],
+  ['Application updates', 'true'],
+  ['AI results ready', 'true'],
+  ['Plan & billing', 'false'],
+  ['Quiet hours', 'true'],
+  ['Weekly digest', 'true'],
+] as const;
 
 describe('SettingsScreen — Notifications (247:1094)', () => {
   beforeEach(() => {
     resetMockRepos();
   });
 
-  it("renders the board's header, its channels and its topics", async () => {
+  it("shows the phone app's five categories and its two delivery switches", async () => {
     renderWithQuery(<SettingsScreen initialSection="notifications" />);
 
     expect(screen.getByRole('tab', { name: 'Notifications', selected: true })).toBeInTheDocument();
     const card = await settle();
 
     expect(
-      within(card).getByText('Choose how and when you want to be notified.'),
+      within(card).getByText('Choose what the NextKin app sends to your phone.'),
     ).toBeInTheDocument();
-    const channels = within(card).getByRole('list', { name: 'Channels' });
-    for (const [name, line] of [
-      ['In-app', 'Instant notifications'],
-      ['Push', 'On your device'],
-    ] as const) {
-      expect(within(channels).getByRole('switch', { name })).toHaveAttribute(
-        'aria-checked',
-        'true',
-      );
-      expect(within(channels).getByText(line)).toBeInTheDocument();
-    }
-    // Nothing is emailed, so nothing offers to be (owner, 2026-12-30).
-    expect(within(card).queryAllByRole('switch', { name: /Email/ })).toHaveLength(0);
-    for (const [topic, states] of BOARD) {
-      CHANNELS.forEach((channel, index) => {
-        expect(toggle(`${topic}, ${channel}`)).toHaveAttribute(
-          'aria-checked',
-          String(states[index]),
-        );
-      });
-    }
     expect(
-      within(card).getByText(
-        "You'll always receive critical account and security notifications, even if they're turned off.",
-      ),
+      within(card)
+        .getAllByRole('switch')
+        .map((s) => [
+          s.getAttribute('aria-label') ?? s.textContent,
+          s.getAttribute('aria-checked'),
+        ]),
+    ).toEqual(ROWS.map((row) => [...row]));
+    expect(
+      within(card).getByText(/A failed payment always reaches your phone/),
     ).toBeInTheDocument();
   });
 
@@ -88,12 +71,11 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       renderWithQuery(<SettingsScreen initialSection="notifications" />);
       await settle();
 
-      await user.click(toggle('Product updates, Push'));
-      expect(toggle('Product updates, Push')).toHaveAttribute('aria-checked', 'true');
-      await waitFor(
-        () => expect(mockStore.state.notificationSettings.topics.productUpdates.push).toBe(true),
-        { timeout: SETTLE_MS.normal * 2 },
-      );
+      await user.click(toggle('Plan & billing'));
+      expect(toggle('Plan & billing')).toHaveAttribute('aria-checked', 'true');
+      await waitFor(() => expect(mockStore.state.notificationPrefs.categories.billing).toBe(true), {
+        timeout: SETTLE_MS.normal * 2,
+      });
     },
     ROUND_TRIPS_MS,
   );
@@ -104,49 +86,24 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       const user = userEvent.setup();
       renderWithQuery(<SettingsScreen initialSection="notifications" />);
       await settle();
-      const first = toggle('Resume insights, Push');
-      const second = toggle('Tips & recommendations, Push');
+      const first = toggle('Plan & billing');
+      const second = toggle('Quiet hours');
       const shown = recordValues(() => second.getAttribute('aria-checked'));
 
       await user.click(first);
       await user.click(second);
       await waitFor(
         () => {
-          const { topics } = mockStore.state.notificationSettings;
-          expect([topics.resumeInsights.push, topics.tips.push]).toEqual([true, true]);
+          const { categories, quietHours } = mockStore.state.notificationPrefs;
+          expect([categories.billing, quietHours]).toEqual([true, false]);
         },
         { timeout: SETTLE_MS.normal * 4 },
       );
       // Long enough for the refetch after the last save to land as well.
       await act(() => new Promise<void>((resolve) => setTimeout(resolve, SETTLE_MS.normal)));
 
-      expect(shown.stop()).toEqual(['false', 'true']);
+      expect(shown.stop()).toEqual(['true', 'false']);
       expect(first).toHaveAttribute('aria-checked', 'true');
-    },
-    ROUND_TRIPS_MS,
-  );
-
-  it(
-    "greys a channel's column while the channel is off, and keeps its switches",
-    async () => {
-      const user = userEvent.setup();
-      renderWithQuery(<SettingsScreen initialSection="notifications" />);
-      const card = await settle();
-      const push = within(within(card).getByRole('list', { name: 'Channels' })).getByRole(
-        'switch',
-        { name: 'Push' },
-      );
-      const pushChannel = () => mockStore.state.notificationSettings.channels.push;
-
-      await user.click(push);
-      expect(toggle('Job matches, Push')).toBeDisabled();
-      expect(toggle('Job matches, Push')).toHaveAttribute('aria-checked', 'true');
-      expect(toggle('Job matches, In-app')).toBeEnabled();
-      await waitFor(() => expect(pushChannel()).toBe(false), { timeout: SETTLE_MS.normal * 2 });
-
-      await user.click(push);
-      expect(toggle('Job matches, Push')).toBeEnabled();
-      await waitFor(() => expect(pushChannel()).toBe(true), { timeout: SETTLE_MS.normal * 2 });
     },
     ROUND_TRIPS_MS,
   );
@@ -157,27 +114,17 @@ describe('SettingsScreen — Notifications (247:1094)', () => {
       const user = userEvent.setup();
       renderWithQuery(<SettingsScreen initialSection="notifications" />);
       await settle();
-      const inApp = () => mockStore.state.notificationSettings.topics.jobMatches.inApp;
+      await user.click(toggle('Job matches'));
+      await user.click(toggle('Weekly digest'));
+      expect(toggle('Job matches')).toHaveAttribute('aria-checked', 'false');
 
-      await user.click(toggle('Job matches, In-app'));
-      expect(toggle('Job matches, In-app')).toHaveAttribute('aria-checked', 'false');
-
-      // Reset while that switch is still saving: the save must not land after the reset.
+      // Reset while those are still saving: they go out in turn, so it lands last.
       await user.click(screen.getByRole('button', { name: 'Reset to default' }));
-      // A flip made now would carry the old values and undo the reset, so the switches wait.
-      expect(toggle('Push')).toBeDisabled();
-      expect(toggle('Job matches, Push')).toBeDisabled();
-      expect(
-        await screen.findByRole(
-          'switch',
-          { name: 'Job matches, In-app', checked: true },
-          { timeout: SETTLE_MS.normal * 3 },
-        ),
-      ).toBeInTheDocument();
-      await waitFor(() => expect(inApp()).toBe(true), { timeout: SETTLE_MS.normal * 3 });
-      await waitFor(() => expect(toggle('Job matches, Push')).toBeEnabled(), {
-        timeout: SETTLE_MS.normal * 2,
-      });
+      expect(toggle('Job matches')).toHaveAttribute('aria-checked', 'true');
+      await act(() => new Promise<void>((resolve) => setTimeout(resolve, SETTLE_MS.normal * 3)));
+      expect(mockStore.state.notificationPrefs).toEqual(DEFAULT_NOTIFICATION_PREFS);
+      expect(toggle('Job matches')).toHaveAttribute('aria-checked', 'true');
+      expect(toggle('Weekly digest')).toHaveAttribute('aria-checked', 'true');
     },
     ROUND_TRIPS_MS,
   );

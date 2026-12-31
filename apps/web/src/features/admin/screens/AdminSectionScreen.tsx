@@ -40,7 +40,6 @@ export function AdminSectionScreen({ section }: { section: string }) {
     <div className="px-8 pt-8">
       <ComingSoon
         title={item.label}
-        section="V2 §7.17"
         description={WHAT[item.key] ?? 'This admin page is on its way.'}
         back={{ label: 'Back to Overview', href: '/admin' as Route }}
       />

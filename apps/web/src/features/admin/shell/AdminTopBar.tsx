@@ -11,9 +11,6 @@ import { http, USES_BACKEND } from '@/lib/dataSource';
 import { AdminIcon, useIconHover } from '@/ui/animated/AdminIcon';
 import type { AdminIconName } from '@/ui/animated/iconMap';
 import { pressable } from '@/ui/pressable';
-import { Soon } from '@/ui/Soon';
-
-import { adminSoon } from '../ui/adminButton';
 
 import { AdminBadge } from '../ui/AdminBadge';
 import { useAdminCrumbValue } from './adminCrumb';
@@ -34,7 +31,7 @@ export type AdminTopBarProps = {
 
 /**
  * The admin top bar (Figma 401:1530): where the page sits (Home › group › page), whether the
- * platform is healthy, help, notifications and the staff avatar. The status pill reads the same
+ * platform is healthy, help and the staff avatar. The status pill reads the same
  * `/health/features` the user app's degraded banner does; the mock has no outages to report.
  */
 export function AdminTopBar({ onOpenNav }: AdminTopBarProps) {
@@ -129,18 +126,6 @@ export function AdminTopBar({ onOpenNav }: AdminTopBarProps) {
       </span>
 
       <HelpLink />
-
-      {/* The board draws a bell; staff notifications have no feed yet. */}
-      <Soon label="Notifications are coming soon" side="bottom">
-        <button
-          type="button"
-          aria-disabled="true"
-          aria-label="Notifications"
-          className={cn(iconButton, adminSoon)}
-        >
-          <AdminIcon name="Bell01" />
-        </button>
-      </Soon>
 
       {me.data && <StaffAvatar name={me.data.name} />}
     </header>

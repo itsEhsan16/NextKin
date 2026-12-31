@@ -7,20 +7,20 @@ import { ComingSoon } from '@/ui/ComingSoon';
 
 describe('ComingSoonScreen', () => {
   it('says what the page will do, offers what works today and a way back', () => {
-    render(<ComingSoonScreen page="interview" />);
+    render(<ComingSoonScreen page="upgrade" />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Interview Prep' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'NextKin Pro' })).toBeInTheDocument();
     // The back button says where it goes (redesign R7d, SY-04).
     expect(screen.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/');
     expect(screen.getByText('Coming soon')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Interview Prep is coming soon' }),
+      screen.getByRole('heading', { level: 2, name: 'NextKin Pro is coming soon' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/so you walk in knowing what they will ask/)).toBeInTheDocument();
+    expect(screen.getByText(/You can’t buy Pro yet/)).toBeInTheDocument();
     // One action: the nearest thing that works today.
-    expect(screen.getByRole('link', { name: 'See your applications' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'See your plan and usage' })).toHaveAttribute(
       'href',
-      '/applications',
+      '/settings?tab=billing',
     );
     // The page's one action is that, not another way home: only the header goes back.
     expect(screen.getAllByRole('link', { name: 'Back to Home' })).toHaveLength(1);
@@ -35,7 +35,6 @@ describe('ComingSoonScreen', () => {
     render(
       <ComingSoon
         title="Reports"
-        section="V2 §0"
         description="Charts of how your search is going."
         back={{ label: 'Back to Applications', href: '/applications' as Route }}
       />,

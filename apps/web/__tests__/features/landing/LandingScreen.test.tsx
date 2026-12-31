@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
+import { plansFixture } from '@nextkin/shared/mock/fixtures';
+
 import { LandingScreen } from '@/features/landing/LandingScreen';
 
 // Lenis ships ESM only; smooth scrolling is off in this test anyway (matchMedia never matches).
@@ -34,7 +36,9 @@ describe('LandingScreen', () => {
     render(<LandingScreen />);
     const pricing = document.getElementById('pricing')!;
     expect(within(pricing).getByText('$19')).toBeInTheDocument();
-    expect(within(pricing).getByText('Billed monthly. Cancel anytime.')).toBeInTheDocument();
+    expect(
+      within(pricing).getAllByText('Pro isn’t on sale yet. Start on Free.')[0],
+    ).toBeInTheDocument();
 
     fireEvent.click(within(pricing).getByRole('radio', { name: /Annually/ }));
     expect(within(pricing).getByRole('radio', { name: /Annually/ })).toHaveAttribute(
@@ -43,13 +47,22 @@ describe('LandingScreen', () => {
     );
     expect(within(pricing).getByText('$109')).toBeInTheDocument();
     expect(within(pricing).getByText('per year')).toBeInTheDocument();
-    expect(
-      within(pricing).getByText('About $9.08/mo, billed yearly. Cancel anytime.'),
-    ).toBeInTheDocument();
+    // Nothing says it can be bought before it can (`toreview.md` §321).
+    expect(within(pricing).queryByRole('link', { name: /Upgrade to Pro/ })).toBeNull();
+    expect(within(pricing).queryByText(/waitlist/i)).toBeNull();
     expect(within(pricing).queryByText('$19')).toBeNull();
 
     fireEvent.click(within(pricing).getByRole('radio', { name: 'Monthly' }));
     expect(within(pricing).getByText('$19')).toBeInTheDocument();
+  });
+
+  it('shows the prices the plans have', () => {
+    render(<LandingScreen />);
+    const pricing = document.getElementById('pricing')!;
+    const price = (id: string) => `$${plansFixture.find((plan) => plan.id === id)!.price.amount}`;
+    expect(within(pricing).getByText(price('pro_monthly'))).toBeInTheDocument();
+    fireEvent.click(within(pricing).getByRole('radio', { name: /Annually/ }));
+    expect(within(pricing).getByText(price('pro_annual'))).toBeInTheDocument();
   });
 
   it('marks itself a public page, so a background 401 never sends a visitor to sign-in', () => {
@@ -59,11 +72,20 @@ describe('LandingScreen', () => {
     expect(document.querySelector('[data-public-page]')).not.toBeNull();
   });
 
+  it('claims only what the product does', () => {
+    render(<LandingScreen />);
+    expect(document.body).not.toHaveTextContent(/never adds a skill|DOCX export|template library/i);
+  });
+
   it('names the job boards and deals the one resume out to six of them', () => {
     render(<LandingScreen />);
     const boards = document.getElementById('job-boards')!;
-    for (const name of ['LinkedIn', 'Indeed', 'Naukri', 'Glassdoor', 'Wellfound']) {
+    for (const name of ['Greenhouse', 'Lever', 'Workday', 'Wellfound']) {
       expect(within(boards).getAllByText(name).length).toBeGreaterThan(0);
+    }
+    // These refuse to be read, so they are never shown as sites a link works from.
+    for (const name of ['LinkedIn', 'Indeed', 'Naukri', 'Glassdoor']) {
+      expect(within(boards).queryByText(name)).toBeNull();
     }
     expect(document.querySelectorAll('[data-deal-job]')).toHaveLength(6);
     expect(document.querySelectorAll('[data-deal-job] img')).toHaveLength(6);

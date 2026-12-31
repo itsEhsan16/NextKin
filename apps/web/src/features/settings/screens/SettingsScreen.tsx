@@ -3,7 +3,6 @@
 import {
   queryPhase,
   useAccountSecurity,
-  useAppSettings,
   useCurrentUser,
   useProfile,
 } from '@nextkin/shared/queries';
@@ -23,14 +22,11 @@ import { BillingSection } from '../components/BillingSection';
 import { ConnectedAccountsSection } from '../components/ConnectedAccountsSection';
 import { DeleteAccountSection } from '../components/DeleteAccountSection';
 import { NotificationPreferences } from '../components/NotificationPreferences';
-import { PasswordCard } from '../components/PasswordCard';
 import { PreferencesSection } from '../components/PreferencesSection';
 import { PrivacySection } from '../components/PrivacySection';
-import { SecurityCheckupCard } from '../components/SecurityCheckupCard';
 import { SecurityLinkCard } from '../components/SecurityLinkCard';
 import { SessionsCard } from '../components/SessionsCard';
 import { SETTINGS_PANEL_ID, SettingsNav, settingsTabId } from '../components/SettingsNav';
-import { TwoFactorCard } from '../components/TwoFactorCard';
 import type { SettingsSection } from '../settingsLibrary';
 
 export type SettingsScreenProps = {
@@ -68,7 +64,6 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
   const user = useCurrentUser();
   const profile = useProfile();
   const security = useAccountSecurity();
-  const appSettings = useAppSettings();
 
   // A link card's button goes with the section it sat in, so focus moves on to the new section's
   // tab and a keyboard user isn't dropped at the top of the page.
@@ -79,7 +74,7 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
 
   // Data first: settings refetch after every saved switch, and one failed refresh used to blank
   // the whole page (`toreview.md` §84).
-  if ([user, profile, security, appSettings].some((query) => queryPhase(query) === 'error')) {
+  if ([user, profile, security].some((query) => queryPhase(query) === 'error')) {
     return (
       <div className={cn(pageFillMin, 'flex items-center justify-center')}>
         <StateView
@@ -91,7 +86,6 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
             void user.refetch();
             void profile.refetch();
             void security.refetch();
-            void appSettings.refetch();
           }}
         />
       </div>
@@ -101,7 +95,6 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
   const me = user.data;
   const mine = profile.data;
   const safety = security.data;
-  const settings = appSettings.data;
 
   let body: ReactNode;
   if (section === 'account') {
@@ -130,19 +123,15 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
   } else if (section === 'preferences') {
     body = (
       <Reveal
-        ready={Boolean(mine && settings)}
+        ready={Boolean(mine)}
         className={SECTION}
         fallback={
           <>
             <Skeleton className="h-72 rounded-lg" />
-            <Skeleton className="h-64 rounded-lg" />
-            <Skeleton className="h-48 rounded-lg" />
           </>
         }
       >
-        {mine && settings && (
-          <PreferencesSection preferences={mine.preferences} settings={settings} />
-        )}
+        {mine && <PreferencesSection preferences={mine.preferences} />}
       </Reveal>
     );
   } else if (section === 'notifications') {
@@ -164,23 +153,12 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
       <Reveal
         ready={Boolean(safety)}
         className={SECTION}
-        fallback={
-          <>
-            {/* The four cards at their loaded heights (`toreview.md` §84). */}
-            <Skeleton className="h-43 rounded-lg" />
-            <Skeleton className="h-34 rounded-lg" />
-            <Skeleton className="h-32 rounded-lg" />
-            <Skeleton className="h-74 rounded-lg" />
-          </>
-        }
+        fallback={<Skeleton className="h-74 rounded-lg" />}
       >
         {safety && (
-          <>
-            <SecurityCheckupCard security={safety} />
-            <PasswordCard security={safety} />
-            <TwoFactorCard security={safety} inSecurity />
-            <SessionsCard sessions={safety.sessions} inSecurity />
-          </>
+          // Password, two-factor and the checkup that sums them up come back with account
+          // security (`toreview.md` §321): today neither can be read or changed here.
+          <SessionsCard sessions={safety.sessions} inSecurity />
         )}
       </Reveal>
     );

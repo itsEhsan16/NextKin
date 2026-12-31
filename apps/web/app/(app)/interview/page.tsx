@@ -1,10 +1,6 @@
-import { ComingSoonScreen } from '@/features/comingSoon/ComingSoonScreen';
-import { PageTransition } from '@/ui/PageTransition';
+import { redirect } from 'next/navigation';
 
-export default function InterviewPrepPage() {
-  return (
-    <PageTransition>
-      <ComingSoonScreen page="interview" />
-    </PageTransition>
-  );
+/** Interview Prep is in the phone app; the web version is not built yet (`toreview.md` §321). Old links land on Home. */
+export default function InterviewPage() {
+  redirect('/');
 }

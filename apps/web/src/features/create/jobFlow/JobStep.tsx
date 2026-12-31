@@ -11,6 +11,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { PLANS_LINK } from '@/lib/sales';
 import { ProgressButton, type ProgressPhase } from '@/ui/ProgressButton';
 import { ArrowRight } from '@/ui/lineIcons';
 
@@ -178,8 +179,8 @@ export function JobStep({
           Back
         </Link>
         {spent ? (
-          <Link href={'/upgrade' as Route} className={upgradeButton}>
-            See Pro plans
+          <Link href={PLANS_LINK.href} className={upgradeButton}>
+            {PLANS_LINK.label}
           </Link>
         ) : (
           <ProgressButton

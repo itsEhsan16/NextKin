@@ -18,6 +18,7 @@ import { pageFillMin, pageFrame } from '@/ui/pageFrame';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
+import { coverHref } from '../../create/screens/CoverLetterScreen';
 import { AiToolsCard } from '../../jobs/components/page/JobAside';
 import { JobPageTop } from '../../jobs/components/page/JobPageTop';
 import { Responsibilities } from '../../jobs/components/page/JobSections';
@@ -220,6 +221,7 @@ export function JdPageScreen({ id }: { id: string }) {
             <AiToolsCard
               job={view.job}
               tailorTo={jdTailorHref(id)}
+              coverTo={coverHref({ target: { kind: 'jd', id }, step: 'resume' })}
               onTailor={tailorDialog.openDialog}
             />
           )}

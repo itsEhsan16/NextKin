@@ -93,15 +93,6 @@ describe('TopBar', () => {
     );
   });
 
-  it("names Documents' action as its board does, and leaves it inert", () => {
-    onPage('/documents');
-    renderWithQuery(<TopBar />);
-
-    // 286:2026 draws "Upload New Document"; nothing is behind it yet.
-    expect(screen.getByRole('button', { name: 'Upload New Document' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Build Resume' })).not.toBeInTheDocument();
-  });
-
   // Redesign R4 (audit SH-04): the ⌘K hint promised a search that went nowhere.
   it('searches jobs on Enter, and ⌘K / Ctrl+K jumps to the field', async () => {
     const user = userEvent.setup();

@@ -49,7 +49,7 @@ describe('SettingsScreen', () => {
     for (const name of SECTIONS) expect(screen.getByRole('tab', { name })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Account', selected: true })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Security' })).toHaveAccessibleDescription(
-      'Two-factor auth, sessions',
+      'Signed-in devices',
     );
   });
 
@@ -68,35 +68,16 @@ describe('SettingsScreen', () => {
     expect(within(info).getByText('Verified')).toBeInTheDocument();
     expect(valueOf(info, 'Phone number')).toHaveTextContent('+91 98765 43210');
     expect(valueOf(info, 'Location')).toHaveTextContent('Bengaluru, India');
-    expect(
-      within(info).getByRole('button', { name: 'Edit account information' }),
-    ).toBeInTheDocument();
+    expect(within(info).getByRole('link', { name: 'Edit phone and location' })).toHaveAttribute(
+      'href',
+      '/profile',
+    );
 
-    // Password, two-factor and devices live in Security only (redesign R7b, ST-03).
-    expect(screen.queryByRole('region', { name: 'Password' })).toBeNull();
+    // Devices live in Security only (redesign R7b, ST-03).
     expect(
-      within(card('Password, two-factor and devices')).getByRole('button', {
+      within(card('Signed-in devices')).getByRole('button', {
         name: 'Open Security',
       }),
-    ).toBeInTheDocument();
-  });
-
-  it('keeps the password and two-factor in Security', async () => {
-    renderWithQuery(<SettingsScreen initialSection="security" />);
-    await devicesLoaded();
-
-    const password = card('Password');
-    expect(valueOf(password, 'Last changed')).toHaveTextContent('Jan 14, 2024');
-    expect(within(password).getByRole('button', { name: 'Change password' })).toBeInTheDocument();
-
-    const twoFactor = card('Two-factor authentication');
-    expect(
-      within(twoFactor).getByText(
-        'Protect your account with 2FA to keep your data safe, even if your password is compromised.',
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(twoFactor).getByRole('button', { name: 'Enable two-factor authentication' }),
     ).toBeInTheDocument();
   });
 
@@ -121,11 +102,8 @@ describe('SettingsScreen', () => {
     ] as const) {
       for (const text of texts) expect(row).toHaveTextContent(text);
     }
-    // Only the other devices carry a menu.
-    expect(within(devices).getAllByRole('button', { name: /^Options for/ })).toHaveLength(2);
-    expect(
-      within(card('Active sessions')).getByRole('button', { name: 'View all sessions' }),
-    ).toBeInTheDocument();
+    // One device can't be ended on its own, so no row offers it (`toreview.md` §321).
+    expect(within(devices).queryByRole('button')).toBeNull();
   });
 
   it('switches to another section, and goes back', async () => {
@@ -136,7 +114,7 @@ describe('SettingsScreen', () => {
     await user.click(screen.getByRole('tab', { name: 'Security' }));
     expect(screen.getByRole('tab', { name: 'Security', selected: true })).toBeInTheDocument();
     expect(pageTitle('Security')).toBeInTheDocument();
-    expect(card('Security checkup')).toBeInTheDocument();
+    expect(card('Active sessions')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Account information' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Account' }));
@@ -144,26 +122,16 @@ describe('SettingsScreen', () => {
     expect(card('Account information')).toBeInTheDocument();
   });
 
-  it('opens Security (554:4027) on arrival: the checkup, then the three cards', async () => {
+  it('opens Security (554:4027) on arrival: the devices, and signing the others out', async () => {
     const user = userEvent.setup();
     renderWithQuery(<SettingsScreen initialSection="security" />);
     await devicesLoaded();
 
     expect(screen.getByRole('tab', { name: 'Security', selected: true })).toBeInTheDocument();
-    const checkup = card('Security checkup');
-    // The password (Jan 14, 2024) is over a year old: one to review. Two-factor is off but can't
-    // be turned on yet, so it isn't counted (ST-18).
-    expect(within(checkup).getByText('1 to review')).toBeInTheDocument();
-    expect(within(checkup).getByText('Not available yet')).toBeInTheDocument();
-    expect(within(checkup).getByText('Off')).toBeInTheDocument();
-    expect(within(checkup).getByText('3 devices')).toBeInTheDocument();
-    expect(within(checkup).getByText('This device and 2 others')).toBeInTheDocument();
-    expect(card('Password')).toBeInTheDocument();
-    expect(
-      within(card('Two-factor authentication')).getByRole('button', {
-        name: 'Enable two-factor authentication',
-      }),
-    ).toBeInTheDocument();
+    // Password and two-factor come back once they can be changed here (`toreview.md` §321).
+    for (const name of ['Password', 'Two-factor authentication', 'Security checkup']) {
+      expect(screen.queryByRole('region', { name })).toBeNull();
+    }
 
     await user.click(screen.getByRole('button', { name: 'Sign out of other devices' }));
     await waitFor(

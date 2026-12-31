@@ -11,8 +11,6 @@ export type ComingSoonLink = { label: string; href: Route };
 
 export type ComingSoonProps = {
   title: string;
-  /** The V2 section the page will implement, so the gap stays legible to the team. */
-  section: string;
   /** One sentence, in the reader's terms, on what the page will do. */
   description: string;
   /** An existing illustration for the area. Decorative. */
@@ -26,8 +24,7 @@ export type ComingSoonProps = {
 /**
  * A destination the app links to but this milestone doesn't build (SYS 08, 871:1125;
  * `toreview.md` §85): the page's name beside a way back, its art, a "Coming soon" pill, what the
- * page will do in the reader's terms, and the nearest thing that works today. `section` stays in
- * the copy for the team; the board prints no planning note.
+ * page will do in the reader's terms, and the nearest thing that works today.
  */
 export function ComingSoon({
   title,

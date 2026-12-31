@@ -25,46 +25,15 @@ type Mark = { id: string; label: string; x: number; y: number } & (
 );
 
 /**
- * Job boards (top half of the web), with each company's own logo: LinkedIn from Wikimedia
- * Commons, Naukri, Workday and Lever from their own sites, the rest from Simple Icons.
+ * The sites a job link can be read from (top half of the web), with each company's own logo:
+ * Workday and Lever from their own sites, the rest from Simple Icons. The board's other four
+ * refuse to be read (toreview §321).
  */
 const BOARDS: Mark[] = [
   {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    x: 222,
-    y: 32,
-    kind: 'icon',
-    src: '/landing/logo-linkedin.svg',
-  },
-  {
-    id: 'indeed',
-    label: 'Indeed',
-    x: 372,
-    y: 12,
-    kind: 'icon',
-    src: '/landing/integrations-indeed.svg',
-  },
-  {
-    id: 'naukri',
-    label: 'Naukri',
-    x: 522,
-    y: 32,
-    kind: 'icon',
-    src: '/landing/logo-naukri-mark.svg',
-  },
-  {
-    id: 'glassdoor',
-    label: 'Glassdoor',
-    x: 672,
-    y: 12,
-    kind: 'icon',
-    src: '/landing/integrations-glassdoor.svg',
-  },
-  {
     id: 'greenhouse',
     label: 'Greenhouse',
-    x: 822,
+    x: 222,
     y: 32,
     kind: 'icon',
     src: '/landing/integrations-greenhouse.svg',
@@ -73,7 +42,7 @@ const BOARDS: Mark[] = [
     id: 'workday',
     label: 'Workday',
     x: 372,
-    y: 132,
+    y: 12,
     kind: 'wordmark',
     src: '/landing/logo-workday.svg',
     w: 56,
@@ -81,8 +50,8 @@ const BOARDS: Mark[] = [
   {
     id: 'lever',
     label: 'Lever',
-    x: 522,
-    y: 142,
+    x: 672,
+    y: 12,
     kind: 'wordmark',
     src: '/landing/logo-lever.png',
     w: 52,
@@ -90,8 +59,8 @@ const BOARDS: Mark[] = [
   {
     id: 'wellfound',
     label: 'Wellfound',
-    x: 672,
-    y: 132,
+    x: 822,
+    y: 32,
     kind: 'icon',
     src: '/landing/integrations-wellfound.svg',
   },
@@ -106,8 +75,7 @@ const FORMATS = [
   { id: 'pdf-in', x: 302, y: 442, label: 'PDF', Icon: Pdf },
   { id: 'docx-in', x: 412, y: 462, label: 'DOCX', Icon: Docx },
   { id: 'txt-in', x: 522, y: 442, label: 'TXT', Icon: Txt },
-  { id: 'pdf-out', x: 632, y: 462, label: 'PDF', Icon: Pdf },
-  { id: 'docx-out', x: 742, y: 442, label: 'DOCX', Icon: Docx },
+  { id: 'pdf-out', x: 702, y: 452, label: 'PDF', Icon: Pdf },
 ];
 
 /** A board's box: no fill, border or shadow, just the icon (owner, 2026-11-20), now on light glass. */
@@ -356,9 +324,9 @@ export function Integrations() {
           Works where you <AccentWord className="text-lp-violet">already</AccentWord> apply.
         </Reveal>
         <Reveal as="p" delay={0.1} className="mt-[18px] max-w-[680px] text-lp-body text-[#475569]">
-          Paste the link to a posting from the boards you already use and NextKin reads the real job
-          description. Bring your resume in as a PDF, DOCX or plain text — and take it back out the
-          same way.
+          Paste the link to a posting and NextKin reads the real job description. Some sites, like
+          LinkedIn and Indeed, don’t let us read their pages: paste the job’s text instead. Bring
+          your resume in as a PDF, DOCX or plain text, and take it out as a PDF.
         </Reveal>
 
         <MagneticButton

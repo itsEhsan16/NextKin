@@ -3,26 +3,29 @@
 import { useState } from 'react';
 
 import { cn } from '@/lib/cn';
+import { PRO_ON_SALE } from '@/lib/sales';
 
 import { AccentWord } from '../parts/AccentWord';
 
-/** Plans (534:826), copy and prices exactly as the board has them (USD, toreview §216). */
+/**
+ * Plans (534:826), the board's copy and prices (USD, toreview §216) less what isn't true on the web
+ * today (toreview §321): every plan has the same templates, downloads are PDF only, and interview
+ * questions are in the phone app, which isn't out.
+ */
 const FREE = [
   '3 resume generations a month',
-  'Clean PDF and TXT — no watermark',
+  'Clean PDF downloads — no watermark',
   '3 ATS checks a month',
   '1 cover letter a month',
-  'Interview questions for each resume',
+  'The last 3 versions of each resume',
   'Job board and up to 10 saved jobs',
   'AI assistant (daily limit)',
 ];
 const PRO = [
   'Up to 100 resume generations a month',
-  'Word (DOCX) export',
   '30 ATS checks a month',
   'Unlimited cover letters (fair use)',
-  'Unlimited interview question sets',
-  'Full template library, 20 versions each',
+  'The last 20 versions of each resume',
   'Unlimited saved jobs',
   'More AI assistant messages, priority queue',
 ];
@@ -142,7 +145,7 @@ const OUTLINE_BUTTON =
   'flex w-full items-center justify-center rounded-[14px] border-[1.2px] border-[#dcdbe8] bg-lp-white px-6 py-[15px] text-[17px] font-semibold text-lp-ink-2 transition-colors hover:border-lp-violet hover:text-lp-violet';
 
 /**
- * 10 Pricing (Figma 534:802). Free, Pro and Team (coming soon). The Pro card follows the newer
+ * 10 Pricing (Figma 534:802). Free, Pro and Team (coming soon, with no waitlist to join). The Pro card follows the newer
  * Plan Pro design (NEXKTKIN-PVT 678:71). No motion in this section (owner, 2026-11-20).
  */
 export function Pricing() {
@@ -183,8 +186,8 @@ export function Pricing() {
           for your <AccentWord className="text-lp-violet">career</AccentWord>.
         </h2>
         <p className="relative mt-[18px] max-w-[600px] text-[17px] leading-[27px] text-lp-copy sm:text-lp-body-l sm:leading-[30px]">
-          Build a standout resume, find the right jobs, prepare for interviews and get AI-powered
-          support — all in one place.
+          Build a standout resume, find the right jobs and get AI-powered support — all in one
+          place.
         </p>
 
         <div className="relative mt-[30px]">
@@ -243,7 +246,7 @@ export function Pricing() {
               href="/sign-up"
               className="mt-[26px] flex w-full items-center justify-center rounded-[14px] bg-lp-white px-6 py-[15px] text-[17px] font-semibold text-[#0f172a] shadow-[0_4px_10px_0_rgba(15,23,41,0.12)] transition-colors hover:bg-[#f5f3ff]"
             >
-              Upgrade to Pro
+              {PRO_ON_SALE ? 'Upgrade to Pro' : 'Start free'}
             </a>
             {/* Both billing lines share one grid cell and only the chosen one shows, so the cell
                 is always as tall as the longer line and the card never jumps when toggling. */}
@@ -254,7 +257,7 @@ export function Pricing() {
                   aria-hidden={b !== billing}
                   className={cn('[grid-area:1/1]', b !== billing && 'invisible')}
                 >
-                  {PRO_PRICE[b].note}
+                  {PRO_ON_SALE ? PRO_PRICE[b].note : 'Pro isn’t on sale yet. Start on Free.'}
                 </p>
               ))}
             </div>
@@ -284,13 +287,6 @@ export function Pricing() {
             </div>
             <p className="mt-3 text-[17px] leading-[26px] text-lp-copy">
               For career coaches, schools and organisations.
-            </p>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full load: on nextkin.ai the proxy sends /sign-up to the app host */}
-            <a href="/sign-up" className={cn(OUTLINE_BUTTON, 'mt-[26px]')}>
-              Join the waitlist
-            </a>
-            <p className="mt-3 w-full text-center text-sm text-lp-copy">
-              We’ll email you when it opens.
             </p>
             <div className="my-[26px] h-px w-full bg-lp-tile-line" />
             <p className="mb-4 text-[17px] font-semibold text-lp-heading">Planned for Team</p>

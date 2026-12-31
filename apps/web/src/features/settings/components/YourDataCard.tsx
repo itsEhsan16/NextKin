@@ -9,11 +9,9 @@ import {
   NavDocumentsIllustration,
   SettingsDeleteIllustration,
   SettingsExportIllustration,
-  SettingsPreferencesIllustration,
 } from '@/ui/illustrations';
 
 import { SETTING_LIST, SettingRow } from './SettingRow';
-import { SoonTag } from '@/ui/Soon';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
 const ACTION = 'h-control-sm min-w-32 shrink-0 rounded-md px-3.5 text-body-s font-semibold';
@@ -24,10 +22,8 @@ const EXPORT_IDLE = 'Get a copy of your profile, resumes, and activity data.';
 /**
  * "Your data" (Privacy & data mockup). Download runs the data export (V2 §8.5), and the row's line says where it has got to. While the archive builds, the
  * button stays focusable but does nothing (`aria-disabled`), so a keyboard user keeps their place.
- * "Manage data preferences" has nowhere to go yet. "Delete my data" would be V2's account deletion,
- * which Settings → Delete account carries; its drawn line promises more than that deletion does
- * and never says the account goes, so it wants new words before it does anything. Both say
- * "Coming soon" (`toreview.md` §30, §102).
+ * "Delete my data" is the account's deletion, which Settings → Delete account carries. The mockup's
+ * "Manage data preferences" had nowhere to go and is gone (`toreview.md` §30, §321).
  */
 export function YourDataCard({ onOpenDelete }: { onOpenDelete: () => void }) {
   const dataExport = useDataExport();
@@ -39,7 +35,7 @@ export function YourDataCard({ onOpenDelete }: { onOpenDelete: () => void }) {
     <AccountCard
       Art={NavDocumentsIllustration}
       title="Your data"
-      description="Access, download, or manage your data."
+      description="Download your data or delete it."
     >
       <ul className={SETTING_LIST}>
         <SettingRow
@@ -63,13 +59,6 @@ export function YourDataCard({ onOpenDelete }: { onOpenDelete: () => void }) {
               {status === 'ready' ? 'Prepare a new copy' : 'Download data'}
             </button>
           )}
-        />
-        <SettingRow
-          Icon={SettingsPreferencesIllustration}
-          title="Manage data preferences"
-          line="Control how your data is collected and used."
-          // Nothing behind it yet: it says so instead of looking like a link (ST-04).
-          control={() => <SoonTag />}
         />
         <SettingRow
           Icon={SettingsDeleteIllustration}

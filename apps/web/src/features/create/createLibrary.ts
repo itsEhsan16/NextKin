@@ -8,6 +8,8 @@ import {
 } from '@nextkin/shared/models';
 import type { Route } from 'next';
 
+import { PRO_ON_SALE } from '@/lib/sales';
+
 /**
  * The rules and copy behind web's Quick Start flows (toreview §125): Zero Resume, Cover Letter and
  * ATS Check, ported from mobile's `zeroResume.ts`, `coverLetterSetup.ts`, `atsCheckSetup.ts` and
@@ -41,10 +43,12 @@ export function allowanceOf(used: number | undefined, limit: number | undefined)
 
 const leftNote = (a: Allowance, word: string) =>
   `${Math.max(0, a.limit - a.used)} of ${plural(a.limit, word)} left this month`;
+/** Said only while there is something to buy (`toreview.md` §321). */
+const MORE = PRO_ON_SALE ? ' Pro raises the monthly cap.' : '';
 const spentNote = (a: Allowance, word: string, none: string) =>
   a.limit > 0
-    ? `You’ve used this month’s ${plural(a.limit, word)}. Pro raises the monthly cap.`
-    : `Your plan has no ${none} this month. Pro raises the monthly cap.`;
+    ? `You’ve used this month’s ${plural(a.limit, word)}.${MORE}`
+    : `Your plan has no ${none} this month.${MORE}`;
 
 /** The line beside the button that spends one: what is left, or that it is gone. */
 export function allowanceNote(a: Allowance, word: string, none: string): string | undefined {

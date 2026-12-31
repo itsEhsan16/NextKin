@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useId, useState, type ComponentType, type SVGProps } from 'react';
 
 import { cn } from '@/lib/cn';
+import { PRO_ON_SALE } from '@/lib/sales';
 import { formatShortDate } from '@/lib/format';
 import { showToast } from '@/lib/toast';
 import { buttonClass } from '@/ui/Button';
@@ -184,13 +185,15 @@ function VersionRow({
       {version.locked && (
         <p className="flex items-center gap-1.5 px-4 pb-3 text-body-s text-text-secondary">
           <Lock01 aria-hidden className="size-4 shrink-0" />
-          Pro keeps every version.
-          <Link
-            href={'/upgrade' as Route}
-            className="font-semibold text-text-paid underline-offset-2 hover:underline"
-          >
-            Upgrade
-          </Link>
+          Kept, but older than your plan can open. Pro opens the last 20.
+          {PRO_ON_SALE && (
+            <Link
+              href={'/upgrade' as Route}
+              className="font-semibold text-text-paid underline-offset-2 hover:underline"
+            >
+              Upgrade
+            </Link>
+          )}
         </p>
       )}
 

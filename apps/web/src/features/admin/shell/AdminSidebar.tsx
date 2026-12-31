@@ -5,13 +5,8 @@ import { usePathname } from 'next/navigation';
 import type { AdminPermission } from '@nextkin/shared/models';
 import { useAdminMe, useAdminQueues } from '@nextkin/shared/queries';
 
-import { cn } from '@/lib/cn';
-import { AdminIcon } from '@/ui/animated/AdminIcon';
 import { LogoMarkIllustration } from '@/ui/illustrations';
 import { Skeleton } from '@/ui/Skeleton';
-import { Soon } from '@/ui/Soon';
-
-import { adminSoon } from '../ui/adminButton';
 
 import { AdminBadge } from '../ui/AdminBadge';
 import { activeAdminItem, footerFor, navFor } from './adminNav';
@@ -28,7 +23,7 @@ export type AdminSidebarProps = {
 
 /**
  * The admin sidebar, from the shell template every admin board is cloned from (Figma 401:1432):
- * the wordmark and its Admin badge, search, Overview, the four groups, Settings and Help at the
+ * the wordmark and its Admin badge, Overview, the four groups, Settings and Help at the
  * foot, and the staff card. Rows a role can't open aren't drawn (`adminNav.ts`). The counts are
  * the work queues the Overview's "Needs attention" lists, from one query.
  */
@@ -44,13 +39,13 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
   return (
     <nav
       aria-label="Admin"
-      // Three bands: the wordmark and search, the rows, and the staff card. Only the rows scroll,
+      // Three bands: the wordmark, the rows, and the staff card. Only the rows scroll,
       // so on a short window the card stays at the foot (as MiTow's admin keeps it), and nothing
       // is squeezed: `*:shrink-0` keeps every item its board height.
       className="flex h-full w-[280px] flex-col border-r border-neutral-200 bg-neutral-50 py-6"
     >
       {/* The board's sidebar is one column with a 2px gap between every item (394:537): the
-          wordmark, search and spacer here, 2px before the first row, and 2px + the 12px spacer
+          wordmark and spacer here, 2px before the first row, and 2px + the 12px spacer
           + 2px above the staff card. */}
       <div className="flex shrink-0 flex-col gap-0.5 px-4">
         <div className="flex items-center gap-2.5 pb-5 pl-2">
@@ -64,24 +59,6 @@ export function AdminSidebar({ onNavigate }: AdminSidebarProps) {
             Admin
           </AdminBadge>
         </div>
-
-        {/* The board draws a search field here; the portal-wide search has no results surface yet. */}
-        <Soon label="Search is coming soon" side="right">
-          <button
-            type="button"
-            aria-disabled="true"
-            className={cn(
-              'flex h-[42px] w-full items-center gap-2 rounded-sm border border-neutral-300 bg-surface-card pl-3 pr-2.5 text-left shadow-xs',
-              adminSoon,
-            )}
-          >
-            <AdminIcon name="SearchLg" className="text-neutral-500" />
-            <span className="flex-1 text-body-m text-text-tertiary">Search</span>
-            <kbd className="rounded-tag border border-neutral-200 px-[5px] py-px font-sans text-caption-m text-neutral-400">
-              ⌘K
-            </kbd>
-          </button>
-        </Soon>
 
         <div className="h-4 shrink-0" />
       </div>

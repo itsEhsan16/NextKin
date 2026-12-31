@@ -3,6 +3,8 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useId, useRef, useState } from 'react';
 
+import { PRO_ON_SALE } from '@/lib/sales';
+
 import { gsap, useLandingMotion } from '../motion/gsap';
 import { AccentWord } from '../parts/AccentWord';
 import { Reveal } from '../parts/Reveal';
@@ -12,18 +14,17 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 } as const;
 
 /**
- * The board's eight questions (530:822), in its order. The first two answers are the board's own;
- * the board leaves the closed items' answers out, so those are written from the product's facts
- * (plan limits in apps/mobile/src/features/billing/upgradeCopy.ts, V2 §13).
+ * The board's eight questions (530:822), in its order. The answers are written from the product's
+ * facts, the first two by the owner's word on what tailoring adds (toreview §211, §321) (plan limits in apps/mobile/src/features/billing/upgradeCopy.ts, V2 §13).
  */
 const ITEMS = [
   {
     q: 'What does NextKin change on my resume?',
-    a: 'It rewrites your summary, bullet order and wording so the job’s real requirements come first. Nothing is added that your history doesn’t support.',
+    a: 'It rewrites your summary, bullet order and wording so the job’s real requirements come first. You see every change next to your original.',
   },
   {
     q: 'Will it invent skills to beat the filter?',
-    a: 'No. A skill you don’t have shows up as a gap to fix, never as a claim. Every line stays traceable to something you actually did.',
+    a: 'It suggests what the job asks for. Nothing is added unless you accept it.',
   },
   {
     q: 'How is the NextKin Score calculated?',
@@ -31,11 +32,11 @@ const ITEMS = [
   },
   {
     q: 'Is the free plan really free?',
-    a: 'Yes. Free includes 3 tailored resumes a month and clean PDF export, with no card needed. Pro lifts the limits when you need more.',
+    a: 'Yes. Free includes 3 tailored resumes a month and clean PDF export, with no card needed.',
   },
   {
     q: 'Which files can I upload and export?',
-    a: 'Upload your resume as PDF, DOCX or TXT. Export PDF and TXT on every plan; DOCX export is part of Pro.',
+    a: 'Upload your resume as PDF, DOCX or TXT. Download it as a clean PDF on every plan.',
   },
   {
     q: 'Is my resume data kept private?',
@@ -47,7 +48,9 @@ const ITEMS = [
   },
   {
     q: 'How do I upgrade to Pro?',
-    a: 'Open Upgrade in the app any time. Your resumes, scores and saved jobs carry straight over.',
+    a: PRO_ON_SALE
+      ? 'Open Upgrade in the app any time. Your resumes, scores and saved jobs carry straight over.'
+      : 'Pro isn’t on sale yet. Start on Free: your resumes, scores and saved jobs carry straight over when it is.',
   },
 ];
 

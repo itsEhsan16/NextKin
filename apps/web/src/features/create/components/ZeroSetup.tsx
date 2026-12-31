@@ -24,6 +24,7 @@ import {
   upgradeButton,
 } from '@/features/create/jobFlow/FlowChrome';
 import { cn } from '@/lib/cn';
+import { PLANS_LINK } from '@/lib/sales';
 import { fieldBox } from '@/ui/fieldBox';
 import { SparkleIllustration } from '@/ui/illustrations';
 import { Lightbulb02, iconSize } from '@/ui/lineIcons';
@@ -223,8 +224,8 @@ export function ZeroSetup({
           Back
         </Link>
         {allowance.spent ? (
-          <Link href={'/upgrade' as Route} className={upgradeButton}>
-            See Pro plans
+          <Link href={PLANS_LINK.href} className={upgradeButton}>
+            {PLANS_LINK.label}
           </Link>
         ) : (
           <button

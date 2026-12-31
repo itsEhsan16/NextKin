@@ -15,7 +15,19 @@ import { renderWithQuery } from '../../testSupport/render';
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/jobs' }));
 
+/** Pro isn't on sale yet (`toreview.md` §321); these hold for when it is. */
+const mockSales = { on: true };
+jest.mock('@/lib/sales', () => ({
+  get PRO_ON_SALE() {
+    return mockSales.on;
+  },
+}));
+
 describe('Sidebar', () => {
+  beforeEach(() => {
+    mockSales.on = true;
+  });
+
   it('renders every destination the board draws', async () => {
     renderWithQuery(<Sidebar />);
 
@@ -45,6 +57,18 @@ describe('Sidebar', () => {
     expect(screen.queryByText('Upgrade to Pro')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Upgrade Now' })).toBeNull();
     resetMockRepos();
+  });
+
+  it('pitches nothing while Pro can’t be bought, and leads to no page that isn’t built', async () => {
+    mockSales.on = false;
+    resetMockRepos();
+    renderWithQuery(<Sidebar />);
+
+    expect(await screen.findByRole('link', { name: /Applications.*\d/ })).toBeInTheDocument();
+    expect(screen.queryByText('Upgrade to Pro')).toBeNull();
+    for (const name of [/Insights/, /Documents/, /Interview/]) {
+      expect(screen.queryByRole('link', { name })).toBeNull();
+    }
   });
 
   it('marks the current destination, and only that one', async () => {
@@ -80,7 +104,7 @@ describe('Sidebar', () => {
     expect(expand).toHaveAttribute('aria-expanded', 'false');
     // The rail keeps the destinations reachable — real label text, not a manual aria-label, so
     // this is the same accessible-name path the expanded panel uses.
-    expect(await screen.findByRole('link', { name: /Interview Prep/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /AI Assistant/ })).toBeInTheDocument();
   });
 
   /**

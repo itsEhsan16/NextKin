@@ -7,7 +7,6 @@ import { signOut } from '@/lib/signOut';
 import { cardPad, cardSurface } from '@/ui/Card';
 import { showToast } from '@/lib/toast';
 import { fieldBox } from '@/ui/fieldBox';
-import { InfoCircleIcon } from '@/ui/icons';
 import {
   NavSettingsIllustration,
   ProfileExperienceIllustration,
@@ -17,7 +16,6 @@ import {
   SettingsResumesIllustration,
 } from '@/ui/illustrations';
 import { StableLabel } from '@/ui/StableLabel';
-import { Soon, soonControl } from '@/ui/Soon';
 import { BUTTON_SIZE, BUTTON_VARIANT } from '@/ui/buttonStyles';
 
 /** What typing unlocks the button (467:628). */
@@ -45,8 +43,8 @@ const LOSSES: readonly {
     Art: ProfileExperienceIllustration,
   },
   {
-    title: 'Your insights and activity',
-    line: 'Analytics, recommendations, and history',
+    title: 'Your activity',
+    line: 'Job matches, assistant chats, and history',
     Art: SettingsMatchScoreIllustration,
   },
   {
@@ -79,12 +77,12 @@ function WarningGlyph({ className }: { className?: string }) {
 
 /**
  * Settings → Delete account (467:3), which replaced its coming-soon panel: what can't be undone,
- * what goes with the account, the way to step away instead, and a typed "DELETE" before the red
+ * what goes with the account, and a typed "DELETE" before the red
  * button wakes.
  *
  * The delete runs through the shared layer's `useDeleteAccount`, then signs this browser out to the
- * sign-in screen. Deactivating
- * has no endpoint in the spec or the data layer, so that button is inert (`toreview.md` §92).
+ * sign-in screen. The board's "Deactivate account" has nothing behind it, so it isn't drawn
+ * (`toreview.md` §92, §321).
  */
 export function DeleteAccountSection({ onCancel }: { onCancel: () => void }) {
   const [typed, setTyped] = useState('');
@@ -101,7 +99,7 @@ export function DeleteAccountSection({ onCancel }: { onCancel: () => void }) {
           <p className="text-body-l font-semibold text-danger-text">This action cannot be undone</p>
           <p className="mt-0.5 text-body-m text-text-primary">
             Deleting your account will permanently remove your data, and you will lose access to all
-            features, including your resumes, applications, insights, and settings.
+            features, including your resumes, applications, and settings.
           </p>
         </div>
       </div>
@@ -126,31 +124,6 @@ export function DeleteAccountSection({ onCancel }: { onCancel: () => void }) {
           </li>
         ))}
       </ul>
-
-      <div className="mt-5 flex flex-wrap items-center gap-4 rounded-md bg-surface-brand px-4 py-3.5">
-        <InfoCircleIcon aria-hidden className="size-6 shrink-0 text-brand-600" />
-        <div className="min-w-0 flex-1 basis-80">
-          <p className="text-body-m font-semibold text-brand-700">Want to take a break instead?</p>
-          <p className="mt-0.5 text-body-s text-text-secondary">
-            You can deactivate your account temporarily and come back anytime. Your data will be
-            safely stored.
-          </p>
-        </div>
-        <Soon>
-          <button
-            aria-disabled="true"
-            type="button"
-            className={cn(
-              soonControl,
-              BUTTON_VARIANT['brand-secondary'],
-              BUTTON_SIZE.md,
-              'shrink-0',
-            )}
-          >
-            Deactivate account
-          </button>
-        </Soon>
-      </div>
 
       <label htmlFor={inputId} className="mt-6 text-title-l text-text-primary">
         Confirm deletion

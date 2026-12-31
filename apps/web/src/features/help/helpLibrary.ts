@@ -9,11 +9,15 @@ import type { FaqItem, FaqTopic } from '@nextkin/shared/models';
 /** The board's web wordings, by FAQ id. */
 const WEB_ANSWER: Partial<Record<string, string>> = {
   faq_export:
-    'PDF and plain text on every plan, always clean and never watermarked. DOCX is a Pro format.',
+    'PDF on every plan, always clean and never watermarked. Plain text and DOCX aren’t available on the web yet.',
+  faq_score_move:
+    'Open the score and work down the quick wins: each one names the section it changes. Closing a required-skill gap moves the number more than anything else on the page. We suggest what the job asks for, and nothing is added unless you accept it.',
+  faq_quota:
+    '3 resume generations a month, 1 cover letter, 3 standalone ATS checks, all 3 templates, up to 10 saved jobs, the last 3 versions of each resume, and unlimited clean PDF downloads. Every cap is published, so you will never hit a limit we did not tell you about.',
   faq_billing_where:
-    'Billing runs on this site, and the receipt arrives by email. You can cancel any time in Settings, under Billing & plan; nothing auto-renews after a trial, because we do not run trials that auto-renew.',
+    'Pro isn’t on sale yet. If you already have it, you can cancel any time in Settings, under Billing & plan.',
   faq_data:
-    'Both, in Settings. Privacy & data builds an archive of your profile, documents and application history and hands you a download. Delete account removes all of it permanently — that one cannot be undone.',
+    'Both, in Settings. Privacy & data builds an archive of your profile, resumes and application history and hands you a download. Delete account removes all of it permanently — that one cannot be undone.',
 };
 
 export const webAnswer = (item: FaqItem): string => WEB_ANSWER[item.id] ?? item.answer;

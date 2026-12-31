@@ -14,21 +14,20 @@ const ROUND_TRIPS_MS = 15_000;
 const settle = () =>
   screen.findByRole('region', { name: 'Job preferences' }, { timeout: SETTLE_MS.normal * 2 });
 
-const card = (name: string) => screen.getByRole('region', { name });
-
 describe('SettingsScreen — Preferences (356:2)', () => {
   beforeEach(() => {
     resetMockRepos();
   });
 
-  it("renders the board's header, its cards and the column beside them", async () => {
+  it("renders the board's header, its card and the column beside them", async () => {
     renderWithQuery(<SettingsScreen initialSection="preferences" />);
 
     expect(screen.getByRole('tab', { name: 'Preferences', selected: true })).toBeInTheDocument();
     await settle();
 
-    expect(card('App settings')).toBeInTheDocument();
-    expect(card('Content & AI preferences')).toBeInTheDocument();
+    // Nothing reads the theme, language, dates or AI switches, so they aren't offered (§321).
+    expect(screen.queryByRole('region', { name: 'App settings' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Content & AI preferences' })).toBeNull();
 
     const aside = screen.getByRole('complementary', { name: 'About preferences' });
     for (const text of [
@@ -107,40 +106,6 @@ describe('SettingsScreen — Preferences (356:2)', () => {
     await user.click(within(job).getByRole('button', { name: 'Done editing job preferences' }));
     expect(partTime).toBeDisabled();
     expect(partTime).toBeChecked();
-  });
-
-  it('keeps light the only theme, and shows what nothing reads yet as coming', async () => {
-    renderWithQuery(<SettingsScreen initialSection="preferences" />);
-    await settle();
-
-    const app = card('App settings');
-    expect(within(app).getByRole('radio', { name: 'Light' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    // Said on the control, with a Soon tag (redesign R7b, ST-10).
-    for (const name of [/^Dark/, /^System/]) {
-      expect(within(app).getByRole('radio', { name })).toBeDisabled();
-    }
-    // The UI ships in English and every page prints its own dates, so these change nothing yet:
-    // shown, off, "Soon" (ST-05).
-    expect(within(app).getByRole('button', { name: 'Language: English (US)' })).toBeDisabled();
-    expect(
-      within(app).getByRole('button', { name: 'Date format: DD MMM YYYY (e.g., 14 Jan 2024)' }),
-    ).toBeDisabled();
-    expect(
-      within(app).getByRole('button', {
-        name: 'Time zone: (GMT+05:30) India Standard Time - Bengaluru',
-      }),
-    ).toBeDisabled();
-
-    const ai = card('Content & AI preferences');
-    expect(
-      within(ai)
-        .getAllByRole('switch')
-        .map((toggle) => toggle.getAttribute('aria-checked')),
-    ).toEqual(['true', 'false', 'true']);
-    for (const toggle of within(ai).getAllByRole('switch')) expect(toggle).toBeDisabled();
   });
 
   it(

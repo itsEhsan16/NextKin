@@ -44,7 +44,7 @@ describe('AssistantScreen (767:2, 767:275, 772:2, 772:165)', () => {
 
     expect(screen.getByText('12 / 20')).toBeInTheDocument();
     expect(screen.getByText('8 left today on Free')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'See Pro plans' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'See your plan' })).toHaveAttribute(
       'href',
       '/settings?tab=billing',
     );
@@ -96,6 +96,8 @@ describe('AssistantScreen (767:2, 767:275, 772:2, 772:165)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add to your message' }));
     const resumes = await screen.findByRole('menuitem', { name: /A resume on NextKin/ });
+    // Only what the assistant can read is offered (`toreview.md` §321).
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
     await user.click(resumes);
     // Radix picks on pointer-up, which jsdom doesn't dispatch; the keyboard path is the same pick.
     (
@@ -111,9 +113,9 @@ describe('AssistantScreen (767:2, 767:275, 772:2, 772:165)', () => {
     expect(screen.queryByRole('list', { name: 'Attached' })).toBeNull();
   });
 
-  it('opens with the job a link names already attached (?job=, `toreview.md` §102)', async () => {
-    renderWithQuery(<AssistantScreen jobId="job_google" />);
+  it('opens with the resume a link names already attached (?resume=, `toreview.md` §102)', async () => {
+    renderWithQuery(<AssistantScreen resumeId="res_swe" />);
     const attached = await screen.findByRole('list', { name: 'Attached' }, wait);
-    expect(within(attached).getByText('Google — Lead UX Designer')).toBeInTheDocument();
+    expect(within(attached).getByText('Software Engineer Resume')).toBeInTheDocument();
   });
 });

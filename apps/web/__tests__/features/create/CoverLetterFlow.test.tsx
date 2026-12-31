@@ -81,11 +81,11 @@ describe('Cover Letter', () => {
     );
   });
 
-  it('offers Pro once this month’s letters are used', async () => {
+  it('points to the plan once this month’s letters are used', async () => {
     renderWithQuery(<CoverLetterScreen target={GOOGLE} resumeId="res_swe" step="tone" />);
-    expect(await screen.findByRole('link', { name: 'See Pro plans' }, wait)).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'See your plan' }, wait)).toHaveAttribute(
       'href',
-      '/upgrade',
+      '/settings?tab=billing',
     );
     expect(screen.getByText(/You’ve used this month’s 1 cover letter/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Write my cover letter/ })).not.toBeInTheDocument();

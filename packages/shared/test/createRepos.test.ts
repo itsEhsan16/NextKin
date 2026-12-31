@@ -61,4 +61,11 @@ describe('createRepos', () => {
     await expect(repos.generations.start({ kind: 'resume', jobId: 'job_mock' })).rejects.toMatchObject({ code: 'UNAVAILABLE' });
     await expect(repos.jd.compare('res_mock', 'job_mock')).rejects.toMatchObject({ code: 'UNAVAILABLE' });
   });
+
+  it('on the full backend the pages with no server refuse, instead of showing sample data as the user’s own', async () => {
+    const config = { sources: parseDataSources('http'), http, uploader: async () => {}, adopt: () => {}, adoptJob: () => {} };
+    const { repos } = createRepos(config, mock());
+    await expect(repos.insights.get('30d')).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+    await expect(repos.documents.list()).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+  });
 });

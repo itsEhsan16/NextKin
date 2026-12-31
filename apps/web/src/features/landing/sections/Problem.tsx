@@ -83,8 +83,8 @@ export function Problem() {
               className="max-w-[580px] text-[17px] leading-[27px] text-[#475569]"
             >
               One generic resume goes out to forty jobs and none of them answer the posting. NextKin
-              reads the job description and rewrites to it — without inventing a single skill you
-              don’t have.
+              reads the job description and rewrites to it — and nothing is added unless you accept
+              it.
             </Reveal>
           </div>
           <motion.a

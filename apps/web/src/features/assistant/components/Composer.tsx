@@ -1,17 +1,17 @@
 'use client';
 
 import { ASSISTANT_DISCLAIMER, type AssistantAttachment } from '@nextkin/shared/models';
-import { useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useState, type KeyboardEvent, type RefObject } from 'react';
 
-import type { Route } from 'next';
 import Link from 'next/link';
 
 import { cn } from '@/lib/cn';
+import { PLANS_LINK } from '@/lib/sales';
 import { CollapseFade } from '@/ui/CollapseFade';
 import { InfoCircleIcon, SendIcon } from '@/ui/icons';
 import { pressable } from '@/ui/pressable';
 
-import { FILE_ACCEPT, MESSAGE_MAX } from '../assistantLibrary';
+import { MESSAGE_MAX } from '../assistantLibrary';
 import { AttachMenu } from './AttachMenu';
 import { AttachmentChip } from './AttachmentChip';
 
@@ -22,7 +22,6 @@ export type ComposerProps = {
   attachments: AssistantAttachment[];
   isAttached: (attachment: AssistantAttachment) => boolean;
   onToggleAttachment: (attachment: AssistantAttachment) => void;
-  onAttachFile: (file: File) => void;
   onSend: () => void;
   /** A reply is on its way: the user may keep typing, but not send. */
   busy: boolean;
@@ -55,14 +54,12 @@ export function Composer({
   attachments,
   isAttached,
   onToggleAttachment,
-  onAttachFile,
   onSend,
   busy,
   spent,
   showDisclaimer = true,
 }: ComposerProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const canSend = draft.trim().length > 0 && !busy && !spent;
   // Full colour even while empty, as the boards draw it; an empty press puts you in the field.
   const press = () => (canSend ? onSend() : inputRef.current?.focus());
@@ -107,10 +104,10 @@ export function Composer({
           <p className="mb-2 flex flex-wrap items-center gap-x-2 rounded-md bg-surface-paid px-3 py-2 text-body-s text-text-paid">
             You’ve used today’s messages. They come back tomorrow.
             <Link
-              href={'/upgrade' as Route}
+              href={PLANS_LINK.href}
               className="font-semibold underline-offset-2 hover:underline"
             >
-              See Pro plans
+              {PLANS_LINK.label}
             </Link>
           </p>
         )}
@@ -120,7 +117,6 @@ export function Composer({
             onOpenChange={setMenuOpen}
             isAttached={isAttached}
             onToggle={onToggleAttachment}
-            onUploadFile={() => fileRef.current?.click()}
             disabled={spent}
           />
           <label htmlFor="assistant-message" className="sr-only">
@@ -159,19 +155,6 @@ export function Composer({
       </div>
 
       <div className="flex w-full items-center gap-4 px-4">
-        <input
-          ref={fileRef}
-          type="file"
-          accept={FILE_ACCEPT}
-          aria-hidden
-          tabIndex={-1}
-          className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) onAttachFile(file);
-            event.target.value = '';
-          }}
-        />
         <span className="flex-1" />
         <span className="text-body-s font-medium tabular-nums text-text-tertiary">
           <span className="sr-only">Characters used: </span>

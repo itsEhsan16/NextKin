@@ -7,8 +7,7 @@ import { AccountCard } from '@/features/account/components/AccountCard';
 import { cn } from '@/lib/cn';
 import { signOut } from '@/lib/signOut';
 import { buttonClass } from '@/ui/Button';
-import { iconButton } from '@/ui/iconButton';
-import { LogoutIcon, MoreVerticalIcon } from '@/ui/icons';
+import { LogoutIcon } from '@/ui/icons';
 import {
   SettingsDevicePhoneIllustration,
   SettingsDeviceTabletIllustration,
@@ -18,10 +17,8 @@ import { StateView } from '@/ui/StateView';
 import { Tag } from '@/ui/Tag';
 
 import { sessionActivity, sessionName } from '../settingsLibrary';
-import { CardAction } from './CardAction';
 import { settingsList } from './InfoList';
 import { StableLabel } from '@/ui/StableLabel';
-import { Soon, soonControl } from '@/ui/Soon';
 
 /** The device list's id: Privacy & data's "Active sessions" puts focus here. */
 export const SESSIONS_LIST_ID = 'settings-sessions';
@@ -38,8 +35,8 @@ const DEVICE_ICON: Record<SessionDevice, ComponentType<SVGProps<SVGSVGElement>>>
 
 /**
  * "Active sessions" (254:555): every signed-in device, this one marked green and named, the rest
- * with when they were last used and a menu. The board draws neither the menu open nor a longer
- * list behind "View all", so both say "Coming soon" (`toreview.md` §21, §102). "Sign out of other
+ * with when they were last used. The list is already every device, and one device can't be ended on
+ * its own, so the board's "View all" and row menus aren't drawn (`toreview.md` §321). "Sign out of other
  * devices" in Settings → Security does end the others, and this list follows it; "Sign out" beside
  * it ends this one (owner, toreview §164).
  */
@@ -62,8 +59,7 @@ export function SessionsCard({
     <AccountCard
       Art={SettingsSessionsIllustration}
       title="Active sessions"
-      description="Manage your logged-in devices."
-      action={<CardAction label="View all" accessibleName="View all sessions" />}
+      description="Where you are signed in."
     >
       {sessions.length === 0 ? (
         <StateView
@@ -86,7 +82,7 @@ export function SessionsCard({
             return (
               <li
                 key={session.id}
-                className="grid min-h-14 grid-cols-[28px_minmax(0,10rem)_minmax(0,1fr)_auto_36px] items-center gap-4 px-6 py-2"
+                className="grid min-h-14 grid-cols-[28px_minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-4 px-6 py-2"
               >
                 <span aria-hidden className="flex justify-center">
                   <Icon className="h-auto max-h-5 w-7" />
@@ -117,20 +113,6 @@ export function SessionsCard({
                   >
                     {sessionActivity(session)}
                   </span>
-                )}
-                {session.current ? (
-                  <span aria-hidden />
-                ) : (
-                  <Soon>
-                    <button
-                      aria-disabled="true"
-                      type="button"
-                      aria-label={`Options for ${session.platform} ${session.browser}`}
-                      className={cn(soonControl, iconButton, 'text-text-secondary')}
-                    >
-                      <MoreVerticalIcon aria-hidden className="size-4" />
-                    </button>
-                  </Soon>
                 )}
               </li>
             );

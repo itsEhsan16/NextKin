@@ -8,15 +8,13 @@ import { JobMetaRow } from '@/features/jobs/components/JobMetaRow';
 import { jobHref } from '@/features/jobs/jobHref';
 import { cn } from '@/lib/cn';
 import { useReveal } from '@/lib/useReveal';
-import { AiCallout } from '@/ui/AiCallout';
 import { CompanyLogo } from '@/ui/CompanyLogo';
 import { DetailCardSkeleton } from '@/ui/DetailCardSkeleton';
 import { emptyDetail } from '@/ui/EmptyPanel';
 import { PickHint } from '@/ui/PickHint';
 import { StateView } from '@/ui/StateView';
 import { UnderlineTabs, type UnderlineTab } from '@/ui/UnderlineTabs';
-import { iconButton } from '@/ui/iconButton';
-import { HugeArrowRight, HugeMoreVertical } from '@/ui/hugeIcons';
+import { HugeArrowRight } from '@/ui/hugeIcons';
 
 import { stageOf } from '../applicationStage';
 import { ApplicationOverviewTab } from './ApplicationOverviewTab';
@@ -24,18 +22,14 @@ import { ApplicationStatusBadge } from './ApplicationStatusBadge';
 import { ApplicationSubmissionTab } from './ApplicationSubmissionTab';
 import { UpdateStatusMenu } from './UpdateStatusMenu';
 import { cardSurface, cardSurfaceLoading } from '@/ui/Card';
-import { Soon, soonControl } from '@/ui/Soon';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
-type ApplicationDetailTab = 'overview' | 'application' | 'follow-ups' | 'notes';
+type ApplicationDetailTab = 'overview' | 'application';
 
-/** The four tabs (286:1584). Only Overview is drawn with content. */
+/** The board's tabs (286:1584) less Follow-ups and Notes, which have no model behind them yet. */
 const APPLICATION_DETAIL_TABS: readonly UnderlineTab<ApplicationDetailTab>[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'application', label: 'Application' },
-  // Drawn on the board (286:1584) with no model behind them yet: they say so (AP-05).
-  { id: 'follow-ups', label: 'Follow-ups', soon: true },
-  { id: 'notes', label: 'Notes', soon: true },
 ];
 
 export type ApplicationDetailPanelProps = {
@@ -125,7 +119,7 @@ export function ApplicationDetailPanel({
 /**
  * The whole card, in the board's order (286:1550): the listing's header with where the
  * application stands, "View Job" and "Update Status" straight under its meta line, as on the Jobs
- * card, then the tabs and the interview callout. Like the Jobs card it keeps its natural height
+ * card, then the tabs. Like the Jobs card it keeps its natural height
  * and scrolls as one unit only when the window is shorter than it.
  */
 function ApplicationDetailBody({
@@ -153,19 +147,7 @@ function ApplicationDetailBody({
     >
       <div className="flex items-start justify-between">
         <CompanyLogo company={job.company} logoUrl={job.companyLogoUrl} variant="plain" />
-        <div className="-mr-2 flex items-center gap-1">
-          <ApplicationStatusBadge stage={stage} />
-          <Soon>
-            <button
-              aria-disabled="true"
-              type="button"
-              aria-label="More options"
-              className={cn(iconButton, 'text-text-tertiary hover:text-text-primary', soonControl)}
-            >
-              <HugeMoreVertical className="size-4" />
-            </button>
-          </Soon>
-        </div>
+        <ApplicationStatusBadge stage={stage} />
       </div>
 
       <h2 className="mt-4 text-h1 text-text-primary">{job.title}</h2>
@@ -199,37 +181,7 @@ function ApplicationDetailBody({
       <div key={tab} className={cn('pt-5', switched && 'animate-reveal')}>
         {tab === 'overview' && <ApplicationOverviewTab row={row} stage={stage} />}
         {tab === 'application' && <ApplicationSubmissionTab row={row} stage={stage} />}
-        {/* Follow-ups and notes have no field in the model yet: application tracking is Release 2
-            (V2 §6.2). The same honest empty surface as the Jobs card's undrawn tabs. */}
-        {tab === 'follow-ups' && (
-          <StateView
-            title="No follow-ups yet"
-            message="Reminders to follow up on this application will show here."
-            className="py-8"
-          />
-        )}
-        {tab === 'notes' && (
-          <StateView
-            title="No notes yet"
-            message="Notes you keep about this application will show here."
-            className="py-8"
-          />
-        )}
       </div>
-
-      {/* "Prepare for your interview" (286:1660) goes to Interview Prep, which is where
-          AI-generated questions for a role live. Only while an interview is ahead (AP-09): not
-          on an offer, a rejection or a withdrawn application. */}
-      {(stage === 'in_review' || stage === 'interview') && (
-        <div className="mt-6">
-          <AiCallout
-            tone="muted"
-            title="Prepare for your interview"
-            message="Get AI-powered interview questions for this role."
-            href="/interview"
-          />
-        </div>
-      )}
     </section>
   );
 }

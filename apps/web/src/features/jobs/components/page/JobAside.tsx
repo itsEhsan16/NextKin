@@ -14,12 +14,10 @@ import { ChevronRightIcon } from '@/ui/icons';
 import {
   AssistantTermsIllustration,
   NavAiAssistantIllustration,
-  NavInterviewPrepIllustration,
   SettingsEmailIllustration,
 } from '@/ui/illustrations';
 import { pressable } from '@/ui/pressable';
 import { Skeleton } from '@/ui/Skeleton';
-import { Soon, soonControl } from '@/ui/Soon';
 
 import { jobPageHref, tailorHref } from '../../jobPageLibrary';
 
@@ -60,10 +58,9 @@ function ToolBody({
 }
 
 /**
- * "AI tools for this job" (730:200): tailoring opens the three-step flow (734:2), the interview
- * opens Interview Prep, and the cover letter opens its flow with this job picked (`coverTo`, else
- * this job's). It said "Coming soon" while that flow shipped (audit JB-21). A caller that sends
- * `tailorTo` (the JD page) keeps the old placeholder until it passes its own `coverTo`.
+ * "AI tools for this job" (730:200): tailoring opens the three-step flow (734:2), and the cover
+ * letter opens its flow with this job picked (`coverTo`, else this job's). The JD page passes both,
+ * since its job is a pasted description and not a listing.
  * `onTailor` opens the "Which resume should we tailor?" dialog over the page (toreview §110); without
  * it, tailoring links to the flow (`tailorTo`, else this job's), which asks the same question.
  */
@@ -78,9 +75,7 @@ export function AiToolsCard({
   coverTo?: Route;
   onTailor?: () => void;
 }) {
-  const coverHref =
-    coverTo ??
-    (tailorTo ? undefined : (`/create/cover-letter?job=${encodeURIComponent(job.id)}` as Route));
+  const coverHref = coverTo ?? (`/create/cover-letter?job=${encodeURIComponent(job.id)}` as Route);
   const tailorClass = cn(
     pressable,
     TOOL,
@@ -116,54 +111,17 @@ export function AiToolsCard({
           )}
         </li>
         <li>
-          {coverHref ? (
-            <Link
-              href={coverHref}
-              className={cn(
-                pressable,
-                TOOL,
-                'bg-neutral-50 text-text-primary hover:bg-neutral-100',
-              )}
-            >
-              <ToolBody
-                title="Write a cover letter"
-                line="From your resume and this job"
-                Art={SettingsEmailIllustration}
-                live
-              />
-            </Link>
-          ) : (
-            <Soon>
-              <button
-                type="button"
-                aria-disabled="true"
-                className={cn(TOOL, 'bg-neutral-50 text-text-primary', soonControl)}
-              >
-                <ToolBody
-                  title="Write a cover letter"
-                  line="From your resume and this job"
-                  Art={SettingsEmailIllustration}
-                />
-              </button>
-            </Soon>
-          )}
-        </li>
-        <li>
-          {/* Interview Prep is still a "coming soon" page, so the tool says so here rather than
-              promising "questions written for this role" and landing on a placeholder (JB-21). */}
-          <Soon>
-            <button
-              type="button"
-              aria-disabled="true"
-              className={cn(TOOL, 'bg-neutral-50 text-text-primary', soonControl)}
-            >
-              <ToolBody
-                title="Practise the interview"
-                line="Questions written for this role"
-                Art={NavInterviewPrepIllustration}
-              />
-            </button>
-          </Soon>
+          <Link
+            href={coverHref}
+            className={cn(pressable, TOOL, 'bg-neutral-50 text-text-primary hover:bg-neutral-100')}
+          >
+            <ToolBody
+              title="Write a cover letter"
+              line="From your resume and this job"
+              Art={SettingsEmailIllustration}
+              live
+            />
+          </Link>
         </li>
       </ul>
     </section>

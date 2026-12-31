@@ -20,7 +20,7 @@ type Fact = {
 /** Stat tiles (528:666): four facts, each checkable in the app. */
 const FACTS: Fact[] = [
   { prefix: '$', digit: 0, label: 'PDF export, no watermark', scene: 'document' },
-  { digit: 0, label: 'Made-up skills', scene: 'shield', featured: true },
+  { digit: 0, label: 'Skills added without your say', scene: 'shield', featured: true },
   { digit: 5, label: 'Checks in every score', scene: 'gear' },
   { digit: 3, label: 'Free tailored resumes a month', scene: 'gift' },
 ];

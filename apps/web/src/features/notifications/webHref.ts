@@ -14,6 +14,7 @@ export function webHrefOf(deepLink: string | undefined): Route | null {
   if (/^\/generations\/[^/?#]+$/.test(deepLink)) return '/resumes' as Route;
   if (/^\/jobs(\/[^/?#]+)?$/.test(deepLink)) return deepLink as Route;
   // "/notifications" has no page on the web: the bell's panel is where the feed lives.
-  if (deepLink === '/upgrade') return deepLink as Route;
+  // Plan notices (a failed payment, a renewal) are about the plan someone has, not buying one.
+  if (deepLink === '/upgrade') return '/settings?tab=billing' as Route;
   return null;
 }

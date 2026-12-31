@@ -11,7 +11,7 @@ import { cardSurface } from '@/ui/Card';
 
 /**
  * Settings → Billing & plan, redrawn from the owner's reference (toreview §216): the current plan
- * full width with its usage, then the card on file beside how it renews, then the invoices. Loads
+ * full width with its usage, then, on Pro, the card on file beside how it renews, then the invoices. Loads
  * its own data, as the Notifications section does.
  */
 export function BillingSection() {
@@ -67,10 +67,13 @@ export function BillingSection() {
         plan={plans.data?.find((plan) => plan.id === proPlanId)}
         invoices={billing.data.invoices}
       />
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
-        <PaymentMethodCard billing={billing.data} />
-        <SubscriptionSettingsCard billing={billing.data} />
-      </div>
+      {/* Renewal and the card on file belong to a plan someone pays for (audit M8). */}
+      {subscription.data.plan === 'pro' && (
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
+          <PaymentMethodCard billing={billing.data} />
+          <SubscriptionSettingsCard billing={billing.data} />
+        </div>
+      )}
       <BillingHistoryCard billing={billing.data} />
     </div>
   );

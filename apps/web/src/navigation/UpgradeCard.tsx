@@ -2,6 +2,7 @@ import type { SubscriptionPlan } from '@nextkin/shared/models';
 import Link from 'next/link';
 
 import { cn } from '@/lib/cn';
+import { PRO_ON_SALE } from '@/lib/sales';
 import { PRO_SUMMARY } from '@/features/settings/billingLibrary';
 import { CollapseFade } from '@/ui/CollapseFade';
 import { NavUpgradeIllustration } from '@/ui/illustrations';
@@ -18,7 +19,8 @@ const UPGRADE_HREF = '/settings?tab=billing' as never;
 
 /**
  * The plan, where the sidebar shows it. Free gets the pitch; Pro gets a quiet "Pro plan" row to
- * Billing & plan, since telling a Pro user to upgrade to Pro is wrong (owner, 2026-12-02). Nothing
+ * Billing & plan, since telling a Pro user to upgrade to Pro is wrong (owner, 2026-12-02). While Pro
+ * isn't on sale (`PRO_ON_SALE`) Free gets nothing. Nothing
  * until the subscription loads, so a Pro user never sees the pitch flash first.
  *
  * `collapsed` is the rail as React knows it: tab order and the tooltip. The look is `rail:` CSS.
@@ -32,6 +34,7 @@ export function UpgradeCard({
 }) {
   if (plan === undefined) return null;
   if (plan === 'pro') return <ProPlanRow collapsed={collapsed} />;
+  if (!PRO_ON_SALE) return null;
   return (
     <div className="w-full">
       {/* Collapsed: the icon itself is "Upgrade to Pro". Kept as a real, always-present link

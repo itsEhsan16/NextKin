@@ -43,30 +43,15 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
     expect(screen.getByRole('tab', { name: 'Privacy & data', selected: true })).toBeInTheDocument();
     const privacy = await settle();
 
-    expect(
-      within(privacy).getByText('Manage how your information is used and who can see it.'),
-    ).toBeInTheDocument();
-    expect(
-      within(privacy).getByRole('button', { name: 'Profile visibility: Visible to recruiters' }),
-    ).toHaveAccessibleDescription(
-      'Choose who can view your profile (recruiters, public, or private).',
+    expect(within(privacy).getByText('Choose how your information is used.')).toBeInTheDocument();
+    // The one switch something reads; the visibility rows had nothing behind them (§321).
+    const switches = within(privacy).getAllByRole('switch');
+    expect(switches).toHaveLength(1);
+    expect(switches[0]).toHaveAccessibleName('Share anonymized data');
+    expect(switches[0]).toHaveAccessibleDescription(
+      'Help us improve NextKin by sharing anonymized usage data.',
     );
-    for (const [name, on] of [
-      ['Let recruiters find you', true],
-      ['Show on search engines', false],
-      ['Share anonymized data', true],
-    ] as const) {
-      expect(within(privacy).getByRole('switch', { name })).toHaveAttribute(
-        'aria-checked',
-        String(on),
-      );
-    }
-    // Each control is described by its row's line.
-    expect(
-      within(privacy).getByRole('switch', { name: 'Show on search engines' }),
-    ).toHaveAccessibleDescription(
-      'Allow your profile to appear in Google and other search engines.',
-    );
+    expect(switches[0]).toHaveAttribute('aria-checked', 'true');
 
     const data = card('Your data');
     expect(
@@ -80,26 +65,18 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
 
     // Two-factor and devices are in Security only (ST-03).
     expect(
-      within(card('Password, two-factor and devices')).getByRole('button', {
+      within(card('Signed-in devices')).getByRole('button', {
         name: 'Open Security',
       }),
     ).toBeInTheDocument();
   });
 
   it(
-    'saves the analytics opt-out the moment it changes, and shows the rest as coming',
+    'saves the analytics opt-out the moment it changes',
     async () => {
       const user = userEvent.setup();
       renderWithQuery(<SettingsScreen initialSection="privacy" />);
       const privacy = await settle();
-      // Nothing reads these in Release 1 (V2 §6.2): shown, off, "Soon" (redesign R7b, ST-05).
-      expect(
-        within(privacy).getByRole('switch', { name: 'Show on search engines' }),
-      ).toBeDisabled();
-      expect(
-        within(privacy).getByRole('button', { name: 'Profile visibility: Visible to recruiters' }),
-      ).toBeDisabled();
-
       const share = within(privacy).getByRole('switch', { name: 'Share anonymized data' });
       const shown = recordValues(() => share.getAttribute('aria-checked'));
       await user.click(share);
@@ -224,6 +201,6 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
     // Only the settings failed: the export and the security, which load elsewhere, stay.
     expect(screen.queryByRole('region', { name: 'Privacy settings' })).toBeNull();
     expect(card('Your data')).toBeInTheDocument();
-    expect(card('Password, two-factor and devices')).toBeInTheDocument();
+    expect(card('Signed-in devices')).toBeInTheDocument();
   });
 });

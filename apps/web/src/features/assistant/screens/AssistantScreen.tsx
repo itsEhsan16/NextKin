@@ -7,7 +7,6 @@ import {
   useAssistantThreads,
   useClearAssistant,
   useCurrentUser,
-  useJob,
   useResume,
   useOpenAssistantThread,
   useSendAssistantMessage,
@@ -26,12 +25,7 @@ import { CollapseFade } from '@/ui/CollapseFade';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
-import {
-  fileAttachment,
-  isAcceptedFile,
-  jobAttachment,
-  resumeAttachment,
-} from '../assistantLibrary';
+import { resumeAttachment } from '../assistantLibrary';
 import { DailyMessagesCard, ReadOnlyNote } from '../components/AssistantAsides';
 import { AssistantWelcome } from '../components/AssistantWelcome';
 import { Composer } from '../components/Composer';
@@ -50,7 +44,7 @@ const sameAttachment = (a: AssistantAttachment, b: AssistantAttachment) =>
  * V2 §7.16 keeps it read-and-advise: nothing on this page writes to a resume, a document, a job
  * or the profile. Attaching reads; clearing touches only the chat.
  */
-export function AssistantScreen({ jobId, resumeId }: { jobId?: string; resumeId?: string } = {}) {
+export function AssistantScreen({ resumeId }: { resumeId?: string } = {}) {
   const user = useCurrentUser();
   const conversation = useAssistantConversation();
   const threads = useAssistantThreads();
@@ -65,14 +59,10 @@ export function AssistantScreen({ jobId, resumeId }: { jobId?: string; resumeId?
   const meterArrived = useReveal(subscription.data != null);
   const [draft, setDraft] = useState('');
   // What the page was opened about is attached until the user changes the attachments; `null`
-  // means "still the arrival's", so it fills in once the job or resume has loaded.
+  // means "still the arrival's", so it fills in once the resume has loaded.
   const [picked, setPicked] = useState<AssistantAttachment[] | null>(null);
-  const aboutJob = useJob(jobId ?? '');
   const aboutResume = useResume(resumeId ?? '');
-  const arrival = [
-    ...(aboutJob.data ? [jobAttachment(aboutJob.data)] : []),
-    ...(aboutResume.data ? [resumeAttachment(aboutResume.data)] : []),
-  ];
+  const arrival = aboutResume.data ? [resumeAttachment(aboutResume.data)] : [];
   const attachments = picked ?? arrival;
   const setAttachments = (next: (current: AssistantAttachment[]) => AssistantAttachment[]) =>
     setPicked((current) => next(current ?? arrival));
@@ -118,14 +108,6 @@ export function AssistantScreen({ jobId, resumeId }: { jobId?: string; resumeId?
         : [...current, attachment],
     );
     focusComposer();
-  };
-
-  const attachFile = (file: File) => {
-    if (!isAcceptedFile(file)) {
-      showToast('Attach a PDF or DOCX file.', { tone: 'error' });
-      return;
-    }
-    toggleAttachment(fileAttachment(file));
   };
 
   if (queryPhase(conversation) === 'error' || queryPhase(subscription) === 'error') {
@@ -221,7 +203,6 @@ export function AssistantScreen({ jobId, resumeId }: { jobId?: string; resumeId?
               attachments.some((item) => sameAttachment(item, attachment))
             }
             onToggleAttachment={toggleAttachment}
-            onAttachFile={attachFile}
             onSend={() => ask(draft)}
             busy={busy || loading}
             spent={spent}

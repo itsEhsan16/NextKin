@@ -13,7 +13,6 @@ import { cn } from '@/lib/cn';
 import { buttonClass } from '@/ui/Button';
 import { cardPad, cardSurface } from '@/ui/Card';
 import {
-  CameraIcon,
   EditIcon,
   GlobeIcon,
   LinkIcon,
@@ -23,7 +22,6 @@ import {
   PlusIcon,
 } from '@/ui/icons';
 import { pressable } from '@/ui/pressable';
-import { Soon, soonControl } from '@/ui/Soon';
 import { Tag } from '@/ui/Tag';
 import { UserAvatar } from '@/ui/UserAvatar';
 
@@ -56,26 +54,12 @@ export function ProfileHeader({ user, profile }: { user: User; profile: Profile 
       className={cn(cardSurface, cardPad, 'scroll-mt-below-topbar')}
     >
       <div className="flex flex-wrap items-start gap-5">
-        <div className="relative shrink-0">
+        <div className="shrink-0">
           <UserAvatar
             name={name}
             avatarUrl={user.avatarUrl}
             className="size-20 rounded-full bg-neutral-100 text-h2"
           />
-          {/* No picker behind it yet; inert until uploads exist. */}
-          <Soon>
-            <button
-              aria-disabled="true"
-              type="button"
-              aria-label="Change profile photo"
-              className={cn(
-                'absolute -bottom-0.5 -right-0.5 flex size-7 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-text-secondary shadow-card',
-                soonControl,
-              )}
-            >
-              <CameraIcon className="size-3.5" />
-            </button>
-          </Soon>
         </div>
 
         <div className="min-w-0 flex-1 basis-64">

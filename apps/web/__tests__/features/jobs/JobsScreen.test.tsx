@@ -413,7 +413,8 @@ describe('JobsScreen', () => {
       failing.mockImplementation(list);
       await user.click(again);
       expect(await screen.findByText('Afterpay', {}, { timeout: 3000 })).toBeInTheDocument();
-    });
+      // Its own waits add up to about 5s, Jest's default limit.
+    }, 15_000);
   });
 
   it('opens the employer’s page on Apply, and asks nothing after (toreview §317)', async () => {
@@ -498,12 +499,12 @@ describe('JobsScreen', () => {
 
     const panel = await openPanel();
 
-    // The board's five tabs (owner, 2026-11-13).
+    // The board's tabs (owner, 2026-11-13), less Reviews: nothing holds any (§321).
     expect(
       within(panel)
         .getAllByRole('tab')
         .map((tab) => tab.textContent),
-    ).toEqual(['Overview', 'About', 'Skills', 'Benefits', 'Reviews']);
+    ).toEqual(['Overview', 'About', 'Skills', 'Benefits']);
 
     await user.click(within(panel).getByRole('tab', { name: 'About' }));
     expect(await within(panel).findByText('google.com')).toBeInTheDocument();
@@ -512,13 +513,11 @@ describe('JobsScreen', () => {
     await user.keyboard('{ArrowRight}');
     expect(within(panel).getByRole('tab', { name: 'Skills', selected: true })).toHaveFocus();
 
-    // The listing's own benefits have their tab again; Reviews says plainly there are none.
+    // The listing's own benefits have their tab again.
     await user.click(within(panel).getByRole('tab', { name: 'Benefits' }));
     expect(
       await within(panel).findByText('Health insurance for you and your family'),
     ).toBeInTheDocument();
-    await user.click(within(panel).getByRole('tab', { name: 'Reviews' }));
-    expect(await within(panel).findByText('No reviews yet')).toBeInTheDocument();
   });
 
   it("offers the three sorts under the web board's labels", async () => {

@@ -1,4 +1,4 @@
-import type { AssistantAttachment, CareerDocument, Job, Resume } from '@nextkin/shared/models';
+import type { AssistantAttachment, Resume } from '@nextkin/shared/models';
 import type { ComponentType, SVGProps } from 'react';
 
 import {
@@ -80,33 +80,3 @@ export const resumeAttachment = (resume: Resume): AssistantAttachment => ({
   title: resume.title,
   detail: `Resume on NextKin · ${plural(resume.pageCount ?? 1, 'page')}`,
 });
-
-export const documentAttachment = (document: CareerDocument): AssistantAttachment => ({
-  kind: 'cover_letter',
-  id: document.id,
-  title: document.title,
-  detail: 'Cover letter',
-});
-
-export const jobAttachment = (job: Job): AssistantAttachment => ({
-  kind: 'job',
-  id: job.id,
-  title: `${job.company} — ${job.title}`,
-  detail: 'Job on NextKin',
-});
-
-/** The file kinds the upload option takes (772:355): PDF or DOCX. */
-export const FILE_ACCEPT =
-  '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-export const fileAttachment = (file: File): AssistantAttachment => ({
-  kind: 'file',
-  id: file.name,
-  title: file.name,
-  detail: file.name.toLowerCase().endsWith('.pdf')
-    ? 'PDF from your computer'
-    : 'DOCX from your computer',
-});
-
-/** Whether a picked file is one the upload option takes. */
-export const isAcceptedFile = (file: File): boolean => /\.(pdf|docx)$/i.test(file.name);

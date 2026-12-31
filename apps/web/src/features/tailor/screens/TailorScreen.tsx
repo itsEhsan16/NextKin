@@ -16,6 +16,7 @@ import { createHref } from '@/features/create/createLibrary';
 import { FlowHeader, flowPage } from '@/features/create/jobFlow/FlowChrome';
 import { jobFlowHref } from '@/features/create/jobFlow/jobFlow';
 import { cn } from '@/lib/cn';
+import { PLANS_LINK } from '@/lib/sales';
 import { replaceQuery } from '@/lib/replaceQuery';
 import { useReveal } from '@/lib/useReveal';
 import { CreditPill } from '@/ui/CreditPill';
@@ -101,7 +102,7 @@ export function TailorScreen({
     <CreditPill
       state="none"
       text={`All ${limit} tailored resumes used this month`}
-      upgradeHref={'/upgrade' as Route}
+      upgradeHref={PLANS_LINK.href}
     />
   ) : (
     <span className="flex flex-wrap items-center gap-x-4 gap-y-1">

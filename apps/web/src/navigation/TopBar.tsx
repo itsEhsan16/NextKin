@@ -7,11 +7,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
 
 import { cn } from '@/lib/cn';
-import { AiSparkIcon, BellIcon, PlusIcon, SearchIcon, UploadIcon } from '@/ui/icons';
+import { AiSparkIcon, BellIcon, PlusIcon, SearchIcon } from '@/ui/icons';
 import { Menu01 } from '@/ui/lineIcons';
 import { pageColumn, topBarHeight } from '@/ui/pageFrame';
 import { pressable } from '@/ui/pressable';
-import { Soon } from '@/ui/Soon';
 
 import { AccountMenu } from './AccountMenu';
 import { NotificationsPanel } from '@/features/notifications/components/NotificationsPanel';
@@ -21,8 +20,8 @@ import { OPEN_SIDEBAR_EVENT } from './useSidebarRail';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
 /**
- * A primary action with a `null` destination is an inert button; one with an `event` opens
- * something of the page's own (Resumes' create dialog, `topBarEvents`).
+ * A primary action: a link, or an `event` that opens something of the page's own (Resumes' create
+ * dialog, `topBarEvents`).
  */
 type UploadAction = { label: string; href: Route | null; event?: string };
 
@@ -34,11 +33,8 @@ const BUILD_RESUME: UploadAction = { label: 'Build Resume', href: '/create/build
 
 /**
  * What the bar says on particular pages; the rest of it is the same everywhere.
- * - Documents' board names its action "Upload New Document", and nothing is behind it yet (§19).
- * - Home, Jobs, Applications, Resumes, Documents, Profile, Help, the AI Assistant, Insights and
- *   Settings (owner, 2026-12-14)
- *   put their titles
- *   in the bar's band (`pageFrameInBar`), so the bar draws no background there and lets clicks
+ * - Home, Jobs, Applications, Resumes, Profile, Help, the AI Assistant and Settings (owner, 2026-12-14)
+ *   put their titles in the bar's band (`pageFrameInBar`), so the bar draws no background there and lets clicks
  *   through everywhere but its controls (§87). Those that scroll take the bar's background back
  *   once the page has moved under it.
  */
@@ -50,15 +46,11 @@ const BY_PATH: Record<string, { upload?: UploadAction; inBar?: boolean }> = {
     upload: { label: 'Create New Resume', href: null, event: CREATE_RESUME_EVENT },
     inBar: true,
   },
-  '/documents': { upload: { label: 'Upload New Document', href: null }, inBar: true },
   '/profile': { inBar: true },
   '/help': { inBar: true },
   '/assistant': { inBar: true },
-  '/insights': { inBar: true },
   '/settings': { inBar: true },
 };
-
-const IN_BAR: { upload?: UploadAction; inBar?: boolean } = { inBar: true };
 
 const uploadAction = cn(
   BUTTON_VARIANT.primary,
@@ -91,8 +83,7 @@ export function TopBar() {
   const focus = FOCUS_FLOW.test(pathname);
   const unread = useUnreadCount();
 
-  // A document opened in the viewer starts in the band too (563:1377).
-  const page = BY_PATH[pathname] ?? (pathname.startsWith('/documents/') ? IN_BAR : undefined);
+  const page = BY_PATH[pathname];
   const upload = page?.upload ?? BUILD_RESUME;
   const hasUnread = (unread.data ?? 0) > 0;
   const scrolled = useScrolled(Boolean(page?.inBar));
@@ -176,14 +167,7 @@ export function TopBar() {
               <AiSparkIcon className="size-4" />
               <span className="max-md:sr-only">{upload.label}</span>
             </Link>
-          ) : (
-            <Soon>
-              <button type="button" aria-disabled="true" className={uploadAction}>
-                <UploadIcon className="size-4" />
-                <span className="max-md:sr-only">{upload.label}</span>
-              </button>
-            </Soon>
-          )}
+          ) : null}
 
           {/* The feed, in a panel from the bell (owner, 2026-11-14); the full page stays at
               /notifications (toreview §148.1). */}

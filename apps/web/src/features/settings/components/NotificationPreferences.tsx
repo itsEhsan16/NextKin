@@ -1,113 +1,112 @@
 'use client';
 
-import type { NotificationSettings, NotificationTopic } from '@nextkin/shared/models';
 import {
-  useNotificationSettings,
-  useResetNotificationSettings,
-  useSetNotificationSettings,
-} from '@nextkin/shared/queries';
+  DEFAULT_NOTIFICATION_PREFS,
+  NOTIFICATION_CATEGORIES,
+  type NotificationCategory,
+} from '@nextkin/shared/models';
+import { useNotificationPrefs, useSetNotificationPrefs } from '@nextkin/shared/queries';
 import type { ComponentType, SVGProps } from 'react';
 
 import { AccountCard } from '@/features/account/components/AccountCard';
 import { cn } from '@/lib/cn';
-import { iconButton } from '@/ui/iconButton';
-import { ChevronDownIcon, InfoCircleIcon, RefreshIcon } from '@/ui/icons';
+import { BUTTON_VARIANT } from '@/ui/buttonStyles';
+import { InfoCircleIcon, RefreshIcon } from '@/ui/icons';
 import {
   ProfileExperienceIllustration,
   ProfileInsightsIllustration,
   ProfileTermsIllustration,
   SettingsCalendarIllustration,
   SettingsDevicePhoneIllustration,
-  SettingsLightbulbIllustration,
   SettingsMegaphoneIllustration,
   SettingsPrivacyIllustration,
-  SettingsSessionsIllustration,
 } from '@/ui/illustrations';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 import { Switch } from '@/ui/Switch';
 
-import {
-  NOTIFICATION_CHANNELS,
-  NOTIFICATION_TOPICS,
-  type ShownChannel,
-  withChannel,
-  withTopicChannel,
-} from '../notificationsLibrary';
-import { Soon, soonControl } from '@/ui/Soon';
-import { BUTTON_VARIANT } from '@/ui/buttonStyles';
-
 type Glyph = ComponentType<SVGProps<SVGSVGElement>>;
 
-/** The channels' duotone glyphs (356:605): the monitor and the phone. */
-const CHANNEL_ICON: Record<ShownChannel, Glyph> = {
-  inApp: SettingsSessionsIllustration,
-  push: SettingsDevicePhoneIllustration,
+/** The board's duotone glyphs (356:645-813), by the category each now stands for. */
+const CATEGORY_ICON: Record<NotificationCategory, Glyph> = {
+  matches: ProfileExperienceIllustration,
+  closing: SettingsCalendarIllustration,
+  applications: ProfileTermsIllustration,
+  ai: ProfileInsightsIllustration,
+  billing: SettingsPrivacyIllustration,
+};
+
+type Row = {
+  id: string;
+  label: string;
+  description: string;
+  Icon: Glyph;
+  checked: boolean;
+  set: (on: boolean) => void;
 };
 
 /**
- * The topics' duotone glyphs (356:645-813), the same drawings the Profile and Account boards use
- * where they mean the same thing: the briefcase, the document, the shield.
- */
-const TOPIC_ICON: Record<NotificationTopic, Glyph> = {
-  jobMatches: ProfileExperienceIllustration,
-  applicationUpdates: ProfileTermsIllustration,
-  interviewReminders: SettingsCalendarIllustration,
-  resumeInsights: ProfileInsightsIllustration,
-  productUpdates: SettingsMegaphoneIllustration,
-  tips: SettingsLightbulbIllustration,
-  accountSecurity: SettingsPrivacyIllustration,
-};
-
-/** A duotone glyph in a 40px slot, on no tile since the redraw (356:585). */
-function GlyphTile({ Icon }: { Icon: Glyph }) {
-  return (
-    <span aria-hidden className="flex w-10 shrink-0 justify-center">
-      <Icon className="h-auto max-h-8 w-10" />
-    </span>
-  );
-}
-
-/**
- * "Notification preferences" (247:1290): the channels, then each topic on each channel,
- * every switch saved the moment it flips. A channel that's off greys its column but keeps the
- * switches in it, which apply again when it's back on. While Reset to default runs, the switches
- * wait: a flip made then would carry the old values and undo the reset. By your call the same
- * card is the Account page's Notifications tab, over the same data (`toreview.md` §24).
+ * "Notification preferences" (247:1290), over the same settings the phone app has: five categories
+ * and two delivery switches, saved the moment they flip. The board's own channels and topics were
+ * read by nothing (audit H9, `toreview.md` §321). What the server does with a switch is decide
+ * what reaches the phone; the feed under the bell always has everything.
  */
 export function NotificationPreferences() {
-  const settings = useNotificationSettings();
-  const save = useSetNotificationSettings();
-  const reset = useResetNotificationSettings();
+  const prefs = useNotificationPrefs();
+  const save = useSetNotificationPrefs();
 
-  if (settings.isPending) return <Skeleton className="h-[34rem] rounded-lg" />;
+  if (prefs.isPending) return <Skeleton className="h-[34rem] rounded-lg" />;
   // Data first: past the skeleton, only a load with nothing to show is an error. A failed
   // background refresh keeps what is on screen (`toreview.md` §84).
-  if (settings.data === undefined) {
+  if (prefs.data === undefined) {
     return (
       <StateView
         tone="danger"
         title="Couldn't load your notification settings"
         message="Check your connection and try again."
         actionLabel="Try again"
-        onAction={() => void settings.refetch()}
+        onAction={() => void prefs.refetch()}
       />
     );
   }
 
-  const value = settings.data;
-  const put = (next: NotificationSettings) => save.mutate(next);
-  const resetting = reset.isPending;
+  const value = prefs.data;
+  const rows: Row[] = [
+    ...NOTIFICATION_CATEGORIES.map(({ key, label, description }) => ({
+      id: key,
+      label,
+      description,
+      Icon: CATEGORY_ICON[key],
+      checked: value.categories[key],
+      set: (on: boolean) =>
+        save.mutate({ ...value, categories: { ...value.categories, [key]: on } }),
+    })),
+    {
+      id: 'quietHours',
+      label: 'Quiet hours',
+      description: '10pm – 8am, held until morning',
+      Icon: SettingsDevicePhoneIllustration,
+      checked: value.quietHours,
+      set: (on) => save.mutate({ ...value, quietHours: on }),
+    },
+    {
+      id: 'weeklyDigest',
+      label: 'Weekly digest',
+      description: 'Anything you missed, Sunday 9am',
+      Icon: SettingsMegaphoneIllustration,
+      checked: value.weeklyDigest,
+      set: (on) => save.mutate({ ...value, weeklyDigest: on }),
+    },
+  ];
 
   return (
     <AccountCard
       title="Notification preferences"
-      description="Choose how and when you want to be notified."
+      description="Choose what the NextKin app sends to your phone."
       action={
         <button
           type="button"
-          disabled={resetting}
-          onClick={() => reset.mutate()}
+          onClick={() => save.mutate(DEFAULT_NOTIFICATION_PREFS)}
           className={cn(
             BUTTON_VARIANT.secondary,
             'h-control-sm shrink-0 gap-1.5 rounded-md px-3.5 text-body-s font-semibold',
@@ -119,69 +118,26 @@ export function NotificationPreferences() {
       }
     >
       <ul
-        aria-label="Channels"
-        className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(12.5rem,1fr))] gap-4"
-      >
-        {NOTIFICATION_CHANNELS.map(({ id, label, description }) => (
-          <li key={id} className="flex items-center gap-3 rounded-md bg-neutral-50 px-4 py-3.5">
-            <GlyphTile Icon={CHANNEL_ICON[id]} />
-            <div className="min-w-0 flex-1">
-              <p className="text-body-m font-semibold text-text-primary">{label}</p>
-              <p className="text-body-s text-text-tertiary">{description}</p>
-            </div>
-            <Switch
-              label={label}
-              checked={value.channels[id]}
-              disabled={resetting}
-              onChange={(on) => put(withChannel(value, id, on))}
-            />
-          </li>
-        ))}
-      </ul>
-
-      <ul
-        aria-label="Topics"
+        aria-label="Notifications"
         className="-mx-6 mt-6 divide-y divide-border-subtle border-y border-border-subtle"
       >
-        {NOTIFICATION_TOPICS.map(({ id, label, description }) => (
+        {rows.map(({ id, label, description, Icon, checked, set }) => (
           <li key={id} className="flex min-h-16 items-center gap-4 px-6 py-3">
-            <GlyphTile Icon={TOPIC_ICON[id]} />
+            <span aria-hidden className="flex w-10 shrink-0 justify-center">
+              <Icon className="h-auto max-h-8 w-10" />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="text-body-m font-semibold text-text-primary">{label}</p>
               <p className="text-body-s text-text-tertiary">{description}</p>
             </div>
-            {NOTIFICATION_CHANNELS.map((channel) => (
-              <div key={channel.id} className="flex w-14 shrink-0 flex-col items-center gap-1">
-                <Switch
-                  label={`${label}, ${channel.label}`}
-                  checked={value.topics[id][channel.id]}
-                  disabled={resetting || !value.channels[channel.id]}
-                  onChange={(on) => put(withTopicChannel(value, id, channel.id, on))}
-                />
-                <span aria-hidden className="text-micro text-text-tertiary">
-                  {channel.label}
-                </span>
-              </div>
-            ))}
-            {/* Drawn (247:1359) with nothing behind it yet: no board opens a topic. */}
-            <Soon>
-              <button
-                aria-disabled="true"
-                type="button"
-                aria-label={`More about ${label.toLowerCase()}`}
-                className={cn(iconButton, 'text-text-tertiary', soonControl)}
-              >
-                <ChevronDownIcon aria-hidden className="size-4" />
-              </button>
-            </Soon>
+            <Switch label={label} checked={checked} onChange={set} />
           </li>
         ))}
       </ul>
 
       <p className="mt-6 flex items-center gap-3 rounded-md bg-surface-brand px-4 py-3 text-body-s text-text-secondary">
         <InfoCircleIcon aria-hidden className="size-5 shrink-0 text-brand-600" />
-        You&apos;ll always receive critical account and security notifications, even if they&apos;re
-        turned off.
+        Everything still appears under the bell here. A failed payment always reaches your phone.
       </p>
     </AccountCard>
   );

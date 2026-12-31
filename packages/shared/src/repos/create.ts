@@ -1,5 +1,5 @@
 import type { AdoptedDocument } from './adopt';
-import type { HttpClient } from './http/client';
+import { ApiError, type HttpClient } from './http/client';
 import { createHttpAdminRepo } from './http/adminRepo';
 import { createHttpAdminPeopleRepo } from './http/adminPeopleRepo';
 import { createHttpAdminContentRepo } from './http/adminContentRepo';
@@ -50,6 +50,23 @@ export const HTTP_FALLBACKS = {
 
 export type HttpRepoName = keyof typeof HTTP_FALLBACKS;
 export const HTTP_REPOS = Object.keys(HTTP_FALLBACKS) as HttpRepoName[];
+
+/**
+ * Repositories the server has nothing for yet, whose every answer is sample data. On the full backend
+ * they refuse rather than show someone else's numbers as theirs (audit C2, M1). They are not in
+ * `HTTP_FALLBACKS`, which lists what a served repository still leaves to the mock.
+ */
+export const MOCK_ONLY_REPOS = ['documents', 'insights'] as const satisfies readonly RepoName[];
+
+const refusing = <T extends object>(repo: T, name: string): T =>
+  Object.fromEntries(
+    Object.keys(repo).map((method) => [
+      method,
+      async () => {
+        throw new ApiError('UNAVAILABLE', `${name}.${method} has no server yet.`, 503);
+      },
+    ]),
+  ) as T;
 
 export interface RepoConfig {
   sources?: Partial<Record<RepoName, DataSource>>;
@@ -113,6 +130,10 @@ export function createRepos(config: RepoConfig, mock: Repos): BuiltRepos {
   const strict = isFullBackend(http);
   const resets: (() => void)[] = [];
   const repos: Repos = { ...mock };
+  if (strict) {
+    repos.documents = refusing(mock.documents, 'documents');
+    repos.insights = refusing(mock.insights, 'insights');
+  }
   if (http.user === 'http') {
     const user = createHttpUserRepo(config.http, { ...config.user, uploader: config.user?.uploader ?? config.uploader });
     resets.push(user.reset);

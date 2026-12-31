@@ -33,7 +33,6 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: 'Tailored resumes', href: '#how' },
       { label: 'NextKin Score', href: '#score' },
       { label: 'Cover letters', href: '#toolkit' },
-      { label: 'Interview prep', href: '#toolkit' },
       { label: 'Templates', href: '#toolkit' },
     ],
   },

@@ -1,43 +1,30 @@
 'use client';
 
 import type { ConnectedAccount, ConnectedProvider } from '@nextkin/shared/models';
-import {
-  useConnectAccount,
-  useConnectedAccounts,
-  useCurrentUser,
-  useDisconnectAccount,
-} from '@nextkin/shared/queries';
+import { useConnectedAccounts, useCurrentUser } from '@nextkin/shared/queries';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, type ComponentType, type ReactNode, type SVGProps } from 'react';
+import { type ComponentType, type ReactNode, type SVGProps } from 'react';
 
 import { AccountCard } from '@/features/account/components/AccountCard';
 import { GmailAccountRow } from '@/features/mail/components/GmailAccountRow';
 import { gmailConfigured } from '@/features/mail/googleToken';
 import { cn } from '@/lib/cn';
 import { cardPad, cardSurface } from '@/ui/Card';
-import { FilterDropdown, MenuItem } from '@/ui/FilterDropdown';
-import { iconButton } from '@/ui/iconButton';
-import { ArrowRightIcon, MoreVerticalIcon } from '@/ui/icons';
+import { ArrowRightIcon } from '@/ui/icons';
 import {
   LogoGoogleIllustration,
   SettingsAccountIllustration,
   SettingsConnectedIllustration,
   SettingsPasswordIllustration,
-  SettingsPreferencesIllustration,
   SettingsPrivacyIllustration,
 } from '@/ui/illustrations';
 import { Skeleton } from '@/ui/Skeleton';
-import { StableLabel } from '@/ui/StableLabel';
 import { StateView } from '@/ui/StateView';
 import { Tag } from '@/ui/Tag';
 
 import { CONNECTED_PROVIDER } from '../settingsLibrary';
 import { useReveal } from '@/lib/useReveal';
-import { Soon, soonControl } from '@/ui/Soon';
-import { BUTTON_VARIANT } from '@/ui/buttonStyles';
-
-const ACTION = 'h-control-md min-w-24 shrink-0 rounded-md px-5 text-body-m font-semibold';
 
 const link =
   'rounded-sm text-text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
@@ -48,29 +35,8 @@ const LOGO: Record<ConnectedProvider, ComponentType<SVGProps<SVGSVGElement>>> = 
 };
 
 function AccountRow({ account }: { account: ConnectedAccount }) {
-  const connect = useConnectAccount();
-  const disconnect = useDisconnectAccount();
   const { name, line } = CONNECTED_PROVIDER[account.provider];
   const Logo = LOGO[account.provider];
-
-  // The control a person pressed goes away when the row flips, so focus follows to the one that
-  // takes its place: Manage once linked, Connect once unlinked. Only after their own press, so a
-  // refetch never moves focus. A failed change leaves the row, and focus, where they were.
-  const refocus = useRef(false);
-  const connectRef = useRef<HTMLButtonElement>(null);
-  const manageRef = useRef<HTMLButtonElement>(null);
-  // Connecting or disconnecting swaps the row's controls; the new ones grow in (§102).
-  const swapped = useReveal(true, account.connected ? 'connected' : 'not');
-  useEffect(() => {
-    if (!refocus.current) return;
-    refocus.current = false;
-    (account.connected ? manageRef : connectRef).current?.focus();
-  }, [account.connected]);
-  const keepFocus = {
-    onError: () => {
-      refocus.current = false;
-    },
-  };
 
   return (
     <li className="rounded-md bg-neutral-50 px-5 py-4">
@@ -85,66 +51,6 @@ function AccountRow({ account }: { account: ConnectedAccount }) {
           <p className="text-body-l text-text-primary">{name}</p>
           <p className="text-body-s text-text-tertiary">{line}</p>
         </div>
-        {account.connected ? (
-          <div className={cn('flex items-center gap-1', swapped && 'animate-pop-in')}>
-            {/* Drawn with nothing behind it: no mockup says what managing a sign-in account shows. */}
-            <Soon>
-              <button
-                aria-disabled="true"
-                ref={manageRef}
-                type="button"
-                aria-label={`Manage ${name}`}
-                className={cn(soonControl, BUTTON_VARIANT.secondary, ACTION)}
-              >
-                Manage
-              </button>
-            </Soon>
-            <FilterDropdown
-              align="end"
-              trigger={
-                <button
-                  type="button"
-                  aria-label={`More options for ${name}`}
-                  className={cn(iconButton, 'text-text-secondary')}
-                >
-                  <MoreVerticalIcon aria-hidden className="size-4" />
-                </button>
-              }
-            >
-              <MenuItem
-                tone="danger"
-                onSelect={() => {
-                  refocus.current = true;
-                  disconnect.mutate(account.provider, keepFocus);
-                }}
-              >
-                Disconnect {name}
-              </MenuItem>
-            </FilterDropdown>
-          </div>
-        ) : (
-          // Stays focusable while it works (`aria-disabled`, not `disabled`), so a keyboard user
-          // keeps their place: a disabled button drops focus to the page.
-          <button
-            ref={connectRef}
-            type="button"
-            aria-label={`Connect ${name}`}
-            aria-disabled={connect.isPending}
-            onClick={() => {
-              if (connect.isPending) return;
-              refocus.current = true;
-              connect.mutate(account.provider, keepFocus);
-            }}
-            className={cn(
-              BUTTON_VARIANT.primary,
-              ACTION,
-              'aria-disabled:cursor-default aria-disabled:opacity-60',
-              swapped && 'animate-pop-in',
-            )}
-          >
-            <StableLabel label="Connect" busyLabel="Connecting…" busy={connect.isPending} />
-          </button>
-        )}
       </div>
 
       {/* "Sign in with Google" (577:2388): what linking it changes about signing in. */}
@@ -156,8 +62,8 @@ function AccountRow({ account }: { account: ConnectedAccount }) {
           <p className="text-body-m text-text-primary">Sign in with {name}</p>
           <p className="text-body-s text-text-tertiary">
             {account.connected
-              ? `You can sign in with ${name} or with your email and password.`
-              : 'You sign in with your email and password today.'}
+              ? `You can sign in with ${name}.`
+              : `Sign in with ${name} once, using the same email, and it links here.`}
           </p>
         </div>
         {account.connected ? (
@@ -198,11 +104,6 @@ const POINTS: readonly {
     line: 'Google sign-in links to your existing account when the email matches.',
     Art: SettingsAccountIllustration,
   },
-  {
-    title: 'You stay in control',
-    line: 'Disconnect Google from this page at any time.',
-    Art: SettingsPreferencesIllustration,
-  },
 ];
 
 /**
@@ -229,7 +130,7 @@ function HowItWorksCard() {
           How connecting works
         </h2>
         <p className="mt-0.5 text-body-s text-text-tertiary">
-          What NextKin can see, and how to undo it.
+          What NextKin can see, and how accounts link.
         </p>
         <ul className="mt-4 flex flex-col gap-3.5">
           {POINTS.map(({ title, line, Art }) => (
@@ -260,10 +161,8 @@ function HowItWorksCard() {
  * "Settings → Connected accounts", built from your mockup and redrawn as 554:3547: the Google card
  * with its sign-in status under it, then how connecting works. By your call it follows V2 rather
  * than the mockup's six providers: V2 §7.1 lets a user sign in with Google or Apple, and the
- * mockup draws Google, so Google is the one row. Connect and Disconnect change the mock only; the
- * real client sends the person through Google's sign-in and Cognito links the account. "Manage"
- * has nothing drawn behind it and is inert, and the explainer's two links open Help &
- * support, whose policy cards link the legal pages (`toreview.md` §30).
+ * mockup draws Google, so Google is the one row. It shows whether Google is linked; Connect,
+ * Disconnect and Manage aren't drawn until account security can do them (`toreview.md` §30, §321).
  */
 export function ConnectedAccountsSection() {
   const accounts = useConnectedAccounts();
@@ -297,7 +196,7 @@ export function ConnectedAccountsSection() {
       <AccountCard
         Art={SettingsConnectedIllustration}
         title="Connected accounts"
-        description="Link your accounts to sync data and unlock more features."
+        description="The accounts you sign in with."
       >
         {accounts.data.length === 0 ? (
           <StateView

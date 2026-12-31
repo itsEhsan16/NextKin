@@ -4,11 +4,8 @@ import type { ComponentType, SVGProps } from 'react';
 import {
   NavAiAssistantIllustration,
   NavApplicationsIllustration,
-  NavDocumentsIllustration,
   NavHelpIllustration,
   NavHomeIllustration,
-  NavInsightsIllustration,
-  NavInterviewPrepIllustration,
   NavJobsIllustration,
   NavResumesIllustration,
   NavSettingsIllustration,
@@ -35,6 +32,10 @@ export type NavItem = {
  * tiles, but Applications, Documents and Insights come from this board alone — application
  * tracking is named as a Release 2 capability in §17.1. They are carried here because the board
  * draws them; see `toreview.md`.
+ *
+ * Documents, Interview Prep and Insights are off the menu until they are built on real data
+ * (`toreview.md` §321): Documents was always empty, Interview Prep a "coming soon" page, and
+ * Insights showed everyone the same invented numbers. Their routes redirect Home.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'home', label: 'Home', href: '/' as Route, Icon: NavHomeIllustration },
@@ -47,20 +48,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     badge: 'applications',
   },
   { key: 'resumes', label: 'Resumes', href: '/resumes' as Route, Icon: NavResumesIllustration },
-  {
-    key: 'documents',
-    label: 'Documents',
-    href: '/documents' as Route,
-    Icon: NavDocumentsIllustration,
-    badge: 'documents',
-  },
-  {
-    key: 'interview',
-    label: 'Interview Prep',
-    href: '/interview' as Route,
-    Icon: NavInterviewPrepIllustration,
-  },
-  { key: 'insights', label: 'Insights', href: '/insights' as Route, Icon: NavInsightsIllustration },
   {
     key: 'assistant',
     label: 'AI Assistant',

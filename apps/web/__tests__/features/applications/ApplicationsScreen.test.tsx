@@ -127,10 +127,7 @@ describe('ApplicationsScreen', () => {
       '/jobs?job=job_google',
     );
     expect(within(panel).getByRole('button', { name: 'Update Status' })).toBeInTheDocument();
-    expect(within(panel).getByRole('link', { name: /Prepare for your interview/ })).toHaveAttribute(
-      'href',
-      '/interview',
-    );
+    expect(within(panel).queryByRole('link', { name: /interview/i })).toBeNull();
   });
 
   it('narrows the list to one status', async () => {
@@ -203,12 +200,8 @@ describe('ApplicationsScreen', () => {
       ),
     ).toHaveAttribute('href', '/resumes?resume=res_swe');
 
-    // The undrawn tabs say they are coming (AP-05).
-    await user.click(within(panel).getByRole('tab', { name: 'Follow-ups Soon' }));
-    expect(within(panel).getByText('No follow-ups yet')).toBeInTheDocument();
-
-    await user.click(within(panel).getByRole('tab', { name: 'Notes Soon' }));
-    expect(within(panel).getByText('No notes yet')).toBeInTheDocument();
+    // No tab for what nothing records yet (`toreview.md` §321).
+    expect(within(panel).queryByRole('tab', { name: /Follow-ups|Notes/ })).toBeNull();
   });
 
   it('re-sorts under the sort control', async () => {

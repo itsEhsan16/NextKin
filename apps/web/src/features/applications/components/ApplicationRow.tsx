@@ -4,13 +4,10 @@ import { JobMetaRow } from '@/features/jobs/components/JobMetaRow';
 import { cn } from '@/lib/cn';
 import { formatCoarseAge } from '@/lib/format';
 import { CompanyLogo } from '@/ui/CompanyLogo';
-import { iconButton } from '@/ui/iconButton';
-import { MoreVerticalIcon } from '@/ui/icons';
 import { cardFaceHover, cardFaceMotion } from '@/ui/pressable';
 
 import { stageOf } from '../applicationStage';
 import { ApplicationStatusBadge } from './ApplicationStatusBadge';
-import { Soon, soonControl } from '@/ui/Soon';
 
 export type ApplicationRowProps = {
   row: ApplicationWithJob;
@@ -21,8 +18,7 @@ export type ApplicationRowProps = {
 /**
  * One application in the list (286:1312-1521): logo, role and company, where and what kind, when
  * it went in, and where it stands. Built like `JobCard`: the row selects through an invisible
- * full-cover button painted first, and the content over it lets clicks through everywhere but its
- * one control of its own, the kebab. The selected row takes the Jobs list's selection treatment,
+ * full-cover button painted first, and the content over it lets clicks through. The selected row takes the Jobs list's selection treatment,
  * a 2px indigo edge with nothing inside moving.
  */
 export function ApplicationRow({ row, selected, onSelect }: ApplicationRowProps) {
@@ -41,7 +37,7 @@ export function ApplicationRow({ row, selected, onSelect }: ApplicationRowProps)
 
       <div
         className={cn(
-          'pointer-events-none relative flex items-center gap-4 rounded-lg border bg-surface-card py-4 pl-5 pr-3 shadow-card',
+          'pointer-events-none relative flex items-center gap-4 rounded-lg border bg-surface-card px-5 py-4 shadow-card',
           cardFaceMotion,
           selected
             ? 'border-border-selected outline-1 -outline-offset-2 outline-border-selected'
@@ -61,22 +57,6 @@ export function ApplicationRow({ row, selected, onSelect }: ApplicationRowProps)
           <span className="block">{formatCoarseAge(application.appliedAt)}</span>
         </p>
         <ApplicationStatusBadge stage={stageOf(row)} />
-        {/* Drawn on every row (286:1339) with no menu behind it on any board; inert, like the
-            Jobs detail card's, until one is drawn. */}
-        <Soon>
-          <button
-            aria-disabled="true"
-            type="button"
-            aria-label="More options"
-            className={cn(
-              iconButton,
-              'pointer-events-auto text-text-tertiary hover:text-text-primary',
-              soonControl,
-            )}
-          >
-            <MoreVerticalIcon className="size-4" />
-          </button>
-        </Soon>
       </div>
     </div>
   );

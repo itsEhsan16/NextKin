@@ -84,8 +84,8 @@ export function FinalCta() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const value = email.trim();
-    window.location.assign(value ? `/sign-up?email=${encodeURIComponent(value)}` : '/sign-up');
+    // Never the address in the URL: it would sit in logs and history (audit L9).
+    window.location.assign('/sign-up');
   };
 
   return (

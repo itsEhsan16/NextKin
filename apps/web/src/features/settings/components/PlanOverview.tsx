@@ -4,7 +4,6 @@ import { useState, type ComponentType, type SVGProps } from 'react';
 
 import { cn } from '@/lib/cn';
 import { Button } from '@/ui/Button';
-import { buttonClass } from '@/ui/Button';
 import { cardPad, cardSurface } from '@/ui/Card';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import {
@@ -18,10 +17,16 @@ import {
   XClose,
 } from '@/ui/lineIcons';
 import { ProgressBar } from '@/ui/ProgressBar';
-import { Soon, soonControl } from '@/ui/Soon';
 import { Tag } from '@/ui/Tag';
 
-import { daysUntil, FREE_LINES, formatMoney, invoiceDate, PRO_LINES } from '../billingLibrary';
+import {
+  daysUntil,
+  FREE_LINES,
+  formatMoney,
+  invoiceDate,
+  PRO_LINES,
+  utcDay,
+} from '../billingLibrary';
 
 /** "Feb 14, 2025" from an ISO timestamp or date. */
 const longDate = (iso: string) => invoiceDate(iso.slice(0, 10));
@@ -87,9 +92,8 @@ export type PlanOverviewProps = {
 /**
  * The current plan, full width (owner's reference, toreview §216): what it is and costs, when it
  * renews, what it includes, this month's usage against its limits, and what can be done about it.
- * Changing plan waits for checkout (V2 §13), so it says "coming soon"; cancelling and resuming
- * are the subscriber's own changes (P12-10) and work. There is no "View full plan details": the
- * only page it could open is `/upgrade`, still coming soon, and linking it recreates audit ST-08.
+ * Upgrading waits for checkout (V2 §13) and isn't offered until then (`PRO_ON_SALE`); a subscriber
+ * changes how often they pay in Subscription settings, and cancels or resumes here (P12-10).
  */
 export function PlanOverview({ subscription, plan, invoices }: PlanOverviewProps) {
   const cancel = useCancelSubscription();
@@ -258,47 +262,36 @@ export function PlanOverview({ subscription, plan, invoices }: PlanOverviewProps
             />
           )}
           <p className="mt-auto text-body-s text-text-tertiary">
-            {renewsAt ? `Resets on ${longDate(renewsAt)}` : 'Resets each month'}
+            {usage.resetsAt ? `Resets on ${utcDay(usage.resetsAt)}` : 'Resets each month'}
           </p>
         </section>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Soon label={onPro ? 'Plan changes open soon' : 'Upgrades open soon'}>
-          <button
-            type="button"
-            aria-disabled="true"
-            className={cn(
-              buttonClass({ variant: onPro ? 'primary' : 'paid', size: 'lg' }),
-              soonControl,
-            )}
-          >
-            <SwitchHorizontal01 aria-hidden className="size-5" />
-            {onPro ? 'Change plan' : 'Upgrade to Pro'}
-          </button>
-        </Soon>
-        {onPro && !ending && !paused && (
-          <Button
-            variant="secondary"
-            size="lg"
-            icon={<XClose aria-hidden className="size-5" />}
-            onClick={() => setAsking(true)}
-          >
-            Cancel subscription
-          </Button>
-        )}
-        {onPro && (ending || paused) && (
-          <Button
-            variant="brand-secondary"
-            size="lg"
-            loading={resume.isPending}
-            busyLabel="Saving…"
-            onClick={() => resume.mutate()}
-          >
-            {paused ? 'Resume subscription' : 'Keep my subscription'}
-          </Button>
-        )}
-      </div>
+      {onPro && (
+        <div className="flex flex-wrap items-center gap-3">
+          {!ending && !paused && (
+            <Button
+              variant="secondary"
+              size="lg"
+              icon={<XClose aria-hidden className="size-5" />}
+              onClick={() => setAsking(true)}
+            >
+              Cancel subscription
+            </Button>
+          )}
+          {(ending || paused) && (
+            <Button
+              variant="brand-secondary"
+              size="lg"
+              loading={resume.isPending}
+              busyLabel="Saving…"
+              onClick={() => resume.mutate()}
+            >
+              {paused ? 'Resume subscription' : 'Keep my subscription'}
+            </Button>
+          )}
+        </div>
+      )}
 
       <ConfirmDialog
         open={asking}

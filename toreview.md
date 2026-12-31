@@ -21332,3 +21332,28 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - The local database is one migration behind (`0064_ai_report_ticket_topic`); it was left as it was.
 - **Not promised:** a Jobscan score. The two keyword lists now match; the score still follows what the candidate ticks.
 - **Left for later:** a saved job keeps only 600 characters of its description (`snapshotOf`), so a saved job that has left the cache and the board gets the code reading. The JD draft's `structured.title` is the model's, not the board's; only the top-level fields are overlaid.
+
+## §321 — Phase 1 of the audit fixes: the web shows only what works (approved plan, 2026-12-31; built 2027-01-01)
+On `fix/phase-1-web-truth`. Not merged or deployed.
+- **Pages with nothing behind them:** Insights, Documents and Interview Prep are off the menu and their addresses go Home. Their screens stay in the code for Phase 4. On the real backend the shared `documents` and `insights` repositories now refuse instead of answering with sample data.
+- **Pro isn't on sale:** one switch, `PRO_ON_SALE` in `apps/web/src/lib/sales.ts`, holds back the sidebar pitch, the offer popups, the landing's "Upgrade to Pro" and "Pro raises the monthly cap". Limit messages point to Settings → Billing until then. Turn it on with `/upgrade` (Phase 3c).
+- **Billing:** renewal, cycle and the card show only on Pro. "Update" card, invoice downloads and "in your email" are gone until they exist. "Resets on" is the usage's own reset, not the plan's renewal.
+- **Settings:** theme, language, dates, AI switches, profile visibility, recruiters, search engines and Deactivate are gone; nothing read them. Password, two-factor, the checkup and Google's Connect come back with Phase 2; their components are kept, unused.
+- **Notifications (supersedes §24):** the web has the phone's five categories plus quiet hours and the weekly digest, over the same saved settings. The web's old channels and topics were read by nothing. A web choice made there is not carried over yet (Phase 4 migration).
+- **Applications and Jobs:** no Follow-ups, Notes or Reviews tab, no row menu, no interview callout.
+- **Assistant:** only a resume can be attached, which is all the server reads. `?job=` links are gone.
+- **A pasted job's page** now opens the cover letter for that job.
+- **Landing, job sites:** real postings from Greenhouse, Lever, Workday and Wellfound were fetched and read as one job by our own parser. LinkedIn and Indeed forbid it in their robots rules, Naukri and Glassdoor refused, so those four are gone from the logos and the typed examples. The copy says to paste the text for them.
+- **Landing, claims:** "never adds a skill you don't have" is now "Nothing is added unless you accept it" (D-25). There are three templates and every plan has them, so "Full template library", the "Pro" template and the fourth sheet are gone. Word and text downloads aren't claimed for the web. No Team waitlist. The email typed at the bottom is no longer put in the address.
+- **Landing, hero picture:** the desktop app picture was retaken from this build, since the old one showed Documents, Interview Prep and Insights. The phone picture is unchanged.
+- **Prices** stay in the landing's code; a test holds them to the plan list. Reading them live waits until Pro is on sale.
+- **Kept as true:** the priority queue (Pro runs do go to their own queue) and the version limits.
+
+**Open, for later or for you to judge**
+- The link typed in the landing's hero goes to sign-up but nothing opens it afterwards (H13, Phase 4).
+- "It's like having an editor who never makes things up" stays as brand copy; the tile under it now says "Skills added without your say: 0".
+- Three admin screens still have dead buttons (templates preview, skills Import and Filters, Add provider): Phase 4C.
+- The landing's phone-store badges still say "Coming soon".
+- The phone app still says Pro has the full template library (`GoProCompare.tsx`, `plan.ts`): Phase 4B.
+- The skill taxonomy marks "React" as ambiguous on purpose, so one bullet naming it alone isn't counted. No scoring change.
+- `assistantP14` ("reads the open resume's own lines") failed once in Phase 0 and not in three full runs since. Cause unknown; the test now prints the run's reason.

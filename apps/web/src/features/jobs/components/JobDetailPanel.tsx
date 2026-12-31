@@ -203,13 +203,6 @@ function JobDetailBody({
         {tab === 'about' && <JobAboutTab job={job} />}
         {tab === 'skills' && <JobSkillsTab job={job} />}
         {tab === 'benefits' && <JobBenefitsTab job={job} />}
-        {tab === 'reviews' && (
-          <StateView
-            title="No reviews yet"
-            message={`Reviews of ${job.company} aren't available on NextKin yet.`}
-            className="py-8"
-          />
-        )}
 
         {/* "Tailor your resume for this job" (304:2761), the card's last element: the three-step
             tailor flow for this job (734:2, `toreview.md` §103). */}

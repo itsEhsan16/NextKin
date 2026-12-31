@@ -1,4 +1,4 @@
-import type { AccountSession, ConnectedProvider, ProfileVisibility } from '@nextkin/shared/models';
+import type { AccountSession, ConnectedProvider } from '@nextkin/shared/models';
 
 import { formatCoarseAge } from '@/lib/format';
 
@@ -7,18 +7,18 @@ import { formatCoarseAge } from '@/lib/format';
  */
 
 /**
- * The board's eight sections (254:1009) in its order, each one's name and the line under it
- * verbatim. Account, Preferences and Notifications are drawn; Privacy & data and Connected
+ * The board's eight sections (254:1009) in its order, each one's name and the line under it. The
+ * lines name only what each section does today (`toreview.md` §321). Account, Preferences and Notifications are drawn; Privacy & data and Connected
  * accounts are built from mockups (`toreview.md` §30).
  */
 export const SETTINGS_SECTIONS = {
   account: { label: 'Account', description: 'Email, phone, basic info' },
-  preferences: { label: 'Preferences', description: 'App settings and language' },
+  preferences: { label: 'Preferences', description: 'The jobs you want' },
   notifications: { label: 'Notifications', description: 'Manage what you receive' },
   privacy: { label: 'Privacy & data', description: 'Control your data' },
   connected: { label: 'Connected accounts', description: 'Google sign-in' },
   billing: { label: 'Billing & plan', description: 'Manage subscription' },
-  security: { label: 'Security', description: 'Two-factor auth, sessions' },
+  security: { label: 'Security', description: 'Signed-in devices' },
   delete: { label: 'Delete account', description: 'Permanently delete your account' },
 } as const satisfies Record<string, { label: string; description: string }>;
 
@@ -30,25 +30,9 @@ export const SETTINGS_SECTION_ORDER = Object.keys(SETTINGS_SECTIONS) as Settings
 export const isSettingsSection = (value: string): value is SettingsSection =>
   Object.hasOwn(SETTINGS_SECTIONS, value);
 
-/**
- * "Profile visibility" (Privacy & data mockup). The mockup shows "Visible to recruiters" and names
- * the other two in the row's line: "recruiters, public, or private".
- */
-export const PROFILE_VISIBILITY_OPTIONS: readonly ProfileVisibility[] = [
-  'recruiters',
-  'public',
-  'private',
-];
-
-export const PROFILE_VISIBILITY_LABEL: Record<ProfileVisibility, string> = {
-  recruiters: 'Visible to recruiters',
-  public: 'Public',
-  private: 'Private',
-};
-
 /** Connected accounts' rows: each provider's name and the mockup's line under it. */
 export const CONNECTED_PROVIDER: Record<ConnectedProvider, { name: string; line: string }> = {
-  google: { name: 'Google', line: 'Use Google to sign in and sync your data.' },
+  google: { name: 'Google', line: 'Use Google to sign in.' },
 };
 
 /** "Mac • Chrome" (254:572). */
