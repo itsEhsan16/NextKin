@@ -440,9 +440,19 @@ describe('JobsScreen', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(within(panel).getByRole('button', { name: /Apply Now/ })).toBeInTheDocument();
+  });
 
-    // The candidate says so with a plain button: no dialog, and it becomes the way there (§319).
-    await user.click(within(panel).getByRole('button', { name: 'Mark as applied' }));
+  it('marks a job as applied with a plain button that becomes the way there (toreview §319)', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<JobsScreen initialJobId="job_3" />);
+    const panel = await screen.findByRole(
+      'region',
+      { name: 'Design Systems Engineer at Zalando' },
+      { timeout: 3000 },
+    );
+    const mark = within(panel).getByRole('button', { name: 'Mark as applied' });
+    await waitFor(() => expect(mark).toBeEnabled(), { timeout: 3000 });
+    await user.click(mark);
     expect(
       await within(panel).findByRole('link', { name: 'View application' }, { timeout: 4000 }),
     ).toHaveAttribute('href', expect.stringMatching(/^\/applications\?application=/));
