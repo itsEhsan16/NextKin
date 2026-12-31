@@ -21,6 +21,8 @@ export interface ClerkUserLike {
   primaryEmailAddressId: string | null;
   emailAddresses: { id: string; emailAddress: string; verification: { status: string } | null }[];
   externalAccounts: { provider: string; createdAt?: number }[];
+  passwordEnabled?: boolean;
+  twoFactorEnabled?: boolean;
 }
 
 /** The slice of Clerk this adapter uses, so tests can stand in for it. */
@@ -38,6 +40,8 @@ export interface ClerkIdentityProvider extends IdentityProvider {
   readonly kind: 'clerk';
   /** A Clerk session token (from the browser's `getToken()`) to the profile and session it names. */
   exchange(token: string): Promise<AuthResult>;
+  /** The account as Clerk holds it now; null once it is gone there. */
+  currentProfile(sub: string): Promise<IdentityProfile | null>;
 }
 
 /** Clerk session tokens live 60 s; the server session is what lasts (sessions.ts). */
@@ -103,7 +107,7 @@ function refusalReason(error: unknown): string {
 }
 
 function handledByClerk(): never {
-  throw new AuthError('federation_failed', 'handled by Clerk');
+  throw new AuthError('managed_elsewhere', 'handled by Clerk');
 }
 
 export function createClerkIdentityProvider(api: ClerkApi): ClerkIdentityProvider {
@@ -125,6 +129,19 @@ export function createClerkIdentityProvider(api: ClerkApi): ClerkIdentityProvide
       const profile = profileFromClerk(await api.getUser(sub));
       // The server never holds Clerk's tokens: the browser keeps its Clerk session, the server its own.
       return { profile, tokens: { accessToken: '', refreshToken: '', expiresIn: CLERK_TOKEN_SECONDS, sessionRef: sid } };
+    },
+
+    async currentProfile(sub) {
+      const user = await api.getUser(sub).catch((error: { status?: number }) => {
+        if (error?.status === 404) return null;
+        throw error;
+      });
+      return user && profileFromClerk(user);
+    },
+
+    async signInState(sub) {
+      const user = await api.getUser(sub);
+      return { hasPassword: user.passwordEnabled ?? false, twoFactor: user.twoFactorEnabled ?? false };
     },
 
     async verifyAccessToken(token): Promise<VerifiedAccessToken> {

@@ -45,6 +45,9 @@ export function createAuthClient(options: AuthClientOptions) {
      */
     clerkExchange: async (token: string) =>
       sessionSchema.parse(await authCall('/auth/clerk/exchange', { token, client: http.client })).user,
+    /** After the email changed in Clerk: the server reads it again now, ahead of Clerk's webhook. */
+    clerkSync: async () =>
+      sessionSchema.parse(await http.request('/auth/clerk/sync', { method: 'POST' })).user,
     /** Mobile, after the federated redirect brings the app back with `?code=`. */
     exchange: async (code: string) => signedIn(await authCall('/auth/token/exchange', { code })),
     /** Where to send the browser (web) or the in-app browser session (mobile) to sign in with a provider. */

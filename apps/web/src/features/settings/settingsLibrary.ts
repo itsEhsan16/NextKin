@@ -18,7 +18,7 @@ export const SETTINGS_SECTIONS = {
   privacy: { label: 'Privacy & data', description: 'Control your data' },
   connected: { label: 'Connected accounts', description: 'Google sign-in' },
   billing: { label: 'Billing & plan', description: 'Manage subscription' },
-  security: { label: 'Security', description: 'Signed-in devices' },
+  security: { label: 'Security', description: 'Sign-in and devices' },
   delete: { label: 'Delete account', description: 'Permanently delete your account' },
 } as const satisfies Record<string, { label: string; description: string }>;
 

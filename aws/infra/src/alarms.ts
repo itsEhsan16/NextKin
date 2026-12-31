@@ -90,6 +90,23 @@ export class Alarms extends Construct {
       { ...down, evaluationPeriods: 2 },
     );
 
+    // What the app leans on (toreview §322). The scanner and Spot replacements take a few minutes to start.
+    const behind: Record<keyof Services['behind'], string> = {
+      support: 'The cache is not running: nobody can sign in or stay signed in.',
+      clamav: 'The virus scanner is not running: uploads wait and are not read.',
+      latex: 'The typesetter is not running: resumes download in the plainer layout.',
+      links: 'The link reader is not running: job links are refused.',
+    };
+    for (const [name, description] of Object.entries(behind)) {
+      alarm(
+        `${name}-down`,
+        description,
+        services.behind[name as keyof Services['behind']].metricCpuUtilization({ period: FIVE_MINUTES, statistic: 'SampleCount' }),
+        1,
+        { ...down, evaluationPeriods: name === 'support' ? 1 : 3 },
+      );
+    }
+
     alarm(
       'server-errors',
       'The API answered at least 5 requests with a 5xx in 5 minutes.',
@@ -111,6 +128,12 @@ export class Alarms extends Construct {
         `A ${name} job failed every retry and is waiting in its dead-letter queue.`,
         dlq.metricApproximateNumberOfMessagesVisible({ period: FIVE_MINUTES, statistic: 'Maximum' }),
         1,
+      );
+      alarm(
+        `${name}-waiting`,
+        `A ${name} job has waited 15 minutes: the worker is stuck or cannot keep up.`,
+        data.queues[index * 2]!.metricApproximateAgeOfOldestMessage({ period: FIVE_MINUTES, statistic: 'Maximum' }),
+        15 * 60,
       );
     }
 
@@ -181,6 +204,21 @@ export class Alarms extends Construct {
       'ai-limit-reached',
       'The daily AI limit (AI_DAILY_CAP_USD) is used up: AI is off for everyone until tomorrow.',
       logs.FilterPattern.stringValue('$.event', '=', 'ai.capped'),
+    );
+    logAlarm(
+      'ai-limit-near',
+      'Today’s shared AI spend passed 80% of the daily limit (AI_DAILY_CAP_USD). At 100% AI stops for everyone.',
+      logs.FilterPattern.stringValue('$.event', '=', 'ai.spend_80'),
+    );
+    logAlarm(
+      'billing-event-failed',
+      'A payment event from Stripe could not be applied: someone may have paid without getting Pro.',
+      logs.FilterPattern.stringValue('$.event', '=', 'billing.webhook_failed'),
+    );
+    logAlarm(
+      'purge-failed',
+      'A deleted account, expired archive or trashed resume was not deleted. It is tried again daily; the policy promises 30 days.',
+      logs.FilterPattern.stringValue('$.event', '=', 'privacy.purge_failed'),
     );
   }
 }

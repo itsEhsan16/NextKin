@@ -112,7 +112,10 @@ export function accountRoutes(deps: AccountDeps): OpenAPIHono<ApiEnv> {
     createRoute({ method: 'get', path: '/me/security', tags: ['account'], summary: 'Password age, two-factor, and the signed-in sessions (this one first).', responses: { 200: ok('Security.', accountSecuritySchema), ...authErrors, ...commonErrors } }),
     async (c) => {
       const { identity, sessionId } = requireAuth(c);
-      return c.json(checked(accountSecuritySchema, await account.getSecurity(db, identity, sessionId ?? null)), 200);
+      const user = c.get('auth')?.staff ? null : await subFor(db, identity.userId);
+      // Clerk away: the devices still show, and the page says nothing about what it can't know.
+      const signIn = user ? await deps.idp?.signInState?.(user).catch(() => undefined) : undefined;
+      return c.json(checked(accountSecuritySchema, await account.getSecurity(db, identity, sessionId ?? null, signIn)), 200);
     },
   );
 

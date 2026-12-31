@@ -66,7 +66,7 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
 
     // Two-factor and devices are in Security only (ST-03).
     expect(
-      within(card('Signed-in devices')).getByRole('button', {
+      within(card('Security')).getByRole('button', {
         name: 'Open Security',
       }),
     ).toBeInTheDocument();
@@ -213,6 +213,6 @@ describe('SettingsScreen — Privacy & data (from the mockup)', () => {
     // Only the settings failed: the export and the security, which load elsewhere, stay.
     expect(screen.queryByRole('region', { name: 'Privacy settings' })).toBeNull();
     expect(card('Your data')).toBeInTheDocument();
-    expect(card('Signed-in devices')).toBeInTheDocument();
+    expect(card('Security')).toBeInTheDocument();
   });
 });

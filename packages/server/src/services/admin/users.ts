@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 
-import type { IdentityProvider } from '../../auth/ports/identity';
+import { AuthError, type IdentityProvider } from '../../auth/ports/identity';
 import type { SessionStore } from '../../auth/sessions';
 import type { Database } from '../../db/database';
 import { AppError, errors } from '../../http/errors';
@@ -102,10 +102,13 @@ export async function resetPassword(deps: AdminUserDeps, staff: Staff, userId: s
   const user = await deps.db.withSystem(`admin ${staff.identity.userId}: reset a password`, async (tx) => {
     const row = await tx.selectFrom('users').select(['email', 'status']).where('id', '=', userId).executeTakeFirst();
     if (!row || row.status === 'deleted') throw errors.notFound('user');
-    await writeAudit(tx, staff, { action: 'user.password_reset', targetType: 'user', targetId: userId }, meta);
     return row;
   });
-  await deps.idp.forgotPassword(user.email);
+  await deps.idp.forgotPassword(user.email).catch((error: unknown) => {
+    if (error instanceof AuthError && error.failure === 'managed_elsewhere') throw errors.conflict('This account signs in through Clerk. Ask them to press “Forgot password?” on the sign-in page.');
+    throw error;
+  });
+  await deps.db.withSystem(`admin ${staff.identity.userId}: record a password reset`, (tx) => writeAudit(tx, staff, { action: 'user.password_reset', targetType: 'user', targetId: userId }, meta));
 }
 
 /** Processes a deletion request (§8.5) exactly as the user's own deletion would. */
@@ -114,9 +117,9 @@ export async function processDeletion(deps: AdminUserDeps, staff: Staff, userId:
   await deps.db.withSystem(`admin ${staff.identity.userId}: process a deletion`, async (tx) => {
     const row = await tx.selectFrom('users').select('status').where('id', '=', userId).executeTakeFirst();
     if (!row || row.status === 'deleted') throw errors.notFound('user');
-    await writeAudit(tx, staff, { action: 'user.delete', targetType: 'user', targetId: userId, reason }, meta);
   });
   await deleteAccount({ db: deps.db, idp: deps.idp, sessions: deps.sessions, provider: deps.provider, log: deps.log }, { userId, role: 'user' }, staff.identity.userId);
+  await deps.db.withSystem(`admin ${staff.identity.userId}: record a deletion`, (tx) => writeAudit(tx, staff, { action: 'user.delete', targetType: 'user', targetId: userId, reason }, meta));
 }
 
 /** One resume's content: exceptional, with a recorded reason; the read is audited (§7.17). */

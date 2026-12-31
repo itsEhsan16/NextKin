@@ -7,7 +7,7 @@ import { SIGN_IN } from '@/lib/dataSource';
 import { LogoMarkIllustration } from '@/ui/illustrations';
 import { Spinner } from '@/ui/Spinner';
 
-import { clerkAppearance } from '../clerkAppearance';
+import { clerkFormAppearance } from '../clerkAppearance';
 import { AuthBrandPanel } from '../components/AuthBrandPanel';
 import { AuthMobileDecor } from '../components/AuthMobileDecor';
 
@@ -64,7 +64,7 @@ export function ClerkAuthScreen({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               signUpUrl={SIGN_UP}
               forceRedirectUrl={SESSION_BRIDGE}
               fallback={fallback}
-              appearance={clerkAppearance}
+              appearance={clerkFormAppearance}
             />
           ) : (
             <SignUp
@@ -73,7 +73,7 @@ export function ClerkAuthScreen({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               signInUrl={SIGN_IN}
               forceRedirectUrl={SESSION_BRIDGE}
               fallback={fallback}
-              appearance={clerkAppearance}
+              appearance={clerkFormAppearance}
             />
           )}
         </div>

@@ -111,6 +111,8 @@ export type AccountSecurity = {
    * only (`toreview.md` §21).
    */
   twoFactorEnabled: boolean;
+  /** Whether there is a password at all. Absent when the sign-in service didn't say, and then `twoFactorEnabled` isn't known either. */
+  hasPassword?: boolean;
   /** The current session first, then the rest, most recently active first. */
   sessions: AccountSession[];
 };

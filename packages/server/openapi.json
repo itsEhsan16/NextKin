@@ -10359,6 +10359,9 @@
                     "twoFactorEnabled": {
                       "type": "boolean"
                     },
+                    "hasPassword": {
+                      "type": "boolean"
+                    },
                     "sessions": {
                       "type": "array",
                       "items": {

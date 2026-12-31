@@ -49,7 +49,7 @@ describe('SettingsScreen', () => {
     for (const name of SECTIONS) expect(screen.getByRole('tab', { name })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Account', selected: true })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Security' })).toHaveAccessibleDescription(
-      'Signed-in devices',
+      'Sign-in and devices',
     );
   });
 
@@ -75,7 +75,7 @@ describe('SettingsScreen', () => {
 
     // Devices live in Security only (redesign R7b, ST-03).
     expect(
-      within(card('Signed-in devices')).getByRole('button', {
+      within(card('Security')).getByRole('button', {
         name: 'Open Security',
       }),
     ).toBeInTheDocument();

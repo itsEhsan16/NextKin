@@ -53,6 +53,14 @@ if (clerkPublishableKey && !/^pk_(test|live)_/.test(clerkPublishableKey)) {
   throw new Error('clerkPublishableKey must be a Clerk publishable key (pk_test_… or pk_live_…)');
 }
 
+// Both after their secret exists (README, toreview §322): an email changed in Clerk reaches us by
+// webhook, and a deleted account's analytics are deleted from PostHog.
+const clerkWebhook = String(app.node.tryGetContext('clerkWebhook') ?? 'false') === 'true';
+const posthogProjectId = app.node.tryGetContext('posthogProjectId') as string | number | undefined;
+if (posthogProjectId !== undefined && !/^\d+$/.test(String(posthogProjectId))) {
+  throw new Error('posthogProjectId must be the project number from PostHog → Settings → Project');
+}
+
 // Stripe (X-13): `stripe: true` after nextkin-demo/stripe-secret-key and stripe-webhook-secret
 // exist (README). `stripeAutomaticTax: false` sells without Stripe Tax until it is set up.
 const stripeOn = app.node.tryGetContext('stripe') === true || app.node.tryGetContext('stripe') === 'true';
@@ -69,6 +77,8 @@ new DemoStack(app, DEMO.stack, {
   description: 'NextKin demo: internal testing and client demos (APP_ENV=dev)',
   webDataSource,
   ...(clerkPublishableKey ? { clerkPublishableKey } : {}),
+  ...(clerkWebhook ? { clerkWebhook } : {}),
+  ...(posthogProjectId !== undefined ? { posthogProjectId: String(posthogProjectId) } : {}),
   ...(stripeOn && stripeWebhookSecretArn
     ? { stripe: { automaticTax: stripeAutomaticTax, webhookSecretArn: stripeWebhookSecretArn } }
     : {}),

@@ -37,10 +37,14 @@ export class Data extends Construct {
   readonly linkReaderToken: secretsmanager.Secret;
   /** Clerk's Backend API key, when sign-in goes through Clerk (toreview §169); made outside CDK. */
   readonly clerkSecretKey?: secretsmanager.ISecret;
+  /** Clerk's webhook signing secret (toreview §322); made by hand before the deploy that turns it on. */
+  readonly clerkWebhookSecret?: secretsmanager.ISecret;
+  /** A PostHog personal API key that deletes a purged account's analytics (toreview §322), and the project it is for. */
+  readonly posthogErase?: { key: secretsmanager.ISecret; projectId: string };
   /** Stripe's secret key and webhook signing secret, when billing goes through Stripe (X-13); made outside CDK. */
   readonly stripe?: { secretKey: secretsmanager.ISecret; webhookSecret: secretsmanager.ISecret; automaticTax: boolean };
 
-  constructor(scope: Construct, id: string, network: Network, options: { clerk?: boolean; stripe?: { automaticTax: boolean; webhookSecretArn?: string } } = {}) {
+  constructor(scope: Construct, id: string, network: Network, options: { clerk?: boolean; clerkWebhook?: boolean; posthogProjectId?: string; stripe?: { automaticTax: boolean; webhookSecretArn?: string } } = {}) {
     super(scope, id);
 
     const secret = (
@@ -73,6 +77,13 @@ export class Data extends Construct {
         'ClerkSecretKey',
         `${DEMO.secretPrefix}/clerk-secret-key`,
       );
+    }
+    if (options.clerkWebhook) this.clerkWebhookSecret = secretsmanager.Secret.fromSecretNameV2(this, 'ClerkWebhookSigning', `${DEMO.secretPrefix}/clerk-webhook-signing`);
+    if (options.posthogProjectId) {
+      this.posthogErase = {
+        key: secretsmanager.Secret.fromSecretNameV2(this, 'PosthogEraseKey', `${DEMO.secretPrefix}/posthog-erase-key`),
+        projectId: options.posthogProjectId,
+      };
     }
     if (options.stripe) {
       // Both made by hand with the real values before the deploy that turns Stripe on (README).

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 
 import type { AdminUserRow } from '@nextkin/shared/models';
 
+import { CLERK_ENABLED } from '@/lib/clerk';
 import { cn } from '@/lib/cn';
 
 import { AdminCheckbox, adminTable } from '../../ui/AdminTable';
@@ -88,7 +89,10 @@ export function UserRow({
               label: 'Open user',
               onSelect: () => router.push(`/admin/users/${row.id}` as Route),
             },
-            { label: 'Send password reset', onSelect: () => onDialog('reset') },
+            // Clerk sends its own resets, from the sign-in page (toreview §322).
+            ...(CLERK_ENABLED
+              ? []
+              : [{ label: 'Send password reset', onSelect: () => onDialog('reset') }]),
             row.status === 'suspended'
               ? { label: 'Reactivate', onSelect: () => onDialog('reactivate') }
               : { label: 'Suspend', tone: 'danger', onSelect: () => onDialog('suspend') },

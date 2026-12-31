@@ -30,6 +30,7 @@ export const emailConfirmSchema = z.object({ code: z.string().regex(/^\d{6}$/) }
 export const accountSecuritySchema = z.object({
   passwordChangedAt: z.string().optional(),
   twoFactorEnabled: z.boolean(),
+  hasPassword: z.boolean().optional(),
   sessions: z.array(
     z.object({
       id: z.string(),

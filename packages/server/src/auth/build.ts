@@ -41,6 +41,7 @@ export function buildIdentity(config: Config, db: Database, valkey: Valkey, over
       identity: {
         idp: clerk,
         clerk,
+        ...(config.CLERK_WEBHOOK_SIGNING_SECRET ? { clerkWebhookSecret: config.CLERK_WEBHOOK_SIGNING_SECRET } : {}),
         auth: createAuthService({ db, idp: clerk, sessions, valkey }),
         sessions,
         valkey,

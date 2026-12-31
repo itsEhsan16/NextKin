@@ -123,9 +123,10 @@ theirs up again after a Super Admin resets their sign-in. Invite everyone else f
 
 ## Alarms
 
-`src/alarms.ts` emails when web or the worker is down, requests fail, a job lands in a dead-letter
-queue, the database nears its ceiling, the AI provider refuses the key, or the daily AI limit
-(`AI_DAILY_CAP_USD`, shared by all users) runs out. Set the address once, then click the link in the
+`src/alarms.ts` emails when any service is down (web, worker, cache, virus scanner, typesetter, link
+reader), requests fail, a job waits 15 minutes or lands in a dead-letter queue, the database nears its
+ceiling, the AI provider refuses the key, the daily AI limit (`AI_DAILY_CAP_USD`, shared by all users)
+passes 80% or runs out, a Stripe event cannot be applied, or a deletion fails. Set the address once, then click the link in the
 confirmation email; later deploys remember it:
 
 ```bash
@@ -174,6 +175,27 @@ Off until `clerkPublishableKey` is set. To turn it on:
 
 To change the key later: `put-secret-value` on the same secret, then `--force-new-deployment` on
 web and worker. To turn Clerk off: remove `clerkPublishableKey` and deploy.
+
+### Email changes made in Clerk (toreview §322)
+
+People change their email, password and two-factor in Clerk's own window (web) or through Clerk (app).
+The email reaches NextKin when they sign in or finish the change; this webhook covers the rest.
+
+1. Clerk Dashboard → Configure → Webhooks → Add endpoint: `https://app.nextkin.ai/api/v1/auth/clerk/webhook`,
+   event `user.updated` only. Copy its signing secret (`whsec_…`).
+2. `aws secretsmanager create-secret --name nextkin-demo/clerk-webhook-signing --secret-string whsec_… --profile nextkin --region us-east-1`
+3. Add `"clerkWebhook": true` to `context` in `cdk.json` and deploy.
+4. Clerk Dashboard → Configure → User & authentication: turn off "Allow users to delete their accounts".
+   Accounts are deleted in NextKin, which deletes the Clerk one too. Turn on Authenticator application
+   (two-factor), or the window offers none.
+
+### Deleting analytics with an account (toreview §322)
+
+1. PostHog → Settings → Personal API keys: a key with **Person: write** for this project only.
+2. `aws secretsmanager create-secret --name nextkin-demo/posthog-erase-key --secret-string phx_… --profile nextkin --region us-east-1`
+3. Add `"posthogProjectId": "<number>"` (PostHog → Settings → Project) to `context` in `cdk.json` and deploy.
+
+Until then the daily purge logs `privacy.analytics_kept` and deletes everything else.
 
 ### Moving to Clerk's production instance (Google sign-in, toreview §263)
 

@@ -22,4 +22,5 @@ export {
   useStartSignUp,
 } from './useAuth';
 // The account screen's password change: on Clerk the password changes there (§173).
-export { useChangeSignInPassword } from './useChangePassword';
+export { useChangeSignInPassword, useHasSignInPassword } from './useChangePassword';
+export { useChangeSignInEmail, type EmailStep } from './useChangeEmail';

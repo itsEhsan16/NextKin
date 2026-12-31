@@ -149,6 +149,7 @@ export function appSecrets(data: Data): Record<string, ecs.Secret> {
     STAFF_TOTP_KEY: ecs.Secret.fromSecretsManager(data.staffTotpKey),
     OPENROUTER_API_KEY: ecs.Secret.fromSecretsManager(data.openRouterKey),
     ...(data.clerkSecretKey ? { CLERK_SECRET_KEY: ecs.Secret.fromSecretsManager(data.clerkSecretKey) } : {}),
+    ...(data.clerkWebhookSecret ? { CLERK_WEBHOOK_SIGNING_SECRET: ecs.Secret.fromSecretsManager(data.clerkWebhookSecret) } : {}),
     ...(data.stripe
       ? {
           STRIPE_SECRET_KEY: ecs.Secret.fromSecretsManager(data.stripe.secretKey),

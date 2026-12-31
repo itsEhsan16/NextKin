@@ -66,11 +66,11 @@ export async function setEmail(db: Database, identity: Identity, email: string):
 }
 
 /**
- * The account's security card: when the password last changed, two-factor (candidates have none:
- * §7.1 requires MFA of the admin pool only), and the signed-in sessions, current first, then the
+ * The account's security card: when the password last changed, two-factor and whether there is a
+ * password (`signIn`, from the identity provider, when it can say), and the signed-in sessions, current first, then the
  * most recently active.
  */
-export async function getSecurity(db: Database, identity: Identity, currentSessionId: string | null): Promise<AccountSecurity> {
+export async function getSecurity(db: Database, identity: Identity, currentSessionId: string | null, signIn?: { hasPassword: boolean; twoFactor: boolean }): Promise<AccountSecurity> {
   return db.withUser(identity, async (tx) => {
     const user = await tx.selectFrom('users').select('password_changed_at').where('id', '=', identity.userId).executeTakeFirstOrThrow();
     const rows = await tx
@@ -97,7 +97,8 @@ export async function getSecurity(db: Database, identity: Identity, currentSessi
       .sort((a, b) => Number(b.current) - Number(a.current));
     return {
       passwordChangedAt: user.password_changed_at ? new Date(user.password_changed_at).toISOString() : undefined,
-      twoFactorEnabled: false,
+      twoFactorEnabled: signIn?.twoFactor ?? false,
+      ...(signIn ? { hasPassword: signIn.hasPassword } : {}),
       sessions,
     };
   });

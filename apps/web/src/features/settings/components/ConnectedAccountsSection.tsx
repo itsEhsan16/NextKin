@@ -10,6 +10,7 @@ import { AccountCard } from '@/features/account/components/AccountCard';
 import { GmailAccountRow } from '@/features/mail/components/GmailAccountRow';
 import { gmailConfigured } from '@/features/mail/googleToken';
 import { cn } from '@/lib/cn';
+import { Button } from '@/ui/Button';
 import { cardPad, cardSurface } from '@/ui/Card';
 import { ArrowRightIcon } from '@/ui/icons';
 import {
@@ -34,7 +35,13 @@ const LOGO: Record<ConnectedProvider, ComponentType<SVGProps<SVGSVGElement>>> = 
   google: LogoGoogleIllustration,
 };
 
-function AccountRow({ account }: { account: ConnectedAccount }) {
+function AccountRow({
+  account,
+  onManage,
+}: {
+  account: ConnectedAccount;
+  onManage: (() => void) | null;
+}) {
   const { name, line } = CONNECTED_PROVIDER[account.provider];
   const Logo = LOGO[account.provider];
 
@@ -78,6 +85,16 @@ function AccountRow({ account }: { account: ConnectedAccount }) {
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
             Not connected
           </Tag>
+        )}
+        {onManage && (
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={`${account.connected ? 'Manage' : 'Connect'} ${name}`}
+            onClick={onManage}
+          >
+            {account.connected ? 'Manage' : 'Connect'}
+          </Button>
         )}
       </div>
     </li>
@@ -161,10 +178,15 @@ function HowItWorksCard() {
  * "Settings → Connected accounts", built from your mockup and redrawn as 554:3547: the Google card
  * with its sign-in status under it, then how connecting works. By your call it follows V2 rather
  * than the mockup's six providers: V2 §7.1 lets a user sign in with Google or Apple, and the
- * mockup draws Google, so Google is the one row. It shows whether Google is linked; Connect,
- * Disconnect and Manage aren't drawn until account security can do them (`toreview.md` §30, §321).
+ * mockup draws Google, so Google is the one row. It shows whether Google is linked;
+ * Connect and Manage open the sign-in service's window, which does both (`toreview.md` §30, §322).
  */
-export function ConnectedAccountsSection() {
+export function ConnectedAccountsSection({
+  onManage = null,
+}: {
+  /** Opens the window that links and unlinks an account; null where there is none. */
+  onManage?: (() => void) | null;
+}) {
   const accounts = useConnectedAccounts();
   const userId = useCurrentUser().data?.id;
   const reveal = useReveal(accounts.data != null);
@@ -207,7 +229,7 @@ export function ConnectedAccountsSection() {
         ) : (
           <ul aria-label="Sign-in accounts" className="mt-5 flex flex-col gap-3">
             {accounts.data.map((account) => (
-              <AccountRow key={account.provider} account={account} />
+              <AccountRow key={account.provider} account={account} onManage={onManage} />
             ))}
           </ul>
         )}

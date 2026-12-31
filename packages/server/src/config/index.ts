@@ -193,6 +193,9 @@ const schema = z.object({
   SENTRY_DSN: z.url().optional(),
   // The environment a report is filed under in Sentry ("demo", "production"). Defaults to APP_ENV.
   SENTRY_ENVIRONMENT: z.string().min(1).optional(),
+  // Clerk's webhook signing secret (`whsec_…`, toreview §322): an email changed in Clerk changes
+  // here. Unset: the webhook is not there, and the email syncs at sign-in and from the app.
+  CLERK_WEBHOOK_SIGNING_SECRET: z.string().startsWith('whsec_').optional(),
   // Deleting a person's analytics with their account (toreview §322): a PostHog personal API key
   // that may write persons, and the project's number. Unset: the purge logs that it was skipped.
   POSTHOG_ERASE_KEY: z.string().min(1).optional(),

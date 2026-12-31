@@ -19,6 +19,10 @@ export interface DemoStackProps extends StackProps {
   /** Clerk's publishable key (toreview §169): set, sign-up and sign-in go through Clerk. */
   clerkPublishableKey?: string;
   /** Billing through Stripe (X-13): the two secrets exist in Secrets Manager. Off, the fake gateway. */
+  /** `nextkin-demo/clerk-webhook-signing` exists (toreview §322). */
+  clerkWebhook?: boolean;
+  /** `nextkin-demo/posthog-erase-key` exists, for this PostHog project (toreview §322). */
+  posthogProjectId?: string;
   stripe?: { automaticTax: boolean; webhookSecretArn?: string };
   /**
    * The marketing site (owner, 2026-11-21): nextkin.ai and www on their own distribution, with a
@@ -42,6 +46,8 @@ export class DemoStack extends Stack {
     const network = new Network(this, 'Network');
     const data = new Data(this, 'Data', network, {
       clerk: Boolean(props.clerkPublishableKey),
+      ...(props.clerkWebhook ? { clerkWebhook: true } : {}),
+      ...(props.posthogProjectId ? { posthogProjectId: props.posthogProjectId } : {}),
       ...(props.stripe ? { stripe: props.stripe } : {}),
     });
     const domain = props.appDomain ? new AppDomain(this, 'Domain', props.appDomain) : undefined;

@@ -69,6 +69,8 @@ export type AuthFailure =
   | 'token_invalid'
   | 'token_reused'
   | 'federation_failed'
+  /** The provider's own pages own this change, not our routes (Clerk). */
+  | 'managed_elsewhere'
   /** Unlinking would leave the account with no way to sign in. */
   | 'last_sign_in_method'
   /** The email has an account that a new sign-in may not take over (unverified email, staff, or deleted). */
@@ -122,6 +124,8 @@ export interface IdentityProvider {
   /** Applies the change; the new address is verified by the code. Returns it. */
   confirmEmailChange(sub: string, code: string): Promise<{ email: string }>;
 
+  /** Whether the account has a password and two-factor, where the provider can say (Clerk, toreview §322). */
+  signInState?(sub: string): Promise<{ hasPassword: boolean; twoFactor: boolean }>;
   /** Google and Apple identities linked to the account. */
   listIdentities(sub: string): Promise<{ provider: FederatedProvider; linkedAt: string }[]>;
   /** Links a provider to a signed-in account (Settings → Connected accounts). */

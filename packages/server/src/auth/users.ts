@@ -26,18 +26,46 @@ export interface ResolvedUser {
   linked: boolean;
 }
 
+export type EmailSync = { userId: string; outcome: 'unchanged' | 'changed' | 'in_use' };
+
+/**
+ * Copies the provider's email and its verification onto the account with this sub (toreview §322):
+ * the provider owns the address, and it can change there. An address that already belongs to another
+ * NextKin account stays with that account, and this one keeps the address it had. Null: no such account.
+ */
+export async function syncEmail(db: Database, profile: Pick<IdentityProfile, 'sub' | 'email' | 'emailVerified'>): Promise<EmailSync | null> {
+  return db.withSystem('auth: sync the email from the identity provider', async (tx) => {
+    const user = await tx.selectFrom('users').select(['id', 'email', 'email_verified']).where('identity_sub', '=', profile.sub).where('status', '<>', 'deleted').executeTakeFirst();
+    if (!user) return null;
+    const moved = user.email.toLowerCase() !== profile.email.toLowerCase();
+    // An address nobody has proved is theirs never replaces one that works.
+    if (moved && !profile.emailVerified) return { userId: user.id, outcome: 'unchanged' };
+    if (!moved && user.email_verified === profile.emailVerified) return { userId: user.id, outcome: 'unchanged' };
+    const saved = await tx
+      .updateTable('users')
+      .set({ email: profile.email, email_verified: profile.emailVerified })
+      .where('id', '=', user.id)
+      .where(({ not, exists, selectFrom }) => not(exists(selectFrom('users as other').select('other.id').where('other.email', '=', profile.email).where('other.id', '<>', user.id))))
+      .returning('id')
+      .executeTakeFirst();
+    return { userId: user.id, outcome: !saved ? 'in_use' : moved ? 'changed' : 'unchanged' };
+  });
+}
+
 export async function resolveUser(db: Database, profile: IdentityProfile): Promise<ResolvedUser> {
   const role = roleFrom(profile);
   const existing = await db.withSystem('auth: resolve identity to user', (tx) =>
-    tx.selectFrom('users').select(['id', 'role', 'status', 'email_verified']).where('identity_sub', '=', profile.sub).executeTakeFirst(),
+    tx.selectFrom('users').select(['id', 'role', 'status']).where('identity_sub', '=', profile.sub).executeTakeFirst(),
   );
 
   if (existing) {
-    if (existing.role !== role || existing.email_verified !== profile.emailVerified) {
-      await db.withSystem('auth: sync role and verification from the identity provider', (tx) =>
-        tx.updateTable('users').set({ role, email_verified: profile.emailVerified }).where('id', '=', existing.id).execute(),
-      );
+    if (existing.role !== role) {
+      await db.withSystem('auth: sync the role from the identity provider', (tx) => tx.updateTable('users').set({ role }).where('id', '=', existing.id).execute());
     }
+    // A race for the same address loses to the unique index; signing in must not.
+    await syncEmail(db, profile).catch((error: { code?: string }) => {
+      if (error?.code !== '23505') throw error;
+    });
     return { userId: existing.id, role, status: existing.status as ResolvedUser['status'], created: false, linked: false };
   }
 

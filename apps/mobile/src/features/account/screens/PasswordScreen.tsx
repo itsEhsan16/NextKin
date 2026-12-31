@@ -1,15 +1,18 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useChangeSignInPassword } from '@/data/queries';
+import { useChangeSignInPassword, useHasSignInPassword } from '@/data/queries';
 import { useUnsavedGuard } from '@/navigation';
 import { DiscardSheet } from '@/ui/ConfirmSheet';
 import { useTheme } from '@/theme';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
+import { StateView } from '@/ui/StateView';
 
 import {
   emptyPasswordDraft,
+  NO_PASSWORD_MESSAGE,
+  NO_PASSWORD_TITLE,
   PASSWORD_CHANGED,
   PASSWORD_CHANGE_FAILED,
   validatePasswordChange,
@@ -17,6 +20,16 @@ import {
 } from '../accountForms';
 import { CHANGE_PASSWORD, PasswordGroup } from '../components/PasswordGroup';
 import { useAccountActions } from '../hooks/useAccountActions';
+
+/** Clerk's sentence where it gave one: a leaked password, or two-factor being on. */
+const passwordFailure = (error: unknown): string => {
+  const { code, message, details } = (error ?? {}) as {
+    code?: string;
+    message?: string;
+    details?: unknown;
+  };
+  return message && (code === 'CLERK' || details) ? message : PASSWORD_CHANGE_FAILED;
+};
 
 /**
  * Change password (V2 §7.1, §8.4), its own page since the UX audit (C9): Email & password keeps a
@@ -30,6 +43,7 @@ export function PasswordScreen() {
   const { spacing } = useTheme();
   const actions = useAccountActions();
   const changePassword = useChangeSignInPassword();
+  const hasPassword = useHasSignInPassword();
 
   const [draft, setDraft] = useState<PasswordDraft>(emptyPasswordDraft);
   /** Fields the reader has left. An error on the first keystroke reads as a telling-off. */
@@ -71,7 +85,7 @@ export function PasswordScreen() {
   }, [changePassword, draft]);
 
   const status = changePassword.isError
-    ? { message: PASSWORD_CHANGE_FAILED, tone: 'danger' as const }
+    ? { message: passwordFailure(changePassword.error), tone: 'danger' as const }
     : changed
       ? { message: PASSWORD_CHANGED }
       : undefined;
@@ -90,16 +104,20 @@ export function PasswordScreen() {
         header={<ScreenHeader title={CHANGE_PASSWORD} onBack={back} />}
         contentContainerStyle={{ paddingBottom: spacing[8] }}
       >
-        <PasswordGroup
-          draft={draft}
-          errors={errors}
-          onChange={changeField}
-          onBlurField={blurField}
-          status={status}
-          busy={changePassword.isPending}
-          disabled={!check.ok}
-          onSubmit={submit}
-        />
+        {hasPassword ? (
+          <PasswordGroup
+            draft={draft}
+            errors={errors}
+            onChange={changeField}
+            onBlurField={blurField}
+            status={status}
+            busy={changePassword.isPending}
+            disabled={!check.ok}
+            onSubmit={submit}
+          />
+        ) : (
+          <StateView icon="Lock01" title={NO_PASSWORD_TITLE} message={NO_PASSWORD_MESSAGE} />
+        )}
       </Screen>
       <DiscardSheet open={guard.open} onConfirm={guard.confirm} onCancel={guard.cancel} />
     </View>

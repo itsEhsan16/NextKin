@@ -32,6 +32,12 @@ type ClerkErrorLike = {
 
 const fail = (message: string): AuthFailure => ({ code: 'CLERK', message });
 
+const NEEDS_CHECK = 'session_reverification_required';
+
+/** Clerk wants to know it's still them before a change like this one (toreview §322). */
+export const needsReverification = (error: unknown): boolean =>
+  (error as ClerkErrorLike | null)?.errors?.some((e) => e.code === NEEDS_CHECK) ?? false;
+
 export function fromClerk(error: unknown): AuthFailure {
   const e = (error ?? {}) as ClerkErrorLike;
   const first = e.errors?.[0];

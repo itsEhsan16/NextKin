@@ -2,12 +2,14 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
+  useChangeSignInEmail,
   useCurrentUser,
   useResetSession,
   useSignOutEverywhere,
-  useUpdateEmail,
+  type EmailStep,
 } from '@/data/queries';
 import { useSessionStore } from '@/features/auth';
+import { CODE_LENGTH, codeComplete, confirmErrorMessage } from '@/features/auth/authForms';
 import { PROFILE_ROW_ART } from '@/features/profile/profileRowArt';
 import { useTheme } from '@/theme';
 import { ConfirmSheet } from '@/ui/ConfirmSheet';
@@ -16,7 +18,8 @@ import { ScreenHeader } from '@/ui/ScreenHeader';
 import { StateView } from '@/ui/StateView';
 
 import {
-  emailSentNote,
+  codeHelper,
+  emailChangedNote,
   EMAIL_PASSWORD_TITLE,
   EMAIL_SEND_FAILED,
   SESSIONS_NOTE,
@@ -30,6 +33,12 @@ import { SessionsGroup } from '../components/SessionsGroup';
 import { useAccountActions } from '../hooks/useAccountActions';
 
 const SIGN_OUT_MESSAGE = `${SESSIONS_NOTE} You’ll need to sign back in here.`;
+
+/** Clerk's own sentence, where it gave one that fits ("That email already has an account"). */
+const clerkSentence = (error: unknown): string | undefined => {
+  const { code, message } = (error ?? {}) as { code?: string; message?: string };
+  return code === 'CLERK' && message ? message : undefined;
+};
 
 type Status = { message: string; tone?: 'neutral' | 'danger' } | undefined;
 
@@ -52,14 +61,17 @@ export function EmailPasswordScreen() {
   const actions = useAccountActions();
 
   const user = useCurrentUser();
-  const updateEmail = useUpdateEmail();
+  const { start: startChange, confirm: confirmChange } = useChangeSignInEmail();
   const signOutEverywhere = useSignOutEverywhere();
   const resetSession = useResetSession();
   const signOut = useSessionStore((state) => state.signOut);
 
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
-  const [sentTo, setSentTo] = useState<string | undefined>(undefined);
+  const [step, setStep] = useState<EmailStep | undefined>(undefined);
+  const [code, setCode] = useState('');
+  /** Said under the box that earned it; cleared by the next keystroke. */
+  const [emailFailed, setEmailFailed] = useState<string | undefined>(undefined);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -69,7 +81,8 @@ export function EmailPasswordScreen() {
   const changeEmail = useCallback((value: string) => {
     setEmail(value);
     // The previous answer was about the previous address; it lapses on the next keystroke.
-    setSentTo(undefined);
+    setStep(undefined);
+    setEmailFailed(undefined);
   }, []);
 
   const send = useCallback(() => {
@@ -80,14 +93,32 @@ export function EmailPasswordScreen() {
       setEmailTouched(true);
       return;
     }
-    updateEmail.mutate(address, {
-      onSuccess: () => {
-        setSentTo(address);
+    setEmailFailed(undefined);
+    startChange.mutate(address, {
+      onSuccess: (next) => {
+        setStep(next);
+        setCode('');
+        if (!next.done) return;
         setEmail('');
         setEmailTouched(false);
       },
+      onError: (error) => setEmailFailed(clerkSentence(error) ?? EMAIL_SEND_FAILED),
     });
-  }, [email, updateEmail, user.data]);
+  }, [email, startChange, user.data]);
+
+  const confirm = () => {
+    if (!codeComplete(code)) return;
+    confirmChange.mutate(code.trim(), {
+      onSuccess: (next) => {
+        setStep(next);
+        setCode('');
+        if (!next.done) return;
+        setEmail('');
+        setEmailTouched(false);
+      },
+      onError: (error) => setEmailFailed(clerkSentence(error) ?? confirmErrorMessage(error)),
+    });
+  };
 
   const endEverySession = useCallback(() => {
     signOutEverywhere.mutate(undefined, {
@@ -104,11 +135,13 @@ export function EmailPasswordScreen() {
     });
   }, [resetSession, signOut, signOutEverywhere]);
 
-  const emailStatus: Status = updateEmail.isError
-    ? { message: EMAIL_SEND_FAILED, tone: 'danger' }
-    : sentTo
-      ? { message: emailSentNote(sentTo) }
-      : undefined;
+  const waiting = step && !step.done ? step : undefined;
+  const emailStatus: Status =
+    emailFailed && !waiting
+      ? { message: emailFailed, tone: 'danger' }
+      : step?.done
+        ? { message: emailChangedNote(step.email) }
+        : undefined;
 
   const sessionStatus: Status = signOutEverywhere.isError
     ? { message: SIGN_OUT_EVERYWHERE_FAILED, tone: 'danger' }
@@ -173,10 +206,28 @@ export function EmailPasswordScreen() {
           onBlur={() => setEmailTouched(true)}
           error={emailError}
           status={emailStatus}
-          busy={updateEmail.isPending}
+          busy={startChange.isPending}
           // A failure leaves the button live, so pressing it again is the retry.
           disabled={!emailCheck.ok}
           onSend={send}
+          code={
+            waiting && {
+              value: code,
+              helper: codeHelper(waiting),
+              error: emailFailed,
+              onChange: (value) => {
+                setCode(value.replace(/\D/g, '').slice(0, CODE_LENGTH));
+                setEmailFailed(undefined);
+              },
+              onSubmit: confirm,
+              onCancel: () => {
+                setStep(undefined);
+                setEmailFailed(undefined);
+              },
+              busy: confirmChange.isPending,
+              disabled: !codeComplete(code),
+            }
+          }
         />
       ) : (
         <EmailGroupSkeleton />

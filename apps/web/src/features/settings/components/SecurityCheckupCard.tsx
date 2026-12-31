@@ -3,7 +3,6 @@ import type { ComponentType, SVGProps } from 'react';
 
 import { AccountCard } from '@/features/account/components/AccountCard';
 import { cn } from '@/lib/cn';
-import { formatShortDate } from '@/lib/format';
 import {
   SettingsDevicePhoneIllustration,
   SettingsPasswordIllustration,
@@ -11,21 +10,6 @@ import {
   SettingsSessionsIllustration,
 } from '@/ui/illustrations';
 import { Tag } from '@/ui/Tag';
-
-const DAY_MS = 86_400_000;
-
-/**
- * How old a password is before the checkup asks for a look: a year. Neither the board nor V2 sets
- * a number; the card's own line says to change it "regularly" (`toreview.md` §92).
- */
-const PASSWORD_REVIEW_DAYS = 365;
-
-/** "Over 2 years old", "Under a year old" (577:4177). */
-export function passwordAge(changedAt: string, now: Date = new Date()): string {
-  const years = Math.floor((now.getTime() - new Date(changedAt).getTime()) / (365.25 * DAY_MS));
-  if (years < 1) return 'Under a year old';
-  return `Over ${years} year${years === 1 ? '' : 's'} old`;
-}
 
 type Check = {
   key: string;
@@ -37,10 +21,8 @@ type Check = {
   review: boolean;
 };
 
-function checks(security: AccountSecurity, now: Date): Check[] {
-  const changed = security.passwordChangedAt;
-  const stale =
-    changed != null && now.getTime() - new Date(changed).getTime() > PASSWORD_REVIEW_DAYS * DAY_MS;
+function checks(security: AccountSecurity): Check[] {
+  const { hasPassword, twoFactorEnabled } = security;
   const others = security.sessions.filter((session) => !session.current).length;
   const devices = security.sessions.length;
 
@@ -48,19 +30,19 @@ function checks(security: AccountSecurity, now: Date): Check[] {
     {
       key: 'password',
       Art: SettingsPasswordIllustration,
-      label: 'Password age',
-      value: changed ? passwordAge(changed, now) : 'No password',
-      line: changed ? `Last changed ${formatShortDate(changed)}` : 'You sign in with Google',
-      review: stale,
+      label: 'Password',
+      value: hasPassword ? 'Set' : 'No password',
+      line: hasPassword ? 'You can sign in with it' : 'You sign in another way',
+      review: false,
     },
     {
       key: 'two-factor',
       Art: SettingsDevicePhoneIllustration,
       label: 'Two-factor',
-      value: security.twoFactorEnabled ? 'On' : 'Off',
-      // Two-factor can't be turned on yet, so it isn't counted as something to review (ST-18).
-      line: security.twoFactorEnabled ? 'Your account asks for a code' : 'Not available yet',
-      review: false,
+      value: twoFactorEnabled ? 'On' : 'Off',
+      line: twoFactorEnabled ? 'Your account asks for a code' : 'Turn it on below',
+      // Only a password can be stolen; Google's own two-factor guards the other way in.
+      review: Boolean(hasPassword) && !twoFactorEnabled,
     },
     {
       key: 'sessions',
@@ -77,18 +59,12 @@ function checks(security: AccountSecurity, now: Date): Check[] {
 }
 
 /**
- * "Security checkup" (577:4142): the password's age, two-factor and the signed-in devices at a
+ * "Security checkup" (577:4142): whether there is a password, two-factor and the signed-in devices at a
  * glance, read off the same account security the cards under it show. What needs a look is drawn
  * in the warning ink and counted in the pill.
  */
-export function SecurityCheckupCard({
-  security,
-  now = new Date(),
-}: {
-  security: AccountSecurity;
-  now?: Date;
-}) {
-  const items = checks(security, now);
+export function SecurityCheckupCard({ security }: { security: AccountSecurity }) {
+  const items = checks(security);
   const toReview = items.filter((item) => item.review).length;
 
   return (

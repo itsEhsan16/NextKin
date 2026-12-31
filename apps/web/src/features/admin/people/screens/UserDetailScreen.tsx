@@ -8,6 +8,7 @@ import { useId, useState } from 'react';
 import type { AdminUserDetail, AdminUserResume } from '@nextkin/shared/models';
 import { useAdminMe, useAdminUser } from '@nextkin/shared/queries';
 
+import { CLERK_ENABLED } from '@/lib/clerk';
 import { cn } from '@/lib/cn';
 import { AdminIcon, useIconHover } from '@/ui/animated/AdminIcon';
 import type { AdminIconName } from '@/ui/animated/iconMap';
@@ -91,7 +92,14 @@ export function UserDetailScreen({ id }: { id: string }) {
         </div>
         {manage && (
           <>
-            <HeaderButton icon="Key01" label="Reset password" onClick={() => setDialog('reset')} />
+            {/* Clerk sends its own resets, from the sign-in page (toreview §322). */}
+            {!CLERK_ENABLED && (
+              <HeaderButton
+                icon="Key01"
+                label="Reset password"
+                onClick={() => setDialog('reset')}
+              />
+            )}
             <HeaderButton
               icon={suspended ? 'UserPlus01' : 'UserX01'}
               label={suspended ? 'Reactivate' : 'Suspend'}

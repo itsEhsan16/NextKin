@@ -22,12 +22,16 @@ import { BillingSection } from '../components/BillingSection';
 import { ConnectedAccountsSection } from '../components/ConnectedAccountsSection';
 import { DeleteAccountSection } from '../components/DeleteAccountSection';
 import { NotificationPreferences } from '../components/NotificationPreferences';
+import { PasswordCard } from '../components/PasswordCard';
 import { PreferencesSection } from '../components/PreferencesSection';
 import { PrivacySection } from '../components/PrivacySection';
+import { SecurityCheckupCard } from '../components/SecurityCheckupCard';
 import { SecurityLinkCard } from '../components/SecurityLinkCard';
 import { SessionsCard } from '../components/SessionsCard';
 import { SETTINGS_PANEL_ID, SettingsNav, settingsTabId } from '../components/SettingsNav';
+import { TwoFactorCard } from '../components/TwoFactorCard';
 import type { SettingsSection } from '../settingsLibrary';
+import { useAccountWindow } from '../useAccountWindow';
 
 export type SettingsScreenProps = {
   /** The section to open on arrival: `/settings?tab=security`. Account otherwise, as drawn. */
@@ -64,6 +68,7 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
   const user = useCurrentUser();
   const profile = useProfile();
   const security = useAccountSecurity();
+  const accountWindow = useAccountWindow();
 
   // A link card's button goes with the section it sat in, so focus moves on to the new section's
   // tab and a keyboard user isn't dropped at the top of the page.
@@ -114,7 +119,7 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
       >
         {me && mine && safety && (
           <>
-            <AccountInfoCard user={me} profile={mine} />
+            <AccountInfoCard user={me} profile={mine} onManage={accountWindow} />
             <SecurityLinkCard onOpen={() => go('security')} />
           </>
         )}
@@ -147,7 +152,7 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
       />
     );
   } else if (section === 'connected') {
-    body = <ConnectedAccountsSection />;
+    body = <ConnectedAccountsSection onManage={accountWindow} />;
   } else if (section === 'security') {
     body = (
       <Reveal
@@ -156,9 +161,17 @@ export function SettingsScreen({ initialSection = 'account' }: SettingsScreenPro
         fallback={<Skeleton className="h-74 rounded-lg" />}
       >
         {safety && (
-          // Password, two-factor and the checkup that sums them up come back with account
-          // security (`toreview.md` §321): today neither can be read or changed here.
-          <SessionsCard sessions={safety.sessions} inSecurity />
+          <>
+            {/* Only where there is a window to change them in (`toreview.md` §322). */}
+            {accountWindow && (
+              <>
+                {safety.hasPassword !== undefined && <SecurityCheckupCard security={safety} />}
+                <PasswordCard security={safety} onManage={accountWindow} />
+                <TwoFactorCard security={safety} onManage={accountWindow} />
+              </>
+            )}
+            <SessionsCard sessions={safety.sessions} inSecurity />
+          </>
         )}
       </Reveal>
     );

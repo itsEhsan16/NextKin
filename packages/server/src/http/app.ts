@@ -109,6 +109,8 @@ export interface ApiDeps {
     Omit<FederatedDeps, 'db' | 'appOrigin' | 'idp' | 'auth' | 'sessions'> & {
       /** Set when IDENTITY_ADAPTER=clerk: mounts /auth/clerk/exchange (toreview §169). */
       clerk?: ClerkIdentityProvider;
+      /** Clerk's webhook signing secret; its webhook route answers 404 without it. */
+      clerkWebhookSecret?: string;
     };
   /** Uploads, parsing and the teaser (P7). Without storage these routes are not mounted. */
   files?: Omit<UploadRouteDeps, 'db' | 'signAvatar'>;
@@ -225,6 +227,8 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
         clerkAuthRoutes({
           clerk: identity.clerk,
           auth: identity.auth,
+          db: deps.db,
+          ...(identity.clerkWebhookSecret ? { webhookSecret: identity.clerkWebhookSecret } : {}),
           appOrigin: config.appOrigin,
           ...(config.extraOrigins ? { extraOrigins: config.extraOrigins } : {}),
         }),

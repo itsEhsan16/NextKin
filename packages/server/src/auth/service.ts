@@ -119,6 +119,9 @@ export function authErrorToApp(error: unknown): never {
       throw errors.conflict('This email already has a NextKin account. Sign in the way you did before.');
     case 'last_sign_in_method':
       throw errors.conflict('Set a password before you unlink your only sign-in method.');
+    case 'managed_elsewhere':
+      // Released app builds still call the old routes (toreview §322).
+      throw errors.conflict('Email and password are changed on the NextKin website, under Settings, or in the latest version of the app.');
     case 'federation_failed':
       throw errors.validation({ federation: error.message }, 'Sign-in with that provider did not complete.');
     default:

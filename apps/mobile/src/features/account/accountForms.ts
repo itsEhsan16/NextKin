@@ -84,12 +84,19 @@ export const SESSIONS_NOTE =
   'Every device signed in to this account is signed out, this one included.';
 
 /** Said before the send, so nobody presses it expecting the address to change on the spot. */
-// 'the link' needs the sentence that introduces it: before the first press nothing else on the
-// screen mentions one, and the button only says 'Send verification'.
 export const EMAIL_HELPER =
-  'We send a verification link there; it becomes your sign-in address once you open it.';
+  'We send a code there; it becomes your sign-in address once you enter the code.';
 
-export const emailSentNote = (address: string): string => `Verification sent to ${address}.`;
+export const emailChangedNote = (address: string): string =>
+  `You now sign in with ${address}.`;
+
+/** What the code box says: whose inbox to look in, and why when it's the one they have now. */
+export const codeHelper = (step: { codeSentTo: string; check: 'identity' | 'address' }): string =>
+  step.check === 'identity'
+    ? `First we check it’s you. Enter the code we sent to ${step.codeSentTo}.`
+    : `Enter the code we sent to ${step.codeSentTo}.`;
+
+export const EMAIL_CODE_FAILED = 'We couldn’t check that code. Try again.';
 
 export const EMAIL_SEND_FAILED =
   "We couldn’t send that verification email. Check your connection and try again.";
@@ -97,6 +104,11 @@ export const EMAIL_SEND_FAILED =
 /** §8.4, in the reader's words: the app proxies the change, it never verifies the password. */
 export const PASSWORD_NOTE =
   'Your password is kept by our sign-in service, never by NextKin.';
+
+/** An account that signs in another way has no password to change. */
+export const NO_PASSWORD_TITLE = 'You don’t have a password';
+export const NO_PASSWORD_MESSAGE =
+  'You sign in with Google, Apple or an emailed code. To add a password, open Settings, then Security, on the NextKin website.';
 
 export const PASSWORD_CHANGED = 'Password changed. Use the new one the next time you sign in.';
 

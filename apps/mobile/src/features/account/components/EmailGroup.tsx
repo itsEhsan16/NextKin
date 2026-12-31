@@ -12,7 +12,9 @@ import { EMAIL_HELPER } from '../accountForms';
 import { AccountStatusLine } from './AccountStatusLine';
 
 const GROUP_TITLE = 'Email';
-export const SEND_VERIFICATION = 'Send verification';
+export const SEND_VERIFICATION = 'Send code';
+export const CONFIRM_CODE = 'Confirm';
+export const CHANGE_ADDRESS = 'Use a different address';
 
 // ACCOUNT 01 "Email" card at 390 (577:2487), in artboard units.
 const CURRENT_LINE_GAP = 3 / 0.75;
@@ -32,6 +34,18 @@ export type EmailGroupProps = {
   busy: boolean;
   disabled: boolean;
   onSend: () => void;
+  /** Set once a code is on its way: the code box replaces the address box. */
+  code?: {
+    value: string;
+    helper: string;
+    error?: string;
+    onChange: (value: string) => void;
+    onSubmit: () => void;
+    /** Back to the address box, with what was typed. */
+    onCancel: () => void;
+    busy: boolean;
+    disabled: boolean;
+  };
 };
 
 /**
@@ -49,6 +63,7 @@ export function EmailGroup({
   busy,
   disabled,
   onSend,
+  code,
 }: EmailGroupProps) {
   const { colors, s } = useTheme();
 
@@ -67,30 +82,59 @@ export function EmailGroup({
 
       <View style={{ height: 1, backgroundColor: colors.divider }} />
 
-      <TextField
-        label="New email address"
-        placeholder="you@example.com"
-        icon="Mail01"
-        value={value}
-        onChangeText={onChange}
-        onBlur={onBlur}
-        error={error}
-        helper={EMAIL_HELPER}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        returnKeyType="done"
-        onSubmit={onSend}
-      />
+      {code ? (
+        <>
+          <TextField
+            // A new box for each code, so the second one takes the keyboard again.
+            key={code.helper}
+            autoFocus
+            label="Code"
+            value={code.value}
+            onChangeText={code.onChange}
+            error={code.error}
+            helper={code.helper}
+            keyboardType="number-pad"
+            autoComplete="one-time-code"
+            returnKeyType="done"
+            onSubmit={code.onSubmit}
+          />
+          <Button
+            label={CONFIRM_CODE}
+            loading={code.busy}
+            disabled={code.disabled}
+            onPress={code.onSubmit}
+            block
+          />
+          <Button label={CHANGE_ADDRESS} variant="secondary" onPress={code.onCancel} block />
+        </>
+      ) : (
+        <>
+          <TextField
+            label="New email address"
+            placeholder="you@example.com"
+            icon="Mail01"
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            error={error}
+            helper={EMAIL_HELPER}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            returnKeyType="done"
+            onSubmit={onSend}
+          />
 
-      <Button
-        label={SEND_VERIFICATION}
-        variant="secondary"
-        loading={busy}
-        disabled={disabled}
-        onPress={onSend}
-        block
-      />
+          <Button
+            label={SEND_VERIFICATION}
+            variant="secondary"
+            loading={busy}
+            disabled={disabled}
+            onPress={onSend}
+            block
+          />
+        </>
+      )}
 
       {status ? <AccountStatusLine message={status.message} tone={status.tone} /> : null}
     </SectionCard>

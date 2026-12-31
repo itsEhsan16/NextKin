@@ -49,6 +49,8 @@ export class Services extends Construct {
   readonly cluster: ecs.Cluster;
   readonly web: ecs.FargateService;
   readonly worker: ecs.FargateService;
+  /** The services the app leans on: the cache, the virus scanner, the typesetter, the link reader. */
+  readonly behind: Record<'support' | 'clamav' | 'latex' | 'links', ecs.FargateService>;
   /** Where the AI's failures are logged; the alarms read them. */
   readonly logGroups: Record<'web' | 'worker', logs.LogGroup>;
   readonly oneOff: Record<'dbRoles' | 'migrate' | 'seed', ecs.FargateTaskDefinition>;
@@ -179,12 +181,15 @@ export class Services extends Construct {
         ...pushEnvironment,
         LATEX_COMPILER_URL: `http://latex.${DEMO.namespace}:8790`,
         LINK_READER_URL: `http://links.${DEMO.namespace}:8791`,
+        ...(data.posthogErase ? { POSTHOG_PROJECT_ID: data.posthogErase.projectId } : {}),
       },
       secrets: {
         ...secrets,
         ...roleSecrets(data, [...runtimeRoles]),
         LATEX_COMPILER_TOKEN: ecs.Secret.fromSecretsManager(data.latexToken),
         LINK_READER_TOKEN: ecs.Secret.fromSecretsManager(data.linkReaderToken),
+        // Only the purge deletes a person's analytics (toreview §322).
+        ...(data.posthogErase ? { POSTHOG_ERASE_KEY: ecs.Secret.fromSecretsManager(data.posthogErase.key) } : {}),
       },
       logging: logging('worker'),
     });
@@ -228,7 +233,7 @@ export class Services extends Construct {
       logging: logging('mailpit'),
     });
     // One copy at a time: a second Valkey would split the sessions.
-    service('support', supportDef, network.supportSg, {
+    const support = service('support', supportDef, network.supportSg, {
       minHealthyPercent: 0,
       maxHealthyPercent: 100,
       ...discoverable('support'),
@@ -241,7 +246,7 @@ export class Services extends Construct {
       portMappings: [{ containerPort: 3310 }],
       logging: logging('clamav'),
     });
-    service('clamav', clamavDef, network.clamavSg, {
+    const clamav = service('clamav', clamavDef, network.clamavSg, {
       capacityProviderStrategies: spot,
       minHealthyPercent: 100,
       ...discoverable('clamav'),
@@ -265,7 +270,7 @@ export class Services extends Construct {
       portMappings: [{ containerPort: 8790 }],
       logging: logging('latex'),
     });
-    service('latex', latexDef, network.latexSg, {
+    const latex = service('latex', latexDef, network.latexSg, {
       capacityProviderStrategies: spot,
       minHealthyPercent: 100,
       ...discoverable('latex'),
@@ -286,12 +291,13 @@ export class Services extends Construct {
       portMappings: [{ containerPort: 8791 }],
       logging: logging('links'),
     });
-    service('links', linksDef, network.linksSg, {
+    const links = service('links', linksDef, network.linksSg, {
       capacityProviderStrategies: spot,
       minHealthyPercent: 100,
       ...discoverable('links'),
     });
 
+    this.behind = { support, clamav, latex, links };
     this.logGroups = { web: groups.web!, worker: groups.worker! };
 
     // --- one-off tasks ---
