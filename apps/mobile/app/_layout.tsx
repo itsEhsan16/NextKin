@@ -3,7 +3,6 @@ import { Stack } from 'expo-router/stack';
 import { useSessionStore } from '@/features/auth';
 import { AiReportHost } from '@/features/aiReport';
 import { ShareHost } from '@/features/create';
-import { ApplyAskHost } from '@/features/jobs';
 import { PushHost, PushPrimerHost } from '@/features/notifications';
 import { AppUpdateHost } from '@/features/system';
 import { AccuracyConfirmHost } from '@/features/resumes';
@@ -137,7 +136,6 @@ export default function RootLayout() {
       </Stack>
       {/* Above every screen: an export from the tabs, the editor or a finished run asks here. */}
       {signedIn ? <AccuracyConfirmHost /> : null}
-      {signedIn ? <ApplyAskHost /> : null}
       {signedIn ? <PushPrimerHost /> : null}
       {signedIn ? <PushHost /> : null}
       {signedIn ? <ShareHost /> : null}

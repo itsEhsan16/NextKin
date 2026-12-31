@@ -1,7 +1,5 @@
 import type { Application, ApplicationWithJob, Job } from '../../models/job';
 import {
-  applicationAskResultSchema,
-  applicationAsksSchema,
   applicationListSchema,
   applicationSchema,
   hiddenPicksSchema,
@@ -58,11 +56,6 @@ export function createHttpJobsRepo(http: HttpClient, mock: JobsRepo, jd?: Pick<J
     apply: async (id) => (isServerId(id) ? application(await http.request('/applications', { body: { jobId: id } })) : mock.apply(id)),
     updateApplicationStatus: async (id, status, interviewAt) => application(await http.request(`/applications/${id}`, { method: 'PATCH', body: { status, ...(interviewAt === undefined ? {} : { interviewAt }) } })),
     checkInApplication: async (id) => application(await http.request(`/applications/${id}/check-in`, { method: 'POST' })),
-    async askAboutApplication(target) {
-      if ('jobId' in target && !isServerId(target.jobId)) return mock.askAboutApplication(target);
-      return applicationAskResultSchema.parse(await http.request('/applications/asks', { body: target })).ask;
-    },
-    listApplicationAsks: async () => applicationAsksSchema.parse(await http.request('/applications/asks')).items,
     // Only the address is read here: nothing leaves the phone until the candidate says to use it.
     async readLink(url) {
       const host = linkHost(url);
@@ -72,9 +65,6 @@ export function createHttpJobsRepo(http: HttpClient, mock: JobsRepo, jd?: Pick<J
       if (!jd) return mock.importFromLink(url);
       const draft = await jd.extract({ source: 'link', url });
       return job(await http.request(`/jd/${draft.id}/save`, { method: 'POST' }));
-    },
-    async answerApplicationAsk(id, answer) {
-      await http.request(`/applications/asks/${id}/answer`, { body: { answer } });
     },
   };
 }

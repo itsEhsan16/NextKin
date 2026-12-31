@@ -19,10 +19,11 @@ import { ScoreSummaryCard } from './ScoreSummaryCard';
 
 /**
  * The review is a workspace exactly the window's height from lg up (owner, toreview §122): the
- * window less the top bar (4rem), the page frame's top (1.5rem) and the flow's foot (2rem). Nothing
- * outside it scrolls; inside, the conversation and the page do.
+ * window less the page frame's top (2rem) and the flow's foot (2rem), which is `page-fill`'s 4rem.
+ * No top bar here, on the page or in the drawer (toreview §318). Nothing outside it scrolls;
+ * inside, the conversation and the page do.
  */
-const WORKSPACE = 'lg:h-[calc(100dvh-7.5rem)]';
+const WORKSPACE = 'lg:h-page-fill';
 
 /**
  * Step 3, done: "Resume review" (toreview §121, from the owner's mockup). The header holds the

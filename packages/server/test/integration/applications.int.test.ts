@@ -14,9 +14,7 @@ import { backendUser, readyJd, runToEnd } from './fixtures/documents';
 import { deleteUsers, log } from './fixtures/pipeline';
 
 /**
- * Applications and "Did you apply?" (owner, 2026-10-31). NextKin submits nothing, so a row is what
- * the candidate said: a finished run waits for the next open, a download asks at once, "not yet"
- * asks once more a day later, and nothing asks twice about a job already answered.
+ * Applications (owner, 2026-10-31). NextKin submits nothing, so a row is what the candidate said.
  */
 const config = loadConfig();
 let db: Database;
@@ -47,9 +45,6 @@ async function aListing(userId: string) {
   return page.items[0]!;
 }
 
-/** Moves an ask's wait into the past, as a day going by would. */
-const makeDue = (userId: string) => db.withUser(as(userId), (tx) => tx.updateTable('applications').set({ ask_after: new Date(Date.now() - 1000) }).where('status', '=', 'asking').where('asks_left', '>', 0).execute());
-
 describe('applications', () => {
   it('records that the candidate applied, once, and keeps the job as it stood', async () => {
     const userId = await backendUser(db, users);
@@ -71,7 +66,6 @@ describe('applications', () => {
     const job = await aListing(owner);
     const application = await applications.recordApplied(db, as(owner), job.id);
     await expect(applications.setStatus(db, as(other), application.id, 'offer')).rejects.toThrow();
-    await expect(applications.answerAsk(db, as(other), application.id, 'yes')).rejects.toThrow();
     expect(await applications.listApplications(db, as(other))).toHaveLength(0);
   });
 });
@@ -155,74 +149,13 @@ describe('follow-ups', () => {
   });
 });
 
-describe('"Did you apply?"', () => {
-  it('asks at once after a trip to the employer, and "yes" joins the Applied list', async () => {
+describe('"Did you apply?" is gone (toreview §317)', () => {
+  it('a finished run for a job leaves nothing behind', async () => {
     const userId = await backendUser(db, users);
-    const job = await aListing(userId);
-    const ask = await applications.askAbout(db, as(userId), { jobId: job.id });
-    expect(ask).toMatchObject({ jobId: job.id, title: job.title, company: job.company });
-    expect(await applications.listApplications(db, as(userId))).toHaveLength(0);
-    await applications.answerAsk(db, as(userId), ask!.id, 'yes');
-    expect(await applications.listAsks(db, as(userId))).toHaveLength(0);
-    expect(await applications.listApplications(db, as(userId))).toHaveLength(1);
-    expect(await applications.askAbout(db, as(userId), { jobId: job.id })).toBeNull();
-  });
-
-  it('"not yet" asks once more a day later, then stops', async () => {
-    const userId = await backendUser(db, users);
-    const job = await aListing(userId);
-    const ask = await applications.askAbout(db, as(userId), { jobId: job.id });
-    await applications.answerAsk(db, as(userId), ask!.id, 'not_yet');
-    expect(await applications.listAsks(db, as(userId))).toHaveLength(0);
-    // A second download the same day does not ask again.
-    expect(await applications.askAbout(db, as(userId), { jobId: job.id })).toBeNull();
-    await makeDue(userId);
-    const [second] = await applications.listAsks(db, as(userId));
-    expect(second?.id).toBe(ask!.id);
-    await applications.answerAsk(db, as(userId), ask!.id, 'not_yet');
-    await makeDue(userId);
-    expect(await applications.listAsks(db, as(userId))).toHaveLength(0);
-  });
-
-  it('"no" ends the asking for that job', async () => {
-    const userId = await backendUser(db, users);
-    const job = await aListing(userId);
-    const ask = await applications.askAbout(db, as(userId), { jobId: job.id });
-    await applications.answerAsk(db, as(userId), ask!.id, 'no');
-    expect(await applications.askAbout(db, as(userId), { jobId: job.id })).toBeNull();
-    expect(await applications.listApplications(db, as(userId))).toHaveLength(0);
-  });
-
-  it('a finished run for a job waits for the next open; a run with no job asks nothing', async () => {
-    const userId = await backendUser(db, users);
-    const noJob = await runToEnd(db, userId, 'resume', {}, groundedModel);
-    expect(noJob.outcome).toBe('completed');
-    await makeDue(userId);
-    expect(await applications.listAsks(db, as(userId))).toHaveLength(0);
-
     const jd = await readyJd(db, userId, groundedModel);
     const run = await runToEnd(db, userId, 'resume', { jdId: jd.id }, groundedModel);
     expect(run.outcome).toBe('completed');
-    expect(await applications.listAsks(db, as(userId))).toHaveLength(0);
-    await makeDue(userId);
-    const [ask] = await applications.listAsks(db, as(userId));
-    expect(ask).toMatchObject({ title: jd.title });
-  });
-
-  it('a download of a resume made for a job asks about that job; a resume with no job asks nothing', async () => {
-    const userId = await backendUser(db, users);
-    const base = await runToEnd(db, userId, 'resume', {}, groundedModel);
-    expect(await applications.askAbout(db, as(userId), { resumeId: base.resumeId! })).toBeNull();
-
-    const jd = await readyJd(db, userId, groundedModel);
-    const run = await runToEnd(db, userId, 'resume', { jdId: jd.id }, groundedModel);
-    const ask = await applications.askAbout(db, as(userId), { resumeId: run.resumeId! });
-    expect(ask).toMatchObject({ title: jd.title });
-    await applications.answerAsk(db, as(userId), ask!.id, 'yes');
-    const [applied] = await applications.listApplications(db, as(userId));
-    expect(applied!.application.resumeId).toBe(run.resumeId);
-    // A job with no listing still opens from its Applied card.
-    const shown = await jobs.getJob(jobsDeps(), as(userId), ask!.jobId);
-    expect(shown.title).toBe(jd.title);
+    const rows = await db.withUser(as(userId), (tx) => tx.selectFrom('applications').select('id').execute());
+    expect(rows).toHaveLength(0);
   });
 });

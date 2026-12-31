@@ -48,7 +48,7 @@ export function OfferPopupHost() {
   useEffect(() => {
     if (offer || quiet || !subscription || !plans) return;
     const timer = setTimeout(() => {
-      // Another popup (did you apply, profile sync, consent) has the floor.
+      // Another popup (profile sync, consent) has the floor.
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const now = new Date();
       const seen = storage.get<OfferSeen>(OFFER_STORAGE_KEY) ?? EMPTY_OFFER_SEEN;

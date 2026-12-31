@@ -8,7 +8,6 @@ import {
 } from '@nextkin/shared/queries';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useRaiseApplyAsk } from '@/features/applications/applyAsk';
 import { deliverExport } from '@/lib/deliverExport';
 import { showToast } from '@/lib/toast';
 
@@ -23,7 +22,6 @@ import { showToast } from '@/lib/toast';
 export function useConfirmedDownload(id: string) {
   const exportResume = useExportResume(id);
   const confirm = useConfirmAccuracy(id);
-  const raiseApplyAsk = useRaiseApplyAsk();
   const [asking, setAsking] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
@@ -36,11 +34,7 @@ export function useConfirmedDownload(id: string) {
       fileName.current = name;
       setBlocked(null);
       exportResume.mutate('pdf', {
-        onSuccess: (result) => {
-          deliverExport(result, fileName.current || result.fileName);
-          // A resume made for a job has just left the app: ask whether it went anywhere.
-          raiseApplyAsk({ resumeId: id });
-        },
+        onSuccess: (result) => deliverExport(result, fileName.current || result.fileName),
         onError: (error) => {
           if (!(error instanceof ExportBlockedError)) {
             // A plan limit or a file that took too long says so; only a plain failure is generic.
@@ -66,7 +60,7 @@ export function useConfirmedDownload(id: string) {
         },
       });
     },
-    [exportResume, id, raiseApplyAsk],
+    [exportResume],
   );
   useEffect(() => {
     retry.current = () => start(fileName.current);

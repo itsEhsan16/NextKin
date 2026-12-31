@@ -4,8 +4,6 @@ import { pickOfferPopup, EMPTY_OFFER_SEEN } from '@nextkin/shared/billing/offerP
 import type { FigureDraft, Plan, Subscription } from '@nextkin/shared/models';
 import { useState } from 'react';
 
-import { ApplyAskHost } from '@/features/applications/components/ApplyAskHost';
-import { useApplyAskStore } from '@/features/applications/applyAsk';
 import { CancelFacts } from '@/features/settings/components/PlanOverview';
 import { OfferPopup } from '@/features/offers/OfferPopup';
 import { ProblemsDialog } from '@/features/editor/components/EditorNotices';
@@ -100,7 +98,6 @@ type Open = 'place' | 'result' | 'verify' | 'problems' | 'cancel' | keyof typeof
 export function PopupShowcase() {
   const [open, setOpen] = useState<Open>(null);
   const [where, setWhere] = useState<string[]>([]);
-  const ask = useApplyAskStore((state) => state.open);
   const close = () => setOpen(null);
   const buttons: [Exclude<Open, null>, string][] = [
     ['place', 'Where did you use'],
@@ -119,19 +116,6 @@ export function PopupShowcase() {
           {label}
         </Button>
       ))}
-      <Button
-        variant="secondary"
-        onClick={() =>
-          ask({
-            id: 'showcase',
-            title: 'Design Systems Engineer',
-            company: 'Zalando',
-          } as Parameters<typeof ask>[0])
-        }
-      >
-        Did you apply
-      </Button>
-      <ApplyAskHost />
       <PlaceDialog
         open={open === 'place'}
         onOpenChange={(next) => !next && close()}

@@ -42,7 +42,7 @@ export function JobDetailScreen({ id }: JobDetailScreenProps) {
   const fit = useJobFit(job.data);
   const similar = useSimilarJobs(id);
   const save = useSaveJob();
-  // NextKin submits nothing: Apply opens the employer's page, then asks "Did you apply?".
+  // NextKin submits nothing: Apply opens the employer's page.
   const applyFlow = useApplyFlow(job.data);
   // TAILOR 01 (606:2): Tailor asks which resume first, over the page, then moves on.
   const [tailorOpen, setTailorOpen] = useState(false);

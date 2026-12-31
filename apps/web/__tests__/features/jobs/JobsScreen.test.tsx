@@ -6,7 +6,6 @@ import { repos, resetMockRepos } from '@nextkin/shared/repos';
 
 import { JobsScreen } from '@/features/jobs/screens/JobsScreen';
 import { recordValues } from '../../../testSupport/recordValues';
-import { ApplyAskHost } from '@/features/applications/components/ApplyAskHost';
 import { renderWithQuery, SETTLE_MS } from '../../../testSupport/render';
 
 /**
@@ -342,40 +341,84 @@ describe('JobsScreen', () => {
     ).toBeInTheDocument();
   });
 
-  it('loads more results via pagination', async () => {
-    const user = userEvent.setup();
-    renderWithQuery(<JobsScreen />);
+  describe('loading more as the reader scrolls (toreview §316)', () => {
+    const original = window.IntersectionObserver;
+    let report: ((near: boolean) => void) | undefined;
+    beforeEach(() => {
+      report = undefined;
+      window.IntersectionObserver = class {
+        private near: (near: boolean) => void;
+        constructor(callback: IntersectionObserverCallback) {
+          this.near = (near) =>
+            callback(
+              [{ isIntersecting: near } as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver,
+            );
+        }
+        // Next's links are observed too; the list's marker is the only div.
+        observe(target: Element) {
+          if (target.tagName === 'DIV') report = this.near;
+        }
+        unobserve() {}
+        disconnect() {
+          if (report === this.near) report = undefined;
+        }
+      } as unknown as typeof IntersectionObserver;
+    });
+    afterEach(() => {
+      window.IntersectionObserver = original;
+      jest.restoreAllMocks();
+    });
+    const nearEnd = async () => {
+      await waitFor(() => expect(report).toBeDefined());
+      act(() => report?.(true));
+    };
 
-    // Count and list are independent queries with their own simulated latency — wait for the list
-    // itself, not just the count, before looking for its own "Load more" button.
-    await screen.findByRole('button', { name: cardName(BOARD_CARDS[0]) });
-    expect(screen.queryByText('Afterpay')).not.toBeInTheDocument();
+    it('loads the next page near the end of the list, with nothing to click', async () => {
+      renderWithQuery(<JobsScreen />);
+      await screen.findByRole('button', { name: cardName(BOARD_CARDS[0]) });
+      expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+      expect(screen.queryByText('Afterpay')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Load more' }));
+      await nearEnd();
+      expect(await screen.findByRole('status', { name: 'Loading more jobs' })).toBeInTheDocument();
+      // job_11 (seed 23, page two) is the only Afterpay listing.
+      expect(await screen.findByText('Afterpay', {}, { timeout: 3000 })).toBeInTheDocument();
+    });
 
-    // job_11 (seed 23, page two) is the only Afterpay listing.
-    expect(await screen.findByText('Afterpay', {}, { timeout: 3000 })).toBeInTheDocument();
+    it('leaves page two alone until then, while the filters read the whole catalogue', async () => {
+      renderWithQuery(<JobsScreen />);
+      await screen.findByRole('button', { name: cardName(BOARD_CARDS[0]) });
+
+      // The Location and Company options come from every page. Reading them used to share the
+      // visible list's cache entry, so page two appeared in the list by itself (`toreview.md` §84).
+      await settle(SETTLE_MS.normal * 2);
+      expect(screen.queryByText('Afterpay')).not.toBeInTheDocument();
+    });
+
+    it('stops and offers Try again when a page fails, keeping the list', async () => {
+      const user = userEvent.setup();
+      renderWithQuery(<JobsScreen />);
+      await screen.findByRole('button', { name: cardName(BOARD_CARDS[0]) });
+      await settle(SETTLE_MS.normal * 2);
+
+      const list = repos.jobs.list;
+      const failing = jest.spyOn(repos.jobs, 'list').mockRejectedValue(new Error('429'));
+      await nearEnd();
+      const again = await screen.findByRole('button', { name: 'Try again' }, { timeout: 3000 });
+      expect(screen.getByRole('button', { name: cardName(BOARD_CARDS[0]) })).toBeInTheDocument();
+      // Not watching any more, so it can't ask again in a loop.
+      expect(report).toBeUndefined();
+
+      failing.mockImplementation(list);
+      await user.click(again);
+      expect(await screen.findByText('Afterpay', {}, { timeout: 3000 })).toBeInTheDocument();
+    });
   });
 
-  it('leaves page two to "Load more" while the filters read the whole catalogue', async () => {
-    renderWithQuery(<JobsScreen />);
-    await screen.findByRole('button', { name: cardName(BOARD_CARDS[0]) });
-
-    // The Location and Company options come from every page. Reading them used to share the
-    // visible list's cache entry, so page two appeared in the list by itself (`toreview.md` §84).
-    await settle(SETTLE_MS.normal * 2);
-    expect(screen.getByRole('button', { name: 'Load more' })).toBeInTheDocument();
-    expect(screen.queryByText('Afterpay')).not.toBeInTheDocument();
-  });
-
-  it('opens the employer’s page, asks, and reflects the Applied state on a yes', async () => {
+  it('opens the employer’s page on Apply, and asks nothing after (toreview §317)', async () => {
     const user = userEvent.setup();
-    renderWithQuery(
-      <>
-        <JobsScreen />
-        <ApplyAskHost />
-      </>,
-    );
+    renderWithQuery(<JobsScreen />);
 
     // job_3 (Zalando) is the first listing on page one that no web application points at.
     await user.click(
@@ -393,14 +436,10 @@ describe('JobsScreen', () => {
     expect(opened).toHaveBeenCalledTimes(1);
     opened.mockRestore();
 
-    // NextKin submits nothing: the job joins the list only once the candidate says they applied.
-    // Each mock call carries a simulated latency (up to 900ms), past `findBy`'s default margin.
-    await user.click(
-      await screen.findByRole('button', { name: 'Yes, I applied' }, { timeout: 3000 }),
-    );
-    expect(
-      await within(panel).findByRole('link', { name: 'View application' }, { timeout: 3000 }),
-    ).toHaveAttribute('href', expect.stringMatching(/^\/applications\?application=/));
+    await settle(SETTLE_MS.normal * 2);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(within(panel).getByRole('button', { name: /Apply Now/ })).toBeInTheDocument();
   });
 
   it('opens a deep-linked job, even a closed listing the list leaves out', async () => {

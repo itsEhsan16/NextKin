@@ -145,9 +145,7 @@ describe('the core loop, as a release build runs it', () => {
     const feed = await repos.notifications.list();
     expect(feed).toMatchObject([{ category: 'ai', read: false, deepLink: `/generations/${run.id}` }]);
 
-    const ask = await repos.jobs.askAboutApplication({ jobId: job.id });
-    expect(ask).toMatchObject({ jobId: job.id, company: 'Acme Payments' });
-    await repos.jobs.answerApplicationAsk(ask!.id, 'yes');
+    await repos.jobs.apply(job.id);
     expect(await repos.jobs.listApplications()).toMatchObject([{ application: { jobId: job.id, status: 'applied' }, job: { sourceUrl: JOB_URL } }]);
   }, 60_000);
 
@@ -161,7 +159,6 @@ describe('the core loop, as a release build runs it', () => {
     const { repos } = await phone();
     expect(await repos.notifications.list()).toEqual([]);
     expect(await repos.jobs.listApplications()).toEqual([]);
-    expect(await repos.jobs.listApplicationAsks()).toEqual([]);
     expect(await repos.jobs.listSaved()).toEqual([]);
   }, 30_000);
 });

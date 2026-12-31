@@ -11,6 +11,7 @@ export const EVENT_NAMES = [
   'job_added',
   'job_shared',
   'link_unreadable',
+  // No longer sent (toreview §317); still accepted from phones on an older build.
   'apply_opened',
   'apply_answered',
   'paywall_seen',

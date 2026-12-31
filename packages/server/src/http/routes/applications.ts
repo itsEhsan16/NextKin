@@ -1,12 +1,8 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import {
-  applicationAnswerSchema,
-  applicationAskResultSchema,
-  applicationAsksSchema,
   applicationListSchema,
   applicationSchema,
   applicationStatusSchema,
-  applicationTargetSchema,
   saveJobSchema,
 } from '@nextkin/shared/schemas/job';
 
@@ -24,6 +20,8 @@ import { authErrors, commonErrors, notFoundError } from './common';
 
 const ok = <S extends z.ZodType>(description: string, schema: S) => ({ description, content: { 'application/json': { schema } } });
 const json = <S extends z.ZodType>(schema: S) => ({ required: true, content: { 'application/json': { schema } } });
+const noAsksSchema = z.object({ items: z.array(z.string()).max(0) });
+const noAskSchema = z.object({ ask: z.string().nullable() });
 const idParam = z.object({ id: z.string().uuid() });
 const errs = { ...authErrors, ...notFoundError, ...commonErrors };
 
@@ -40,30 +38,21 @@ export function applicationRoutes(db: Database): OpenAPIHono<ApiEnv> {
     async (c) => c.json(checked(applicationSchema, await applications.recordApplied(db, requireAuth(c).identity, c.req.valid('json').jobId)), 200),
   );
 
-  app.openapi(
-    createRoute({ method: 'get', path: '/applications/asks', tags: ['applications'], summary: 'The "Did you apply?" questions due now, oldest first.', responses: { 200: ok('Asks.', applicationAsksSchema), ...errs } }),
-    async (c) => c.json(checked(applicationAsksSchema, { items: await applications.listAsks(db, requireAuth(c).identity) }), 200),
-  );
-
-  app.openapi(
-    createRoute({
-      method: 'post',
-      path: '/applications/asks',
-      tags: ['applications'],
-      summary: 'Start "Did you apply?" for a job, or the job a resume was made for. Null when there is nothing to ask.',
-      request: { body: json(applicationTargetSchema) },
-      responses: { 200: ok('The ask, if it should be shown now.', applicationAskResultSchema), ...errs },
-    }),
-    async (c) => c.json(checked(applicationAskResultSchema, { ask: await applications.askAbout(db, requireAuth(c).identity, c.req.valid('json')) }), 200),
-  );
-
-  app.openapi(
-    createRoute({ method: 'post', path: '/applications/asks/{id}/answer', tags: ['applications'], summary: 'Answer "Did you apply?": yes, not yet (once more, a day later) or no.', request: { params: idParam, body: json(applicationAnswerSchema) }, responses: { 204: { description: 'Answered.' }, ...errs } }),
-    async (c) => {
-      await applications.answerAsk(db, requireAuth(c).identity, c.req.valid('param').id, c.req.valid('json').answer);
-      return c.body(null, 204);
-    },
-  );
+  // "Did you apply?" is gone (owner, 2026-12-31; toreview §317). Phones on an older build still ask
+  // for it, so these answer "nothing to ask" and record nothing. Remove once those builds are gone.
+  const retired = { tags: ['applications'], deprecated: true, summary: 'Retired: always nothing to ask.' };
+  app.openapi(createRoute({ ...retired, method: 'get', path: '/applications/asks', responses: { 200: ok('No asks.', noAsksSchema), ...errs } }), (c) => {
+    requireAuth(c);
+    return c.json({ items: [] }, 200);
+  });
+  app.openapi(createRoute({ ...retired, method: 'post', path: '/applications/asks', responses: { 200: ok('No ask.', noAskSchema), ...errs } }), (c) => {
+    requireAuth(c);
+    return c.json({ ask: null }, 200);
+  });
+  app.openapi(createRoute({ ...retired, method: 'post', path: '/applications/asks/{id}/answer', request: { params: idParam }, responses: { 204: { description: 'Ignored.' }, ...errs } }), (c) => {
+    requireAuth(c);
+    return c.body(null, 204);
+  });
 
   app.openapi(
     createRoute({ method: 'patch', path: '/applications/{id}', tags: ['applications'], summary: 'Record where an application has got to, as the candidate says.', request: { params: idParam, body: json(applicationStatusSchema) }, responses: { 200: ok('The application.', applicationSchema), ...errs } }),

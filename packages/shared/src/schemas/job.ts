@@ -36,7 +36,9 @@ export const matchBasisSchema = z.object({
  * failing: the server adds sources (`boards`, 2026-12-14) before every installed app has them,
  * and one unknown word used to reject whole job lists on older phones (toreview §300).
  */
-const jobSourceSchema = z.enum(['adzuna', 'jsearch', 'manual', 'fixture', 'boards']).catch('manual');
+const JOB_SOURCES = ['adzuna', 'jsearch', 'manual', 'fixture', 'boards'] as const;
+// A preprocess, not `.catch`: the API document's generator can't describe a catch.
+const jobSourceSchema = z.preprocess((v) => (JOB_SOURCES.some((source) => source === v) ? v : 'manual'), z.enum(JOB_SOURCES));
 
 export const jobAttributionSchema = z.object({
   provider: jobSourceSchema,
@@ -122,15 +124,6 @@ export const applicationSchema = z.object({
 export const applicationListSchema = z.object({ items: z.array(z.object({ application: applicationSchema, job: jobSchema })) });
 /** `interviewAt` only means something on an interview; null clears the day. */
 export const applicationStatusSchema = z.object({ status: applicationStatus, interviewAt: z.iso.datetime().nullable().optional() }).strict();
-
-export const applicationAskSchema = z.object({ id: z.string().min(1), jobId: z.string().min(1), title: z.string().min(1), company: z.string().min(1) });
-export const applicationAsksSchema = z.object({ items: z.array(applicationAskSchema) });
-export const applicationAskResultSchema = z.object({ ask: applicationAskSchema.nullable() });
-export const applicationAnswerSchema = z.object({ answer: z.enum(['yes', 'not_yet', 'no']) }).strict();
-export const applicationTargetSchema = z.union([
-  z.object({ jobId: z.string().min(1).max(200), resumeId: z.string().min(1).max(100).optional() }).strict(),
-  z.object({ resumeId: z.string().min(1).max(100) }).strict(),
-]);
 
 const many = <T extends z.ZodType>(item: T) =>
   z.preprocess((v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]), z.array(item).max(20));

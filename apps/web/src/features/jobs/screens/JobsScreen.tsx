@@ -21,7 +21,6 @@ import { ResultsBar } from '@/ui/ResultsBar';
 import { StateView } from '@/ui/StateView';
 
 import { applicationHref } from '@/features/applications/applicationHref';
-import { useApplyOnSite } from '@/features/applications/applyAsk';
 import { JobDetailPanel } from '../components/JobDetailPanel';
 import { JobFilterChipsRow } from '../components/JobFilterChipsRow';
 import { JobList } from '../components/JobList';
@@ -29,6 +28,7 @@ import { JobsSearchBar } from '../components/JobsSearchBar';
 import { useSaveJob } from '../hooks/useSaveJob';
 import { jobPageHref } from '../jobPageLibrary';
 import { WEB_JOB_SORT_LABEL } from '../jobSort';
+import { openApplyPage } from '../openApplyPage';
 
 const NO_JOBS: Job[] = [];
 
@@ -103,7 +103,6 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
   const user = useCurrentUser();
   const applications = useApplications();
   const save = useSaveJob();
-  const applyOnSite = useApplyOnSite();
 
   const jobsQuery = useJobs(effectiveFilters, sort);
   const countQuery = useJobCount(effectiveFilters);
@@ -226,7 +225,8 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
                 if (job) save.toggle(job);
               }}
               savingId={save.savingId}
-              hasNextPage={jobsQuery.hasNextPage ?? false}
+              canLoadMore={jobsQuery.hasNextPage && !jobsQuery.isFetching}
+              loadMoreFailed={jobsQuery.isFetchNextPageError}
               isFetchingNextPage={jobsQuery.isFetchingNextPage}
               onLoadMore={() => void jobsQuery.fetchNextPage()}
               onRetry={() => void jobsQuery.refetch()}
@@ -244,7 +244,7 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
             status={detailStatus}
             hasAny={jobs.length > 0}
             onRetry={() => void detailQuery.refetch()}
-            onApply={() => selectedJob && applyOnSite(selectedJob)}
+            onApply={() => selectedJob && openApplyPage(selectedJob)}
             applied={application != null}
             applicationHref={application ? applicationHref(application.id) : undefined}
             onToggleSave={() => selectedJob && save.toggle(selectedJob)}

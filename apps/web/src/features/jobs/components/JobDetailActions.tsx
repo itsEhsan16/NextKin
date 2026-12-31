@@ -21,8 +21,7 @@ const half = 'w-full';
 /**
  * "Apply Now" + "View Job" (304:2772): two `lg` halves. The board's second button was "Save Job";
  * the owner asked for the job's full page there (2026-11-13), and saving moved to the ⋯ menu and
- * the list card's bookmark. NextKin submits nothing, so Apply opens the employer's page and the
- * app then asks whether they applied (owner, 2026-10-31).
+ * the list card's bookmark. NextKin submits nothing: Apply opens the employer's page.
  */
 export function JobDetailActions({
   onApply,

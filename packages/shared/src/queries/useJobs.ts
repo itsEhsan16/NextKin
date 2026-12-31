@@ -12,9 +12,7 @@ import {
   jobFit,
   type FitJob,
   type FitLabel,
-  type ApplicationAnswer,
   type ApplicationStatus,
-  type ApplicationTarget,
   type ApplicationWithJob,
   type Job,
   type JobFilters,
@@ -24,7 +22,6 @@ import { repos } from '../repos';
 
 import { findCachedJob } from './jobCache';
 import { qk } from './keys';
-import { track } from './track';
 import { useProfile } from './useProfile';
 
 /** Paged job search. Flatten with `data.pages.flatMap((page) => page.items)`. */
@@ -176,38 +173,6 @@ export function useApplyToJob() {
   return useMutation({
     mutationFn: (id: string) => repos.jobs.apply(id),
     onSettled: () => queryClient.invalidateQueries({ queryKey: qk.jobs.applications() }),
-  });
-}
-
-/** The "Did you apply?" questions due now, oldest first. */
-export function useApplicationAsks() {
-  return useQuery({
-    queryKey: qk.jobs.applicationAsks(),
-    queryFn: () => repos.jobs.listApplicationAsks(),
-  });
-}
-
-/** Starts "Did you apply?" after a download or a trip to the employer's page. */
-export function useAskAboutApplication() {
-  return useMutation({
-    mutationFn: (target: ApplicationTarget) => repos.jobs.askAboutApplication(target),
-    onSuccess: (_ask, target) => {
-      if ('jobId' in target) track('apply_opened');
-    },
-  });
-}
-
-export function useAnswerApplicationAsk() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, answer }: { id: string; answer: ApplicationAnswer }) =>
-      repos.jobs.answerApplicationAsk(id, answer),
-    onSuccess: (_result, { answer }) => track('apply_answered', { answer }),
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: qk.jobs.applicationAsks() }),
-        queryClient.invalidateQueries({ queryKey: qk.jobs.applications() }),
-      ]),
   });
 }
 

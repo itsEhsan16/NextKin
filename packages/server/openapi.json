@@ -49683,18 +49683,26 @@
                         "period"
                       ]
                     },
+                    "payText": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
                     "postedAt": {
                       "type": "string",
                       "minLength": 1
                     },
                     "source": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "adzuna",
                         "jsearch",
                         "manual",
                         "fixture",
-                        "boards"
+                        "boards",
+                        null
                       ]
                     },
                     "sourceUrl": {
@@ -49864,13 +49872,17 @@
                       "type": "object",
                       "properties": {
                         "provider": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "enum": [
                             "adzuna",
                             "jsearch",
                             "manual",
                             "fixture",
-                            "boards"
+                            "boards",
+                            null
                           ]
                         },
                         "label": {
@@ -49888,7 +49900,6 @@
                         }
                       },
                       "required": [
-                        "provider",
                         "label"
                       ]
                     },
@@ -49934,7 +49945,6 @@
                     "employmentType",
                     "experienceLevel",
                     "postedAt",
-                    "source",
                     "description",
                     "responsibilities",
                     "requirements",
@@ -78618,18 +78628,26 @@
                                   "period"
                                 ]
                               },
+                              "payText": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
                               "postedAt": {
                                 "type": "string",
                                 "minLength": 1
                               },
                               "source": {
-                                "type": "string",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
                                 "enum": [
                                   "adzuna",
                                   "jsearch",
                                   "manual",
                                   "fixture",
-                                  "boards"
+                                  "boards",
+                                  null
                                 ]
                               },
                               "sourceUrl": {
@@ -78799,13 +78817,17 @@
                                 "type": "object",
                                 "properties": {
                                   "provider": {
-                                    "type": "string",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
                                     "enum": [
                                       "adzuna",
                                       "jsearch",
                                       "manual",
                                       "fixture",
-                                      "boards"
+                                      "boards",
+                                      null
                                     ]
                                   },
                                   "label": {
@@ -78823,7 +78845,6 @@
                                   }
                                 },
                                 "required": [
-                                  "provider",
                                   "label"
                                 ]
                               },
@@ -78869,7 +78890,6 @@
                               "employmentType",
                               "experienceLevel",
                               "postedAt",
-                              "source",
                               "description",
                               "responsibilities",
                               "requirements",
@@ -79692,10 +79712,11 @@
         "tags": [
           "applications"
         ],
-        "summary": "The \"Did you apply?\" questions due now, oldest first.",
+        "deprecated": true,
+        "summary": "Retired: always nothing to ask.",
         "responses": {
           "200": {
-            "description": "Asks.",
+            "description": "No asks.",
             "content": {
               "application/json": {
                 "schema": {
@@ -79704,32 +79725,9 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "jobId": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "title": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "company": {
-                            "type": "string",
-                            "minLength": 1
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "jobId",
-                          "title",
-                          "company"
-                        ]
-                      }
+                        "type": "string"
+                      },
+                      "maxItems": 0
                     }
                   },
                   "required": [
@@ -80099,54 +80097,11 @@
         "tags": [
           "applications"
         ],
-        "summary": "Start \"Did you apply?\" for a job, or the job a resume was made for. Null when there is nothing to ask.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "jobId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 200
-                      },
-                      "resumeId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 100
-                      }
-                    },
-                    "required": [
-                      "jobId"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "resumeId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 100
-                      }
-                    },
-                    "required": [
-                      "resumeId"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
-              }
-            }
-          }
-        },
+        "deprecated": true,
+        "summary": "Retired: always nothing to ask.",
         "responses": {
           "200": {
-            "description": "The ask, if it should be shown now.",
+            "description": "No ask.",
             "content": {
               "application/json": {
                 "schema": {
@@ -80154,32 +80109,8 @@
                   "properties": {
                     "ask": {
                       "type": [
-                        "object",
+                        "string",
                         "null"
-                      ],
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "jobId": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "title": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "company": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "jobId",
-                        "title",
-                        "company"
                       ]
                     }
                   },
@@ -80552,7 +80483,8 @@
         "tags": [
           "applications"
         ],
-        "summary": "Answer \"Did you apply?\": yes, not yet (once more, a day later) or no.",
+        "deprecated": true,
+        "summary": "Retired: always nothing to ask.",
         "parameters": [
           {
             "schema": {
@@ -80564,33 +80496,9 @@
             "in": "path"
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "answer": {
-                    "type": "string",
-                    "enum": [
-                      "yes",
-                      "not_yet",
-                      "no"
-                    ]
-                  }
-                },
-                "required": [
-                  "answer"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
         "responses": {
           "204": {
-            "description": "Answered."
+            "description": "Ignored."
           },
           "400": {
             "description": "The request is not valid (VALIDATION_FAILED).",
@@ -114791,7 +114699,8 @@
                       "bug",
                       "billing",
                       "account",
-                      "feedback"
+                      "feedback",
+                      "ai_report"
                     ]
                   },
                   "message": {
@@ -114827,7 +114736,8 @@
                         "bug",
                         "billing",
                         "account",
-                        "feedback"
+                        "feedback",
+                        "ai_report"
                       ]
                     },
                     "message": {
@@ -123485,18 +123395,26 @@
                               "period"
                             ]
                           },
+                          "payText": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
                           "postedAt": {
                             "type": "string",
                             "minLength": 1
                           },
                           "source": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "enum": [
                               "adzuna",
                               "jsearch",
                               "manual",
                               "fixture",
-                              "boards"
+                              "boards",
+                              null
                             ]
                           },
                           "sourceUrl": {
@@ -123666,13 +123584,17 @@
                             "type": "object",
                             "properties": {
                               "provider": {
-                                "type": "string",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
                                 "enum": [
                                   "adzuna",
                                   "jsearch",
                                   "manual",
                                   "fixture",
-                                  "boards"
+                                  "boards",
+                                  null
                                 ]
                               },
                               "label": {
@@ -123690,7 +123612,6 @@
                               }
                             },
                             "required": [
-                              "provider",
                               "label"
                             ]
                           },
@@ -123736,7 +123657,6 @@
                           "employmentType",
                           "experienceLevel",
                           "postedAt",
-                          "source",
                           "description",
                           "responsibilities",
                           "requirements",
@@ -125193,18 +125113,26 @@
                               "period"
                             ]
                           },
+                          "payText": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
                           "postedAt": {
                             "type": "string",
                             "minLength": 1
                           },
                           "source": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "enum": [
                               "adzuna",
                               "jsearch",
                               "manual",
                               "fixture",
-                              "boards"
+                              "boards",
+                              null
                             ]
                           },
                           "sourceUrl": {
@@ -125374,13 +125302,17 @@
                             "type": "object",
                             "properties": {
                               "provider": {
-                                "type": "string",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
                                 "enum": [
                                   "adzuna",
                                   "jsearch",
                                   "manual",
                                   "fixture",
-                                  "boards"
+                                  "boards",
+                                  null
                                 ]
                               },
                               "label": {
@@ -125398,7 +125330,6 @@
                               }
                             },
                             "required": [
-                              "provider",
                               "label"
                             ]
                           },
@@ -125444,7 +125375,6 @@
                           "employmentType",
                           "experienceLevel",
                           "postedAt",
-                          "source",
                           "description",
                           "responsibilities",
                           "requirements",
@@ -125979,18 +125909,26 @@
                               "period"
                             ]
                           },
+                          "payText": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
                           "postedAt": {
                             "type": "string",
                             "minLength": 1
                           },
                           "source": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "enum": [
                               "adzuna",
                               "jsearch",
                               "manual",
                               "fixture",
-                              "boards"
+                              "boards",
+                              null
                             ]
                           },
                           "sourceUrl": {
@@ -126160,13 +126098,17 @@
                             "type": "object",
                             "properties": {
                               "provider": {
-                                "type": "string",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
                                 "enum": [
                                   "adzuna",
                                   "jsearch",
                                   "manual",
                                   "fixture",
-                                  "boards"
+                                  "boards",
+                                  null
                                 ]
                               },
                               "label": {
@@ -126184,7 +126126,6 @@
                               }
                             },
                             "required": [
-                              "provider",
                               "label"
                             ]
                           },
@@ -126230,7 +126171,6 @@
                           "employmentType",
                           "experienceLevel",
                           "postedAt",
-                          "source",
                           "description",
                           "responsibilities",
                           "requirements",
@@ -126781,18 +126721,26 @@
                               "period"
                             ]
                           },
+                          "payText": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
                           "postedAt": {
                             "type": "string",
                             "minLength": 1
                           },
                           "source": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "enum": [
                               "adzuna",
                               "jsearch",
                               "manual",
                               "fixture",
-                              "boards"
+                              "boards",
+                              null
                             ]
                           },
                           "sourceUrl": {
@@ -126962,13 +126910,17 @@
                             "type": "object",
                             "properties": {
                               "provider": {
-                                "type": "string",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
                                 "enum": [
                                   "adzuna",
                                   "jsearch",
                                   "manual",
                                   "fixture",
-                                  "boards"
+                                  "boards",
+                                  null
                                 ]
                               },
                               "label": {
@@ -126986,7 +126938,6 @@
                               }
                             },
                             "required": [
-                              "provider",
                               "label"
                             ]
                           },
@@ -127032,7 +126983,6 @@
                           "employmentType",
                           "experienceLevel",
                           "postedAt",
-                          "source",
                           "description",
                           "responsibilities",
                           "requirements",
@@ -127581,18 +127531,26 @@
                         "period"
                       ]
                     },
+                    "payText": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
                     "postedAt": {
                       "type": "string",
                       "minLength": 1
                     },
                     "source": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "adzuna",
                         "jsearch",
                         "manual",
                         "fixture",
-                        "boards"
+                        "boards",
+                        null
                       ]
                     },
                     "sourceUrl": {
@@ -127762,13 +127720,17 @@
                       "type": "object",
                       "properties": {
                         "provider": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "enum": [
                             "adzuna",
                             "jsearch",
                             "manual",
                             "fixture",
-                            "boards"
+                            "boards",
+                            null
                           ]
                         },
                         "label": {
@@ -127786,7 +127748,6 @@
                         }
                       },
                       "required": [
-                        "provider",
                         "label"
                       ]
                     },
@@ -127832,7 +127793,6 @@
                     "employmentType",
                     "experienceLevel",
                     "postedAt",
-                    "source",
                     "description",
                     "responsibilities",
                     "requirements",
@@ -128606,18 +128566,26 @@
                         "period"
                       ]
                     },
+                    "payText": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
                     "postedAt": {
                       "type": "string",
                       "minLength": 1
                     },
                     "source": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "adzuna",
                         "jsearch",
                         "manual",
                         "fixture",
-                        "boards"
+                        "boards",
+                        null
                       ]
                     },
                     "sourceUrl": {
@@ -128787,13 +128755,17 @@
                       "type": "object",
                       "properties": {
                         "provider": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "enum": [
                             "adzuna",
                             "jsearch",
                             "manual",
                             "fixture",
-                            "boards"
+                            "boards",
+                            null
                           ]
                         },
                         "label": {
@@ -128811,7 +128783,6 @@
                         }
                       },
                       "required": [
-                        "provider",
                         "label"
                       ]
                     },
@@ -128857,7 +128828,6 @@
                     "employmentType",
                     "experienceLevel",
                     "postedAt",
-                    "source",
                     "description",
                     "responsibilities",
                     "requirements",
@@ -129794,18 +129764,26 @@
                               "period"
                             ]
                           },
+                          "payText": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
                           "postedAt": {
                             "type": "string",
                             "minLength": 1
                           },
                           "source": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "enum": [
                               "adzuna",
                               "jsearch",
                               "manual",
                               "fixture",
-                              "boards"
+                              "boards",
+                              null
                             ]
                           },
                           "sourceUrl": {
@@ -129975,13 +129953,17 @@
                             "type": "object",
                             "properties": {
                               "provider": {
-                                "type": "string",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
                                 "enum": [
                                   "adzuna",
                                   "jsearch",
                                   "manual",
                                   "fixture",
-                                  "boards"
+                                  "boards",
+                                  null
                                 ]
                               },
                               "label": {
@@ -129999,7 +129981,6 @@
                               }
                             },
                             "required": [
-                              "provider",
                               "label"
                             ]
                           },
@@ -130045,7 +130026,6 @@
                           "employmentType",
                           "experienceLevel",
                           "postedAt",
-                          "source",
                           "description",
                           "responsibilities",
                           "requirements",
@@ -130586,18 +130566,26 @@
                         "period"
                       ]
                     },
+                    "payText": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
                     "postedAt": {
                       "type": "string",
                       "minLength": 1
                     },
                     "source": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "adzuna",
                         "jsearch",
                         "manual",
                         "fixture",
-                        "boards"
+                        "boards",
+                        null
                       ]
                     },
                     "sourceUrl": {
@@ -130767,13 +130755,17 @@
                       "type": "object",
                       "properties": {
                         "provider": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "enum": [
                             "adzuna",
                             "jsearch",
                             "manual",
                             "fixture",
-                            "boards"
+                            "boards",
+                            null
                           ]
                         },
                         "label": {
@@ -130791,7 +130783,6 @@
                         }
                       },
                       "required": [
-                        "provider",
                         "label"
                       ]
                     },
@@ -130837,7 +130828,6 @@
                     "employmentType",
                     "experienceLevel",
                     "postedAt",
-                    "source",
                     "description",
                     "responsibilities",
                     "requirements",
@@ -131388,18 +131378,26 @@
                               "period"
                             ]
                           },
+                          "payText": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
                           "postedAt": {
                             "type": "string",
                             "minLength": 1
                           },
                           "source": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "enum": [
                               "adzuna",
                               "jsearch",
                               "manual",
                               "fixture",
-                              "boards"
+                              "boards",
+                              null
                             ]
                           },
                           "sourceUrl": {
@@ -131569,13 +131567,17 @@
                             "type": "object",
                             "properties": {
                               "provider": {
-                                "type": "string",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
                                 "enum": [
                                   "adzuna",
                                   "jsearch",
                                   "manual",
                                   "fixture",
-                                  "boards"
+                                  "boards",
+                                  null
                                 ]
                               },
                               "label": {
@@ -131593,7 +131595,6 @@
                               }
                             },
                             "required": [
-                              "provider",
                               "label"
                             ]
                           },
@@ -131639,7 +131640,6 @@
                           "employmentType",
                           "experienceLevel",
                           "postedAt",
-                          "source",
                           "description",
                           "responsibilities",
                           "requirements",

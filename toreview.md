@@ -21296,3 +21296,19 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - The row never wraps. Chips that don't fit move, last first, into More filters as named sections (`useFitCount`); they come back when the window is wider. More filters lights up when a filter inside it is on.
 - **Judgement call:** 56px is always kept for Reset. Without it, ticking a filter would make Reset appear and push the chip whose menu is open into More filters. The cost is that a chip can move while there still looks to be just enough room.
 - Checked in the browser at 1024, 1440 and 1920. Applications' own filter row is unchanged and still wraps.
+
+## §316 — The Jobs list loads by itself (owner, 2026-12-31: "no more clicking")
+- "Load more" is gone. The next page is fetched about 320px before the end of the list (`useNearEnd`). If a page fails, the list stays and a "Try again" button shows; it does not retry by itself, so a rate limit is not hit in a loop.
+- Checked in the browser on mock data (all 39 jobs, no click).
+
+## §317 — "Did you apply?" removed (owner, 2026-12-31: "we wont track like this, in future"). Supersedes §144.1's asking
+- Gone from web and mobile, with the reminder after a finished run, the "not yet" day-later ask, and the `apply_opened` / `apply_answered` events. Apply opens the employer's page and nothing follows.
+- **Nothing was deleted:** saved applications stay. So do the old unanswered questions, unread, and their columns (`ask_after`, `asks_left`). No migration.
+- **Kept for installed phones:** the three `/applications/asks` routes answer "nothing to ask" and record nothing. Phones on an older build stop asking once the server is deployed. Remove the routes when those builds are gone.
+- **Consequence, for the owner to decide:** that popup was the only way a job got into Applications. `POST /applications` (`useApplyToJob`) still works but no screen calls it, so no new job can be added there. The empty states still say jobs you apply to show up.
+- The integration tests were updated but **not run** (Docker was off).
+- **Fixed alongside:** `openapi.json` could not be generated since 2026-12-17, because the generator can't describe a `.catch` on the job source. It is a `preprocess` now, same behaviour.
+
+## §318 — Resume review: the gap at the bottom and the "Saved to Resumes" badge (owner, 2026-12-31)
+- The panels kept room for a top bar that isn't there, in the drawer and on the full page. They now end 32px from the edge, as at the top.
+- The badge was centred against both header lines, after the job's title. It sits beside "Resume review" now.

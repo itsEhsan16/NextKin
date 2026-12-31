@@ -158,8 +158,7 @@ describe('a job from a link', () => {
     expect(job).toMatchObject({ id: draft.jobId, source: 'manual', sourceUrl: URL_A, applyUrl: URL_A, isSaved: true, closingAt: '2031-01-01T00:00:00.000Z' });
     expect((await jobs.saveLinkJob(db, as(userId), id)).id).toBe(job.id);
 
-    const ask = await applications.askAbout(db, as(userId), { jobId: job.id });
-    expect(ask).toMatchObject({ jobId: job.id, title: job.title });
+    expect(await applications.recordApplied(db, as(userId), job.id)).toMatchObject({ jobId: job.id, status: 'applied' });
   });
 
   it('will not save someone else’s job description, or one that failed', async () => {

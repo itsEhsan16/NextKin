@@ -2,14 +2,15 @@ import type { Job } from '@nextkin/shared/models';
 import type { Route } from 'next';
 
 import { cn } from '@/lib/cn';
+import { useNearEnd } from '@/lib/useNearEnd';
 import { useReveal } from '@/lib/useReveal';
+import { Button } from '@/ui/Button';
 import { emptyList } from '@/ui/EmptyPanel';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 import { EmptyStateArt } from '@/ui/illustrations';
 
 import { JobCard } from './JobCard';
-import { StableLabel } from '@/ui/StableLabel';
 
 export type JobListProps = {
   jobs: Job[];
@@ -18,7 +19,10 @@ export type JobListProps = {
   onSelect: (id: string) => void;
   onToggleSave: (id: string) => void;
   savingId?: string;
-  hasNextPage: boolean;
+  /** Another page can be asked for now: there is one, and nothing is being fetched. */
+  canLoadMore: boolean;
+  /** The last page asked for didn't arrive. It waits for Try again instead of asking in a loop. */
+  loadMoreFailed: boolean;
   isFetchingNextPage: boolean;
   onLoadMore: () => void;
   onRetry: () => void;
@@ -28,15 +32,16 @@ export type JobListProps = {
   narrowed?: boolean;
 };
 
+/** A card with a match reason, as most are (`JobCard`). */
+const CardSkeleton = () => <Skeleton className="h-[255px] rounded-lg" />;
+
 /** Where wanted roles are edited; browsing with nothing set shows only those roles (§294.4). */
 const PREFERENCES_HREF = '/settings?tab=preferences' as Route;
 
 /**
  * The job list, 16px between cards (gap-4). `JobsScreen` puts it in the page's only scroll container.
- * Pagination has no equivalent drawn on the board (only 5 of "124 results" fit, with no page
- * numbers or infinite-scroll affordance) — mobile's `onEndReached` has no clean web analogue
- * here, so a "Load more" button is the pragmatic substitute: existing primitives, no new visual
- * language, per the project's rule for undesigned flows.
+ * The next page loads by itself before the reader reaches the end (owner, 2026-12-31: "no more
+ * clicking"), as on mobile.
  */
 export function JobList({
   jobs,
@@ -45,7 +50,8 @@ export function JobList({
   onSelect,
   onToggleSave,
   savingId,
-  hasNextPage,
+  canLoadMore,
+  loadMoreFailed,
   isFetchingNextPage,
   onLoadMore,
   onRetry,
@@ -54,14 +60,14 @@ export function JobList({
 }: JobListProps) {
   // Whatever replaces the skeleton fades in; a list already cached on arrival shows at once.
   const reveal = useReveal(status !== 'pending');
+  const nearEnd = useNearEnd(canLoadMore && !loadMoreFailed, jobs.length, onLoadMore);
 
   if (status === 'pending') {
     return (
       <ul className="flex flex-col gap-4">
         {Array.from({ length: 5 }, (_, index) => (
           <li key={index}>
-            {/* A card with a match reason, as most are (`JobCard`). */}
-            <Skeleton className="h-[255px] rounded-lg" />
+            <CardSkeleton />
           </li>
         ))}
       </ul>
@@ -109,7 +115,7 @@ export function JobList({
   }
 
   return (
-    <div className={cn('flex flex-col gap-4', reveal && 'animate-rise')}>
+    <div className={cn('relative flex flex-col gap-4', reveal && 'animate-rise')}>
       <ul className="flex flex-col gap-4">
         {jobs.map((job) => (
           <li key={job.id}>
@@ -123,16 +129,27 @@ export function JobList({
           </li>
         ))}
       </ul>
-      {hasNextPage && (
-        <button
-          type="button"
-          onClick={onLoadMore}
-          disabled={isFetchingNextPage}
-          className="h-control-md rounded-full border border-border-default bg-surface-card text-body-m font-semibold text-text-primary transition-colors duration-press ease-standard hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
-        >
-          <StableLabel label="Load more" busyLabel="Loading…" busy={isFetchingNextPage} />
-        </button>
+      {/* The next page, on its way: the same card shape the first load shows. */}
+      {isFetchingNextPage && (
+        <div role="status" aria-label="Loading more jobs">
+          <CardSkeleton />
+        </div>
       )}
+      {loadMoreFailed && !isFetchingNextPage && (
+        <div className="flex flex-wrap items-center justify-center gap-3 py-2">
+          <p role="alert" className="text-body-m text-text-secondary">
+            Couldn’t load more jobs.
+          </p>
+          <Button variant="secondary" size="sm" onClick={onLoadMore}>
+            Try again
+          </Button>
+        </div>
+      )}
+      <div
+        ref={nearEnd}
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-320 max-h-full"
+      />
     </div>
   );
 }

@@ -1,7 +1,14 @@
 import { View } from 'react-native';
 
 import { registerPushDevice } from '@/data/pushDevice';
-import { a11yButton, a11yHeader, getPushPermission, requestPushPermission, storage, hitSlopLink } from '@/lib';
+import {
+  a11yButton,
+  a11yHeader,
+  getPushPermission,
+  requestPushPermission,
+  storage,
+  hitSlopLink,
+} from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Pressable } from '@/ui/Pressable';
@@ -15,20 +22,18 @@ const BELL_TILE = 64;
 /** Bell, title and two buttons: no taller than they need. */
 const PRIMER_HEIGHT = 330;
 
-export const primerTitleForApplication = (company: string): string =>
-  `Get a reminder to check on ${company}`;
 export const PRIMER_TITLE_FOR_RUN = 'Get told when it’s ready';
 
 const RUN_ASKED_KEY = 'push.primerAskedForRun';
 
-/** After "Yes, I applied": only to someone who hasn't answered the system's question yet. */
+/** Only to someone who hasn't answered the system's question yet. */
 export async function offerPush(title: string): Promise<void> {
   if ((await getPushPermission()) === 'undetermined') {
     useNotificationsStore.getState().openPrimer(title);
   }
 }
 
-/** A first run is the first time anyone waits on us. Asked once; the applied moment can ask again. */
+/** A first run is the first time anyone waits on us. Asked once. */
 export async function offerPushForRun(): Promise<void> {
   if (storage.get<boolean>(RUN_ASKED_KEY)) return;
   storage.set(RUN_ASKED_KEY, true);
@@ -38,7 +43,7 @@ export async function offerPushForRun(): Promise<void> {
 /**
  * NOTIF 07 (Figma 1:2928) — the contextual push ask. The OS dialog fires ONLY from "Turn on
  * notifications" (note 1:2939 — never at launch, never on the sheet appearing); "Not now" just
- * closes, and the primer may return after a later application because an iOS denial is permanent.
+ * closes, because an iOS denial is permanent.
  *
  * The board's copy promised word "when your application is viewed", an employer event no one can
  * tell us (toreview §144.1). Owner, 2026-11-19 (toreview §236): the bell, the title and two

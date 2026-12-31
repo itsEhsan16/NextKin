@@ -5,7 +5,6 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { useRaiseApplyAsk } from '@/features/applications/applyAsk';
 import { resumeHref } from '@/features/resumes/resumeHref';
 import { cn } from '@/lib/cn';
 import { showToast } from '@/lib/toast';
@@ -51,7 +50,6 @@ export function ReviewHeader({
 }) {
   const router = useRouter();
   const fit = useFitToOnePage(resumeId);
-  const raiseApplyAsk = useRaiseApplyAsk();
   return (
     // In a drawer (Tailor with AI on Jobs) the buttons stop short of its close button.
     <header className="flex flex-wrap items-center gap-x-3.5 gap-y-3 in-data-drawer:pr-12">
@@ -72,15 +70,17 @@ export function ReviewHeader({
         <p className="truncate text-caption-m font-medium text-text-tertiary">
           {job ? (job.company ? `${job.title} · ${job.company}` : job.title) : file}
         </p>
-        <h1 className="text-h1 font-bold tracking-tight text-text-primary">Resume review</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="text-h1 font-bold tracking-tight text-text-primary">Resume review</h1>
+          <Link
+            href={resumeHref(resumeId)}
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-success-surface px-2.5 py-0.5 text-caption-m font-semibold text-success-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            <Check aria-hidden className="size-4" />
+            Saved to Resumes
+          </Link>
+        </div>
       </div>
-      <Link
-        href={resumeHref(resumeId)}
-        className="flex shrink-0 items-center gap-1.5 rounded-full bg-success-surface px-2.5 py-0.5 text-caption-m font-semibold text-success-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-      >
-        <Check aria-hidden className="size-4" />
-        Saved to Resumes
-      </Link>
       <span className="flex-1" />
       <FilterDropdown
         align="end"
@@ -123,7 +123,6 @@ export function ReviewHeader({
           <MenuItem
             onSelect={() => {
               window.open(apply, '_blank', 'noreferrer');
-              raiseApplyAsk({ resumeId });
             }}
           >
             Apply on {applyLabel}

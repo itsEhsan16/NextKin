@@ -19,7 +19,6 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
-  confirmIcon,
   cancelLabel = 'Cancel',
   busyLabel,
   busy = false,
@@ -35,8 +34,6 @@ export function ConfirmDialog({
   title: string;
   message: ReactNode;
   confirmLabel: string;
-  /** Leads the action's label: a tick on "Yes, I applied". */
-  confirmIcon?: ReactNode;
   cancelLabel?: string;
   busyLabel?: string;
   busy?: boolean;
@@ -88,7 +85,6 @@ export function ConfirmDialog({
             variant={tone === 'danger' ? 'danger' : 'primary'}
             size="lg"
             disabled={busy}
-            icon={confirmIcon}
             onClick={onConfirm}
           >
             <StableLabel label={confirmLabel} busyLabel={busyLabel ?? confirmLabel} busy={busy} />
