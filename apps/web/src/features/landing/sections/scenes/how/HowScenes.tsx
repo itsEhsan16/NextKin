@@ -116,7 +116,7 @@ export function PasteScene() {
     <Shell scene="chain-link" sceneRef={root}>
       <div className="lp-glass-panel flex items-center gap-1 rounded-[10px] px-2.5 py-2 text-[12px]">
         <span data-paste-text className="truncate text-lp-violet">
-          linkedin.com/jobs/view/3829
+          jobs.lever.co/acme/3829
         </span>
         <span data-paste-caret className="h-3.5 w-px shrink-0 bg-lp-violet" />
       </div>

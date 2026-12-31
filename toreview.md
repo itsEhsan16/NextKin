@@ -21334,7 +21334,9 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - **Left for later:** a saved job keeps only 600 characters of its description (`snapshotOf`), so a saved job that has left the cache and the board gets the code reading. The JD draft's `structured.title` is the model's, not the board's; only the top-level fields are overlaid.
 
 ## §321 — Phase 1 of the audit fixes: the web shows only what works (approved plan, 2026-12-31; built 2027-01-01)
-On `fix/phase-1-web-truth`. Not merged or deployed.
+Merged to main and deployed 2027-01-01 (`8a19f758`, with Phase 0; 477 s, images only, no migration or seed). Deep health 200, all services rolled out, no errors logged, no alarms. The public pages were checked live; the signed-in pages were not.
+- **Found after the deploy, fixed on the branch, not deployed:** "How it works" step 1 still typed a LinkedIn job link and marked it "Read". It types a Lever link now.
+- **Noticed, not changed:** the footer year comes from the clock, so for a few hours each New Year the server (UTC) and the browser disagree and React logs a text mismatch. Nothing breaks.
 - **Pages with nothing behind them:** Insights, Documents and Interview Prep are off the menu and their addresses go Home. Their screens stay in the code for Phase 4. On the real backend the shared `documents` and `insights` repositories now refuse instead of answering with sample data.
 - **Pro isn't on sale:** one switch, `PRO_ON_SALE` in `apps/web/src/lib/sales.ts`, holds back the sidebar pitch, the offer popups, the landing's "Upgrade to Pro" and "Pro raises the monthly cap". Limit messages point to Settings → Billing until then. Turn it on with `/upgrade` (Phase 3c).
 - **Billing:** renewal, cycle and the card show only on Pro. "Update" card, invoice downloads and "in your email" are gone until they exist. "Resets on" is the usage's own reset, not the plan's renewal.
