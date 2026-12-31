@@ -21359,3 +21359,22 @@ Merged to main and deployed 2027-01-01 (`8a19f758`, with Phase 0; 477 s, images 
 - The phone app still says Pro has the full template library (`GoProCompare.tsx`, `plan.ts`): Phase 4B.
 - The skill taxonomy marks "React" as ambiguous on purpose, so one bullet naming it alone isn't counted. No scoring change.
 - `assistantP14` ("reads the open resume's own lines") failed once in Phase 0 and not in three full runs since. Cause unknown; the test now prints the run's reason.
+
+
+## §322 — Phase 2 of the audit fixes: privacy, access and AI limits (built 2027-01-01, not deployed)
+On `fix/phase-2-privacy-access`. Needs migration `0065` after the code. The landing's job-link fix ships with it.
+- **Free grants end on their date (A1).** Only a grant with no Stripe subscription ends this way, so a late Stripe event never drops someone who pays.
+- **The seed (A2)** adds plans but never overwrites them. The full seed is refused on the live stack; `--reference-only` and `--staff-create` still run.
+- **Staff access (A3, L19)** can be turned off and on. You can't turn off yourself or the last super admin. A failed invite email is now said to have failed.
+- **Daily AI limits (H19),** Free / Pro: job readings 20 / 100, resume readings 10 / 30, section rewrites 30 / 150. Editable in admin. Each attempt counts, a failed one too. A listing opened past the limit is read by the code's own reader instead.
+- **Data download (H6)** is the server's zip on both apps. The phone used to build a smaller file by itself. A build stuck for an hour reads as failed.
+- **Deletion (H18).** A file that won't delete keeps its record for the next day and stops nobody else's. PostHog is asked to delete the person; without its key everything else is still deleted and the log says so. Old file versions expire after 21 days. The policy no longer mentions a second region.
+- **Crash reports** carry no user, and no page address beyond its path.
+- **Email, password, two-factor and Google (H7, H8, M15)** open Clerk's own window on the web; the phone changes email and password in its own screens. The name is edited in Settings. Clerk doesn't say when a password last changed, so "last changed" isn't shown and the checkup shows whether there is one.
+- **An email that already has another NextKin account** isn't taken: this account keeps its old one and is told.
+- **The phone and two-factor:** an account with two-factor is sent to the website for these changes when Clerk asks for a second check.
+- **Admin:** "Send password reset" is hidden with Clerk, which sends its own. The audit entry is written after the action succeeds, so a failed one leaves none.
+- **Phones (M14, M18):** "sign out other devices" stops their notifications. One phone failing no longer resends to the others; it isn't retried when another got the message.
+- **Alarms (M23):** cache, scanner, typesetter, link reader, jobs waiting 15 minutes, 80% of the AI limit, failed Stripe events, failed deletions.
+
+**Not checked:** Clerk's window and the phone's changes against the real Clerk (tests use a stand-in), and PostHog's deletion against the real PostHog.

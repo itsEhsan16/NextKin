@@ -139,7 +139,12 @@ describe('the gateway (P6-07 to P6-10)', () => {
     const logged = vi.spyOn(log, 'error');
     await gw.generate(call); // the first call is under the cap; its cost uses it up
     expect(trace.rows[0]).toMatchObject({ tag: 'dev', developer: 'dev-1' });
+    const warned = vi.spyOn(log, 'warn');
     await expect(gw.generate(call)).rejects.toMatchObject({ failure: 'capped' });
+    // The line the ai-limit-near alarm counts, once a day rather than on every call (toreview §322).
+    await expect(gw.generate(call)).rejects.toMatchObject({ failure: 'capped' });
+    expect(warned.mock.calls.filter(([line]) => (line as { event?: string }).event === 'ai.spend_80')).toHaveLength(1);
+    warned.mockRestore();
     expect(live.calls).toHaveLength(1);
     expect(trace.rows.at(-1)).toMatchObject({ outcome: 'capped' });
     // The line the ai-limit-reached alarm counts (aws/infra/src/alarms.ts).

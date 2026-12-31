@@ -61,6 +61,29 @@ describe('StaffScreen (Figma 408:2050)', () => {
     expect(screen.queryByText('Marco K.')).not.toBeInTheDocument();
   });
 
+  it('turns someone’s access off after asking, and back on (toreview §322)', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<StaffScreen />);
+    await screen.findByText('Lena S.', {}, wait);
+    const menu = async (item: string) => {
+      await user.click(screen.getByRole('button', { name: 'More for Lena S.' }));
+      await user.click(await screen.findByRole('menuitem', { name: item }, wait));
+    };
+
+    await menu('Turn off access…');
+    const dialog = await screen.findByRole('dialog', { name: /^Turn off Lena S/ });
+    await user.click(within(dialog).getByRole('button', { name: 'Turn off access' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), wait);
+    const row = () => screen.getByText('Lena S.').closest('tr')!;
+    await waitFor(() => expect(within(row()).getByText(/off|disabled/i)).toBeInTheDocument(), wait);
+
+    await menu('Turn access back on');
+    await waitFor(
+      () => expect(within(row()).queryByText(/off|disabled/i)).not.toBeInTheDocument(),
+      wait,
+    );
+  });
+
   it('invites someone who has never signed in, and names the MFA share without an arrow', async () => {
     const user = userEvent.setup();
     renderWithQuery(<StaffScreen />);
