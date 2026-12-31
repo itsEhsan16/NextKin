@@ -210,5 +210,18 @@ export async function createUserGraph(db: Database, label: string, rubricVersion
       .values({ user_id: userId, key: `key-${userId}`, request_fingerprint: 'fp' })
       .execute();
   });
+  // Job matches are derived data: the app role may read its own rows and only the matching run (the
+  // system role) writes them. They hang off one closed board job, which no feed shows.
+  await db.withSystem('RLS fixture: stored job matches', async (tx) => {
+    const company = await tx.selectFrom('job_board_companies').select('id').orderBy('created_at').orderBy('id').executeTakeFirstOrThrow();
+    const job = await tx
+      .insertInto('board_jobs')
+      .values({ company_id: company.id, source_job_id: 'rls-fixture', apply_url: 'https://example.test/rls-fixture', apply_url_hash: hash('https://example.test/rls-fixture'), title: 'RLS fixture', description: 'A closed job for the RLS suite.', categories: ['full-stack'], closed_at: sql<Date>`now()` })
+      .onConflict((oc) => oc.column('apply_url_hash').doUpdateSet({ closed_at: sql<Date>`now()` }))
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    await tx.insertInto('user_job_matches').values({ user_id: userId, board_job_id: job.id, sort_key: 0.5 }).execute();
+    await tx.insertInto('user_match_state').values({ user_id: userId, fingerprint: 'rls-fixture' }).execute();
+  });
   return { userId, ids };
 }

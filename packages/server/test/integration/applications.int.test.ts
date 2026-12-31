@@ -39,8 +39,12 @@ const jobsDeps = (): jobs.JobsDeps => {
   return { db, cursorSecret: config.CURSOR_SECRET, aggregate: { db, kv, registry: registry(), breaker: createBreaker(kv), log } };
 };
 
-/** A listing from the fixture catalogue, cached so the service can find it by id. */
+/**
+ * A listing from the fixture catalogue, cached so the service can find it by id. The catalogue is all
+ * design jobs and browsing shows only the roles a person wants (toreview §294), so the user wants one.
+ */
 async function aListing(userId: string) {
+  await db.withUser(as(userId), (tx) => tx.updateTable('profiles').set({ preferences: JSON.stringify({ desiredRoles: ['Product Designer'] }) }).where('user_id', '=', userId).execute());
   const page = await jobs.searchJobs(jobsDeps(), as(userId), { query: '', locations: [], companies: [], remote: [], employmentTypes: [], experienceLevels: [], tags: [] } as never, 'relevance');
   return page.items[0]!;
 }

@@ -10,7 +10,7 @@ import type { RunnerHooks } from '../../src/pipeline/runner';
 import * as generations from '../../src/services/generations';
 import { compareResumeToJd } from '../../src/services/tailorCompare';
 import { insertVersion } from '../../src/services/versions';
-import { backendUser, counted, readyJd, runToEnd } from './fixtures/documents';
+import { backendUser, counted, monthsAgo, readyJd, runToEnd } from './fixtures/documents';
 import { createUser, deleteUsers } from './fixtures/pipeline';
 
 /**
@@ -168,7 +168,7 @@ describe('a tailored run (toreview §110.3)', () => {
     const identity = { userId, role: 'user' as const };
     const jd = await readyJd(db, userId, groundedModel);
     const texts = ['Built the settlement service in Go', 'Ordered supplies for the team', 'Tuned PostgreSQL queries for reports', 'Ran the weekly demo', 'Answered support tickets', 'Kept the wiki tidy'];
-    const fresher: CanonicalResumeJson = { ...BASE, roles: [{ roleId: 'now', company: 'Lumen Pay', title: 'Backend Engineer', start: '2024-02', end: null, skills: ['Go', 'PostgreSQL'], bullets: texts.map((t, i) => line(`n${i}`, t)) }] };
+    const fresher: CanonicalResumeJson = { ...BASE, roles: [{ roleId: 'now', company: 'Lumen Pay', title: 'Backend Engineer', start: monthsAgo(12), end: null, skills: ['Go', 'PostgreSQL'], bullets: texts.map((t, i) => line(`n${i}`, t)) }] };
     const resumeId = await db.withUser(identity, async (tx) => {
       const resume = await tx.insertInto('resumes').values({ user_id: userId, title: 'My resume', doc_type: 'resume', source: 'uploaded', is_base: true }).returning('id').executeTakeFirstOrThrow();
       await insertVersion(tx, { userId, resumeId: resume.id, content: fresher, note: 'Uploaded', createdBy: 'user' });

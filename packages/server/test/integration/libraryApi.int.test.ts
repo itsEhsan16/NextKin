@@ -119,7 +119,7 @@ describe('the library over the apps’ HTTP repositories (P10-13)', () => {
     // A section regenerates on the worker; the repository awaits it.
     const regenerated = await repos.resumes.regenerateSection(id, 'experience');
     expect(regenerated.kind === 'resume' && regenerated.summary).toBe('Backend engineer who runs payment systems end to end.');
-    expect((await repos.resumes.getVersions(id))[0]!.changeNote).toBe('Regenerated Experience');
+    expect((await repos.resumes.getVersions(id))[0]!.changeNote).toBe('Regenerated Work Experience');
 
     // Export: confirm first (a typed error both apps handle), then a real file behind a link.
     await expect(repos.resumes.export(id, 'pdf')).rejects.toBeInstanceOf(ExportBlockedError);

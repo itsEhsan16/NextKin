@@ -11,7 +11,6 @@ import { errors } from '../http/errors';
 import { jobIdOf } from '../jobs/ids';
 import { toClientJob } from '../jobs/toJob';
 import { findListing, UNNAMED_COMPANY } from './jobs';
-import { COLUMNS, toDraft, type Row } from './jdDraft';
 import { notify } from './notifications';
 
 /**

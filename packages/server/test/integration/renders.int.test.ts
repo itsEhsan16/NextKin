@@ -12,7 +12,7 @@ import { runRender } from '../../src/services/renders';
 import * as library from '../../src/services/resumes';
 import { writeResumeVersion } from '../../src/services/versions';
 import { buildStorage } from '../../src/storage/build';
-import { backendUser, readyJd, runToEnd } from './fixtures/documents';
+import { backendUser, monthsAgo, readyJd, runToEnd } from './fixtures/documents';
 import { deleteUsers, log } from './fixtures/pipeline';
 
 /**
@@ -102,7 +102,7 @@ describe('renders (toreview §111)', () => {
     expect(latex.sources[0]).toContain('Jane Müller'); // no header in a generated resume: the account's name
 
     const preview = await resumePreview(deps(), as(userId), resumeId);
-    expect(preview).toMatchObject({ status: 'ready', pageCount: 2, paper: 'letter' });
+    expect(preview).toMatchObject({ status: 'ready', pageCount: 2, paper: 'a4' }); // the profile is in Berlin
     expect(preview.pages).toHaveLength(2);
     expect(preview.pages[0]).toMatchObject({ width: 1275, height: 1650 });
     expect(preview.pdfUrl).toContain('Jane_M');
@@ -162,13 +162,13 @@ describe('renders (toreview §111)', () => {
 
   it('tightens the spacing until a fresher’s resume fits one page; an experienced one may take two', async () => {
     // The stand-in sets two pages at the template’s own margins and one at any tighter rung.
-    const byDensity = () => compiler((tex) => (tex.includes('left=0.55in') ? 2 : 1));
+    const byDensity = () => compiler((tex) => (tex.includes('margin=0.6in') ? 2 : 1));
     const { userId, resumeId, jdId } = await generated();
     const experienced = byDensity();
     await renderAll(userId, resumeId, experienced);
     expect(experienced.sources).toHaveLength(1); // 2009 to now: two pages are within budget
 
-    await newVersion(userId, resumeId, jdId, (doc) => void (doc.roles = doc.roles.slice(0, 1).map((r) => ({ ...r, start: '2024-01', end: null }))));
+    await newVersion(userId, resumeId, jdId, (doc) => void (doc.roles = doc.roles.slice(0, 1).map((r) => ({ ...r, start: monthsAgo(12), end: null }))));
     const fresher = byDensity();
     await renderAll(userId, resumeId, fresher);
     expect(fresher.sources).toHaveLength(2);

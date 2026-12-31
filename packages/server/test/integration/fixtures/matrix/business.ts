@@ -13,4 +13,14 @@ export const businessMatrix: Record<string, MatrixEntry> = {
   'GET /api/v1/admin/comps': { access: 'admin', permission: 'plans.manage' },
   'POST /api/v1/admin/comps/{id}/end': { access: 'admin', permission: 'users.manage' },
   'GET /api/v1/admin/providers/stats': { access: 'admin', permission: 'providers.manage' },
+  // Company job boards. An allowed probe writes nothing: Stripe's board is seeded by migration 0058
+  // (409), '!!!' names no category (400), and the ids match no row (404).
+  'GET /api/v1/admin/job-boards/summary': { access: 'admin', permission: 'providers.manage' },
+  'GET /api/v1/admin/job-boards/companies': { access: 'admin', permission: 'providers.manage' },
+  'POST /api/v1/admin/job-boards/companies': { access: 'admin', permission: 'providers.manage', body: { source: 'greenhouse', token: 'stripe', name: 'Stripe' } },
+  'PATCH /api/v1/admin/job-boards/companies/{id}': { access: 'admin', permission: 'providers.manage', body: { enabled: false } },
+  'GET /api/v1/admin/job-boards/categories': { access: 'admin', permission: 'providers.manage' },
+  'POST /api/v1/admin/job-boards/categories': { access: 'admin', permission: 'providers.manage', body: { label: '!!!' } },
+  'PATCH /api/v1/admin/job-boards/categories/{id}': { access: 'admin', permission: 'providers.manage', body: { enabled: false } },
+  'GET /api/v1/admin/job-boards/gaps': { access: 'admin', permission: 'providers.manage' },
 };

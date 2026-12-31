@@ -144,6 +144,9 @@ function answer(request: LlmRequest, mode: Mode): Json | undefined {
       // One item the text does not say, to prove the verifier drops and counts it.
       return { ...jd, skills: [...jd.skills, { name: 'Blockchain', quote: 'Experience with blockchain is a plus', category: 'other', importance: 'preferred' }] };
     }
+    // The second reading (toreview §212): this model's first one missed nothing.
+    case 'missed_keywords':
+      return { skills: [] };
     case 'resume': {
       const draft = groundedResume(input);
       if (!fabricate) return draft;

@@ -13,7 +13,7 @@ import { createUser, deleteUsers, log } from './fixtures/pipeline';
 const config = loadConfig();
 let db: Database;
 const users: string[] = [];
-const MAILPIT = 'http://127.0.0.1:8025';
+const MAILPIT = `http://127.0.0.1:${process.env.MAILPIT_UI_PORT ?? '8025'}`;
 
 beforeAll(() => {
   db = createDatabase({ appUrl: config.DATABASE_URL, maintenanceUrl: config.DATABASE_MAINTENANCE_URL, poolMax: 2 });

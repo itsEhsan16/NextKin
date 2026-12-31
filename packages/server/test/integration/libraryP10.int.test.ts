@@ -64,7 +64,7 @@ describe('versions and restore (P10-01)', () => {
     const [first, second] = versions.map((v) => canonicalResumeSchema.parse(v.content));
     expect(second!.roles[0]!.bullets[0]).toEqual(first!.roles[0]!.bullets[0]);
     expect(second!.roles[0]!.bullets[1]).toMatchObject({ origin: 'user', evidence: [] });
-    expect(versions[1]).toMatchObject({ created_by: 'user', change_note: 'Edited Experience' });
+    expect(versions[1]).toMatchObject({ created_by: 'user', change_note: 'Edited Work Experience' });
     expect(versions[1]!.claim_ledger).not.toBeNull();
     expect(versions[1]!.timeline_validation_result).not.toBeNull();
     const reports = await db.withUser(as(userId), (tx) => tx.selectFrom('ats_reports').select(['resume_version_id', 'generation_id']).where('resume_version_id', '=', versions[1]!.id).execute());
@@ -148,7 +148,7 @@ describe('library operations (P10-01, P10-02)', () => {
     const after = (await read.getContent(db, as(userId), resumeId)) as ResumeContent;
     expect(after.summary).toBe('The user’s own summary stays.');
     const versions = await versionRows(userId, resumeId);
-    expect(versions.at(-1)).toMatchObject({ created_by: 'generation', change_note: 'Regenerated Experience', generation_id: run.id });
+    expect(versions.at(-1)).toMatchObject({ created_by: 'generation', change_note: 'Regenerated Work Experience', generation_id: run.id });
     expect((await generations.listGenerations(db, as(userId))).some((g) => g.id === run.id)).toBe(false);
   });
 });

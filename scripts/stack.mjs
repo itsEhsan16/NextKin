@@ -28,7 +28,7 @@ for (const tokenFile of [join(root, 'docker/latex/dev.token'), join(root, 'docke
 }
 
 const commands = {
-  up: [...profiles, ...rest, 'up', '-d', '--wait', '--wait-timeout', '180'],
+  up: [...profiles, ...rest, 'up', '-d', '--wait', '--wait-timeout', process.env.STACK_WAIT_SECONDS ?? '180'],
   down: [...allProfiles, 'down'],
   reset: [...allProfiles, 'down', '--volumes', '--remove-orphans'],
   logs: [...allProfiles, 'logs', '-f', ...rest],

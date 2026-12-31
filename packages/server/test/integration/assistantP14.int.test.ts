@@ -66,6 +66,7 @@ describe('the assistant after §109', () => {
     const built = await runToEnd(db, userId, 'resume', { jdId: jd.id, origin: 'build' }, groundedModel);
     // A surname that also appears in the resume shows the name is taken out wherever it is written.
     await db.withUser(identity, (tx) => tx.updateTable('users').set({ first_name: 'Jo', last_name: 'Cartwheel' }).where('id', '=', userId).execute());
+    expect(built.why).toBeNull();
     const content = await db.withUser(identity, (tx) => readContent(tx, userId, built.resumeId!));
     const bullet = content?.kind === 'resume' ? content.experience[0]?.bullets[0] : undefined;
     expect(bullet).toBeTruthy();

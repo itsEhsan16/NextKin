@@ -8,6 +8,7 @@ import { loadConfig } from '../../src/config';
 import { createDatabase, type Database } from '../../src/db/database';
 import { createBreaker } from '../../src/jobs/breaker';
 import { applyUrlHashOf, jobIdOf } from '../../src/jobs/ids';
+import { MATCH_REQUIREMENTS_VERSION } from '../../src/jobs/matchScore';
 import { KEEP_PER_USER } from '../../src/jobs/matching/candidates';
 import { runJobMatchingDetailed } from '../../src/jobs/matching/run';
 import type { ProviderRegistry } from '../../src/jobs/registry';
@@ -38,7 +39,7 @@ const T0 = new Date();
 const at = (hours: number) => new Date(T0.getTime() + hours * 3_600_000);
 
 const DESCRIPTIONS = {
-  strong: 'Requirements:\n- React\n- TypeScript\n- CSS\n- 3+ years building web interfaces',
+  strong: 'Requirements:\n- React\n- TypeScript\n- CSS\n- HTML\n- 3+ years building web interfaces',
   weak: 'Requirements:\n- Java\n- Spring Boot\n- Kafka\n- PostgreSQL',
   other: 'Requirements:\n- React\n- TypeScript',
 };
@@ -115,12 +116,12 @@ describe('per-user matching (toreview §290)', () => {
     jobs.weak = await addJob('2', 'Zorbl Developer, Payments', DESCRIPTIONS.weak, [slug]);
     jobs.other = await addJob('3', 'Zorbl Developer', DESCRIPTIONS.other, [slug], otherCompanyId);
     jobs.elsewhere = await addJob('4', 'Java Full Stack Developer', DESCRIPTIONS.strong, ['java-full-stack']);
-    const userId = await candidate(['React', 'TypeScript', 'CSS']);
+    const userId = await candidate(['React', 'TypeScript', 'CSS', 'HTML']);
 
     const result = await matchNow([userId], T0);
     expect(result).toMatchObject({ users: 1, full: 1, failed: 0 });
     const read = await db.withSystem('test: read the job readings', (tx) => tx.selectFrom('board_jobs').select(['id', 'match_requirements_version']).where('company_id', 'in', [companyId, otherCompanyId]).execute());
-    expect(read.every((r) => r.match_requirements_version === 1)).toBe(true);
+    expect(read.every((r) => r.match_requirements_version === MATCH_REQUIREMENTS_VERSION)).toBe(true);
 
     const rows = await matchesOf(userId);
     const ids = rows.map((r) => r.board_job_id);

@@ -4,7 +4,8 @@
 # Jobs, cheapest first:
 #   static       typecheck, lint, unit tests, version pins, secret scan
 #   integration  the same tests against the real compose stack (Postgres, Valkey, S3, SQS, SMTP)
-#   image        build web, worker and migrate; Trivy fails on fixable critical/high findings; SBOM
+#   infra        typecheck, lint and synthesise the CDK app, with no AWS credentials
+#   image        build every image we deploy; Trivy fails on fixable critical/high findings; SBOM
 #   deps         dependency vulnerability report (OSV), report-only until the baseline is triaged
 #
 # Third-party actions are pinned to full commit SHAs (a tag can be re-pointed); first-party
@@ -25,6 +26,7 @@ on:
       - "docker-compose.yml"
       - "scripts/**"
       - "aws/migrations/**"
+      - "aws/infra/**"
       - ".env.example"
       - ".dockerignore"
       - "package.json"
@@ -41,6 +43,7 @@ on:
       - "docker-compose.yml"
       - "scripts/**"
       - "aws/migrations/**"
+      - "aws/infra/**"
       - ".env.example"
       - ".dockerignore"
       - "package.json"
@@ -123,7 +126,7 @@ jobs:
   integration:
     name: Integration (compose stack)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: static
     steps:
       - uses: actions/checkout@v5
@@ -137,10 +140,17 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The same stack and the same addresses as a laptop (L1): .env.example holds only local values.
-      - name: Start the core stack
+      # ClamAV (the scan gate) and stripe-mock (the payment adapter) are part of the suite. ClamAV
+      # downloads its signatures on a first start, so the wait is longer than a laptop's.
+      - name: Start the stack
+        env:
+          STACK_WAIT_SECONDS: "420"
         run: |
           cp .env.example .env
-          pnpm stack:up
+          pnpm stack:up -- --profile core --profile scan --profile pay
+
+      - name: Chromium for the PDF renderer
+        run: pnpm --filter @nextkin/server exec playwright-core install --with-deps chromium-headless-shell
 
       - name: Create buckets, confirm queues
         run: pnpm stack:init
@@ -161,10 +171,34 @@ jobs:
 
       - name: Stack logs on failure
         if: failure()
-        run: pnpm stack:ps && docker compose --env-file docker/versions.env --profile core logs --no-color --tail 200
+        run: pnpm stack:ps && docker compose --env-file docker/versions.env --profile core --profile scan --profile pay logs --no-color --tail 200
+
+  infra:
+    name: Infrastructure (typecheck, lint, synth)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: static
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.17.0
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: typecheck, lint
+        run: pnpm --filter @nextkin/infra typecheck && pnpm --filter @nextkin/infra lint
+
+      # Every lookup is answered from cdk.context.json, so this needs no credentials; --no-lookups
+      # fails the job when a change adds one that is not committed there.
+      - name: Synthesise the stack
+        run: pnpm --filter @nextkin/infra exec cdk synth --quiet --no-lookups
 
   image:
-    name: Image (web, worker, migrate) + scan
+    name: Image + scan
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: static
@@ -174,7 +208,7 @@ jobs:
       - name: Read pinned versions
         id: v
         run: |
-          grep -E '^(NODE_IMAGE|LIB_PLAYWRIGHT)=' docker/versions.env >> "$GITHUB_OUTPUT"
+          grep -E '^(NODE_IMAGE|LIB_PLAYWRIGHT|LIB_PDFJS_DIST|LIB_TESSERACT_JS|LIB_NODE_RS_ARGON2|TECTONIC_[A-Z0-9_]+)=' docker/versions.env >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -190,6 +224,12 @@ jobs:
           build-args: |
             NODE_IMAGE=${{ steps.v.outputs.NODE_IMAGE }}
             PLAYWRIGHT_VERSION=${{ steps.v.outputs.LIB_PLAYWRIGHT }}
+            PDFJS_VERSION=${{ steps.v.outputs.LIB_PDFJS_DIST }}
+            TESSERACT_VERSION=${{ steps.v.outputs.LIB_TESSERACT_JS }}
+            ARGON2_VERSION=${{ steps.v.outputs.LIB_NODE_RS_ARGON2 }}
+            TECTONIC_VERSION=${{ steps.v.outputs.TECTONIC_VERSION }}
+            TECTONIC_SHA256_X86_64=${{ steps.v.outputs.TECTONIC_SHA256_X86_64 }}
+            TECTONIC_SHA256_AARCH64=${{ steps.v.outputs.TECTONIC_SHA256_AARCH64 }}
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
 
@@ -213,7 +253,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [web, worker, migrate]
+        target: [web, worker, migrate, link-reader, latex]
 
   deps:
     name: Dependency vulnerabilities (report)

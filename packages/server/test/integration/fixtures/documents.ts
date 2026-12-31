@@ -75,5 +75,13 @@ export async function runToEnd(db: Database, userId: string, kind: 'resume' | 'z
   const message = { generationId: generation.id, userId, correlationId: null, receiveCount: 1 };
   let outcome = await runner.run(message).catch((e: unknown) => e);
   if (outcome instanceof Error && hooks) outcome = await createRunner({ db, gateway: fakeGateway(db, script), publisher: capturingPublisher(), log }).run({ ...message, receiveCount: 2 });
-  return { generationId: generation.id, outcome, resumeId: generation.resumeId };
+  // Why a run did not finish, so a test that needed it finished can say so.
+  const row = outcome === 'completed' ? null : await db.withUser({ userId, role: 'user' }, (tx) => tx.selectFrom('generations').select(['status', 'current_stage', 'error_code', 'error_message']).where('id', '=', generation.id).executeTakeFirst());
+  return { generationId: generation.id, outcome, resumeId: generation.resumeId, why: outcome === 'completed' ? null : `${outcome instanceof Error ? `${outcome.name}: ${outcome.message}` : String(outcome)} ${JSON.stringify(row)}` };
+}
+
+/** "YYYY-MM", so many months ago: a career's length must not grow with the calendar. */
+export function monthsAgo(months: number): string {
+  const d = new Date();
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - months, 1)).toISOString().slice(0, 7);
 }
