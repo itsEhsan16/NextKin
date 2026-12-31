@@ -69,7 +69,7 @@ export function ApplicationList({
         <StateView
           art={<EmptyStateArt object="briefcase" />}
           title="No applications yet"
-          message="Jobs you apply to show up here, so you can follow each one through."
+          message="Open a job and choose “Mark as applied”. It shows up here, so you can follow it through."
           actionLabel="Find jobs"
           actionHref={'/jobs' as Route}
         />

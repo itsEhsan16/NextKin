@@ -1,4 +1,3 @@
-import type { Route } from 'next';
 import Link from 'next/link';
 
 import { cn } from '@/lib/cn';
@@ -6,14 +5,13 @@ import { buttonClass } from '@/ui/Button';
 import { ArrowRightIcon, ExternalLinkIcon } from '@/ui/icons';
 
 import { jobPageHref } from '../jobPageLibrary';
+import { MarkAppliedButton } from './MarkAppliedButton';
 
 export type JobDetailActionsProps = {
   onApply: () => void;
   applied: boolean;
   /** The job whose full page "View Job" opens (724:2). */
   jobId: string;
-  /** Once applied, the first button becomes the way to that application (`toreview.md` §102). */
-  applicationHref?: Route;
 };
 
 const half = 'w-full';
@@ -21,35 +19,21 @@ const half = 'w-full';
 /**
  * "Apply Now" + "View Job" (304:2772): two `lg` halves. The board's second button was "Save Job";
  * the owner asked for the job's full page there (2026-11-13), and saving moved to the ⋯ menu and
- * the list card's bookmark. NextKin submits nothing: Apply opens the employer's page.
+ * the list card's bookmark. NextKin submits nothing: Apply opens the employer's page, and "Mark as
+ * applied" under it is how the candidate says they did (toreview §319).
  */
-export function JobDetailActions({
-  onApply,
-  applied,
-  jobId,
-  applicationHref,
-}: JobDetailActionsProps) {
+export function JobDetailActions({ onApply, applied, jobId }: JobDetailActionsProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      {applied && applicationHref ? (
-        <Link
-          href={applicationHref}
-          className={cn(buttonClass({ variant: 'secondary', size: 'lg' }), half)}
-        >
-          View application
-          <ArrowRightIcon aria-hidden className="size-4" />
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={onApply}
-          disabled={applied}
-          className={cn(buttonClass({ size: 'lg' }), half)}
-        >
-          {applied ? 'Applied' : 'Apply Now'}
-          {!applied && <ExternalLinkIcon aria-hidden className="size-4" />}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onApply}
+        disabled={applied}
+        className={cn(buttonClass({ size: 'lg' }), half)}
+      >
+        {applied ? 'Applied' : 'Apply Now'}
+        {!applied && <ExternalLinkIcon aria-hidden className="size-4" />}
+      </button>
       <Link
         href={jobPageHref(jobId)}
         className={cn(buttonClass({ variant: 'secondary', size: 'lg' }), half)}
@@ -57,6 +41,8 @@ export function JobDetailActions({
         View Job
         <ArrowRightIcon aria-hidden className="size-4" />
       </Link>
+      {/* Keyed: one job's press never shows as busy on the next job opened. */}
+      <MarkAppliedButton key={jobId} jobId={jobId} size="lg" className="col-span-2 w-full" />
     </div>
   );
 }

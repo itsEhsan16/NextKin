@@ -86,7 +86,9 @@ describe('Jobs empty states (JOBS 06 / 07 / 08)', () => {
     // JOBS 08 — Applied: nothing submitted yet. No button — the Discover tab is right above.
     fireEvent.press(screen.getByRole('tab', { name: 'Applied' }));
     expect(await screen.findByText('No applications yet')).toBeOnTheScreen();
-    expectMessage('Applications you submit appear here, with status updates as employers respond.');
+    expectMessage(
+      'Open a job and tap “Mark as applied”. It shows up here, so you can follow it through.',
+    );
     expect(screen.queryByLabelText('Find jobs to apply to')).toBeNull();
   });
 });

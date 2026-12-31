@@ -19,6 +19,7 @@ import { JobsToastHost } from '../JobsToastHost';
 import { JobDetailActions } from '../components/JobDetailActions';
 import { JobDetailHero } from '../components/JobDetailHero';
 import { FitLabels } from '../components/FitLabels';
+import { MarkAppliedButton } from '../components/MarkAppliedButton';
 import { MatchReasonsCard } from '../components/MatchReasonsCard';
 import { SimilarJobCard } from '../components/SimilarJobCard';
 import { useApplyFlow } from '../hooks/useApplyFlow';
@@ -120,7 +121,10 @@ export function JobDetailScreen({ id }: JobDetailScreenProps) {
         }}
         footer={<JobDetailActions onTailor={() => setTailorOpen(true)} onApply={applyFlow.apply} />}
       >
-        <JobDetailHero job={current} />
+        <View style={{ gap: spacing[4] }}>
+          <JobDetailHero job={current} />
+          <MarkAppliedButton key={current.id} jobId={current.id} onView={actions.openApplication} />
+        </View>
 
         {hasMatch && current.matchBand && current.matchCriteria ? (
           <MatchReasonsCard

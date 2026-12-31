@@ -440,6 +440,27 @@ describe('JobsScreen', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(within(panel).getByRole('button', { name: /Apply Now/ })).toBeInTheDocument();
+
+    // The candidate says so with a plain button: no dialog, and it becomes the way there (§319).
+    await user.click(within(panel).getByRole('button', { name: 'Mark as applied' }));
+    expect(
+      await within(panel).findByRole('link', { name: 'View application' }, { timeout: 4000 }),
+    ).toHaveAttribute('href', expect.stringMatching(/^\/applications\?application=/));
+    expect(within(panel).getByRole('button', { name: 'Applied' })).toBeDisabled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('says so when marking fails, and leaves the button to press again', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<JobsScreen initialJobId="job_3" />);
+    const mark = await screen.findByRole('button', { name: 'Mark as applied' }, { timeout: 4000 });
+    await waitFor(() => expect(mark).toBeEnabled(), { timeout: 4000 });
+    const failing = jest.spyOn(repos.jobs, 'apply').mockRejectedValue(new Error('offline'));
+    await user.click(mark);
+    await waitFor(() => expect(failing).toHaveBeenCalled());
+    await waitFor(() => expect(mark).toBeEnabled(), { timeout: 4000 });
+    expect(screen.queryByRole('link', { name: 'View application' })).toBeNull();
+    failing.mockRestore();
   });
 
   it('opens a deep-linked job, even a closed listing the list leaves out', async () => {

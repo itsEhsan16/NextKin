@@ -20,7 +20,6 @@ import { pageFillInBar, pageFillMin, pageFrameInBar } from '@/ui/pageFrame';
 import { ResultsBar } from '@/ui/ResultsBar';
 import { StateView } from '@/ui/StateView';
 
-import { applicationHref } from '@/features/applications/applicationHref';
 import { JobDetailPanel } from '../components/JobDetailPanel';
 import { JobFilterChipsRow } from '../components/JobFilterChipsRow';
 import { JobList } from '../components/JobList';
@@ -246,7 +245,6 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
             onRetry={() => void detailQuery.refetch()}
             onApply={() => selectedJob && openApplyPage(selectedJob)}
             applied={application != null}
-            applicationHref={application ? applicationHref(application.id) : undefined}
             onToggleSave={() => selectedJob && save.toggle(selectedJob)}
             savePending={save.savingId === selectedJob?.id}
           />

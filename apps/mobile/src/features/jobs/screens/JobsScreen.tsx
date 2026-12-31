@@ -589,7 +589,8 @@ const EMPTY_COPY: Record<JobsSegment, EmptyCopy> = {
   // No button here (owner, 2026-12-10): the Discover tab sits right above, one tap away.
   applied: {
     title: 'No applications yet',
-    message: 'Applications you submit appear here, with status updates as employers respond.',
+    message:
+      'Open a job and tap “Mark as applied”. It shows up here, so you can follow it through.',
   },
 };
 

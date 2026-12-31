@@ -21305,10 +21305,17 @@ Resume upload answered "Reading resumes isn't working on our side right now". Ev
 - Gone from web and mobile, with the reminder after a finished run, the "not yet" day-later ask, and the `apply_opened` / `apply_answered` events. Apply opens the employer's page and nothing follows.
 - **Nothing was deleted:** saved applications stay. So do the old unanswered questions, unread, and their columns (`ask_after`, `asks_left`). No migration.
 - **Kept for installed phones:** the three `/applications/asks` routes answer "nothing to ask" and record nothing. Phones on an older build stop asking once the server is deployed. Remove the routes when those builds are gone.
-- **Consequence, for the owner to decide:** that popup was the only way a job got into Applications. `POST /applications` (`useApplyToJob`) still works but no screen calls it, so no new job can be added there. The empty states still say jobs you apply to show up.
+- **Consequence, for the owner to decide:** that popup was the only way a job got into Applications. `POST /applications` (`useApplyToJob`) still works but no screen calls it, so no new job could be added there. Settled in §319.
 - The integration tests were updated but **not run** (Docker was off).
 - **Fixed alongside:** `openapi.json` could not be generated since 2026-12-17, because the generator can't describe a `.catch` on the job source. It is a `preprocess` now, same behaviour.
 
 ## §318 — Resume review: the gap at the bottom and the "Saved to Resumes" badge (owner, 2026-12-31)
 - The panels kept room for a top bar that isn't there, in the drawer and on the full page. They now end 32px from the edge, as at the top.
 - The badge was centred against both header lines, after the job's title. It sits beside "Resume review" now.
+
+## §319 — "Mark as applied" on the job (owner, 2026-12-31: "a plain button on the job; nothing pops up or asks")
+- One button in the Jobs panel, on the job's page, and on the phone's job screen. It records the application (`POST /applications`, unchanged); the same button then reads "View application". Only a failure shows a message.
+- In the panel, "Apply Now" reads "Applied" (disabled) once marked; it used to turn into "View application" (§102).
+- The empty Applications page says how a job gets there. The phone's old line promised updates "as employers respond", which NextKin can't see.
+- **No undo:** an application marked by mistake can't be deleted; there was no way before either.
+- **Left out:** a pasted job description's own page, which is not a listing.

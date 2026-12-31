@@ -15,6 +15,7 @@ import { pressable } from '@/ui/pressable';
 
 import { applyUrl } from '../../jobPageLibrary';
 import { hasCompanyDetails } from './JobSections';
+import { MarkAppliedButton } from '../MarkAppliedButton';
 import { SaveButton } from '../SaveButton';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
@@ -139,11 +140,14 @@ function ListingBarEnd({ job, tab, onTab, onToggleSave, savePending }: { job: Jo
           ))}
         </div>
       )}
-      <span className="flex-1" />
-      <SaveButton saved={job.isSaved} onToggle={onToggleSave} pending={savePending} />
-      {/* A closed listing keeps its page, but there's nothing to apply to (audit JB-26); and
-          without a link, Apply would have opened an empty href. */}
-      {!job.unavailable && applyUrl(job) && <ApplyLink job={job} />}
+      {/* One group, so a narrow window moves them down together, never Apply alone. */}
+      <div className="ml-auto flex items-center gap-3">
+        <SaveButton saved={job.isSaved} onToggle={onToggleSave} pending={savePending} />
+        <MarkAppliedButton key={job.id} jobId={job.id} pill />
+        {/* A closed listing keeps its page, but there's nothing to apply to (audit JB-26); and
+            without a link, Apply would have opened an empty href. */}
+        {!job.unavailable && applyUrl(job) && <ApplyLink job={job} />}
+      </div>
       {job.unavailable && (
         <p
           role="status"

@@ -7,6 +7,7 @@ import { useMockModeStore } from '@/data/mock';
 import { createQueryClient } from '@/data/queries';
 import { mockStore, resetMockRepos } from '@/data/repos';
 import { JobDetailScreen } from '@/features/jobs';
+import { MARK_APPLIED, VIEW_APPLICATION } from '@/features/jobs/components/MarkAppliedButton';
 import { useAppToast } from '@/ui/Toast';
 
 const mockOpenBrowser = jest.fn(async (_url: string) => ({ type: 'dismiss' }));
@@ -65,5 +66,16 @@ describe('Apply flow', () => {
     await waitFor(() => expect(mockOpenBrowser).toHaveBeenCalledTimes(1), { timeout: 10000 });
     expect(screen.queryByText('Did you apply?')).toBeNull();
     expect(applied()).toBe(false);
+  });
+
+  it('records it when the candidate says so, and becomes the way to the application', async () => {
+    await open();
+    const mark = await screen.findByLabelText(MARK_APPLIED);
+    await waitFor(() => expect(mark).toBeEnabled(), { timeout: 10000 });
+    await fireEvent.press(mark);
+    expect(
+      await screen.findByLabelText(VIEW_APPLICATION, {}, { timeout: 10000 }),
+    ).toBeOnTheScreen();
+    expect(applied()).toBe(true);
   });
 });

@@ -1,7 +1,6 @@
 'use client';
 
 import type { Job } from '@nextkin/shared/models';
-import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -40,7 +39,6 @@ export type JobDetailPanelProps = {
   onApply: () => void;
   applied: boolean;
   /** Where the recorded application opens, once there is one. */
-  applicationHref?: Route;
   /** Save or unsave the job, from the ⋯ menu. */
   onToggleSave: () => void;
   savePending: boolean;
@@ -139,7 +137,6 @@ function JobDetailBody({
   reveal,
   onApply,
   applied,
-  applicationHref,
   onToggleSave,
   savePending,
 }: JobDetailBodyProps) {
@@ -175,12 +172,7 @@ function JobDetailBody({
         <JobMetaRow job={job} fields={PANEL_FACTS} className="mt-3" />
 
         <div className="mt-5">
-          <JobDetailActions
-            onApply={onApply}
-            applied={applied}
-            applicationHref={applicationHref}
-            jobId={job.id}
-          />
+          <JobDetailActions onApply={onApply} applied={applied} jobId={job.id} />
         </div>
 
         {job.tags.length > 0 && <JobTagPills tags={job.tags} max={4} size="md" className="mt-4" />}
