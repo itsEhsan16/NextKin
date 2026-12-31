@@ -16,7 +16,7 @@ export function register(): void {
     enableOpenTelemetrySetup: false,
     tracesSampleRate: 0,
     // No account, address or page query leaves with a report (privacy policy, toreview §322).
-    beforeSend: ({ user: _user, request: _request, ...event }) => event,
+    beforeSend: (event) => ({ ...event, user: undefined, request: undefined }),
   });
   // The slot packages/server/src/observability/errors.ts reads.
   (globalThis as Record<symbol, unknown>)[Symbol.for('nextkin.errorReporter')] = (

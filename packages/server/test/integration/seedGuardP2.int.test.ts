@@ -18,7 +18,7 @@ const free = () => h.db.withSystem('test: read a plan', (tx) => tx.selectFrom('p
 const setFree = (quotas: Record<string, unknown>) =>
   h.db.withUser({ userId: '00000000-0000-4000-8000-000000000001', role: 'admin' }, (tx) => tx.updateTable('plans').set({ quotas: JSON.stringify(quotas) }).where('id', '=', 'free').returning('id').executeTakeFirstOrThrow());
 
-const without = ({ SEED_ACCOUNTS: _off, ...env }: NodeJS.ProcessEnv) => env;
+const without = (env: NodeJS.ProcessEnv) => Object.fromEntries(Object.entries(env).filter(([name]) => name !== 'SEED_ACCOUNTS'));
 
 describe('the seed', () => {
   it('leaves a plan staff edited as they set it', async () => {

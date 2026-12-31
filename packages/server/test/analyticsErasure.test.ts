@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createAnalyticsErasure } from '../src/services/analyticsErasure';
 
 const erase = (response: Response) => {
-  const fetchImpl = vi.fn(async (_url: string, _init: RequestInit) => response);
+  const fetchImpl = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => response);
   return { fetchImpl, forget: createAnalyticsErasure({ host: 'https://us.posthog.com/', projectId: '42', key: 'phx_test', fetchImpl: fetchImpl as unknown as typeof fetch }) };
 };
 

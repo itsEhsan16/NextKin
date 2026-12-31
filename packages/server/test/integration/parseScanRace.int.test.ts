@@ -48,10 +48,12 @@ afterAll(async () => {
 
 describe('a read asked for while its scan finishes', () => {
   it('is never left waiting for a scan that is already done', async () => {
-    const userId = await createUser(db, users);
-    const identity = { userId, role: 'user' as const };
+    let userId = '';
     const stuck: number[] = [];
     for (let n = 0; n < 60; n += 1) {
+      // Someone new every ten: that is a free day's readings (toreview §322).
+      if (n % 10 === 0) userId = await createUser(db, users);
+      const identity = { userId, role: 'user' as const };
       const uploadId = await scanningUpload(userId);
       // The two meet at every offset a real request can: the read asked just before, with, or
       // just after the scan's verdict is written.
