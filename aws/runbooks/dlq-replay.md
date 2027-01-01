@@ -2,16 +2,28 @@
 
 **Owner role:** Backend on-call
 
-Every work queue has a dead-letter queue: `generation-priority`, `generation-standard` and
-`maintenance`, each with a `-dlq`. A message lands there after the queue's receive limit, or at
+Every work queue has a dead-letter queue: `generation-priority`, `generation-standard`,
+`maintenance` and `billing`, each with a `-dlq`. A message lands there after the queue's receive limit, or at
 once if it fails schema validation (poison). Dead letters mean work that did not happen: a user's
-generation, an export, a webhook, a scan.
+generation, an export, a payment event, a scan.
 
 ## Detect
 
-- Locally: `pnpm dlq list`. Cloud (X-11): the DLQ-depth alarm (depth above 0 for 5 minutes).
+- Locally: `pnpm dlq list`. In AWS: the `nextkin-demo-<queue>-dlq` alarm email.
 - Generations whose message was lost or dead-lettered are also failed by the 3-minute sweep as
   `timed_out`, with the quota released. The user sees a retryable failure, not a hang.
+
+## Where to run it
+
+- **Locally:** the `pnpm` commands below.
+- **In AWS:** the tool is in the worker image. Open a shell in a running worker task
+  (aws/infra/README.md, "A shell in a task", with `--container worker`) and use
+  `node dist/dlq-replay.mjs` in place of `pnpm dlq`:
+  ```sh
+  node dist/dlq-replay.mjs list
+  node dist/dlq-replay.mjs replay --queue billing            # dry run
+  node dist/dlq-replay.mjs replay --queue billing --apply
+  ```
 
 ## Steps
 
@@ -36,7 +48,7 @@ generation, an export, a webhook, a scan.
 4. **Replay.**
    ```sh
    pnpm dlq:replay -- --queue generation-standard --apply
-   pnpm dlq:replay -- --queue maintenance --type billing.webhook --apply
+   pnpm dlq:replay -- --queue billing --type billing.webhook --apply
    ```
    - A **generation** is reset to `queued` with its checkpoint kept, and announced again through
      the outbox. It resumes from its first incomplete stage, exactly like a user's retry. A run that

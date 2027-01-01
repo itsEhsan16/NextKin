@@ -95,6 +95,7 @@ const worker = buildWorker({
       throw new Error('the worker does not deliver webhooks');
     }),
     email: buildEmail(config),
+    seller: { name: config.BILLING_SELLER_NAME, address: config.BILLING_SELLER_ADDRESS, taxId: config.BILLING_SELLER_TAX_ID },
   },
 });
 
@@ -106,7 +107,7 @@ async function heartbeat(): Promise<void> {
     depths[name] = await queue.stats(name).catch(() => null);
   }
   log.info(
-    { event: 'heartbeat', degraded, dependencies, consumers: { generations: worker.generations.metrics, maintenance: worker.maintenance.metrics }, queues: depths },
+    { event: 'heartbeat', degraded, dependencies, consumers: { generations: worker.generations.metrics, maintenance: worker.maintenance.metrics, billing: worker.billing.metrics }, queues: depths },
     degraded.length ? 'worker degraded' : 'worker ok',
   );
 }

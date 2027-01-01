@@ -37,7 +37,7 @@ export const DEMO = {
   // Cloud Map names inside the VPC: <name>.nextkin.internal.
   namespace: 'nextkin.internal',
   queuePrefix: 'nextkin-demo-',
-  queues: ['generation-priority', 'generation-standard', 'maintenance'],
+  queues: ['generation-priority', 'generation-standard', 'maintenance', 'billing'],
   secretPrefix: 'nextkin-demo',
   /** Where Help's messages are emailed: the address the site and the legal pages already show. */
   supportInbox: 'support@nextkin.ai',

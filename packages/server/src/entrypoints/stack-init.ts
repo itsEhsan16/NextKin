@@ -25,6 +25,8 @@ export const LOCAL_QUEUES = [
   'generation-standard-dlq.fifo',
   'maintenance.fifo',
   'maintenance-dlq.fifo',
+  'billing.fifo',
+  'billing-dlq.fifo',
 ] as const;
 
 const config = loadConfig();

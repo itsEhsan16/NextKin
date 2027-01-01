@@ -173,9 +173,30 @@ export interface BillingAccounts {
   gateway: string | null;
   gateway_customer_id: string | null;
   id: Generated<string>;
+  open_checkout_expires_at: Timestamp | null;
+  open_checkout_id: string | null;
+  open_checkout_key: string | null;
+  open_checkout_url: string | null;
   org_id: string | null;
   owner_user_id: string;
   updated_at: Generated<Timestamp>;
+}
+
+export interface BillingLedger {
+  amount_minor: Int8;
+  billing_country: string | null;
+  currency: string;
+  gateway: string;
+  gateway_invoice_id: string | null;
+  gateway_payment_id: string;
+  id: Generated<string>;
+  invoice_number: string | null;
+  occurred_at: Timestamp;
+  plan_id: string | null;
+  recorded_at: Generated<Timestamp>;
+  refunded_minor: Generated<Int8>;
+  status: string;
+  tax_minor: Generated<Int8>;
 }
 
 export interface BoardFetchRuns {
@@ -624,11 +645,14 @@ export interface Payments {
   billing_account_id: string;
   created_at: Generated<Timestamp>;
   currency: string;
+  gateway_invoice_id: string | null;
   gateway_payment_id: string;
   id: Generated<string>;
+  invoice_emailed_at: Timestamp | null;
   invoice_key: string | null;
   invoice_number: string | null;
   occurred_at: Timestamp;
+  refunded_minor: Generated<Int8>;
   status: string;
   subscription_id: string | null;
   tax_minor: Generated<Int8>;
@@ -1017,8 +1041,10 @@ export interface Subscriptions {
   created_at: Generated<Timestamp>;
   current_period_end: Timestamp | null;
   gateway_subscription_id: string | null;
+  gateway_updated_at: Timestamp | null;
   id: Generated<string>;
   org_id: string | null;
+  pause_starts_at: Timestamp | null;
   paused_until: Timestamp | null;
   plan_id: string;
   status: string;
@@ -1143,9 +1169,11 @@ export interface UserSettings {
 }
 
 export interface WebhookEvents {
+  customer_ref: string | null;
   error: string | null;
   event_id: string;
   id: Generated<string>;
+  parked_at: Timestamp | null;
   payload: Json;
   processed_at: Timestamp | null;
   provider: string;
@@ -1165,6 +1193,7 @@ export interface DB {
   ats_reports: AtsReports;
   audit_logs: AuditLogs;
   billing_accounts: BillingAccounts;
+  billing_ledger: BillingLedger;
   board_fetch_runs: BoardFetchRuns;
   board_job_candidates: BoardJobCandidates;
   board_jobs: BoardJobs;

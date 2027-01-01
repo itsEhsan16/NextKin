@@ -1,6 +1,7 @@
 import type { EmailPort } from '../email/email';
 import type { PaymentProvider } from '../payments/types';
 import type { ForgetAnalytics } from '../services/analyticsErasure';
+import { sendBillingEmail, type Seller } from '../services/billingEmail';
 import { processWebhook } from '../services/billingWebhooks';
 import { buildDataExport } from '../services/privacy';
 import { runPromptEvaluation } from '../services/admin/prompts';
@@ -61,7 +62,7 @@ export interface WorkerDeps {
   /** The link reader (toreview §144.3). Without it, a link fails with a plain message. */
   links?: LinkReader;
   /** Billing (P12-07): stored webhooks are applied here. Without it, webhook messages fail and dead-letter. */
-  billing?: { provider: PaymentProvider; email: EmailPort };
+  billing?: { provider: PaymentProvider; email: EmailPort; seller?: Seller };
   /** P12-03: evaluate prompt releases with the gateway (a live model route); otherwise the reference model. */
   liveEvals?: boolean;
   /** P12-02: the audit archive bucket for the nightly export. */
@@ -88,6 +89,9 @@ export interface WorkerFiles {
   parse?: Partial<IsolationLimits>;
   teaser: { perIpPerHour: number; ipSalt: string };
 }
+
+/** Longer than any nightly job takes today (the slowest are a few minutes). */
+const MAINTENANCE_LIMIT_SECONDS = 30 * 60;
 
 export function buildWorker(deps: WorkerDeps) {
   const { log } = deps;
@@ -170,21 +174,25 @@ export function buildWorker(deps: WorkerDeps) {
     },
   });
 
+  const applyWebhook = async (webhookEventId: string) => {
+    if (!deps.billing) throw new Error('this worker was built without billing (P12)');
+    const applied = await processWebhook({ db: deps.db, log, ...deps.billing }, webhookEventId);
+    log.info({ event: 'billing.webhook_processed', applied }, 'billing webhook processed');
+  };
+
   const maintenance = createConsumer({
     name: 'maintenance',
     queue: deps.queue,
     sources: ['maintenance'],
     concurrency: 1,
     visibilitySeconds: 120,
+    // One job at a time: without a limit, one that hangs holds up every other (audit M22).
+    maxHandlerSeconds: MAINTENANCE_LIMIT_SECONDS,
     log,
     handler: async (message) => {
       const envelope = message.envelope;
-      if (envelope?.type === 'billing.webhook') {
-        if (!deps.billing) throw new Error('this worker was built without billing (P12)');
-        const applied = await processWebhook({ db: deps.db, log, ...deps.billing }, envelope.payload.webhookEventId);
-        log.info({ event: 'billing.webhook_processed', applied }, 'billing webhook processed');
-        return;
-      }
+      // Payment events queued before the billing queue existed; new ones go there.
+      if (envelope?.type === 'billing.webhook') return applyWebhook(envelope.payload.webhookEventId);
       if (envelope?.type === 'prompt.evaluate') {
         // P12-03: with a live model route the worker's gateway evaluates; otherwise the reference model.
         const outcome = await runPromptEvaluation({ db: deps.db, log, gateway: deps.liveEvals ? deps.gateway : null, run: runTemplateEval }, envelope.payload.evaluationId);
@@ -218,12 +226,36 @@ export function buildWorker(deps: WorkerDeps) {
     },
   });
 
+  // Payment events have their own queue (toreview §323): one lane per customer, and no waiting behind
+  // a nightly job. Each is a short write and at most a few gateway calls.
+  const billing = createConsumer({
+    name: 'billing',
+    queue: deps.queue,
+    sources: ['billing'],
+    concurrency: 4,
+    visibilitySeconds: 60,
+    maxHandlerSeconds: 120,
+    log,
+    handler: async (message) => {
+      if (!deps.billing) throw new Error('this worker was built without billing (P12)');
+      const envelope = message.envelope;
+      if (envelope?.type === 'billing.webhook') return applyWebhook(envelope.payload.webhookEventId);
+      if (envelope?.type === 'billing.email') {
+        const outcome = await sendBillingEmail({ db: deps.db, ...deps.billing }, envelope.payload);
+        log.info({ event: 'billing.email_processed', outcome }, 'billing email processed');
+        return;
+      }
+      throw new Error(`unexpected ${envelope?.type} on the billing queue`);
+    },
+  });
+
   const relay = createOutboxRelay({ db: deps.db, queue: deps.queue, log });
   const scheduler = createScheduler({ db: deps.db, log });
 
   return {
     generations,
     maintenance,
+    billing,
     relay,
     scheduler,
     runner,
@@ -232,13 +264,14 @@ export function buildWorker(deps: WorkerDeps) {
       if (deps.scheduler !== false) scheduler.start();
       generations.start();
       maintenance.start();
+      billing.start();
     },
     /** SIGTERM: stop taking work, finish or release in-flight work, then flush the outbox once. */
     async stop(graceMs = 20_000) {
       scheduler.stop();
-      const results = await Promise.all([generations.stop(graceMs), maintenance.stop(graceMs)]);
+      const results = await Promise.all([generations.stop(graceMs), maintenance.stop(graceMs), billing.stop(graceMs)]);
       await relay.stop();
-      return { generations: results[0], maintenance: results[1] };
+      return { generations: results[0], maintenance: results[1], billing: results[2] };
     },
   };
 }

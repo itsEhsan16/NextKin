@@ -79,6 +79,11 @@ const schema = z.object({
   // Stripe Tax on checkout (§13.4). Off only until Stripe Tax is set up in the Dashboard, since
   // Stripe refuses an automatic-tax session without it.
   STRIPE_AUTOMATIC_TAX: bool.default(true),
+  // Who sells NextKin Pro, as invoice emails print it (toreview §323). Set per deployment, never in
+  // the repository: the registered name, the address (lines separated by |) and a tax ID if there is one.
+  BILLING_SELLER_NAME: z.string().max(200).optional(),
+  BILLING_SELLER_ADDRESS: z.string().max(500).optional(),
+  BILLING_SELLER_TAX_ID: z.string().max(100).optional(),
   PAYMENT_FAKE_SECRET: z.string().min(16).default('local-fake-payments-secret-not-real'),
   // P12-05: where write-only provider keys go. `local` is Valkey (a stand-in); `aws` is Secrets Manager at X-05.
   SECRETS_ADAPTER: z.enum(['local', 'aws']).default('local'),

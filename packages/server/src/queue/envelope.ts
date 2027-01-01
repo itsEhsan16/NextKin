@@ -10,7 +10,7 @@ import { z } from 'zod';
  * and consumers are idempotent for anything older.
  */
 
-export const QUEUES = ['generation-priority', 'generation-standard', 'maintenance'] as const;
+export const QUEUES = ['generation-priority', 'generation-standard', 'maintenance', 'billing'] as const;
 export type QueueName = (typeof QUEUES)[number];
 export type DlqName = `${QueueName}-dlq`;
 export const dlqOf = (queue: QueueName): DlqName => `${queue}-dlq`;
@@ -62,6 +62,9 @@ export const renderCompileSchema = z.object({ renderId: z.uuid(), userId: z.uuid
 export const resumeFitSchema = z.object({ fitId: z.uuid(), userId: z.uuid(), resumeId: z.uuid(), versionId: z.uuid() }).strict();
 // P12: a stored billing webhook to apply; a data-export bundle to build.
 export const billingWebhookSchema = z.object({ webhookEventId: z.uuid() }).strict();
+/** A billing email about one payment: its invoice, or why it was refunded. Ids only, never an address. */
+export const BILLING_EMAILS = ['invoice', 'refused_country', 'duplicate'] as const;
+export const billingEmailSchema = z.object({ paymentId: z.uuid(), userId: z.uuid(), notice: z.enum(BILLING_EMAILS) }).strict();
 export const accountExportSchema = z.object({ exportId: z.uuid(), userId: z.uuid() }).strict();
 export const promptEvaluateSchema = z.object({ evaluationId: z.uuid() }).strict();
 
@@ -81,6 +84,7 @@ export const envelopeSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('render.compile'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: renderCompileSchema }),
   z.object({ type: z.literal('resume.fit'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: resumeFitSchema }),
   z.object({ type: z.literal('billing.webhook'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: billingWebhookSchema }),
+  z.object({ type: z.literal('billing.email'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: billingEmailSchema }),
   z.object({ type: z.literal('prompt.evaluate'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: promptEvaluateSchema }),
   z.object({ type: z.literal('account.export'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: accountExportSchema }),
   z.object({

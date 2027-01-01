@@ -127,6 +127,8 @@ RUN npm install --no-save --no-audit --no-fund "playwright-core@${PLAYWRIGHT_VER
 COPY --from=build --chown=node:node /repo/packages/server/dist/worker.mjs ./dist/worker.mjs
 COPY --from=build --chown=node:node /repo/packages/server/dist/parse-worker.mjs ./dist/parse-worker.mjs
 COPY --from=build --chown=node:node /repo/packages/server/dist/render-check.mjs ./dist/render-check.mjs
+# The replay tool for jobs that failed every retry (aws/runbooks/dlq-replay.md): `node dist/dlq-replay.mjs`.
+COPY --from=build --chown=node:node /repo/packages/server/dist/dlq-replay.mjs ./dist/dlq-replay.mjs
 COPY --chown=node:node packages/server/vendor/tessdata ./vendor/tessdata
 # Export (P10-04): the templates load only these fonts, served by the renderer; nothing is fetched.
 COPY --chown=node:node packages/server/assets/fonts ./assets/fonts
