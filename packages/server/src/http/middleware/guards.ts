@@ -218,7 +218,7 @@ export function idempotent(store: IdempotencyStore, options: { required: boolean
 // Kill switches (P3-11). A feature switched off answers 503 with its degraded message, no deploy.
 export function feature(flags: Flags, name: Feature, message: string): MiddlewareHandler<ApiEnv> {
   return async (c, next) => {
-    if (!(await flags.isEnabled(name))) throw errors.unavailable(message);
+    if (!(await flags.isEnabled(name))) throw errors.unavailable(message, { reason: `${name}_off` }); // so the apps can tell a pause from a busy moment
     await next();
   };
 }

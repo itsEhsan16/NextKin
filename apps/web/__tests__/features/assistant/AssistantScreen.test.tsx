@@ -63,6 +63,24 @@ describe('AssistantScreen (767:2, 767:275, 772:2, 772:165)', () => {
     ).toBeInTheDocument();
   });
 
+  it('says why a message was refused, and keeps what was typed', async () => {
+    const paused = 'NextKin’s AI features are paused for now.';
+    const send = jest
+      .spyOn(repos.assistant, 'send')
+      .mockRejectedValue(
+        Object.assign(new Error(paused), { code: 'UNAVAILABLE', details: { reason: 'ai_off' } }),
+      );
+    const user = userEvent.setup();
+    render();
+    await screen.findByRole('list', { name: 'Conversation' }, wait);
+
+    const composer = screen.getByRole('textbox', { name: /message|question|ask/i });
+    await user.type(composer, 'Is my resume ready?{Enter}');
+    expect(await screen.findByText(paused, {}, wait)).toBeInTheDocument();
+    expect(composer).toHaveValue('Is my resume ready?');
+    send.mockRestore();
+  });
+
   it('starts a new chat on the welcome, and reopens an earlier one', async () => {
     const user = userEvent.setup();
     render();

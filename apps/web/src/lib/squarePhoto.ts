@@ -1,3 +1,5 @@
+import { colors } from '@/theme/tokens';
+
 /** The side a profile photo is kept at: sharp at the largest circle the app draws. */
 const SIDE = 512;
 
@@ -15,7 +17,7 @@ export async function squarePhoto(file: File): Promise<Blob> {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('no canvas');
   // JPEG has no see-through: a transparent logo sits on white rather than black.
-  context.fillStyle = '#fff';
+  context.fillStyle = colors.surfaceCard;
   context.fillRect(0, 0, SIDE, SIDE);
   context.drawImage(
     image,

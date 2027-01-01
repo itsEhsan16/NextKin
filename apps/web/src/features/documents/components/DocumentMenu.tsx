@@ -141,10 +141,11 @@ export function DocumentMenu({ document }: { document: CareerDocument }) {
         busy={remove.isPending}
         onCancel={() => setConfirming(false)}
         onConfirm={() =>
-          remove.mutate(document.id, {
-            onSuccess: () => showToast(`Deleted “${document.title}”.`, { tone: 'success' }),
-            onError: () => showToast('We couldn’t delete it. Try again.', { tone: 'error' }),
-          })
+          // Awaited rather than passed to mutate: this menu leaves with its row, callbacks and all.
+          void remove.mutateAsync(document.id).then(
+            () => showToast(`Deleted “${document.title}”.`, { tone: 'success' }),
+            () => showToast('We couldn’t delete it. Try again.', { tone: 'error' }),
+          )
         }
       />
     </>

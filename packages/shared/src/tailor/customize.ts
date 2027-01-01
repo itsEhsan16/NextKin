@@ -320,6 +320,8 @@ export function startErrorLine(error: unknown, fallback = 'We couldn’t start t
       if (isDailyLimit(error) && typeof e.message === 'string') return e.message;
       return 'That’s a lot of runs in a short time. Wait a minute, then try again.';
     case 'UNAVAILABLE':
+      // AI switched off by staff: a minute's wait won't help, and the server's message says so.
+      if ((e.details as { reason?: unknown } | null)?.reason === 'ai_off' && typeof e.message === 'string') return e.message;
       return 'NextKin is busy right now. Try again in a minute.';
     case 'INTERNAL':
       return 'Something went wrong on our side. Try again; tell us if it keeps happening.';

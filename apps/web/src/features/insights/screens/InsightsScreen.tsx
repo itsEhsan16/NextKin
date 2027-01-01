@@ -134,12 +134,12 @@ function Dashboard({ data, range }: { data: CareerInsights; range: InsightsRange
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <ProgressCard pageRange={range} />
         <StagesCard stages={data.stages} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <SkillsCard skills={data.skills} jobs={data.skillJobs} />
         <RolesCard roles={data.roles} />
       </div>
@@ -203,12 +203,12 @@ export function InsightsScreen() {
               <Skeleton key={card} className="h-28 rounded-lg" />
             ))}
           </div>
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             {[0, 1].map((card) => (
               <Skeleton key={card} className="h-[310px] rounded-lg" />
             ))}
           </div>
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             {[0, 1].map((card) => (
               <Skeleton key={card} className="h-[320px] rounded-lg" />
             ))}

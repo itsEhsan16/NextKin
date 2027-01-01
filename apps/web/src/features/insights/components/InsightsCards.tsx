@@ -159,11 +159,11 @@ export function SkillsCard({ skills, jobs }: { skills: CareerInsights['skills'];
       />
       <dl className="mt-7 flex flex-col gap-5">
         {skills.map(({ label, jobs: asking, onProfile }) => (
-          <div key={label} className="flex items-center gap-4">
-            <dt className="w-[150px] shrink-0 truncate text-body-m font-medium text-text-primary">
+          <div key={label} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:flex-nowrap">
+            <dt className="w-full shrink-0 truncate sm:w-[150px] text-body-m font-medium text-text-primary">
               {label}
             </dt>
-            <dd className="flex min-w-0 flex-1 items-center gap-4">
+            <dd className="flex min-w-0 flex-1 basis-full items-center gap-4 sm:basis-0">
               <Bar
                 pct={jobs === 0 ? 0 : (asking / jobs) * 100}
                 label={`${label}: ${asking} of ${jobs} jobs`}

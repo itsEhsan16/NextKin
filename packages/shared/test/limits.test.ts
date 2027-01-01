@@ -76,5 +76,7 @@ describe('a run that cannot be sent says why (toreview §212.5)', () => {
     expect(startErrorLine({ code: 'UNKNOWN_CODE', details: null }, 'Custom')).toBe('Custom');
     // A busy service says so instead of the plain line (owner, 2026-11-22).
     expect(startErrorLine({ code: 'UNAVAILABLE', details: null }, 'Custom')).toMatch(/busy/);
+    // AI switched off is a pause, not a busy minute.
+    expect(startErrorLine({ code: 'UNAVAILABLE', message: 'AI is paused.', details: { reason: 'ai_off' } })).toBe('AI is paused.');
   });
 });

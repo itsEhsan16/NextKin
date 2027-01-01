@@ -38,7 +38,7 @@ export const errors = {
     new AppError('RATE_LIMITED', 'Too many requests. Try again shortly.', { retryAfterSeconds }, {
       'Retry-After': String(retryAfterSeconds),
     }),
-  unavailable: (message = 'This is temporarily unavailable.') => new AppError('UNAVAILABLE', message),
+  unavailable: (message = 'This is temporarily unavailable.', details: unknown = null) => new AppError('UNAVAILABLE', message, details),
 };
 
 export function envelope(code: ErrorCode, message: string, details: unknown, requestId: string | null): ErrorEnvelope {

@@ -10,10 +10,12 @@ import {
   useJob,
   useResume,
   useOpenAssistantThread,
+  isConsentRequired,
   useSendAssistantMessage,
   useStartAssistantChat,
   useSubscription,
 } from '@nextkin/shared/queries';
+import { startErrorLine } from '@nextkin/shared/tailor/customize';
 import { useRef, useState } from 'react';
 
 import { cn } from '@/lib/cn';
@@ -99,10 +101,14 @@ export function AssistantScreen({ jobId, resumeId }: { jobId?: string; resumeId?
           setDraft('');
           setPicked([]);
         },
-        onError: () =>
-          showToast("Your message didn't send. Check your connection and try again.", {
-            tone: 'error',
-          }),
+        // Consent has its own dialog; a pause, a daily limit or a lost connection each say so.
+        onError: (error) => {
+          if (isConsentRequired(error)) return;
+          showToast(
+            startErrorLine(error, "Your message didn't send. Check your connection and try again."),
+            { tone: 'error' },
+          );
+        },
       },
     );
   };

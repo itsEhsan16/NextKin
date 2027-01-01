@@ -21378,3 +21378,44 @@ Merged to main and deployed (`2875e0c9`, 537 s), then migration `0065`. Deep hea
 - **Alarms (M23):** cache, scanner, typesetter, link reader, jobs waiting 15 minutes, 80% of the AI limit, failed Stripe events, failed deletions.
 
 **Not checked:** Clerk's window and the phone's changes against the real Clerk (tests use a stand-in), and PostHog's deletion against the real PostHog.
+
+## §324 — Phase 4 of the audit fixes: the missing product features (built 2027-01-02 on `feat/phase-4-product`; not pushed)
+The owner approved the three sample pages (Insights, Documents, Interview Prep) on 2027-01-02.
+
+**Release order: three steps.** Code goes out before its migrations here, so:
+1. `c3b368d5` with `42821dec`: migrations `0069`–`0075`, with no code that uses them. Deploy, then migrate.
+2. The rest of the branch. Web and server go together: the admin portal's new permissions (`support.manage`, `platform.manage`) come from the server.
+3. After that deploy, `0080` marks rubric v4 as the one in use.
+
+`fix/phase-3-billing` is not in this branch. Expect small conflicts when they meet, and §323 is in that branch's copy of this file.
+
+- **Insights (C2)** is `GET /me/insights`: jobs read, applications sent, where each stands now, the average of the latest score per resume, the skills those jobs ask for against the profile, and the roles applied to. Windows are rolling days. It shows only today's stages, since no history is kept, and no success rates.
+- **Documents (M1):** PDF, Word, text, JPG and PNG up to 10 MB, checked for viruses, then listed, opened, downloaded, renamed and deleted for good. They are in the data export and in account deletion. The type is read from the file, not its name, so text saved as `.pdf` is listed as TXT.
+- **Interview Prep on the web (H15):** the sets, a new set from a resume or a role title, and practice with marks, on the phone's rules and limits. An application at the interview stage links to its set. The "ready" notice opens the set. No voice on the web.
+- **Assistant (H10):** reads files, saved jobs and letters. A refused message now says why (paused, daily limit, no connection) instead of always blaming the connection.
+- **Jobs (H11, H14):** search reads every open job by title, company and skill; a Saved tab.
+- **Sign-in (H13, M7):** new accounts go to setup, and everyone ends on the page they asked for.
+- **Downloads (H12):** PDF and text for everyone, Word on Pro, as on the phone.
+- **Notifications (H9):** `0072` carries over only what someone clearly turned off on the web. It never turns anything on.
+- **Admin:** support queue with email replies, an AI off switch, app versions, read-only screens where an edit changed nothing, a full audit export, "Report this page" on shared pages.
+- **AI off:** people now read that AI is paused. The apps used to say "NextKin is busy right now".
+- **Privacy policy:** it said documents go to a Trash for 30 days. No app has a Trash: deleting is immediate. The line now says so, and that stored copies go after 21 days. The policy's date was not changed.
+
+**Decisions to check**
+- Only a super admin can turn AI off. Should ordinary admins be able to?
+- Which version of the terms someone accepted is not recorded. The admin page says so.
+- Prompt evaluations stop too while AI is off.
+- Sign-in, password and session records are deleted after two years (L20). Confirm the length.
+- Phone wording: "Starts in the Classic template. You can change it on the NextKin website." and "Word files you can edit".
+- Signing out offline on the phone leaves Clerk's own session to expire by itself.
+- A support account's pages ask for the prompt and provider counts and are refused (403), then leave them out. Harmless and already so; the refusals show in the browser's console.
+
+**Waits for the owner:** app links (M17) need the Apple team id and the Android signing fingerprint, then a new store build. Gmail in store builds (M19) needs Google's approval.
+
+**Left:** `/teaser/*`, `/public/skills*` and the server's trash routes have no caller. Trash could become "Undo" after a delete. A failed interview run's notice still opens Resumes on the web.
+
+**Checked in a browser** on a throwaway stack with the production build: Insights, Documents (upload, scan, download with the same bytes, rename, delete), the interview pages, a job tracked to interview and its practice link, all 19 admin screens as super admin and three as support, a reply arriving by email, and AI turned off and on. User pages were also measured at phone width.
+
+**Not checked:** questions written by the real AI model (the test stack replays recorded answers, so writing was seen only failing politely), the assistant reading a file with the real model, Clerk's real sign-in, the phone app on a device, and the live site.
+
+**Tests:** web 1,034, phone 1,746, shared 588, engines 254, server unit 605 (1 skipped), integration 1,884 (9 skipped: the LaTeX compiler and the stand-in sign-in server were not in the test stacks). Type checks clean for web, phone, server and shared, lint has no errors, and the production web build passes.
