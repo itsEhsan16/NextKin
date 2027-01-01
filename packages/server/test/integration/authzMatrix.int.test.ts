@@ -3,8 +3,10 @@ import { openApiDocument } from '../../src/http/app';
 import { PERMISSIONS, type StaffLevel } from '../../src/services/admin/permissions';
 import { businessMatrix } from './fixtures/matrix/business';
 import { contentMatrix } from './fixtures/matrix/content';
+import { operationsMatrix } from './fixtures/matrix/operations';
 import { peopleMatrix } from './fixtures/matrix/people';
 import { staffMatrix } from './fixtures/matrix/staff';
+import { supportMatrix } from './fixtures/matrix/support';
 import { trustMatrix } from './fixtures/matrix/trust';
 import type { Access, MatrixEntry } from './fixtures/matrix/types';
 import { makeStaff, staffLogin } from './fixtures/staffAccounts';
@@ -89,6 +91,12 @@ const MATRIX: Record<string, Entry> = {
   'POST /api/v1/uploads/presign': { access: 'user', body: { purpose: 'resume', fileName: 'cv.pdf', contentType: 'application/pdf', size: 1000 } },
   'POST /api/v1/uploads/{id}/confirm': { access: 'user' },
   'GET /api/v1/uploads/{id}': { access: 'user' },
+  'GET /api/v1/documents': { access: 'user' },
+  'POST /api/v1/documents': { access: 'user', body: { uploadId: '00000000-0000-7000-8000-000000000000' } },
+  'GET /api/v1/documents/{id}': { access: 'user' },
+  'PATCH /api/v1/documents/{id}': { access: 'user', body: {} },
+  'DELETE /api/v1/documents/{id}': { access: 'user' },
+  'GET /api/v1/documents/{id}/file': { access: 'user' },
   'POST /api/v1/resume-parse': { access: 'user', body: { uploadId: '00000000-0000-7000-8000-000000000000' } },
   'GET /api/v1/resume-parse/{id}': { access: 'user' },
   'POST /api/v1/resume-parse/{id}/apply': { access: 'user', body: {} },
@@ -179,6 +187,7 @@ const MATRIX: Record<string, Entry> = {
   'POST /api/v1/applications': { access: 'user', body: { jobId: 'matrix-probe' } },
   'PATCH /api/v1/applications/{id}': { access: 'user', body: { status: 'interview' } },
   'POST /api/v1/applications/{id}/check-in': { access: 'user' },
+  'PUT /api/v1/applications/{id}/resume': { access: 'user', body: { resumeId: null } },
   'GET /api/v1/applications/asks': { access: 'user' },
   'POST /api/v1/applications/asks': { access: 'user', body: { resumeId: 'matrix-probe' } },
   'POST /api/v1/applications/asks/{id}/answer': { access: 'user', body: { answer: 'no' } },
@@ -259,7 +268,6 @@ const MATRIX: Record<string, Entry> = {
   'GET /api/v1/public/skills': { access: 'public' },
   'GET /api/v1/public/skills/trending': { access: 'public' },
   'GET /api/v1/public/skills/{slug}': { access: 'public' },
-  'GET /api/v1/public/sitemap.xml': { access: 'public' },
   // P11: shareable ATS reports.
   'POST /api/v1/resumes/{id}/share': { access: 'user' },
   'GET /api/v1/shared-reports': { access: 'user' },
@@ -284,6 +292,8 @@ const MATRIX: Record<string, Entry> = {
   ...businessMatrix,
   ...trustMatrix,
   ...staffMatrix,
+  ...supportMatrix,
+  ...operationsMatrix,
 };
 
 const ALLOWED: Record<Access, Role[]> = {

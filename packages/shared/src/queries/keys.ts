@@ -31,6 +31,8 @@ export const qk = {
     all: ['resumes'] as const,
     list: () => ['resumes', 'list'] as const,
     detail: (id: string) => ['resumes', 'detail', id] as const,
+    /** The public report links given out (audit M16). */
+    shareLinks: () => ['resumes', 'share-links'] as const,
     score: (id: string) => ['resumes', 'score', id] as const,
     versions: (id: string) => ['resumes', 'versions', id] as const,
     /** What one version changed and why (toreview §146.5). */
@@ -128,6 +130,7 @@ export const qk = {
   documents: {
     all: ['documents'] as const,
     list: () => ['documents', 'list'] as const,
+    file: (id: string) => ['documents', 'file', id] as const,
   },
   admin: {
     all: ['admin'] as const,

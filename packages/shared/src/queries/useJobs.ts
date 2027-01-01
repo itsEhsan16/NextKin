@@ -220,6 +220,16 @@ export function useCheckInApplication() {
   });
 }
 
+/** Which resume went with an application, as the candidate says (audit M6). */
+export function useSetApplicationResume() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, resumeId }: { id: string; resumeId: string | null }) =>
+      repos.jobs.setApplicationResume(id, resumeId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: qk.jobs.applications() }),
+  });
+}
+
 /** TAILOR 00c: the job a copied link names, read before anything is kept. */
 export function useJobLinkPreview(url: string) {
   return useQuery({

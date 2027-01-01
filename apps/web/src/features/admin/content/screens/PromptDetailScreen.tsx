@@ -19,7 +19,7 @@ import { SandboxCard } from '../prompts/SandboxCard';
 import { StageCard, VersionsCard } from '../prompts/VersionsCard';
 import { errorMessage, formatScore } from '../format';
 import { formatPromptDay } from '../prompts/promptDates';
-import { ActionButton, TextAction } from '../ui/ContentBits';
+import { ActionButton, InfoAlert, TextAction } from '../ui/ContentBits';
 
 /**
  * One pipeline stage's prompt (Figma 407:3141): its versions and stage facts on the left, the
@@ -73,8 +73,10 @@ function Loaded({ detail }: { detail: PromptDetail }) {
   const previous = detail.versions
     .filter((v) => v.version < detail.activeVersion)
     .sort((a, b) => b.version - a.version)[0];
-  const draft = detail.draft;
-  const ready = Boolean(draft && detail.eval?.version === draft.version && detail.eval.passed);
+  // No eval covers it, so nothing drafted here could ever be published (audit M28).
+  const draft = detail.hasEval ? detail.draft : null;
+  const ready = Boolean(draft?.ready);
+  const score = draft && detail.eval?.version === draft.version ? detail.eval.score : null;
 
   // "Rewrites resume bullets toward the job. Active v14 since Nov 5 · Draft v15 by Marco K."
   const live = `Active v${detail.activeVersion} since ${formatPromptDay(detail.activeSince, false)}`;
@@ -112,9 +114,18 @@ function Loaded({ detail }: { detail: PromptDetail }) {
           <SandboxCard detail={detail} />
         </div>
         <div className="flex flex-col gap-6">
-          <EvalCard detail={detail} />
-          <PublishGateAlert />
-          <ChangeNoteCard key={draft?.version ?? 'live'} detail={detail} />
+          {detail.hasEval ? (
+            <>
+              <EvalCard detail={detail} />
+              <PublishGateAlert />
+              <ChangeNoteCard key={draft?.version ?? 'live'} detail={detail} />
+            </>
+          ) : (
+            <InfoAlert title="Ships with a release">
+              No eval covers this prompt, so it can’t be changed or published here. Its text changes
+              with a release of NextKin.
+            </InfoAlert>
+          )}
         </div>
       </div>
 
@@ -127,7 +138,7 @@ function Loaded({ detail }: { detail: PromptDetail }) {
           title={`Publish ${detail.name} v${draft.version}?`}
           description={
             ready
-              ? `v${draft.version} replaces v${detail.activeVersion} for every run from now on. It passed its eval at ${formatScore(detail.eval!.score)}. The publish is written to the audit log, and rolling back stays one click away.`
+              ? `v${draft.version} replaces v${detail.activeVersion} for every run from now on. It passed its eval${score === null ? '' : ` at ${formatScore(score)}`}. The publish is written to the audit log, and rolling back stays one click away.`
               : `v${draft.version} hasn't passed an eval yet, so it can't be published. Run its eval first.`
           }
           confirm={{

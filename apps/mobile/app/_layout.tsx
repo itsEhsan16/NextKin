@@ -79,7 +79,6 @@ export default function RootLayout() {
           <Stack.Screen name="share" />
           <Stack.Screen name="create/upload" />
           <Stack.Screen name="create/upload-review" />
-          <Stack.Screen name="create/import-linkedin" />
           <Stack.Screen name="resumes/new" />
           <Stack.Screen name="generations/[id]" />
           <Stack.Screen name="upgrade" />
@@ -92,6 +91,7 @@ export default function RootLayout() {
           <Stack.Screen name="support/contact" />
           <Stack.Screen name="account/email" />
           <Stack.Screen name="account/export" />
+          <Stack.Screen name="account/shared-links" />
           <Stack.Screen name="account/password" />
           <Stack.Screen name="profile/index" />
           <Stack.Screen name="settings" />

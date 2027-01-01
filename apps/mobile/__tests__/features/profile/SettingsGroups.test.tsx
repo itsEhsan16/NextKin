@@ -8,6 +8,7 @@ import { createQueryClient } from '@/data/queries';
 import { resetMockRepos } from '@/data/repos';
 import { useProfileStore } from '@/features/profile';
 import { SettingsGroups } from '@/features/profile/components/SettingsGroups';
+import { appVersionLine } from '@/lib';
 
 const mockPush = jest.fn();
 const clients: QueryClient[] = [];
@@ -74,7 +75,9 @@ describe('SettingsGroups', () => {
     ]) {
       expect(screen.getByLabelText(label)).toBeOnTheScreen();
     }
-    expect(screen.getByText('NextKin 1.0.0 (build 128)')).toBeOnTheScreen();
+    // The real build, never the artboard's number (audit L12).
+    expect(screen.queryByText(/build 128/)).toBeNull();
+    expect(screen.getByText(appVersionLine())).toBeOnTheScreen();
 
     // — Pickers and confirms are sheets, not routes —
     // Light-only and English-only for now, so neither row is offered (owner, 2026-12-13).

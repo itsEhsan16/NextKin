@@ -87,7 +87,7 @@ export const faqFixture: readonly FaqItem[] = [
     topic: 'billing',
     question: 'What do I get on the free plan?',
     answer:
-      '3 resume generations a month, 1 cover letter, 3 standalone ATS checks, 3 starter templates, up to 10 saved jobs, the last 3 versions of each document, and unlimited clean PDF and TXT export. Every cap is published — you will never hit a limit we did not tell you about.',
+      '3 resume generations a month, 1 cover letter, 3 standalone ATS checks, 3 ATS-safe templates, up to 10 saved jobs, the last 3 versions of each document, and unlimited clean PDF and TXT export. Every cap is published — you will never hit a limit we did not tell you about.',
   },
   {
     id: 'faq_billing_where',

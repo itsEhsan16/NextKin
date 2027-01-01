@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import type { InterviewPracticeFilter, InterviewSet } from '@/data/models';
 
-import { snapshotMarks, type MarkSnapshot } from './practiceRows';
+import { snapshotMarks, type MarkSnapshot } from '@nextkin/shared/interview/practiceRows';
 
 type InterviewState = {
   /** The practice screen's filter, and the marks as they stood when it was chosen. */

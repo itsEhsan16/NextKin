@@ -20,7 +20,7 @@ const ROUTES: readonly RegExp[] = [
   /^\/resumes\/[\w-]+$/,
   /^\/resumes\/[\w-]+\/(score|rubric|fix)$/,
   /^\/resumes\/[\w-]+\/edit\/[\w-]+$/,
-  /^\/create\/(tailor|jd-review|cover-letter|ats-check|zero-resume|upload|upload-review|import-linkedin)$/,
+  /^\/create\/(tailor|jd-review|cover-letter|ats-check|zero-resume|upload|upload-review)$/,
   /^\/generations\/[\w-]+$/,
   /^\/upgrade$/,
   /^\/support\/(help|contact)$/,

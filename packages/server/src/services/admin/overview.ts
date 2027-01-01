@@ -1,6 +1,7 @@
 import { sql } from 'kysely';
 
 import type { Database, Tx } from '../../db/database';
+import { UNCONNECTED_PROVIDERS } from '../../jobs/registry';
 import { activation, atsScores, conversion, currentRubricVersion, percentChange, pointsChange, reliability, runsByKind, runTimes, signups, SLA, windowsFor, type MetricRange, type Window } from './overviewMetrics';
 
 /**
@@ -171,6 +172,7 @@ export async function providersToday(tx: Tx) {
     SELECT c.provider, c.enabled, coalesce(t.calls, 0)::int AS calls, coalesce(t.errors, 0)::int AS errors
     FROM app.job_provider_configs c
     LEFT JOIN app.job_provider_calls t ON t.provider = c.provider AND t.day = (now() AT TIME ZONE 'utc')::date
+    WHERE c.provider <> ALL (${[...UNCONNECTED_PROVIDERS]}::text[])
     ORDER BY c.priority`.execute(tx);
   const total = rows.reduce((sum, row) => sum + Number(row.calls), 0);
   return rows.map((row) => ({

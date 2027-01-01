@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { createQueryClient } from '@/data/queries';
-import { mockStore, resetMockRepos } from '@/data/repos';
+import { mockStore, repos, resetMockRepos } from '@/data/repos';
 import { ResumeMenuHost, useResumesStore } from '@/features/resumes';
 import { CreateSheetProvider } from '@/navigation';
 
@@ -111,5 +111,50 @@ describe('ResumeMenuHost (RESUMES 03 wiring)', () => {
       timeout: 10000,
     });
     await waitFor(() => expect(useResumesStore.getState().menuOpen).toBe(false));
+  }, 60000);
+
+  it('says when a rename or a delete failed, and keeps what was typed (audit L10)', async () => {
+    useResumesStore.getState().openMenu(stripeDoc());
+    const queryClient = createQueryClient();
+    clients.push(queryClient);
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <QueryClientProvider client={queryClient}>
+          <CreateSheetProvider>
+            <ResumeMenuHost />
+          </CreateSheetProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>,
+    );
+    const failing = [
+      jest.spyOn(repos.resumes, 'rename').mockRejectedValue(new Error('offline')),
+      jest.spyOn(repos.resumes, 'remove').mockRejectedValue(new Error('offline')),
+    ];
+
+    await act(async () => fireEvent.press(screen.getByLabelText('Rename')));
+    await act(async () => fireEvent.changeText(screen.getByLabelText('Name'), 'New name'));
+    await act(async () => fireEvent.press(screen.getByLabelText('Save')));
+    await waitFor(() =>
+      expect(useResumesStore.getState()).toMatchObject({
+        toast: 'Couldn’t save that. Try again.',
+        toastTone: 'error',
+        menuOpen: true,
+        menuStep: 'rename',
+      }),
+    );
+    expect(screen.getByLabelText('Name').props.value).toBe('New name');
+
+    await act(async () => useResumesStore.getState().hideToast());
+    await act(async () => useResumesStore.getState().openMenu(stripeDoc()));
+    await act(async () => fireEvent.press(screen.getByLabelText('Delete')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Delete')));
+    await waitFor(() =>
+      expect(useResumesStore.getState()).toMatchObject({
+        toast: 'Couldn’t delete that. Try again.',
+        toastTone: 'error',
+        menuOpen: true,
+      }),
+    );
+    failing.forEach((spy) => spy.mockRestore());
   }, 60000);
 });

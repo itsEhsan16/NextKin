@@ -10,7 +10,7 @@ import { runBoardFetch } from '../jobs/boards/fetchRun';
 import type { BoardFetch } from '../jobs/boards/sources';
 import { purgePushMessages, runWeeklyDigest, sendDuePushes } from '../services/push';
 import { runKbCandidates } from '../services/kbCandidates';
-import { purgeEvents } from '../services/events';
+import { purgeEvents, purgeSecurityEvents } from '../services/events';
 import { expireEndedGrants } from '../services/plan';
 import { purgeNotifications, runClosingAlerts } from '../services/notifications';
 import { computeSkillTrends } from '../services/skillsExplorer';
@@ -18,6 +18,7 @@ import type { ForgetAnalytics } from '../services/analyticsErasure';
 import { purgeDeletedAccounts, purgeExpiredExports } from '../services/privacy';
 import { exportAuditDay } from '../services/admin/audit';
 import type { Database } from '../db/database';
+import { createFlags } from '../flags/flags';
 import type { Logger } from '../observability/logger';
 import { cleanupOutbox } from '../outbox/outbox';
 import type { EventPublisher } from '../pipeline/events';
@@ -28,6 +29,7 @@ import { sweepStuckGenerations } from '../services/generations';
 import { sweepStuckParses } from '../services/resumeParse';
 import { purgeDocuments, TRASH_DAYS } from '../services/resumes';
 import { purgeTeasers } from '../services/teaser';
+import { sweepDocuments } from '../services/files';
 import { sweepOrphanUploads, type UploadDeps } from '../services/uploads';
 import { cleanupSchedulerRuns } from './scheduler';
 
@@ -73,7 +75,7 @@ export async function runMaintenanceJob(job: MaintenanceJob, deps: JobDeps): Pro
       return parses + (await sweepStuckGenerations(db, deps.publisher, deps.generationTimeoutSeconds, queued, log));
     }
     case 'upload_orphan_sweep':
-      return deps.uploads ? sweepOrphanUploads(deps.uploads) : 0;
+      return deps.uploads ? (await sweepOrphanUploads(deps.uploads)) + (await sweepDocuments(deps.uploads)) : 0;
     case 'anonymous_upload_purge':
       return deps.uploads ? purgeTeasers({ db, storage: deps.uploads.storage, anonymousBucket: deps.uploads.anonymousBucket }) : 0;
     case 'outbox_cleanup':
@@ -114,7 +116,7 @@ export async function runMaintenanceJob(job: MaintenanceJob, deps: JobDeps): Pro
     case 'notification_purge':
       return purgeNotifications(db, deps.now?.());
     case 'event_purge':
-      return purgeEvents(db, deps.now?.());
+      return (await purgeEvents(db, deps.now?.())) + (await purgeSecurityEvents(db, deps.now?.()));
     case 'jobs_cache_expiry': {
       const result = await db.withSystem('maintenance: delete expired job listings', (tx) =>
         tx.deleteFrom('jobs_cache').where('expires_at', '<', sql<Date>`now()`).executeTakeFirst(),
@@ -143,7 +145,8 @@ export async function runMaintenanceJob(job: MaintenanceJob, deps: JobDeps): Pro
       // toreview §290: stored per-user matches over board jobs; no model call, so it runs everywhere.
       return runJobMatching({ db, log, ...(deps.now ? { now: deps.now() } : {}) });
     case 'board_ai_sort':
-      return deps.boardSorter ? runBoardAiSort({ db, log, sorter: deps.boardSorter }) : 0;
+      // Its senders call the model outside the gateway, so the emergency switch is read here (audit M30).
+      return deps.boardSorter && (await createFlags(db).isEnabled('ai')) ? runBoardAiSort({ db, log, sorter: deps.boardSorter }) : 0;
     case 'category_discovery':
       return runCategoryDiscovery(db, log, deps.now?.());
     case 'trending':

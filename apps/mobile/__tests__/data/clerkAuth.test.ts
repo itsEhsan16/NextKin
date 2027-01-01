@@ -28,7 +28,10 @@ const mockExchange = jest.fn();
 jest.mock('@/data/dataSource', () => ({
   auth: { clerkExchange: (token: string) => mockExchange(token) },
 }));
-jest.mock('@clerk/expo/token-cache', () => ({ tokenCache: {} }));
+const mockGetToken = jest.fn();
+jest.mock('@clerk/expo/token-cache', () => ({
+  tokenCache: { getToken: (key: string) => mockGetToken(key) },
+}));
 const mockAppleFlow = jest.fn();
 jest.mock('@clerk/expo/apple', () => ({
   useSignInWithApple: () => ({ startAppleAuthenticationFlow: mockAppleFlow }),
@@ -139,6 +142,20 @@ describe('Google on Clerk', () => {
     await act(async () => result.current.mutate(undefined, { onSuccess }));
     expect(mockExchange).toHaveBeenCalledWith('clerk-jwt');
     expect(onSuccess).toHaveBeenCalledWith({ signedIn: true, newAccount: false });
+  });
+
+  it('ends a session an offline sign-out left behind before signing in (audit L14)', async () => {
+    mockExchange.mockResolvedValue(undefined);
+    const withClient = mockClerk as typeof mockClerk & { client?: unknown };
+    withClient.client = { signedInSessions: [{ id: 'sess_old' }] };
+    mockGetToken.mockResolvedValue('client-old');
+    const { result } = await renderHook(() => useClerkGoogleSignIn());
+    await act(async () => result.current.mutate(undefined));
+    delete withClient.client;
+    expect(mockClerk.signOut).toHaveBeenCalledTimes(1);
+    expect(mockClerk.signOut.mock.invocationCallOrder[0]).toBeLessThan(
+      mockSSOFlow.mock.invocationCallOrder[0]!,
+    );
   });
 
   it('never blames the password when our server refuses the token (§313)', async () => {

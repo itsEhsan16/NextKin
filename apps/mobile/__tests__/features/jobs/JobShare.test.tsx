@@ -5,9 +5,13 @@ import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { useMockModeStore } from '@/data/mock';
 import { createQueryClient } from '@/data/queries';
-import { resetMockRepos } from '@/data/repos';
+import { mockStore, resetMockRepos } from '@/data/repos';
 import { JobDetailScreen, useJobsStore } from '@/features/jobs';
-import { JOB_LINK_COPIED, JOB_SHARE_UNAVAILABLE } from '@/features/jobs/hooks/useJobsActions';
+import {
+  JOB_LINK_COPIED,
+  JOB_SHARE_UNAVAILABLE,
+  listingUrl,
+} from '@/features/jobs/hooks/useJobsActions';
 
 /** Only the two native side effects are stubbed; everything else in @/lib stays real. */
 jest.mock('@/lib', () => ({
@@ -53,9 +57,23 @@ describe('Share this job — the fallback when no OS sheet answers', () => {
     useJobsStore.setState(INITIAL, true);
   });
 
+  it('prefers the page a copied link came from, and never shares something that isn’t a link', () => {
+    const job = mockStore.state.jobs[0]!;
+    const applyUrl = 'https://a.test/apply';
+    expect(listingUrl({ ...job, applyUrl, sourceUrl: 'https://a.test/job' })).toBe(
+      'https://a.test/job',
+    );
+    expect(listingUrl({ ...job, applyUrl, sourceUrl: undefined })).toBe(applyUrl);
+    expect(listingUrl({ ...job, applyUrl: 'mailto:hr@a.test', sourceUrl: undefined })).toBe(
+      undefined,
+    );
+  });
+
   it('says the job went to the clipboard, or that nothing on the device could take it', async () => {
     lib.shareText.mockResolvedValue('unavailable');
     lib.copyToClipboard.mockResolvedValue('done');
+    const stripe = mockStore.state.jobs.find((job) => job.id === 'job_stripe')!;
+    stripe.applyUrl = 'https://jobs.example.test/stripe-1';
 
     const queryClient = createQueryClient();
     clients.push(queryClient);
@@ -72,12 +90,12 @@ describe('Share this job — the fallback when no OS sheet answers', () => {
     await waitFor(() => expect(screen.getByText(JOB_LINK_COPIED)).toBeOnTheScreen(), {
       timeout: 10000,
     });
-    // What was shared names the role and company; it deliberately carries no link — `Job` has
-    // no listing URL, and a share that opened the company homepage would read as the posting.
+    // What was shared names the role and company, and carries the listing's own address, which
+    // opens for anyone: never NextKin's job page, which needs an account (audit L13).
     const shared = lib.shareText.mock.calls[0]?.[0] as string;
     expect(shared).toContain('Senior Product Designer');
     expect(shared).toContain('Stripe');
-    expect(shared).not.toMatch(/https?:\/\//);
+    expect(shared).toContain('https://jobs.example.test/stripe-1');
 
     // — Neither the sheet nor the clipboard: a different sentence, still on screen —
     await act(async () => useJobsStore.getState().hideToast());

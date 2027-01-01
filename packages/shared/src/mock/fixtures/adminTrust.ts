@@ -462,7 +462,7 @@ const DRAWN_EVENTS: DrawnEvent[] = [
     'ehsan',
     'Replaced provider key',
     'provider',
-    'provider adzuna',
+    'provider arbeitnow',
     '90-day key rotation',
   ],
   [
@@ -590,7 +590,7 @@ export function adminSettingsFixture(): AdminSettings {
     currentIp: '41.216.88.7',
     lastSignIn: { at: pastLocalAt(8, 57), ip: '41.216.88.7' },
     retention: [
-      { label: 'Security events', value: 'Kept 2 years' },
+      { label: 'Security events', value: '24 months, then deleted' },
       { label: 'Audit log', value: 'Kept indefinitely, append-only' },
       { label: 'Deleted accounts', value: 'Purged within 30 days' },
       { label: 'Generation logs', value: '90 days, then aggregates only' },

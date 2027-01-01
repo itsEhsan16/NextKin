@@ -4,7 +4,7 @@ import { parseCidr, networkAllows, type AllowedNetwork } from '../../auth/staff/
 import { readAdminPolicy, type StaffAuth } from '../../auth/staff/service';
 import type { Database } from '../../db/database';
 import { errors } from '../../http/errors';
-import { RETENTION_MONTHS as EVENT_MONTHS } from '../events';
+import { RETENTION_MONTHS as EVENT_MONTHS, SECURITY_EVENT_MONTHS } from '../events';
 import { TRASH_DAYS } from '../resumes';
 import { writeAudit, type RequestMeta } from './audit';
 import type { Staff } from './permissions';
@@ -18,11 +18,11 @@ export const SESSION_TIMEOUTS = [15, 30, 60, 120] as const;
 
 /**
  * What the server actually keeps, from the jobs that purge it (`scheduler/scheduler.ts`). Nothing is
- * claimed that no job enforces: security events have no purge yet, so they say so.
+ * claimed that no job enforces.
  */
 const RETENTION = [
   { label: 'Audit log', value: 'Kept indefinitely, append-only' },
-  { label: 'Security events', value: 'Kept; no purge job yet' },
+  { label: 'Security events', value: `${SECURITY_EVENT_MONTHS} months, then deleted` },
   { label: 'Deleted accounts', value: 'Purged at the next daily sweep' },
   { label: 'Deleted resumes', value: `In the trash ${TRASH_DAYS} days, then purged` },
   { label: 'Usage events', value: `${EVENT_MONTHS} months, then deleted` },

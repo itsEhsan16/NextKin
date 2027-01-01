@@ -4,6 +4,7 @@ import { createMockAdminPeopleRepo } from './adminPeopleRepo';
 import { createMockAdminContentRepo } from './adminContentRepo';
 import { createMockAdminBusinessRepo } from './adminBusinessRepo';
 import { createMockAdminJobBoardsRepo } from './adminJobBoardsRepo';
+import { createMockAdminSupportRepo } from './adminSupportRepo';
 import { createMockAdminTrustRepo } from './adminTrustRepo';
 import { createMockAssistantRepo } from './assistantRepo';
 import { adoptDocument, adoptJob } from './adopt';
@@ -52,6 +53,7 @@ export function createMockRepos(store: MockStore = createMockStore()): Repos {
   const adminContent = createMockAdminContentRepo();
   const adminBusiness = createMockAdminBusinessRepo();
   const adminTrust = createMockAdminTrustRepo();
+  const adminSupport = createMockAdminSupportRepo();
   return {
     user: createMockUserRepo(store),
     profile: createMockProfileRepo(store),
@@ -72,12 +74,14 @@ export function createMockRepos(store: MockStore = createMockStore()): Repos {
       content: adminContent,
       business: adminBusiness,
       trust: adminTrust,
+      support: adminSupport,
     }),
     adminPeople,
     adminContent,
     adminBusiness,
     adminTrust,
     adminJobBoards: createMockAdminJobBoardsRepo(),
+    adminSupport,
   };
 }
 

@@ -3,6 +3,7 @@ import type { PaymentProvider } from '../payments/types';
 import type { ForgetAnalytics } from '../services/analyticsErasure';
 import { sendBillingEmail, type Seller } from '../services/billingEmail';
 import { processWebhook } from '../services/billingWebhooks';
+import { sendSupportEmail } from '../services/supportEmail';
 import { buildDataExport } from '../services/privacy';
 import { runPromptEvaluation } from '../services/admin/prompts';
 import { runTemplateEval } from '../../evals/promptEval';
@@ -23,6 +24,7 @@ import { runExport } from '../services/exports';
 import { failRender, runRender } from '../services/renders';
 import { runFit } from '../services/resumeFit';
 import { runJdExtract } from '../services/jd';
+import { readDocument } from '../services/files';
 import { runParse } from '../services/resumeParse';
 import { processTeaser } from '../services/teaser';
 import { scanUpload } from '../services/uploads';
@@ -63,6 +65,8 @@ export interface WorkerDeps {
   links?: LinkReader;
   /** Billing (P12-07): stored webhooks are applied here. Without it, webhook messages fail and dead-letter. */
   billing?: { provider: PaymentProvider; email: EmailPort; seller?: Seller };
+  /** Support emails (audit A4). Without it, their messages fail and dead-letter. */
+  support?: { email: EmailPort; inbox: string };
   /** P12-03: evaluate prompt releases with the gateway (a live model route); otherwise the reference model. */
   liveEvals?: boolean;
   /** P12-02: the audit archive bucket for the nightly export. */
@@ -128,6 +132,12 @@ export function buildWorker(deps: WorkerDeps) {
         case 'upload.scan': {
           const row = await scanUpload({ ...files(), scanner: files().scanner }, envelope.payload, lastAttempt);
           log.info({ event: 'upload.scanned', status: row?.status ?? 'skipped' }, 'upload scanned');
+          return;
+        }
+        case 'document.read': {
+          const f = files();
+          const outcome = await readDocument({ db: deps.db, storage: f.storage, ocr: f.ocr, log, maxBytes: f.limits.documentBytes, limits: f.parse }, envelope.payload, lastAttempt);
+          log.info({ event: 'document.read', outcome }, 'document read');
           return;
         }
         case 'resume.parse': {
@@ -197,6 +207,12 @@ export function buildWorker(deps: WorkerDeps) {
         // P12-03: with a live model route the worker's gateway evaluates; otherwise the reference model.
         const outcome = await runPromptEvaluation({ db: deps.db, log, gateway: deps.liveEvals ? deps.gateway : null, run: runTemplateEval }, envelope.payload.evaluationId);
         log.info({ event: 'prompts.evaluated', outcome }, 'prompt evaluated');
+        return;
+      }
+      if (envelope?.type === 'support.email') {
+        if (!deps.support) throw new Error('this worker was built without support email');
+        const outcome = await sendSupportEmail({ db: deps.db, ...deps.support }, envelope.payload);
+        log.info({ event: 'support.email_processed', outcome }, 'support email processed');
         return;
       }
       if (envelope?.type === 'account.export') {

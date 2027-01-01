@@ -12,7 +12,6 @@ type CreateHref =
   | '/create/cover-letter'
   | '/create/ats-check'
   | '/create/upload'
-  | '/create/import-linkedin'
   | '/resumes/new';
 
 /**
@@ -25,7 +24,6 @@ const CREATE_ROUTES: Record<Exclude<CreateAction, 'new-resume'>, CreateHref> = {
   'cover-letter': '/create/cover-letter',
   'ats-check': '/create/ats-check',
   'upload-resume': '/create/upload',
-  'import-linkedin': '/create/import-linkedin',
   'start-from-scratch': '/resumes/new',
 };
 

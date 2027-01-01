@@ -74,7 +74,11 @@ export function PromptsTable({ stages }: { stages: PromptStage[] }) {
                 {stage.activeVersion > 0 ? <VersionChip version={stage.activeVersion} /> : dash}
               </td>
               <td className={adminTable.td}>
-                {stage.draft ? (
+                {!stage.hasEval ? (
+                  <span className="text-caption-m font-normal text-text-secondary">
+                    Ships with a release
+                  </span>
+                ) : stage.draft ? (
                   <div className="flex flex-col items-start gap-1">
                     <AdminBadge tone={stage.draft.state === 'ready' ? 'success' : 'brand'} dot>
                       v{stage.draft.version} draft

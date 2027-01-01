@@ -11,6 +11,13 @@ export const JOB_LINK_COPIED = 'Job copied to your clipboard';
 /** Said when neither the share sheet nor the clipboard was reachable. */
 export const JOB_SHARE_UNAVAILABLE = 'This device can’t share right now';
 
+/**
+ * The listing's own page: where a copied link came from, else where "Apply" goes. Never NextKin's
+ * job page, which needs an account the person receiving it may not have (audit L13).
+ */
+export const listingUrl = (job: Job): string | undefined =>
+  [job.sourceUrl, job.applyUrl].find((url) => /^https?:\/\//i.test(url ?? ''));
+
 /** Every tap target on the Jobs screens resolves here, keeping routing out of the components. */
 export function useJobsActions() {
   const router = useGuardedRouter();
@@ -29,14 +36,14 @@ export function useJobsActions() {
    */
   const shareJob = useCallback(
     (job: Job) => {
-      // Text, and deliberately no link: `Job` carries the company's website but not the listing's
-      // own URL, and a share that looks like a job posting and opens stripe.com is worse than one
-      // that plainly names the role. Add `applyUrl` to the model and this can carry it.
       const message = [
         `${job.title} at ${job.company}`,
         [job.location, REMOTE_TYPE_LABEL[job.remote]].filter(Boolean).join(' · '),
+        listingUrl(job),
         'Shared from NextKin',
-      ].join('\n');
+      ]
+        .filter(Boolean)
+        .join('\n');
       void (async () => {
         const result = await shareText(message, { title: `${job.title} at ${job.company}` });
         if (result !== 'unavailable') return;

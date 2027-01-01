@@ -13,6 +13,8 @@ export type AdminPermission =
   | 'users.read'
   | 'users.manage'
   | 'users.content'
+  | 'support.manage'
+  | 'platform.manage'
   | 'roles.assign'
   | 'audit.read'
   | 'content.manage'
@@ -27,12 +29,13 @@ export type AdminPermission =
  * would be refused. A curator sees no People and no Audit log.
  */
 export const ADMIN_ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
-  support: ['users.read', 'audit.read', 'analytics.read'],
+  support: ['users.read', 'support.manage', 'audit.read', 'analytics.read'],
   curator: ['content.manage', 'analytics.read'],
   admin: [
     'users.read',
     'users.manage',
     'users.content',
+    'support.manage',
     'audit.read',
     'content.manage',
     'plans.manage',
@@ -43,6 +46,8 @@ export const ADMIN_ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[
     'users.read',
     'users.manage',
     'users.content',
+    'support.manage',
+    'platform.manage',
     'roles.assign',
     'audit.read',
     'content.manage',
@@ -139,7 +144,7 @@ export type AdminGenerations = {
 /** The work queues staff clear, as the Overview's "Needs attention" and the sidebar's counts. */
 export type AdminQueueKey =
   | 'generationFailures'
-  | 'kbReview'
+  | 'supportTickets'
   | 'deletionRequests'
   | 'abuseReports'
   | 'promptDrafts'

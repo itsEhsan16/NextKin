@@ -139,7 +139,11 @@ describe('ApplicationScreen (toreview §147.1)', () => {
     await press('Write practice questions');
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/interview/new',
-      params: { resumeId: 'res_1', roleTitle: mockStore.state.jobs[0]?.title },
+      params: {
+        resumeId: 'res_1',
+        jobId: current().jobId,
+        roleTitle: mockStore.state.jobs[0]?.title,
+      },
     });
   });
 

@@ -55,10 +55,6 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // P11-07: the sitemap is built by the API from the published Skills Explorer entries.
-  async rewrites() {
-    return [{ source: '/sitemap.xml', destination: '/api/v1/public/sitemap.xml' }];
-  },
 };
 
 export default nextConfig;

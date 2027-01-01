@@ -35,13 +35,13 @@ describe('route adapters', () => {
   it('opens the job a link names', () => {
     mockQuery = 'job=job_google';
     render(<JobsRoute />);
-    expect(propsOf('jobs')).toEqual({ initialJobId: 'job_google' });
+    expect(propsOf('jobs')).toEqual({ initialJobId: 'job_google', initialView: 'all' });
   });
 
   it('opens on the default when the link names nothing', () => {
     mockQuery = '';
     render(<JobsRoute />);
-    expect(propsOf('jobs')).toEqual({});
+    expect(propsOf('jobs')).toEqual({ initialView: 'all' });
   });
 
   it('passes a known tab through and drops an unknown one', () => {

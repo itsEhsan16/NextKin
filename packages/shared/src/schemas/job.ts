@@ -125,6 +125,9 @@ export const applicationListSchema = z.object({ items: z.array(z.object({ applic
 /** `interviewAt` only means something on an interview; null clears the day. */
 export const applicationStatusSchema = z.object({ status: applicationStatus, interviewAt: z.iso.datetime().nullable().optional() }).strict();
 
+/** Which resume went with an application, as the candidate says; null takes it back. */
+export const applicationResumeSchema = z.object({ resumeId: z.uuid().nullable() }).strict();
+
 const many = <T extends z.ZodType>(item: T) =>
   z.preprocess((v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]), z.array(item).max(20));
 

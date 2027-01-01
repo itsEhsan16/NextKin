@@ -1,4 +1,5 @@
 import { profileCompleteness, type CompletenessKey } from '@nextkin/engines/completeness';
+import { CURRENT_RUBRIC_ID } from '@nextkin/engines/provenance';
 import { skillWarnings } from './skillChecks';
 import { DEFAULT_NOTIFICATION_PREFS, DEFAULT_NOTIFICATION_SETTINGS } from '@nextkin/shared/models/notification';
 import type { NotificationPrefs, NotificationSettings } from '@nextkin/shared/models/notification';
@@ -177,7 +178,8 @@ export async function loadProfile(tx: Tx, userId: string): Promise<LoadedProfile
  * C-11 definitions for the stats card (doc/claims-register.md):
  * - applications, interviews: the Release 2 application tracker; absent until it exists.
  * - avgAtsScore: the mean total, rounded to a whole point, of the latest report on each live
- *   resume's current version that was scored against a JD under the current rubric version.
+ *   resume's current version that was scored against a JD by the scoring method in use. The method
+ *   is the one the report says it used: older reports were filed under the wrong version (M29).
  *   Absent when there is none.
  */
 async function profileStats(tx: Tx, userId: string): Promise<ProfileStats> {
@@ -187,13 +189,12 @@ async function profileStats(tx: Tx, userId: string): Promise<ProfileStats> {
       tx
         .selectFrom('resumes as r')
         .innerJoin('ats_reports as a', (join) => join.onRef('a.resume_version_id', '=', 'r.current_version_id').onRef('a.user_id', '=', 'r.user_id'))
-        .innerJoin('rubric_versions as rv', 'rv.id', 'a.rubric_version_id')
         .distinctOn('a.resume_version_id')
         .select(['a.resume_version_id', 'a.total_bps'])
         .where('r.user_id', '=', userId)
         .where('r.trashed_at', 'is', null)
         .where('a.has_jd', '=', true)
-        .where('rv.is_current', '=', true)
+        .where(sql<string>`a.basis->'report'->'provenance'->>'rubric'`, '=', CURRENT_RUBRIC_ID)
         .where('a.total_bps', 'is not', null)
         .orderBy('a.resume_version_id')
         .orderBy('a.created_at', 'desc')

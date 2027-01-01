@@ -27,9 +27,10 @@ describe('AdminSidebar (Figma 401:1432)', () => {
     for (const group of ['People', 'Content', 'Business', 'Trust & safety']) {
       expect(within(nav).getByRole('heading', { name: group })).toBeInTheDocument();
     }
-    expect(
-      await within(nav).findByRole('link', { name: /Technology KB.*14 open/ }, wait),
-    ).toHaveAttribute('href', '/admin/technologies');
+    expect(await within(nav).findByRole('link', { name: /Support.*2 open/ }, wait)).toHaveAttribute(
+      'href',
+      '/admin/support',
+    );
     expect(within(nav).getByText('Super Admin')).toBeInTheDocument();
   });
 

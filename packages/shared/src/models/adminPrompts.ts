@@ -13,6 +13,8 @@ export type PromptStage = {
   name: string;
   description: string;
   activeVersion: number;
+  /** Whether an eval covers it. Without one it can't be published here: its changes ship with a release. */
+  hasEval: boolean;
   draft: PromptDraft | null;
   lastEval: PromptEvalSummary | null;
   /** `null` where the source doesn't report the eval threshold. */
@@ -51,13 +53,16 @@ export type PromptEvalCheck = { label: string; score: number; threshold: number 
 export type PromptEval = {
   version: number;
   at: string;
-  score: number;
-  threshold: number;
+  /** `null` where the eval is a pass-or-fail gate with no single score. */
+  score: number | null;
+  threshold: number | null;
   passed: boolean;
-  cases: number;
+  cases: number | null;
   /** The active version's score on the same set, for comparison. */
   baseline: { version: number; score: number } | null;
   checks: PromptEvalCheck[];
+  /** What a pass without a score means, where the source says so. */
+  note?: string;
 };
 
 export type SandboxBullet = { before: string; after: string; keywords: string[] };
@@ -85,7 +90,10 @@ export type PromptDetail = {
   description: string;
   activeVersion: number;
   activeSince: string;
-  draft: { version: number; author: string | null } | null;
+  /** Whether an eval covers it; without one the page is read-only. */
+  hasEval: boolean;
+  /** `ready` once this exact version passed its eval, which publishing needs. */
+  draft: { version: number; author: string | null; ready: boolean } | null;
   versions: PromptVersion[];
   /** The stage's facts; `null` where the source doesn't serve them. */
   stage: {

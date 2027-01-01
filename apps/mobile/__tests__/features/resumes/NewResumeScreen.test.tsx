@@ -4,10 +4,9 @@ import type { PropsWithChildren } from 'react';
 import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 
 import { useMockModeStore } from '@/data/mock';
-import type { Resume } from '@/data/models';
+import { DEFAULT_RESUME_TEMPLATE, RESUME_TEMPLATES, type Resume } from '@/data/models';
 import { createQueryClient, qk } from '@/data/queries';
 import { resetMockRepos } from '@/data/repos';
-import { CREATE_RESUME_FOOTNOTE } from '@/features/create/createSteps';
 import { NewResumeScreen } from '@/features/resumes';
 import { CreateSheetProvider } from '@/navigation';
 
@@ -73,8 +72,13 @@ describe('NewResumeScreen (V2 §7.11 — no artboard)', () => {
     await renderNewResume();
 
     expect(screen.getByLabelText('Resume name').props.value).toBe('');
-    // The template promise the create sheet makes is repeated here, not reworded.
-    expect(screen.getByText(CREATE_RESUME_FOOTNOTE)).toBeOnTheScreen();
+    // It names the template a resume really starts in, and promises no picker here (audit M20).
+    const starts = RESUME_TEMPLATES.find((t) => t.id === DEFAULT_RESUME_TEMPLATE)!;
+    expect(
+      screen.getByText(
+        `Starts in the ${starts.name} template. You can change it on the NextKin website.`,
+      ),
+    ).toBeOnTheScreen();
 
     await act(async () => fireEvent.press(screen.getByLabelText('Create')));
     await settle();

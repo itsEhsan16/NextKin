@@ -67,6 +67,40 @@ export async function clerkToken(options?: { skipCache?: boolean }): Promise<str
   }
 }
 
+/** Where Clerk's SDK keeps the phone's client token in the keychain (its own constant, unexported). */
+const CLERK_CLIENT_KEY = '__clerk_client_jwt';
+
+let ending: Promise<void> | null = null;
+
+async function endSession(): Promise<void> {
+  const c = clerk();
+  await c.signOut().catch(() => {});
+  // Clerk swallows a sign-out it couldn't send, and does nothing at all when it never loaded. The
+  // keychain then still names a signed-in client, and Clerk turns the next sign-in away with
+  // "already signed in" (audit L14). Only then: a clean sign-out keeps the token, which is how
+  // Clerk knows this phone and doesn't ask it for a code again.
+  if (!c.client || c.client.signedInSessions?.length)
+    await Promise.resolve(tokenCache?.clearToken?.(CLERK_CLIENT_KEY)).catch(() => {});
+}
+
+/** Ends the Clerk session on this phone, whether or not Clerk can be reached. */
+export function endClerkSession(): Promise<void> {
+  ending ??= endSession().finally(() => {
+    ending = null;
+  });
+  return ending;
+}
+
+/**
+ * Before a sign-in: waits for a sign-out still on its way (its retries would end the new session),
+ * then ends any session an earlier sign-out left in the keychain.
+ */
+export async function clearLeftoverSession(): Promise<void> {
+  await ending;
+  if (!clerk().client?.signedInSessions?.length) return;
+  if (await tokenCache?.getToken(CLERK_CLIENT_KEY)) await endClerkSession();
+}
+
 // The client only reads `accessToken`; the other two fields exist for the password store's shape.
 const CLERK_REFRESH = 'clerk-session';
 const CLERK_TOKEN_SECONDS = 60;
@@ -86,9 +120,7 @@ export function clerkTokens(exchange: (token: string) => Promise<unknown>): Toke
     },
     async set(tokens) {
       if (tokens) return;
-      await clerk()
-        .signOut()
-        .catch(() => {});
+      await endClerkSession();
     },
     async refresh(): Promise<RefreshOutcome> {
       let token: string | null;

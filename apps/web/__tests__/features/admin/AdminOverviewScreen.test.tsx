@@ -127,14 +127,14 @@ describe('AdminOverviewScreen (Figma 394:536)', () => {
     renderWithQuery(<AdminOverviewScreen />);
 
     const attention = await screen.findByRole('region', { name: 'Needs attention' }, wait);
-    expect(await within(attention).findByText('30 open', {}, wait)).toBeInTheDocument();
+    expect(await within(attention).findByText('18 open', {}, wait)).toBeInTheDocument();
     expect(within(attention).getByRole('link', { name: /Generation failures/ })).toHaveAttribute(
       'href',
       '/admin/failures',
     );
-    expect(within(attention).getByRole('link', { name: /Technology KB review/ })).toHaveAttribute(
+    expect(within(attention).getByRole('link', { name: /Support tickets/ })).toHaveAttribute(
       'href',
-      '/admin/technologies/review',
+      '/admin/support',
     );
 
     const activity = screen.getByRole('region', { name: 'Recent admin activity' });
@@ -228,7 +228,7 @@ describe('NeedsAttentionCard', () => {
     renderWithQuery(
       <NeedsAttentionCard
         queues={[
-          { key: 'kbReview', count: 0, detail: 'Diffs waiting for approve or reject' },
+          { key: 'supportTickets', count: 0, detail: 'Waiting for a reply or a close' },
           { key: 'promptDrafts', count: 0, detail: 'Need a passing eval to publish' },
         ]}
         permissions={ADMIN_ROLE_PERMISSIONS.super_admin}
@@ -248,14 +248,14 @@ describe('NeedsAttentionCard', () => {
   it('leaves out a queue the role can’t open', () => {
     renderWithQuery(
       <NeedsAttentionCard
-        queues={[{ key: 'kbReview', count: 4, detail: 'Diffs waiting for approve or reject' }]}
+        queues={[{ key: 'promptDrafts', count: 4, detail: 'Need a passing eval to publish' }]}
         permissions={ADMIN_ROLE_PERMISSIONS.curator}
         loading={false}
         error={false}
         onRetry={() => {}}
       />,
     );
-    expect(screen.getByRole('link', { name: /Technology KB review/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Prompt drafts/ })).toBeInTheDocument();
     // A curator opens no People or Trust pages, so those queues aren't named as missing.
     expect(screen.queryByText(/Deletion requests/)).not.toBeInTheDocument();
   });

@@ -4,12 +4,12 @@ import { useRef, type KeyboardEvent } from 'react';
 
 import { cn } from '@/lib/cn';
 
-export type SettingsTab = 'security' | 'sessions' | 'notifications' | 'retention';
+export type SettingsTab = 'security' | 'sessions' | 'operations' | 'retention';
 
 export const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
   { id: 'security', label: 'Security' },
   { id: 'sessions', label: 'Sessions' },
-  { id: 'notifications', label: 'Notifications' },
+  { id: 'operations', label: 'Operations' },
   { id: 'retention', label: 'Data retention' },
 ];
 

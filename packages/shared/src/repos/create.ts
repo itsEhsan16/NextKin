@@ -5,6 +5,7 @@ import { createHttpAdminPeopleRepo } from './http/adminPeopleRepo';
 import { createHttpAdminContentRepo } from './http/adminContentRepo';
 import { createHttpAdminBusinessRepo } from './http/adminBusinessRepo';
 import { createHttpAdminJobBoardsRepo } from './http/adminJobBoardsRepo';
+import { createHttpAdminSupportRepo } from './http/adminSupportRepo';
 import { createHttpAdminTrustRepo } from './http/adminTrustRepo';
 import { createHttpGenerationsRepo, GENERATIONS_FALLBACKS } from './http/generationsRepo';
 import { createHttpAssistantRepo } from './http/assistantRepo';
@@ -15,6 +16,7 @@ import { createHttpJobsRepo, JOBS_FALLBACKS } from './http/jobsRepo';
 import { createHttpNotificationsRepo, NOTIFICATIONS_FALLBACKS } from './http/notificationsRepo';
 import { createHttpProfileRepo } from './http/profileRepo';
 import { createHttpResumesRepo, RESUMES_FALLBACKS } from './http/resumesRepo';
+import { createHttpDocumentsRepo } from './http/documentsRepo';
 import type { FileUploader } from './http/uploads';
 import { createHttpUserRepo, USER_FALLBACKS, type HttpUserRepoOptions } from './http/userRepo';
 import type { Job } from '../models/job';
@@ -43,6 +45,7 @@ export const HTTP_FALLBACKS = {
   jobs: JOBS_FALLBACKS,
   interview: [],
   assistant: [],
+  documents: [],
   support: [],
   events: [],
   admin: [],
@@ -56,7 +59,7 @@ export const HTTP_REPOS = Object.keys(HTTP_FALLBACKS) as HttpRepoName[];
  * they refuse rather than show someone else's numbers as theirs (audit C2, M1). They are not in
  * `HTTP_FALLBACKS`, which lists what a served repository still leaves to the mock.
  */
-export const MOCK_ONLY_REPOS = ['documents', 'insights'] as const satisfies readonly RepoName[];
+export const MOCK_ONLY_REPOS = ['insights'] as const satisfies readonly RepoName[];
 
 const refusing = <T extends object>(repo: T, name: string): T =>
   Object.fromEntries(
@@ -131,7 +134,6 @@ export function createRepos(config: RepoConfig, mock: Repos): BuiltRepos {
   const resets: (() => void)[] = [];
   const repos: Repos = { ...mock };
   if (strict) {
-    repos.documents = refusing(mock.documents, 'documents');
     repos.insights = refusing(mock.insights, 'insights');
   }
   if (http.user === 'http') {
@@ -168,6 +170,10 @@ export function createRepos(config: RepoConfig, mock: Repos): BuiltRepos {
   if (http.assistant === 'http') {
     repos.assistant = createHttpAssistantRepo(config.http);
   }
+  if (http.documents === 'http') {
+    if (!config.uploader) throw new Error('The HTTP documents repository needs an uploader.');
+    repos.documents = createHttpDocumentsRepo(config.http, config.uploader);
+  }
   if (http.interview === 'http') {
     repos.interview = createHttpInterviewRepo(config.http, mock.interview);
   }
@@ -186,6 +192,7 @@ export function createRepos(config: RepoConfig, mock: Repos): BuiltRepos {
     repos.adminBusiness = createHttpAdminBusinessRepo(config.http);
     repos.adminTrust = createHttpAdminTrustRepo(config.http);
     repos.adminJobBoards = createHttpAdminJobBoardsRepo(config.http);
+    repos.adminSupport = createHttpAdminSupportRepo(config.http);
   }
   if (http.notifications === 'http') {
     repos.notifications = { ...mock.notifications, ...createHttpNotificationsRepo(config.http) };

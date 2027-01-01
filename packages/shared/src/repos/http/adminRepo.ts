@@ -1,7 +1,6 @@
 import type { AdminActivity, AdminQueue, AdminRole } from '../../models/admin';
 import {
   adminAuditSchema,
-  adminKbQueueSchema,
   adminMeSchema,
   adminProfileSchema,
   adminPromptsSchema,
@@ -10,6 +9,7 @@ import { matchesActivity } from '../adminRepo';
 import { NotFoundError } from '../state';
 import type { AdminRepo } from '../types';
 import { createHttpAdminPeopleRepo } from './adminPeopleRepo';
+import { createHttpAdminSupportRepo } from './adminSupportRepo';
 import { createHttpAdminTrustRepo } from './adminTrustRepo';
 import { ApiError, type HttpClient } from './client';
 import { fetchStaffNames } from './adminStaffOps';
@@ -120,11 +120,9 @@ export function createHttpAdminRepo(http: HttpClient): AdminRepo {
     queues: async () => {
       const trust = createHttpAdminTrustRepo(http);
       const people = createHttpAdminPeopleRepo(http);
-      const [failures, kb, deletions, reports, prompts, providers] = await Promise.all([
+      const [failures, support, deletions, reports, prompts, providers] = await Promise.all([
         optional(trust.failureStats()),
-        unlessForbidden(
-          http.request('/admin/kb/queue').then((raw) => adminKbQueueSchema.parse(raw)),
-        ),
+        optional(createHttpAdminSupportRepo(http).tickets('open', 1)),
         optional(people.deletionStats()),
         optional(trust.reportStats()),
         unlessForbidden(
@@ -137,10 +135,13 @@ export function createHttpAdminRepo(http: HttpClient): AdminRepo {
         const detail = failures.openNote || 'Runs waiting for a retry or a fix';
         queues.push({ key: 'generationFailures', count: failures.open, detail });
       }
-      // The review queue alone, as the KB page counts it: users' reports are a list of their own.
-      if (kb) {
-        const count = kb.candidates.length;
-        queues.push({ key: 'kbReview', count, detail: 'Diffs waiting for approve or reject' });
+      if (support) {
+        const count = support.counts.open;
+        const days = support.oldestOpenAt
+          ? Math.floor((Date.now() - Date.parse(support.oldestOpenAt)) / DAY_MS)
+          : 0;
+        const detail = days > 0 ? `Oldest has waited ${days} ${days === 1 ? 'day' : 'days'}` : 'Waiting for a reply or a close';
+        queues.push({ key: 'supportTickets', count, detail });
       }
       if (deletions) {
         const days = deletions.nextDueAt

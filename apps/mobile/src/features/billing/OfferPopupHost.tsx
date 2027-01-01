@@ -11,15 +11,12 @@ import { useEffect, useState } from 'react';
 
 import { usePlans, useResumeSubscription, useSubscription } from '@/data/queries';
 import { storage } from '@/lib';
-import { useGuardedRouter } from '@/navigation';
+import { TAB_PATHS, useGuardedRouter, useTabPrompt } from '@/navigation';
 import { Dialog } from '@/ui/Dialog';
 import { showActionFailed, showAppToast } from '@/ui/Toast';
 
 import { OfferPopupBody, OfferPopupClose } from './components/OfferPopupBody';
 import { sellsInApp } from './storePolicy';
-
-/** Only over a tab's own page: never over a pushed screen, a flow, or the plan page itself. */
-const TAB_PATHS = ['/', '/jobs', '/resumes'];
 
 /** A moment after the tab settles, so the popup never lands on a page still drawing. */
 export const OFFER_OPEN_DELAY_MS = 1500;
@@ -40,21 +37,31 @@ export function OfferPopupHost() {
   const [offer, setOffer] = useState<OfferPopup | null>(null);
   const [open, setOpen] = useState(false);
 
+  const claim = useTabPrompt((state) => state.claim);
+  const release = useTabPrompt((state) => state.release);
+  // Another pop-up has the floor: this one takes its turn after it.
+  const taken = useTabPrompt((state) => state.showing !== null);
+
   const onTab = TAB_PATHS.includes(pathname);
 
   useEffect(() => {
-    if (offer || !onTab || !subscription || !plans) return;
+    if (offer || taken || !onTab || !subscription || !plans) return;
     const timer = setTimeout(() => {
       const now = new Date();
       const seen = storage.get<OfferSeen>(OFFER_STORAGE_KEY) ?? EMPTY_OFFER_SEEN;
       const next = pickOfferPopup({ subscription, plans, now, seen, canSell: sellsInApp() });
-      if (!next) return;
+      if (!next || !claim('offer')) return;
       storage.set(OFFER_STORAGE_KEY, markOfferSeen(seen, next.key, now));
       setOffer(next);
       setOpen(true);
     }, OFFER_OPEN_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [offer, onTab, subscription, plans]);
+  }, [claim, offer, onTab, plans, subscription, taken]);
+
+  useEffect(() => {
+    if (!open) release('offer');
+  }, [open, release]);
+  useEffect(() => () => release('offer'), [release]);
 
   const dismiss = () => {
     if (!resume.isPending) setOpen(false);

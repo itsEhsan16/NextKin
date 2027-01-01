@@ -69,8 +69,8 @@ describe('the mock Business repository', () => {
 
   it('pauses a provider and claims no health when it comes back', async () => {
     const repo = createMockAdminBusinessRepo();
-    expect((await repo.setProviderEnabled('adzuna', false)).health).toBe('paused');
-    expect((await repo.setProviderEnabled('adzuna', true)).health).toBeNull();
+    expect((await repo.setProviderEnabled('arbeitnow', false)).health).toBe('paused');
+    expect((await repo.setProviderEnabled('arbeitnow', true)).health).toBeNull();
   });
 
   it('drops the pre-pause trend and enforces attribution again when a provider comes back', async () => {

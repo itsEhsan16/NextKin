@@ -33,13 +33,13 @@ const NORMAL_MS = 1000;
 
 const COST_NOTE = 'Writes a fresh set of questions. Earlier sets are kept.';
 
-async function renderSetup(resumeId?: string) {
+async function renderSetup(resumeId?: string, given: { jobId?: string; roleTitle?: string } = {}) {
   const queryClient = createQueryClient();
   clients.push(queryClient);
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={queryClient}>
-        <NewInterviewSetScreen resumeId={resumeId} />
+        <NewInterviewSetScreen resumeId={resumeId} {...given} />
       </QueryClientProvider>
     </SafeAreaProvider>,
   );
@@ -90,6 +90,20 @@ describe('NewInterviewSetScreen (V2 §7.15 / §13.5, INTERVIEW 02 / 03)', () => 
       params: { id: run?.id },
     });
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('writes the questions for the application’s job, whatever the resume was made for (audit M6)', async () => {
+    const job = mockStore.state.jobs.find((item) => item.id === 'job_stripe')!;
+    await renderSetup(undefined, { jobId: job.id, roleTitle: job.title });
+    await settle(NORMAL_MS);
+    expect(screen.getByText('Written for the job you applied to.', shown)).toBeOnTheScreen();
+    await act(async () => fireEvent.press(screen.getByLabelText('Write questions', shown)));
+    await settle(NORMAL_MS);
+    expect(mockStore.state.generations[0]).toMatchObject({
+      kind: 'interview',
+      resumeId: 'res_base',
+      jobId: job.id,
+    });
   });
 
   it('lets the reader pick another resume from the library sheet', async () => {

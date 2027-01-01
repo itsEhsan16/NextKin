@@ -119,6 +119,7 @@ export function createMockPromptsRepo(): AdminPromptsRepo {
     detail.editor = clone(texts.get(shown) ?? live ?? detail.editor);
     detail.activeEditor = live ? clone(live) : null;
     detail.eval = clone(evals.get(shown) ?? null);
+    if (detail.draft) detail.draft.ready = evals.get(detail.draft.version)?.passed ?? false;
   };
 
   return {
@@ -135,7 +136,7 @@ export function createMockPromptsRepo(): AdminPromptsRepo {
         const { detail, texts } = found;
         if (!detail.draft) {
           const version = Math.max(...detail.versions.map((v) => v.version)) + 1;
-          detail.draft = { version, author: STAFF };
+          detail.draft = { version, author: STAFF, ready: false };
           detail.versions.unshift({
             version,
             status: 'draft',
@@ -201,7 +202,8 @@ export function createMockPromptsRepo(): AdminPromptsRepo {
           evals.set(version, result);
           const row = detail.versions.find((v) => v.version === version);
           if (row) row.evalScore = result.score;
-          stage.lastEval = { score: result.score, version, at: result.at, passed: result.passed };
+          if (result.score !== null)
+            stage.lastEval = { score: result.score, version, at: result.at, passed: result.passed };
           recordAdminAudit('Evaluated prompt', 'prompt', `${name} v${version}`);
           if (stage.draft?.version === version) {
             stage.draft = { version, state: result.passed ? 'ready' : 'awaiting_eval' };

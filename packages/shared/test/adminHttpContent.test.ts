@@ -131,6 +131,7 @@ describe('prompts', () => {
       name: 'resume.revise',
       description: 'Revise a resume within its claim ledger.',
       activeVersion: 4,
+      hasEval: true,
       draft: { version: 6, state: 'awaiting_eval' },
       lastEval: null,
       threshold: null,
@@ -209,7 +210,7 @@ describe('prompts', () => {
       },
     });
     const opened = await repo.createPromptDraft('resume.revise');
-    expect(opened.draft).toEqual({ version: 6, author: null });
+    expect(opened.draft).toEqual({ version: 6, author: null, ready: false });
     expect(requests(calls)).toEqual(['GET /admin/prompts']);
 
     const started = await repo.createPromptDraft('jd.extract');
@@ -217,7 +218,7 @@ describe('prompts', () => {
       request: 'POST /admin/prompts/jd.extract/versions',
       body: { system: ['Rule for v2.'] },
     });
-    expect(started.draft).toEqual({ version: 5, author: null });
+    expect(started.draft).toEqual({ version: 5, author: null, ready: false });
   });
 
   it('saves the system prompt as a new version of paragraphs; other parts are refused', async () => {
@@ -381,10 +382,8 @@ describe('prompt evals', () => {
       mode: 'reference',
       report: { ...golden, failures: [] },
     });
-    expect(reference.result).toBeInstanceOf(Error);
-    expect((reference.result as Error).message).toMatch(
-      /v2 passed its eval on the reference model.*no single score/,
-    );
+    expect(reference.result).toMatchObject({ version: 2, passed: true, score: null, checks: [] });
+    expect((reference.result as { note: string }).note).toMatch(/on the reference model/);
 
     const gate = await run({
       status: 'failed',
@@ -400,10 +399,23 @@ describe('prompt evals', () => {
     expect((unsupported.result as Error).message).toBe(message);
   });
 
-  it('an eval still running after 30 s says so instead of failing it', async () => {
-    const { result, calls } = await run(null, 30_000);
-    expect((result as Error).message).toMatch(/still running/);
-    expect(requests(calls).filter((r) => r.includes('/evaluations/'))).toHaveLength(20);
+  it('an eval longer than 30 s is asked about until it finishes (audit M28)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let done = false;
+    const { repo } = api({
+      'GET /admin/prompts': PROMPTS,
+      'POST /admin/prompts/versions/pv-2/evaluate': { id: 'ev-1', status: 'running', createdAt: 'x' },
+      'GET /admin/prompts/evaluations/ev-1': () =>
+        json(200, { id: 'ev-1', status: done ? 'passed' : 'running', mode: 'live', report: {} }),
+    });
+    const settled = vi.fn();
+    const result = repo.evaluatePrompt('assistant.classify', 2).then(settled, settled);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(settled).not.toHaveBeenCalled();
+    done = true;
+    await vi.advanceTimersByTimeAsync(5_000);
+    await result;
+    expect(settled).toHaveBeenCalledWith(expect.objectContaining({ version: 2, passed: true }));
   });
 });
 

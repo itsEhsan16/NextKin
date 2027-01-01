@@ -1,4 +1,5 @@
 export * from './a11y';
+export * from './appVersion';
 export * from './clipboard';
 export * from './crashReports';
 export * from './documentPicker';

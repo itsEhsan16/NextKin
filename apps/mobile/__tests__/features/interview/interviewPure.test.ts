@@ -1,12 +1,12 @@
 import { interviewSetsFixture, subscriptionFixture } from '@/data/mock';
-import { interviewAllowance, interviewSpentNote } from '@/features/interview/interviewQuota';
+import { interviewAllowance, interviewSpentNote } from '@nextkin/shared/interview/interviewQuota';
 import {
   marksLine,
   nextMark,
   positionLine,
   practiceView,
   snapshotMarks,
-} from '@/features/interview/practiceRows';
+} from '@nextkin/shared/interview/practiceRows';
 
 const seeded = () => {
   const [set] = interviewSetsFixture;

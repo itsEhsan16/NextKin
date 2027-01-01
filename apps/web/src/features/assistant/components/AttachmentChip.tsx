@@ -3,6 +3,7 @@ import type { AssistantAttachment } from '@nextkin/shared/models';
 import { cn } from '@/lib/cn';
 import { iconButton } from '@/ui/iconButton';
 import { BookmarkIcon, CloseIcon, DocumentIcon } from '@/ui/icons';
+import { Spinner } from '@/ui/Spinner';
 
 /**
  * Something attached to a message (772:442): a type tile, the name over what it is, and in the
@@ -10,9 +11,12 @@ import { BookmarkIcon, CloseIcon, DocumentIcon } from '@/ui/icons';
  */
 export function AttachmentChip({
   attachment,
+  reading = false,
   onRemove,
 }: {
   attachment: AssistantAttachment;
+  /** A file still being uploaded and read. */
+  reading?: boolean;
   onRemove?: () => void;
 }) {
   const Glyph = attachment.kind === 'job' ? BookmarkIcon : DocumentIcon;
@@ -22,7 +26,7 @@ export function AttachmentChip({
         aria-hidden
         className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-text-brand"
       >
-        <Glyph className="size-4" />
+        {reading ? <Spinner className="size-4" /> : <Glyph className="size-4" />}
       </span>
       <span className="min-w-0 text-left">
         <span className="block truncate text-body-m font-semibold text-text-primary">

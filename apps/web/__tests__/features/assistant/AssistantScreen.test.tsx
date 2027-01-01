@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { resetMockRepos } from '@nextkin/shared/repos';
+import { repos, resetMockRepos } from '@nextkin/shared/repos';
 
 import { AssistantScreen } from '@/features/assistant/screens/AssistantScreen';
 import { Toaster } from '@/ui/Toaster';
@@ -96,8 +96,8 @@ describe('AssistantScreen (767:2, 767:275, 772:2, 772:165)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add to your message' }));
     const resumes = await screen.findByRole('menuitem', { name: /A resume on NextKin/ });
-    // Only what the assistant can read is offered (`toreview.md` §321).
-    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+    // A file, a resume, a cover letter or a saved job (audit H10).
+    expect(screen.getAllByRole('menuitem')).toHaveLength(4);
     await user.click(resumes);
     // Radix picks on pointer-up, which jsdom doesn't dispatch; the keyboard path is the same pick.
     (
@@ -111,6 +111,29 @@ describe('AssistantScreen (767:2, 767:275, 772:2, 772:165)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove Software Engineer Resume' }));
     expect(screen.queryByRole('list', { name: 'Attached' })).toBeNull();
+  });
+
+  it('reads a file from the computer before the message can go (audit H10)', async () => {
+    const user = userEvent.setup();
+    URL.createObjectURL = jest.fn(() => 'blob:x');
+    URL.revokeObjectURL = jest.fn();
+    renderWithQuery(<AssistantScreen />);
+    const box = await screen.findByRole('textbox', { name: 'Ask a question' }, wait);
+    await waitFor(() => expect(box).toBeEnabled(), wait);
+    await user.type(box, 'Is this letter any good?');
+    const input = screen.getByLabelText('Attach a file');
+    await user.upload(input, new File(['x'], 'Reference.pdf', { type: 'application/pdf' }));
+    expect(await screen.findByText('Reading your file…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(await screen.findByText('PDF from your computer', {}, wait)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled());
+  });
+
+  it('opens with the job a link names already attached (?job=)', async () => {
+    const [job] = await repos.jobs.listSaved();
+    renderWithQuery(<AssistantScreen jobId={job!.id} />);
+    const attached = await screen.findByRole('list', { name: 'Attached' }, wait);
+    expect(within(attached).getByText('Job on NextKin')).toBeInTheDocument();
   });
 
   it('opens with the resume a link names already attached (?resume=, `toreview.md` §102)', async () => {

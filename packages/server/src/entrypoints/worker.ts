@@ -97,6 +97,7 @@ const worker = buildWorker({
     email: buildEmail(config),
     seller: { name: config.BILLING_SELLER_NAME, address: config.BILLING_SELLER_ADDRESS, taxId: config.BILLING_SELLER_TAX_ID },
   },
+  support: { email: buildEmail(config), inbox: config.SUPPORT_INBOX },
 });
 
 async function heartbeat(): Promise<void> {

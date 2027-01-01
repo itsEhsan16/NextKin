@@ -8,8 +8,7 @@ import { createUser, deleteUsers } from './fixtures/pipeline';
 /**
  * The Skills Explorer's backend (P11-07; V2 §7.14): only published entries are public (an imported,
  * unreviewed one is a 404), a curator's publish shows at once, related entries show only when
- * published, trending needs at least the threshold of distinct users, and the sitemap lists
- * published entries only.
+ * published, and trending needs at least the threshold of distinct users.
  */
 let h: Harness;
 const users: string[] = [];
@@ -44,10 +43,6 @@ describe('the Skills Explorer API (P11-07)', () => {
     expect(detail).toMatchObject({ name: 'Kubernetes', releaseYear: 2014 });
     // Docker is related in the KB but unpublished, so it is not shown.
     expect(detail.related.map((r) => r.slug)).not.toContain('docker');
-
-    const sitemap = await (await get('/sitemap.xml')).text();
-    expect(sitemap).toContain('/skills/kubernetes</loc>');
-    expect(sitemap).not.toContain('/skills/docker</loc>');
   });
 
   it('lists a technology as trending only when enough distinct users added it', async () => {

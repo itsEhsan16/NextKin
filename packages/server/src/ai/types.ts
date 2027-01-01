@@ -59,7 +59,7 @@ export interface LlmProvider {
 export type ProviderName = 'fake' | 'recorded' | 'claudeDirect' | 'claudeAws' | 'bedrock' | 'openai' | 'openrouter';
 
 /** Why a call failed, which decides whether the next attempt or provider should be tried. */
-export type LlmFailure = 'refusal' | 'invalid_output' | 'rate_limited' | 'overloaded' | 'timeout' | 'auth' | 'bad_request' | 'capped' | 'no_recording' | 'unavailable' | 'error';
+export type LlmFailure = 'refusal' | 'invalid_output' | 'rate_limited' | 'overloaded' | 'timeout' | 'auth' | 'bad_request' | 'capped' | 'paused' | 'no_recording' | 'unavailable' | 'error';
 
 export class LlmError extends Error {
   constructor(

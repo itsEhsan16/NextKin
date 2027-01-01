@@ -19,6 +19,7 @@ import {
 import type { AdminBusinessRepo } from './adminBusinessRepo';
 import type { AdminContentRepo } from './adminContentRepo';
 import type { AdminPeopleRepo } from './adminPeopleRepo';
+import type { AdminSupportRepo } from './adminSupportRepo';
 import type { AdminTrustRepo } from './adminTrustRepo';
 import { clone } from './state';
 import type { AdminRepo } from './types';
@@ -36,7 +37,8 @@ export function matchesActivity(row: AdminActivity, query: string): boolean {
 /** The area repositories whose live state the queues count (`createMockRepos` passes them). */
 export type AdminQueueSources = {
   people: Pick<AdminPeopleRepo, 'deletionStats'>;
-  content: Pick<AdminContentRepo, 'kbQueue' | 'listPrompts'>;
+  content: Pick<AdminContentRepo, 'listPrompts'>;
+  support: Pick<AdminSupportRepo, 'tickets'>;
   trust: Pick<AdminTrustRepo, 'failureStats' | 'reportStats'>;
   business: Pick<AdminBusinessRepo, 'providers'>;
 };
@@ -53,16 +55,16 @@ function detailFor(key: AdminQueueKey, count: number, fallback: string): string 
 }
 
 /**
- * The six queues counted from the other areas' mock state, so approving a KB diff, resolving a
+ * The six queues counted from the other areas' mock state, so closing a ticket, resolving a
  * failure or processing a deletion moves the sidebar and Needs attention with it. A source that
  * serves nothing (`null`) leaves its queue out. Provider errors have no per-incident state on the
  * mock: the board's count stands while a switched-on provider is at 1% errors or more, and goes
  * to zero once none is.
  */
 async function liveQueues(sources: AdminQueueSources): Promise<AdminQueue[]> {
-  const [failures, kb, deletions, reports, prompts, providers] = await Promise.all([
+  const [failures, support, deletions, reports, prompts, providers] = await Promise.all([
     sources.trust.failureStats(),
-    sources.content.kbQueue(),
+    sources.support.tickets('open', 1),
     sources.people.deletionStats(),
     sources.trust.reportStats(),
     sources.content.listPrompts(),
@@ -73,7 +75,7 @@ async function liveQueues(sources: AdminQueueSources): Promise<AdminQueue[]> {
     queues.push({ key, count, detail: detailFor(key, count, fallback) });
 
   if (failures) add('generationFailures', failures.open, 'Runs waiting for a retry or a fix');
-  add('kbReview', kb.length, 'Diffs waiting for approve or reject');
+  add('supportTickets', support.counts.open, 'Waiting for a reply or a close');
   if (deletions) {
     const days = deletions.nextDueAt
       ? Math.max(0, Math.ceil((Date.parse(deletions.nextDueAt) - Date.now()) / DAY))

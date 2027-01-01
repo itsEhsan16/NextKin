@@ -8,6 +8,7 @@ import { StateView } from '@/ui/StateView';
 
 import { SecurityLinkCard } from './SecurityLinkCard';
 import { PrivacySettingsCard } from './PrivacySettingsCard';
+import { SharedLinksCard } from './SharedLinksCard';
 import { YourDataCard } from './YourDataCard';
 
 export type PrivacySectionProps = {
@@ -54,6 +55,7 @@ export function PrivacySection({ security, onOpenSecurity, onOpenDelete }: Priva
           onAction={() => void privacy.refetch()}
         />
       )}
+      <SharedLinksCard />
       <YourDataCard onOpenDelete={onOpenDelete} />
       <SecurityLinkCard onOpen={onOpenSecurity} />
     </>

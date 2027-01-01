@@ -294,8 +294,8 @@ function row(
 
 export const adminJobProvidersFixture: AdminJobProvider[] = [
   {
-    provider: 'adzuna',
-    label: 'Adzuna',
+    provider: 'arbeitnow',
+    label: 'Arbeitnow',
     subtitle: 'Search API · US, UK, AU',
     enabled: true,
     health: 'degraded',
@@ -304,7 +304,7 @@ export const adminJobProvidersFixture: AdminJobProvider[] = [
     errorRate: 0.041,
     errorTrend: [0.6, 0.7, 0.6, 0.9, 1.2, 1.8, 2.4, 2.9, 3.4, 3.8, 4.1],
     errorNote: 'Rising since Nov 1 · mostly 429 rate limits',
-    attribution: { rule: 'Show “Jobs by Adzuna” logo on results', state: 'shown' },
+    attribution: { rule: 'Show “Jobs by Arbeitnow” on results', state: 'shown' },
     pausedBy: null,
   },
   {

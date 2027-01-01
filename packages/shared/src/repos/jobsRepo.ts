@@ -168,6 +168,21 @@ export function createMockJobsRepo(store: MockStore): JobsRepo {
         return clone(updated);
       }),
 
+    setApplicationResume: (id, resumeId) =>
+      simulate(() => {
+        const { resumeId: _before, ...rest } = findOrThrow(
+          store.state.applications,
+          id,
+          'Application',
+        );
+        if (resumeId) findOrThrow(store.state.resumes, resumeId, 'Resume');
+        const updated: Application = { ...rest, ...(resumeId ? { resumeId } : {}) };
+        store.state.applications = store.state.applications.map((item) =>
+          item.id === id ? updated : item,
+        );
+        return clone(updated);
+      }),
+
     // Jobs tab "Today's picks": editorial carousel, newest first.
     listTodaysPicks: () =>
       simulate(() => clone(store.state.jobs.filter((job) => job.isTodaysPick).sort(byPostedDesc)), {

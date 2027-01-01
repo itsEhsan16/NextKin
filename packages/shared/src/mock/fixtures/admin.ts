@@ -29,6 +29,8 @@ export const adminMeFixture: AdminMe = {
     'users.read',
     'users.manage',
     'users.content',
+    'support.manage',
+    'platform.manage',
     'roles.assign',
     'audit.read',
     'content.manage',
@@ -211,7 +213,7 @@ export function adminOverviewFixture(range: AdminRange): AdminOverview {
       })),
     },
     providers: [
-      { provider: 'adzuna', label: 'Adzuna', enabled: true, share: 0.62, errorRate: 0.041 },
+      { provider: 'arbeitnow', label: 'Arbeitnow', enabled: true, share: 0.62, errorRate: 0.041 },
       { provider: 'jooble', label: 'Jooble', enabled: true, share: 0.38, errorRate: 0.003 },
       { provider: 'usajobs', label: 'USAJobs', enabled: true, share: 0.12, errorRate: 0 },
       { provider: 'remotive', label: 'Remotive', enabled: false, share: 0, errorRate: 0 },
@@ -222,11 +224,11 @@ export function adminOverviewFixture(range: AdminRange): AdminOverview {
 /** The six queues in the board's order, which the sidebar's counts repeat. */
 export const adminQueuesFixture: AdminQueue[] = [
   { key: 'generationFailures', count: 7, detail: 'Oldest 2h ago · retries used up' },
-  { key: 'kbReview', count: 14, detail: 'Diffs waiting for approve or reject' },
+  { key: 'supportTickets', count: 2, detail: 'Waiting for a reply or a close' },
   { key: 'deletionRequests', count: 3, detail: '1 due in 4 days (30-day limit)' },
   { key: 'abuseReports', count: 2, detail: 'Reported resumes and misuse' },
   { key: 'promptDrafts', count: 2, detail: 'Need a passing eval to publish' },
-  { key: 'providerErrors', count: 2, detail: 'Adzuna at 4.1% errors today' },
+  { key: 'providerErrors', count: 2, detail: 'Arbeitnow at 4.1% errors today' },
 ];
 
 /**

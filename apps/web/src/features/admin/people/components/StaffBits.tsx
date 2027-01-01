@@ -64,11 +64,13 @@ const PERMISSIONS: { id: AdminPermission; description: string }[] = [
   { id: 'users.manage', description: 'Suspend, reactivate, send password resets, comp plans' },
   { id: 'users.content', description: "Open a resume's content read-only, with a recorded reason" },
   { id: 'audit.read', description: 'Read the append-only audit log' },
-  { id: 'content.manage', description: 'Edit the KB, skills, templates and AI prompts' },
+  { id: 'content.manage', description: 'See the KB, skills and templates; change AI prompts' },
   { id: 'plans.manage', description: 'Change plans, prices and usage limits' },
   { id: 'providers.manage', description: 'Turn job providers on or off and set quotas' },
   { id: 'providers.keys', description: 'Replace job-provider API keys (write-only)' },
   { id: 'analytics.read', description: 'See aggregate dashboards, with no PII' },
+  { id: 'support.manage', description: 'Read, answer and close support tickets' },
+  { id: 'platform.manage', description: 'Turn AI off and set the app versions' },
   { id: 'roles.assign', description: 'Invite staff, change roles and remove access' },
 ];
 

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { Logger } from '../observability/logger';
 import { withSpan } from '../observability/tracing';
+import { AI_PAUSED_MESSAGE } from '../flags/flags';
 import { estimateTokens, fitToBudget } from './budget';
 import { assertNoContact, redactContact } from './pii';
 import { costMicros, type AiSettings, type RouteStep } from './routing';
@@ -19,6 +20,7 @@ import { checkDeadline, currentDeadline } from '../pipeline/deadline';
  * - retries a transient failure (refusal, overload, rate limit, timeout) once, with full jitter;
  * - validates structured output against the zod schema, with one corrective retry (P6-09);
  * - stops live developer calls past the daily cap (D-23);
+ * - refuses every call, evaluations included, while staff have AI switched off (audit M30);
  * - traces every attempt with its tokens, cache reads and cost (P6-10).
  */
 
@@ -128,6 +130,11 @@ export function createAiGateway(options: GatewayOptions): AiGateway {
           mode.onText!(delta);
         }
       : undefined;
+    if (await settings.paused?.()) {
+      log.warn({ event: 'ai.paused', stage: call.stage }, 'AI is switched off in the admin portal');
+      options.onAvailability?.(false);
+      throw new LlmError('paused', AI_PAUSED_MESSAGE, false);
+    }
     const route = await settings.routeFor(call.stage);
     const jsonSchema = mode.schema ? strictJsonSchema(mode.schema) : undefined;
     const prices = await settings.prices();

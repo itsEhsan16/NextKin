@@ -30,13 +30,13 @@ describe('ProvidersScreen (Figma 408:3596)', () => {
       </WithToaster>,
     );
 
-    const adzuna = await screen.findByRole('region', { name: 'Adzuna' }, wait);
-    expect(within(adzuna).getByText('Degraded')).toBeInTheDocument();
-    expect(within(adzuna).getByText('6,200 of 10,000 calls')).toBeInTheDocument();
+    const arbeitnow = await screen.findByRole('region', { name: 'Arbeitnow' }, wait);
+    expect(within(arbeitnow).getByText('Degraded')).toBeInTheDocument();
+    expect(within(arbeitnow).getByText('6,200 of 10,000 calls')).toBeInTheDocument();
     expect(
-      within(adzuna).getByText('Added Oct 12 by Ehsan · write-only, never shown'),
+      within(arbeitnow).getByText('Added Oct 12 by Ehsan · write-only, never shown'),
     ).toBeInTheDocument();
-    expect(within(adzuna).getByText('4.1%')).toBeInTheDocument();
+    expect(within(arbeitnow).getByText('4.1%')).toBeInTheDocument();
 
     const remotive = screen.getByRole('region', { name: 'Remotive' });
     expect(
@@ -88,12 +88,12 @@ describe('ProvidersScreen (Figma 408:3596)', () => {
       </WithToaster>,
     );
 
-    const adzuna = await screen.findByRole('region', { name: 'Adzuna' }, wait);
-    const ceiling = within(adzuna).getByRole('textbox', { name: 'Adzuna daily ceiling' });
+    const arbeitnow = await screen.findByRole('region', { name: 'Arbeitnow' }, wait);
+    const ceiling = within(arbeitnow).getByRole('textbox', { name: 'Arbeitnow daily ceiling' });
     await user.clear(ceiling);
     await user.type(ceiling, '12000{Enter}');
     expect(
-      await screen.findByText('Adzuna’s daily ceiling is 12,000 calls', {}, wait),
+      await screen.findByText('Arbeitnow’s daily ceiling is 12,000 calls', {}, wait),
     ).toBeInTheDocument();
   });
 

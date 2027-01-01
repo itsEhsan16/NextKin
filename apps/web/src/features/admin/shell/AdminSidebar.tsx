@@ -23,7 +23,7 @@ export type AdminSidebarProps = {
 
 /**
  * The admin sidebar, from the shell template every admin board is cloned from (Figma 401:1432):
- * the wordmark and its Admin badge, Overview, the four groups, Settings and Help at the
+ * the wordmark and its Admin badge, Overview, the four groups, Settings at the
  * foot, and the staff card. Rows a role can't open aren't drawn (`adminNav.ts`). The counts are
  * the work queues the Overview's "Needs attention" lists, from one query.
  */

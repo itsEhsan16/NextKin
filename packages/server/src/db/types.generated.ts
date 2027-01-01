@@ -1073,11 +1073,22 @@ export interface Subscriptions {
   user_id: string;
 }
 
+export interface SupportReplies {
+  created_at: Generated<Timestamp>;
+  emailed_at: Timestamp | null;
+  id: Generated<string>;
+  message: string;
+  staff_id: string;
+  ticket_id: string;
+}
+
 export interface SupportTickets {
+  closed_at: Timestamp | null;
   created_at: Generated<Timestamp>;
   id: Generated<string>;
   message: string;
   request_id: string | null;
+  status: Generated<string>;
   topic: string;
   user_id: string;
 }
@@ -1279,6 +1290,7 @@ export interface DB {
   staff_accounts: StaffAccounts;
   staff_backup_codes: StaffBackupCodes;
   subscriptions: Subscriptions;
+  support_replies: SupportReplies;
   support_tickets: SupportTickets;
   taxonomy_versions: TaxonomyVersions;
   technologies: Technologies;

@@ -1,5 +1,6 @@
 export { ProfileSheetsHost } from './ProfileSheetsHost';
 export { ProfileToastHost } from './ProfileToastHost';
+export { ResumeSyncHost } from './ResumeSyncHost';
 export { useProfileActions } from './hooks/useProfileActions';
 export { useProfileStore, type ProfileSheet } from './profileStore';
 export { CertificationFormScreen } from './screens/CertificationFormScreen';

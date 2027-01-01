@@ -2,15 +2,11 @@
 
 import { useAdminJobProviders } from '@nextkin/shared/queries';
 
-import { cn } from '@/lib/cn';
-import { AdminIcon } from '@/ui/animated/AdminIcon';
 import { Skeleton } from '@/ui/Skeleton';
-import { Soon } from '@/ui/Soon';
 import { StateView } from '@/ui/StateView';
 
 import { CardEmpty } from '../../ui/AdminCard';
 import { AdminPage } from '../../ui/AdminPage';
-import { adminButton, adminSoon } from '../../ui/adminButton';
 import { ProviderCard } from '../providers/ProviderCard';
 import { NoteBar } from '../ui/BusinessParts';
 
@@ -26,15 +22,6 @@ export function ProvidersScreen() {
     <AdminPage
       title="Job providers"
       subtitle="Job search sources, their keys, daily call ceilings and attribution rules. Every change is audited."
-      actions={
-        // Providers are set up in code and seeded; adding one from here has no backend yet.
-        <Soon label="Adding a provider is coming soon">
-          <button type="button" aria-disabled="true" className={cn(adminButton.primary, adminSoon)}>
-            <AdminIcon name="Plus" />
-            Add provider
-          </button>
-        </Soon>
-      }
     >
       {providers.isPending ? (
         <div aria-hidden className="grid gap-4 @admin-lg/admin:grid-cols-2">

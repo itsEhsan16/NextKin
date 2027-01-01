@@ -8,6 +8,7 @@ import { DetailRow } from '@/ui/DetailRow';
 import {
   HugeArrowRight,
   HugeBriefcase,
+  HugeCalendar,
   HugeCalendarCheck,
   HugeIdCard,
   HugeLocation,
@@ -15,10 +16,14 @@ import {
 } from '@/ui/hugeIcons';
 
 import type { ApplicationStage } from '../applicationStage';
+import { InterviewDay } from './InterviewDay';
 
 /** "Bengaluru, India (Hybrid)" (286:1624): the workplace in brackets, unless the place says it. */
 function locationLabel(job: Job): string {
+  // A workplace the listing never gave is not guessed at (audit L2).
+  if (job.workplaceUnstated) return job.location || 'Not given';
   const workplace = REMOTE_TYPE_LABEL[job.remote];
+  if (!job.location) return workplace;
   return job.location.toLowerCase().includes(workplace.toLowerCase())
     ? job.location
     : `${job.location} (${workplace})`;
@@ -32,7 +37,7 @@ export type ApplicationOverviewTabProps = { row: ApplicationWithJob; stage: Appl
  * a salary) is left out rather than shown empty. The board gives "Job type" the calendar glyph
  * again, and so does this (`toreview.md` §17).
  */
-export function ApplicationOverviewTab({ row }: ApplicationOverviewTabProps) {
+export function ApplicationOverviewTab({ row, stage }: ApplicationOverviewTabProps) {
   const { application, job } = row;
 
   return (
@@ -41,6 +46,11 @@ export function ApplicationOverviewTab({ row }: ApplicationOverviewTabProps) {
         <DetailRow icon={<HugeCalendarCheck className="size-4" />} label="Applied on">
           {`${formatShortDate(application.appliedAt)} (${formatCoarseAge(application.appliedAt)})`}
         </DetailRow>
+        {stage === 'interview' && (
+          <DetailRow icon={<HugeCalendar className="size-4" />} label="Interview">
+            <InterviewDay application={application} />
+          </DetailRow>
+        )}
         {job.reference && (
           <DetailRow icon={<HugeIdCard className="size-4" />} label="Job ID">
             {job.reference}

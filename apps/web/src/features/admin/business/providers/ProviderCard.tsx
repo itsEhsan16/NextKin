@@ -32,7 +32,7 @@ const ERROR_WARN = 0.01;
 
 /** The boards' short names (AZ, JB, US, RM); another provider takes its first two letters. */
 const INITIALS: Record<string, string> = {
-  adzuna: 'AZ',
+  arbeitnow: 'AN',
   jooble: 'JB',
   usajobs: 'US',
   remotive: 'RM',

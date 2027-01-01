@@ -78,5 +78,7 @@ export function toClientJob(listing: NormalizedJob, relevanceRank: number, user:
 
 /** What a save keeps of a listing (display terms permitting): no full provider description. */
 export function snapshotOf(listing: NormalizedJob): NormalizedJob {
-  return listing.provider === 'fixture' || listing.provider === 'link' ? listing : { ...listing, description: listing.description.slice(0, 600) };
+  // Ours to keep whole: the employer's own public board, a link the candidate gave, a sample.
+  const whole = listing.provider === 'fixture' || listing.provider === 'link' || listing.provider === 'boards';
+  return whole ? listing : { ...listing, description: listing.description.slice(0, 600) };
 }

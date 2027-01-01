@@ -100,12 +100,6 @@ export async function trendingSkills(db: Database): Promise<{ slug: string; name
   return rows.map((r) => ({ slug: r.slug, name: r.name, category: r.category, rank: r.rank, computedAt: new Date(r.computed_at).toISOString() }));
 }
 
-/** Every slug the sitemap lists: published entries only. */
-export async function publishedSlugs(db: Database): Promise<{ slug: string; updatedAt: string }[]> {
-  const rows = await db.withAnonymous((tx) => tx.selectFrom('technologies').select(['slug', 'updated_at']).where('review_status', '=', 'published').orderBy('slug').limit(50_000).execute());
-  return rows.map((r) => ({ slug: r.slug, updatedAt: new Date(r.updated_at).toISOString() }));
-}
-
 /** The daily job: replaces the trend rows with this window's aggregates, at or above the threshold. */
 export async function computeSkillTrends(db: Database, options: { minUsers?: number; windowDays?: number } = {}): Promise<number> {
   const minUsers = options.minUsers ?? TREND_MIN_USERS;

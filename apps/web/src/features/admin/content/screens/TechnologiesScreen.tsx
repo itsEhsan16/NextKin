@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useState } from 'react';
 
-import type { KbTab, Technology } from '@nextkin/shared/models';
+import type { KbTab } from '@nextkin/shared/models';
 import { useKbStats, useTechnologies } from '@nextkin/shared/queries';
 
 import { cn } from '@/lib/cn';
@@ -10,29 +10,25 @@ import { AdminIcon } from '@/ui/animated/AdminIcon';
 import { FilterCheckboxItem, FilterDropdown } from '@/ui/FilterDropdown';
 import { chevronTurn, menuTrigger } from '@/ui/menuMotion';
 import { Skeleton } from '@/ui/Skeleton';
-import { Soon } from '@/ui/Soon';
 import { StateView } from '@/ui/StateView';
 
 import { AdminBadge, TrendBadge } from '../../ui/AdminBadge';
 import { AdminCard, CardEmpty } from '../../ui/AdminCard';
-import { adminButton, adminSoon } from '../../ui/adminButton';
+import { adminButton } from '../../ui/adminButton';
 import { AdminPage } from '../../ui/AdminPage';
 import { Pager } from '../../ui/AdminTable';
 import { SearchField } from '../../ui/SearchField';
 import { StatCard } from '../../ui/StatCard';
 import { formatCount, formatDay } from '../format';
 import { emptyCopy } from '../technologies/emptyCopy';
-import { ImportDialog } from '../technologies/ImportDialog';
 import { TechnologiesTable } from '../technologies/TechnologiesTable';
-import { TechnologyDialog } from '../technologies/TechnologyDialog';
-import { ActionButton, UnderlineTabs } from '../ui/ContentBits';
+import { InfoAlert, UnderlineTabs } from '../ui/ContentBits';
 
 const DATASETS = ['v2026.11', 'v2026.10'];
 
 /**
- * Technology KB (Figma 409:1872): the versions, release dates and aliases the engine reads resumes
- * and jobs with. Every add, edit and import goes through the review queue; nothing here publishes
- * directly.
+ * Technology KB (Figma 409:1872), read-only (audit M27): the engines read the technology data that
+ * ships in the code, so an edit here would change nothing in the product.
  */
 export function TechnologiesScreen() {
   const stats = useKbStats();
@@ -44,9 +40,6 @@ export function TechnologiesScreen() {
   const [sort, setSort] = useState<'asc' | 'desc' | null>(null);
   const deferred = useDeferredValue(query);
   const list = useTechnologies({ tab, query: deferred, page, dataset, sort });
-  const [adding, setAdding] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [editing, setEditing] = useState<Technology | null>(null);
 
   const s = stats.data;
   // Sorted by the repository before paging, so the order runs across pages.
@@ -60,18 +53,12 @@ export function TechnologiesScreen() {
   return (
     <AdminPage
       title="Technology KB"
-      subtitle="Versions, release dates and aliases the engine uses to read resumes and jobs. Every edit goes through the review queue."
-      actions={
-        <div className="flex gap-3">
-          <ActionButton icon="UploadCloud02" onClick={() => setImporting(true)}>
-            Import CSV / JSON
-          </ActionButton>
-          <ActionButton variant="primary" icon="Plus" onClick={() => setAdding(true)}>
-            Add technology
-          </ActionButton>
-        </div>
-      }
+      subtitle="Technologies on record, with their versions, release dates and aliases."
     >
+      <InfoAlert title="Read-only">
+        Resumes, job matching and the ATS check use the technology data that ships with each release
+        of NextKin, not this list. To correct a date or an alias, ask engineering.
+      </InfoAlert>
       <div className="grid grid-cols-2 gap-4 @admin-lg/admin:grid-cols-4">
         <StatCard
           icon="Database01"
@@ -141,16 +128,6 @@ export function TechnologiesScreen() {
             placeholder="Search technologies or aliases"
             className="w-[360px]"
           />
-          <Soon label="More filters are coming soon">
-            <button
-              type="button"
-              aria-disabled="true"
-              className={cn(adminButton.secondary, adminSoon)}
-            >
-              <AdminIcon name="FilterLines" />
-              Filters
-            </button>
-          </Soon>
           <span className="flex-1" />
           {list.data && (
             <span className="text-body-s text-text-secondary" aria-live="polite">
@@ -210,27 +187,10 @@ export function TechnologiesScreen() {
             rows={rows}
             sort={sort}
             onSort={() => at(() => setSort((d) => (d === 'asc' ? 'desc' : 'asc')))}
-            onEdit={setEditing}
           />
         )}
         {list.data && list.data.total > 0 && <Pager page={page} pages={pages} onPage={setPage} />}
       </AdminCard>
-
-      <TechnologyDialog
-        key={adding ? 'new' : 'closed'}
-        open={adding}
-        onOpenChange={setAdding}
-        editing={null}
-      />
-      {editing && (
-        <TechnologyDialog
-          key={editing.id}
-          open
-          onOpenChange={(open) => !open && setEditing(null)}
-          editing={editing}
-        />
-      )}
-      <ImportDialog open={importing} onOpenChange={setImporting} />
     </AdminPage>
   );
 }

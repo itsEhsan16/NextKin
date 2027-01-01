@@ -1,7 +1,7 @@
 'use client';
 
 import { ASSISTANT_DISCLAIMER, type AssistantAttachment } from '@nextkin/shared/models';
-import { useState, type KeyboardEvent, type RefObject } from 'react';
+import { useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 
 import Link from 'next/link';
 
@@ -11,7 +11,7 @@ import { CollapseFade } from '@/ui/CollapseFade';
 import { InfoCircleIcon, SendIcon } from '@/ui/icons';
 import { pressable } from '@/ui/pressable';
 
-import { MESSAGE_MAX } from '../assistantLibrary';
+import { FILE_ACCEPT, MESSAGE_MAX } from '../assistantLibrary';
 import { AttachMenu } from './AttachMenu';
 import { AttachmentChip } from './AttachmentChip';
 
@@ -22,6 +22,9 @@ export type ComposerProps = {
   attachments: AssistantAttachment[];
   isAttached: (attachment: AssistantAttachment) => boolean;
   onToggleAttachment: (attachment: AssistantAttachment) => void;
+  onAttachFile: (file: File) => void;
+  /** A picked file being uploaded and read; the message waits for it. */
+  reading?: { name: string; onCancel: () => void };
   onSend: () => void;
   /** A reply is on its way: the user may keep typing, but not send. */
   busy: boolean;
@@ -54,13 +57,17 @@ export function Composer({
   attachments,
   isAttached,
   onToggleAttachment,
+  onAttachFile,
+  reading,
   onSend,
   busy,
   spent,
   showDisclaimer = true,
 }: ComposerProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const canSend = draft.trim().length > 0 && !busy && !spent;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const canSend = draft.trim().length > 0 && !busy && !spent && !reading;
+  const holdsThings = attachments.length > 0 || reading != null;
   // Full colour even while empty, as the boards draw it; an empty press puts you in the field.
   const press = () => (canSend ? onSend() : inputRef.current?.focus());
 
@@ -82,12 +89,10 @@ export function Composer({
       <div
         className={cn(
           'flex w-full flex-col gap-2.5 border border-border-default bg-surface-card shadow-popover transition-[border-color,box-shadow,padding,border-radius] duration-base ease-standard focus-within:border-border-brand-strong focus-within:ring-4 focus-within:ring-brand-100',
-          attachments.length > 0
-            ? 'rounded-3xl pb-2 pl-2.5 pr-2 pt-2.5'
-            : 'rounded-full py-1.5 pl-3 pr-1.5',
+          holdsThings ? 'rounded-3xl pb-2 pl-2.5 pr-2 pt-2.5' : 'rounded-full py-1.5 pl-3 pr-1.5',
         )}
       >
-        {attachments.length > 0 && (
+        {holdsThings && (
           <ul aria-label="Attached" className="flex flex-wrap gap-2">
             {attachments.map((attachment) => (
               <li key={`${attachment.kind}:${attachment.id}`} className="animate-pop-in">
@@ -97,6 +102,20 @@ export function Composer({
                 />
               </li>
             ))}
+            {reading && (
+              <li className="animate-pop-in">
+                <AttachmentChip
+                  attachment={{
+                    kind: 'file',
+                    id: 'reading',
+                    title: reading.name,
+                    detail: 'Reading your file…',
+                  }}
+                  reading
+                  onRemove={reading.onCancel}
+                />
+              </li>
+            )}
           </ul>
         )}
         {/* Out of messages: said in place of a dead box, with the way to more (AS-02, V2 §13.5). */}
@@ -117,7 +136,22 @@ export function Composer({
             onOpenChange={setMenuOpen}
             isAttached={isAttached}
             onToggle={onToggleAttachment}
+            onUploadFile={() => fileRef.current?.click()}
             disabled={spent}
+          />
+          <input
+            ref={fileRef}
+            type="file"
+            accept={FILE_ACCEPT}
+            aria-label="Attach a file"
+            tabIndex={-1}
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              // Cleared, so picking the same file again counts.
+              event.target.value = '';
+              if (file) onAttachFile(file);
+            }}
           />
           <label htmlFor="assistant-message" className="sr-only">
             Ask a question
@@ -140,7 +174,7 @@ export function Composer({
           <button
             type="button"
             aria-label="Send"
-            disabled={busy || spent}
+            disabled={busy || spent || reading != null}
             onClick={press}
             className={cn(
               pressable,

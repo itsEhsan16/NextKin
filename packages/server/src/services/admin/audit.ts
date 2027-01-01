@@ -85,9 +85,31 @@ const csvCell = (v: unknown) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export function toCsv(rows: Awaited<ReturnType<typeof searchAudit>>): string {
-  const head = ['id', 'createdAt', 'actorUserId', 'actorRole', 'action', 'targetType', 'targetId', 'reason', 'ip', 'requestId', 'before', 'after'] as const;
-  return [head.join(','), ...rows.map((r) => head.map((k) => csvCell(r[k])).join(','))].join('\n') + '\n';
+const CSV_HEAD = ['id', 'createdAt', 'actorUserId', 'actorRole', 'action', 'targetType', 'targetId', 'reason', 'ip', 'requestId', 'before', 'after'] as const;
+const EXPORT_PAGE = 500;
+
+/**
+ * Every row of a search as CSV, newest first, a page at a time (audit M30): the log is read and sent
+ * in pages, so a long range neither stops at a cap nor is held in memory. The first page is read
+ * before anything is returned, so a refusal or a database error is still an error response.
+ */
+export async function exportAuditCsv(db: Database, staff: Staff, q: Omit<AuditQuery, 'limit'>, page = EXPORT_PAGE): Promise<ReadableStream<Uint8Array>> {
+  const encoder = new TextEncoder();
+  let rows = await searchAudit(db, staff, { ...q, limit: page });
+  let started = false;
+  return new ReadableStream({
+    async pull(controller) {
+      if (started) {
+        const last = rows.at(-1);
+        rows = last && rows.length === page ? await searchAudit(db, staff, { ...q, before: last.id, limit: page }) : [];
+      }
+      const lines = rows.map((r) => CSV_HEAD.map((k) => csvCell(r[k])).join(','));
+      if (!started) lines.unshift(CSV_HEAD.join(','));
+      started = true;
+      if (lines.length) controller.enqueue(encoder.encode(lines.join('\n') + '\n'));
+      if (rows.length < page) controller.close();
+    },
+  });
 }
 
 /** The nightly copy of a day's rows to the archive bucket (idempotent: one object per day). */

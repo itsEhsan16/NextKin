@@ -40,6 +40,15 @@ export async function recordEvents(db: Database, identity: Identity, events: Pro
   });
 }
 
+/** Sign-ins, password and session changes: two years, enough to look into an old account takeover (audit L20). */
+export const SECURITY_EVENT_MONTHS = 24;
+export async function purgeSecurityEvents(db: Database, now = new Date()): Promise<number> {
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - SECURITY_EVENT_MONTHS);
+  const result = await db.withSystem('maintenance: delete security events past retention', (tx) => tx.deleteFrom('security_events').where('created_at', '<', cutoff).executeTakeFirst());
+  return Number(result.numDeletedRows);
+}
+
 /** Thirteen months covers a year-on-year view, and no more. */
 export async function purgeEvents(db: Database, now = new Date()): Promise<number> {
   const cutoff = new Date(now);

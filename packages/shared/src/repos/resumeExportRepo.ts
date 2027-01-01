@@ -20,6 +20,7 @@ import {
   NotFoundError,
   PlanLockedError,
 } from './state';
+import type { SharedReportLink } from '../schemas/sharedReport';
 import type { ResumeExport, ResumesRepo } from './types';
 
 /**
@@ -32,7 +33,7 @@ import type { ResumeExport, ResumesRepo } from './types';
  */
 export type ResumeExportRepo = Pick<
   ResumesRepo,
-  'confirmAccuracy' | 'export' | 'shareLink' | 'importFromFile' | 'preview'
+  'confirmAccuracy' | 'export' | 'shareLink' | 'listShareLinks' | 'revokeShareLink' | 'importFromFile' | 'preview'
 >;
 
 export function createResumeExportRepo(store: MockStore): ResumeExportRepo {
@@ -52,6 +53,9 @@ export function createResumeExportRepo(store: MockStore): ResumeExportRepo {
       activitiesCount: store.state.dashboardStats.activitiesCount + 1,
     };
   };
+
+  // The mock's links point nowhere; they live as long as the page.
+  let links: SharedReportLink[] = [];
 
   return {
     // The mock typesets nothing: the screens draw the structured preview.
@@ -112,8 +116,16 @@ export function createResumeExportRepo(store: MockStore): ResumeExportRepo {
 
     shareLink: (id) =>
       simulate(() => {
-        find(id);
+        const resume = find(id);
+        links = [{ id: newId('link'), resumeId: id, title: resume.targetRole ?? resume.title, createdAt: new Date().toISOString(), revokedAt: null }, ...links];
         return `https://nextkin.ai/r/${id}`;
+      }),
+
+    listShareLinks: () => simulate(() => clone(links)),
+    revokeShareLink: (linkId) =>
+      simulate(() => {
+        findOrThrow(links, linkId, 'SharedReportLink');
+        links = links.map((link) => (link.id === linkId ? { ...link, revokedAt: new Date().toISOString() } : link));
       }),
 
     importFromFile: (file) =>

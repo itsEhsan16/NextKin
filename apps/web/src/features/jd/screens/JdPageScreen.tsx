@@ -9,6 +9,7 @@ import { useState } from 'react';
 
 import { cn } from '@/lib/cn';
 import { AiLoader } from '@/ui/AiLoader';
+import { isNotFound } from '@/lib/notFound';
 import { useReveal } from '@/lib/useReveal';
 import { Button } from '@/ui/Button';
 import { cardSurface } from '@/ui/Card';
@@ -70,6 +71,19 @@ export function JdPageScreen({ id }: { id: string }) {
   // The draft is fetched again while it is read (useJdDraft); a reading that never lands says so.
   const stall = useStall(reading, id);
 
+  if (queryPhase(draft) === 'error' && !isNotFound(draft.error)) {
+    return (
+      <div className={cn(pageFillMin, 'flex items-center justify-center')}>
+        <StateView
+          tone="danger"
+          title="Couldn’t load this job"
+          message="Check your connection and try again."
+          actionLabel="Try again"
+          onAction={() => void draft.refetch()}
+        />
+      </div>
+    );
+  }
   if (queryPhase(draft) === 'error') {
     return (
       <div className={cn(pageFillMin, 'flex items-center justify-center')}>

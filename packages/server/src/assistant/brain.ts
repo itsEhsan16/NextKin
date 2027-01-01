@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import type { AiGateway } from '../ai/gateway';
 import type { Database } from '../db/database';
+import type { AttachedText } from '../services/assistantContext';
 import { activePrompt, type PromptVersion } from '../services/prompts';
 
 /**
@@ -42,6 +43,8 @@ export interface ClassifyInput {
 export interface ReplyInput extends ClassifyInput {
   topic: AssistantTopic;
   context: ServerAssistantContext | null;
+  /** What else the user attached, now or earlier in this chat (audit H10). */
+  attached?: AttachedText[];
 }
 
 export interface AssistantBrain {
@@ -57,6 +60,11 @@ export const REPLY_TEMPLATE = 'assistant.reply';
 const verdictSchema = z.object({ inScope: z.boolean(), topic: z.enum([...ASSISTANT_TOPICS, 'other']) });
 
 const transcript = (turns: Turn[], text: string) => [...turns.map((t) => `${t.role === 'user' ? 'User' : 'Assistant'}: ${t.text}`), `User: ${text}`].join('\n\n');
+
+const KIND: Record<AttachedText['kind'], string> = { resume: 'resume', cover_letter: 'cover letter', job: 'job posting', file: 'file' };
+/** After the chat, so a long attachment is what the budget cuts, never the question. */
+const withAttached = (chat: string, attached: AttachedText[] = []) =>
+  [chat, ...attached.map((a, i) => `=== Attached by the user, ${i + 1}: ${KIND[a.kind]} "${a.title}" ===\n${a.text ?? '[This one could not be read. Say so if the question is about it.]'}`)].join('\n\n');
 
 export type PromptSource = (name: string) => Promise<Pick<PromptVersion, 'id' | 'body'>>;
 
@@ -89,14 +97,14 @@ export function createModelBrain(gateway: AiGateway, prompt: PromptSource): Assi
       });
       return { inScope: data.inScope && data.topic !== 'other', topic: data.topic === 'other' ? null : data.topic };
     },
-    async reply({ text, previous, context, userId }, onText, onRestart) {
+    async reply({ text, previous, context, attached, userId }, onText, onRestart) {
       const p = await prompt(REPLY_TEMPLATE);
       const { text: answer } = await gateway.stream(
         {
           stage: 'assistant_reply',
           system: p.body.system.map((t) => ({ text: t })),
           input: { context },
-          untrusted: transcript(previous, text),
+          untrusted: withAttached(transcript(previous, text), attached),
           context: { userId, promptVersionId: p.id },
         },
         onText,

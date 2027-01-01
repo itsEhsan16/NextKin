@@ -9,10 +9,11 @@ import { errors } from '../../http/errors';
  * server for every admin route. Roles come from the admin pool's groups at sign-in; Super Admin is
  * an application permission on an admin (§9.4.2).
  *
- * - Super Admin: everything, including role assignment and provider keys.
+ * - Super Admin: everything, including role assignment, provider keys and the platform switches.
  * - Admin: user and content operations, plans, providers (not their keys).
  * - Content Curator: the KB, prompts, templates and support content; no user PII.
- * - Support: read-mostly user assistance (search and inspect accounts, the audit log).
+ * - Support: read-mostly user assistance (search and inspect accounts, answer support tickets, the
+ *   audit log).
  */
 
 export type StaffLevel = 'support' | 'curator' | 'admin' | 'super_admin';
@@ -22,11 +23,13 @@ export const PERMISSIONS = {
   'users.manage': ['admin', 'super_admin'],
   'users.content': ['admin', 'super_admin'],
   'roles.assign': ['super_admin'],
+  'support.manage': ['support', 'admin', 'super_admin'],
   'audit.read': ['support', 'admin', 'super_admin'],
   'content.manage': ['curator', 'admin', 'super_admin'],
   'plans.manage': ['admin', 'super_admin'],
   'providers.manage': ['admin', 'super_admin'],
   'providers.keys': ['super_admin'],
+  'platform.manage': ['super_admin'],
   'analytics.read': ['support', 'curator', 'admin', 'super_admin'],
 } as const satisfies Record<string, readonly StaffLevel[]>;
 

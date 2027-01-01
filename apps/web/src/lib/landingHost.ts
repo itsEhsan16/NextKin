@@ -10,7 +10,7 @@
 export const LANDING_PATH = '/landing';
 
 /** Pages the marketing host serves itself, besides the landing page. */
-const SHARED_PUBLIC = ['/legal', '/account-deletion'];
+const SHARED_PUBLIC = ['/legal', '/account-deletion', '/sitemap.xml'];
 
 const isShared = (pathname: string) =>
   SHARED_PUBLIC.some((p) => pathname === p || pathname.startsWith(`${p}/`));

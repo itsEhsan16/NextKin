@@ -22,7 +22,7 @@ import { MarkSummary } from '../components/MarkSummary';
 import { QuestionCard } from '../components/QuestionCard';
 import { useInterviewActions } from '../hooks/useInterviewActions';
 import { useInterviewStore } from '../interviewStore';
-import { nextMark, positionLine, practiceView } from '../practiceRows';
+import { nextMark, positionLine, practiceView } from '@nextkin/shared/interview/practiceRows';
 
 export type InterviewPracticeScreenProps = { id: string };
 

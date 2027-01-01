@@ -3,7 +3,7 @@ import { useSignInWithApple } from '@clerk/expo/apple';
 
 import { track } from '@nextkin/shared/queries';
 
-import { clerk, clerkToken } from '../clerkSession';
+import { clearLeftoverSession, clerkToken, endClerkSession } from '../clerkSession';
 import { auth } from '../dataSource';
 import { useAction } from './useAction';
 
@@ -79,9 +79,7 @@ async function openSession(): Promise<void> {
     if (!token) throw fail('Sign-in didn’t finish. Try again.');
     await auth.clerkExchange(token);
   } catch (error) {
-    await clerk()
-      .signOut()
-      .catch(() => {});
+    await endClerkSession();
     if ((error as { code?: unknown }).code === 'UNAUTHENTICATED') throw fail(NOT_ACCEPTED);
     throw error;
   }
@@ -93,6 +91,7 @@ let pendingCode: 'sign-up' | 'sign-in' = 'sign-up';
 export function useClerkPasswordSignIn() {
   const { signIn } = useSignIn();
   return useAction(async ({ email, password }: { email: string; password: string }) => {
+    await clearLeftoverSession();
     // A stale attempt (an earlier try, a back-out from the code screen) would answer for this one.
     await signIn.reset();
     const { error } = await signIn.password({ emailAddress: email.trim(), password });
@@ -121,6 +120,7 @@ export function useClerkStartSignUp() {
   const { signUp } = useSignUp();
   return useAction(
     async ({ name, email, password }: { name: string; email: string; password: string }) => {
+      await clearLeftoverSession();
       await signUp.reset();
       const [firstName, ...rest] = name.trim().split(/\s+/);
       const { error } = await signUp.password({
@@ -187,6 +187,7 @@ export function useClerkGoogleSignIn() {
   return useAction(async (_input: void) => {
     let result: Awaited<ReturnType<typeof startSSOFlow>>;
     try {
+      await clearLeftoverSession();
       result = await startSSOFlow({ strategy: 'oauth_google' });
     } catch (error) {
       throw fromClerk(error);
@@ -212,6 +213,7 @@ export function useClerkAppleSignIn() {
   return useAction(async (_input: void) => {
     let result: Awaited<ReturnType<typeof startAppleAuthenticationFlow>>;
     try {
+      await clearLeftoverSession();
       result = await startAppleAuthenticationFlow();
     } catch (error) {
       throw fromClerk(error);

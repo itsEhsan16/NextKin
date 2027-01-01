@@ -5,6 +5,7 @@ import { queryPhase, useJob, useProfile } from '@nextkin/shared/queries';
 import { useState } from 'react';
 
 import { cn } from '@/lib/cn';
+import { isNotFound } from '@/lib/notFound';
 import { useReveal } from '@/lib/useReveal';
 import { cardSurface } from '@/ui/Card';
 import { pageFillMin, pageFrame, stickyBelowTopBarLg } from '@/ui/pageFrame';
@@ -33,6 +34,19 @@ export function JobPageScreen({ id }: { id: string }) {
   const reveal = useReveal(job.data != null, id);
   const tailorDialog = useTailorDialog({ kind: 'job', id });
 
+  if (queryPhase(job) === 'error' && !isNotFound(job.error)) {
+    return (
+      <div className={cn(pageFillMin, 'flex items-center justify-center')}>
+        <StateView
+          tone="danger"
+          title="Couldn’t load this job"
+          message="Check your connection and try again."
+          actionLabel="Try again"
+          onAction={() => void job.refetch()}
+        />
+      </div>
+    );
+  }
   if (queryPhase(job) === 'error') {
     return (
       <div className={cn(pageFillMin, 'flex items-center justify-center')}>

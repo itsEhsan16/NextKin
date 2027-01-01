@@ -1,6 +1,7 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
 import {
   applicationListSchema,
+  applicationResumeSchema,
   applicationSchema,
   applicationStatusSchema,
   saveJobSchema,
@@ -65,6 +66,11 @@ export function applicationRoutes(db: Database): OpenAPIHono<ApiEnv> {
   app.openapi(
     createRoute({ method: 'post', path: '/applications/{id}/check-in', tags: ['applications'], summary: 'Say there is no news yet, which answers a follow-up without moving the application.', request: { params: idParam }, responses: { 200: ok('The application.', applicationSchema), ...errs } }),
     async (c) => c.json(checked(applicationSchema, await applications.checkIn(db, requireAuth(c).identity, c.req.valid('param').id)), 200),
+  );
+
+  app.openapi(
+    createRoute({ method: 'put', path: '/applications/{id}/resume', tags: ['applications'], summary: 'Record which resume went with an application, or take it back with null.', request: { params: idParam, body: json(applicationResumeSchema) }, responses: { 200: ok('The application.', applicationSchema), ...errs } }),
+    async (c) => c.json(checked(applicationSchema, await applications.setResume(db, requireAuth(c).identity, c.req.valid('param').id, c.req.valid('json').resumeId)), 200),
   );
 
   return app;

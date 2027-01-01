@@ -40,6 +40,28 @@ const GMAIL_SCHEMES = [
     : []),
 ];
 
+/**
+ * Links to the website that open the app instead (audit M17): only the pages the app has a screen
+ * for. Billing, sign-in and the legal pages are left out on purpose, because the app sends people
+ * to those on the web and the link would come straight back. iOS reads its copy of this list from
+ * the site (`apps/web/app/.well-known/apple-app-site-association`): keep the two the same.
+ *
+ * A link opens the app only once the site publishes its two files; until then the browser does.
+ */
+const APP_LINK_PATHS = [
+  { path: '/jobs' },
+  { pathPrefix: '/jobs/' },
+  { path: '/resumes' },
+  { pathPrefix: '/resumes/' },
+  { path: '/profile' },
+  { path: '/interview' },
+  { path: '/assistant' },
+];
+/** The site this build goes with, as `src/lib/webUrl.ts` picks it. None on sample data or http. */
+const LINK_HOST = /^https:\/\/([^/:]+)\/?$/.exec(
+  process.env.EXPO_PUBLIC_WEB_URL || process.env.EXPO_PUBLIC_API_BASE_URL || '',
+)?.[1];
+
 const config: ExpoConfig = {
   name: 'NextKin',
   slug: 'nextkin',
@@ -57,12 +79,25 @@ const config: ExpoConfig = {
     bundleIdentifier: 'com.nextkin.app',
     // Sign in with Apple (App Store guideline 4.8: the app offers Google, so it must offer Apple).
     usesAppleSignIn: true,
+    ...(LINK_HOST ? { associatedDomains: [`applinks:${LINK_HOST}`] } : {}),
   },
   android: {
     package: 'com.nextkin.app',
     // Saved resumes live in the app's storage; they shouldn't leave the phone in a device backup.
     allowBackup: false,
     predictiveBackGestureEnabled: false,
+    ...(LINK_HOST
+      ? {
+          intentFilters: [
+            {
+              action: 'VIEW',
+              autoVerify: true,
+              category: ['BROWSABLE', 'DEFAULT'],
+              data: APP_LINK_PATHS.map((path) => ({ scheme: 'https', host: LINK_HOST, ...path })),
+            },
+          ],
+        }
+      : {}),
     // Permissions the app never uses, which Expo's modules would otherwise add to the manifest.
     // Each one is a line on the Play Data safety form and a reason for a policy warning. The photo
     // picker (expo-image-picker) uses the system picker, which needs no storage permission.

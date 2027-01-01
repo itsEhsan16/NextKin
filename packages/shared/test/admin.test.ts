@@ -21,7 +21,7 @@ describe('the Overview fixture', () => {
     );
     expect(runs).toBe(18_904);
     expect(failed).toBe(461);
-    expect(adminQueuesFixture.reduce((sum, q) => sum + q.count, 0)).toBe(30);
+    expect(adminQueuesFixture.reduce((sum, q) => sum + q.count, 0)).toBe(18);
   });
 
   it('scales counts with the window but leaves rates alone', () => {
@@ -59,7 +59,7 @@ describe('the mock admin repository', () => {
     useMockModeStore.setState({ mode: 'normal' });
   });
 
-  it('counts the queues from the other areas, so clearing a KB diff moves them', async () => {
+  it('counts the queues from the other areas, so closing a ticket moves them', async () => {
     const repos = createMockRepos();
     const before = await repos.admin.queues();
     expect(before.map((q) => [q.key, q.count])).toEqual(
@@ -67,10 +67,10 @@ describe('the mock admin repository', () => {
     );
     expect(before.map((q) => q.detail)).toEqual(adminQueuesFixture.map((q) => q.detail));
 
-    const [first] = await repos.adminContent.kbQueue();
-    await repos.adminContent.decideChange(first!.id, 'reject');
+    const { rows } = await repos.adminSupport.tickets('open', 1);
+    await repos.adminSupport.setTicketStatus(rows[0]!.id, 'closed');
     const after = await repos.admin.queues();
-    expect(after.find((q) => q.key === 'kbReview')!.count).toBe(13);
+    expect(after.find((q) => q.key === 'supportTickets')!.count).toBe(1);
   });
 
   it('empties every aggregate in empty mode, leaving nothing a card would contradict', async () => {

@@ -20,6 +20,7 @@ import { stageOf } from '../applicationStage';
 import { ApplicationOverviewTab } from './ApplicationOverviewTab';
 import { ApplicationStatusBadge } from './ApplicationStatusBadge';
 import { ApplicationSubmissionTab } from './ApplicationSubmissionTab';
+import { FollowUp } from './FollowUp';
 import { UpdateStatusMenu } from './UpdateStatusMenu';
 import { cardSurface, cardSurfaceLoading } from '@/ui/Card';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
@@ -168,6 +169,7 @@ function ApplicationDetailBody({
         </Link>
         <UpdateStatusMenu status={application.status} onChange={onUpdateStatus} saving={saving} />
       </div>
+      <FollowUp row={row} />
 
       <UnderlineTabs
         tabs={APPLICATION_DETAIL_TABS}

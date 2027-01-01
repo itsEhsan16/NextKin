@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { resetMockRepos } from '@nextkin/shared/repos';
@@ -18,80 +18,29 @@ const wait = { timeout: SETTLE_MS.normal * 4 };
 describe('Skills & aliases (Figma 406:1829)', () => {
   beforeEach(() => resetMockRepos());
 
-  it('lists Cloud & DevOps and merges a suggested alias', async () => {
-    const user = userEvent.setup();
+  it('lists Cloud & DevOps and offers no change, since the list ships with a release', async () => {
     renderWithQuery(<SkillsScreen />);
 
     const table = await screen.findByRole('table', {}, wait);
     expect(within(table).getByText('Kubernetes')).toBeInTheDocument();
-    expect(within(table).getByText('No aliases')).toBeInTheDocument();
     expect(await screen.findByText('Cloud & DevOps · 412 skills', {}, wait)).toBeInTheDocument();
-    expect(screen.getByText('Page 1 of 52')).toBeInTheDocument();
-
-    // The stat card shares the name; the list is the second region.
-    const merges = screen.getAllByRole('region', { name: 'Merge suggestions' })[1]!;
-    expect(within(merges).getByText(/Showing 4 of 6/)).toBeInTheDocument();
-    await user.click(within(merges).getByRole('button', { name: 'Merge ReactJS into React' }));
-    await waitFor(
-      () => expect(within(merges).getByText(/Showing 4 of 5/)).toBeInTheDocument(),
-      wait,
-    );
-    expect(within(merges).getByRole('button', { name: 'Dismiss Postgres' })).toBeInTheDocument();
-  });
-
-  it('maps a term to a skill outside the open category', async () => {
-    const user = userEvent.setup();
-    renderWithQuery(<SkillsScreen />);
-
-    await user.click(await screen.findByRole('button', { name: 'Map Pulumi' }, wait));
-    const dialog = await screen.findByRole('dialog', { name: 'Map “Pulumi”' });
-    await user.type(within(dialog).getByRole('searchbox'), 'postgres');
-    await user.click(await within(dialog).findByRole('radio', { name: /PostgreSQL/ }, wait));
-    await user.click(within(dialog).getByRole('button', { name: 'Map as alias' }));
-    await waitFor(
-      () => expect(screen.queryByRole('dialog', { name: 'Map “Pulumi”' })).not.toBeInTheDocument(),
-      wait,
-    );
-  });
-
-  it('starts Add skill on the category being viewed', async () => {
-    const user = userEvent.setup();
-    renderWithQuery(<SkillsScreen />);
-
-    await user.click(await screen.findByRole('button', { name: /Data & AI/ }, wait));
-    await user.click(screen.getByRole('button', { name: 'Add skill' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Add a skill' });
-    expect(within(dialog).getByRole('radio', { name: 'Data & AI' })).toBeChecked();
+    expect(screen.getByText('Read-only')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^(Add|Map|Merge|Dismiss|Edit)/ }),
+    ).not.toBeInTheDocument();
   });
 });
 
 describe('Templates (Figma 407:1841)', () => {
   beforeEach(() => resetMockRepos());
 
-  it('won’t publish an uncertified template, and publishes a certified one', async () => {
-    const user = userEvent.setup();
+  it('shows each template’s state with no switch that would do nothing', async () => {
     renderWithQuery(<TemplatesScreen />);
 
     expect(await screen.findByText('In use by 8,214 resumes', {}, wait)).toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: 'Publish Executive' })).toBeDisabled();
-    expect(screen.getByText('Awaits sign-off')).toBeInTheDocument();
-    // No sample render exists yet, so the preview says it's coming rather than faking one.
-    expect(screen.getByRole('button', { name: 'Preview Jake with sample data' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-
-    const classic = screen.getByRole('switch', { name: 'Publish Classic' });
-    expect(classic).toHaveAttribute('aria-checked', 'false');
-    await user.click(classic);
-    await waitFor(
-      () =>
-        expect(screen.getByRole('switch', { name: 'Publish Classic' })).toHaveAttribute(
-          'aria-checked',
-          'true',
-        ),
-      wait,
-    );
+    expect(screen.getByText('Read-only')).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Preview|Add|Upload/ })).not.toBeInTheDocument();
   });
 });
 

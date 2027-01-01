@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { interviewMarkCounts, setForApplication, type Application, type Job } from '@/data/models';
 import { useInterviewSets } from '@/data/queries';
 // Deep import on purpose: the interview barrel drags its screens in. This is pure.
-import { marksLine } from '@/features/interview/practiceRows';
+import { marksLine } from '@nextkin/shared/interview/practiceRows';
 import { useTheme } from '@/theme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -33,6 +33,7 @@ export function ApplicationPractice({ application, job }: ApplicationPracticePro
       pathname: '/interview/new',
       params: {
         ...(application.resumeId ? { resumeId: application.resumeId } : {}),
+        jobId: application.jobId,
         roleTitle: job.title,
       },
     });

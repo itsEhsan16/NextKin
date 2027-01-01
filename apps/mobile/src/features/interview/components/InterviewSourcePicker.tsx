@@ -27,6 +27,8 @@ export type InterviewSourcePickerProps = {
   onChangeMode: (mode: InterviewSourceMode) => void;
   /** The chosen library document; absent when the library is empty. */
   resume?: Resume;
+  /** Opened from an application: the questions follow that job, not the resume's own. */
+  forApplication?: boolean;
   /** Opens the library sheet — mounted by the screen beside its `<Screen>`, never in here. */
   onChooseResume: () => void;
   roleTitle: string;
@@ -61,6 +63,7 @@ export function InterviewSourcePicker({
   mode,
   onChangeMode,
   resume,
+  forApplication = false,
   onChooseResume,
   roleTitle,
   onChangeRoleTitle,
@@ -120,9 +123,11 @@ export function InterviewSourcePicker({
             </Pressable>
             <NoteBar
               text={
-                resume.linkedJobId
-                  ? 'Tailored to the linked job description.'
-                  : 'No job description linked — technical questions come from the resume alone.'
+                forApplication
+                  ? 'Written for the job you applied to.'
+                  : resume.linkedJobId
+                    ? 'Tailored to the linked job description.'
+                    : 'No job description linked — technical questions come from the resume alone.'
               }
             />
           </>

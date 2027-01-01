@@ -8,7 +8,7 @@ import type { AssistantBrain, Turn } from '../assistant/brain';
 import type { Database, Identity } from '../db/database';
 import { errors } from '../http/errors';
 import type { Logger } from '../observability/logger';
-import { contextFor } from './assistantContext';
+import { attachmentsFor, contextFor, MAX_ATTACHED } from './assistantContext';
 import { currentSession, titleFor, toMessage, UUID } from './assistantThreads';
 import { chargeDaily, refundDaily } from './quotas';
 import { requireAiConsent } from './consent';
@@ -37,6 +37,14 @@ export interface AssistantDeps {
   pending?: Set<Promise<void>>;
 }
 
+type Attached = Pick<AssistantAttachment, 'kind' | 'id'>;
+
+/** This message's attachments, then the earlier ones, each once. */
+function inPlay(now: readonly Attached[], earlier: readonly Attached[]): Attached[] {
+  const seen = new Set<string>();
+  return [...now, ...earlier].filter(({ kind, id }) => !seen.has(`${kind}:${id}`) && seen.add(`${kind}:${id}`)).slice(0, MAX_ATTACHED);
+}
+
 const HISTORY_TURNS = 6;
 const TURN_CHARS = 1500;
 const FLUSH_MS = 250;
@@ -52,11 +60,11 @@ export async function sendMessage(
   if (greeting) return answerGreeting(db, identity, input, greeting);
   await db.withUser(identity, (tx) => chargeDaily(tx, identity.userId, 'assistant_message'));
 
-  const { session, previous } = await db.withUser(identity, async (tx) => {
+  const { session, previous, earlier } = await db.withUser(identity, async (tx) => {
     const session = await currentSession(tx, identity.userId);
     const recent = await tx
       .selectFrom('chat_messages')
-      .select(['role', 'content'])
+      .select(['role', 'content', 'attachments', 'context_resume_id'])
       .where('session_id', '=', session.id)
       .where('status', '=', 'complete')
       .where('refusal', 'is', null)
@@ -65,7 +73,9 @@ export async function sendMessage(
       .execute();
     // History is truncated: the last few turns, each cut to a paragraph.
     const previous: Turn[] = recent.reverse().map((m) => ({ role: m.role as Turn['role'], text: m.content.slice(0, TURN_CHARS) }));
-    return { session, previous };
+    // What came with the last few messages still counts: "make it shorter" is about that (audit H10).
+    const earlier = [...recent].reverse().flatMap((m): Attached[] => [...(m.context_resume_id ? [{ kind: 'resume' as const, id: m.context_resume_id }] : []), ...((m.attachments ?? []) as unknown as Attached[])]);
+    return { session, previous, earlier };
   });
 
   let verdict: Awaited<ReturnType<AssistantBrain['classify']>>;
@@ -81,8 +91,12 @@ export async function sendMessage(
 
   const resumeId = input.resumeId && UUID.test(input.resumeId) ? input.resumeId : undefined;
   const written = await db.withUser(identity, async (tx) => {
-    const context = verdict.inScope && resumeId ? await contextFor(tx, identity.userId, resumeId) : null;
-    const contextResumeId = context ? resumeId : undefined;
+    const things = verdict.inScope ? inPlay([...(resumeId ? [{ kind: 'resume' as const, id: resumeId }] : []), ...(input.attachments ?? [])], earlier) : [];
+    // One resume is the open document, with its score; the rest are read as text.
+    const openId = things.find((t) => t.kind === 'resume')?.id;
+    const context = openId ? await contextFor(tx, identity.userId, openId) : null;
+    const attached = await attachmentsFor(tx, identity.userId, things.filter((t) => !(context && t.kind === 'resume' && t.id === openId)));
+    const contextResumeId = context && openId === resumeId ? resumeId : undefined;
     const user = await tx
       .insertInto('chat_messages')
       .values({
@@ -116,11 +130,11 @@ export async function sendMessage(
       .set({ title: session.title ?? titleFor(input.text), updated_at: sql`now()` })
       .where('id', '=', session.id)
       .execute();
-    return { user, reply, context };
+    return { user, reply, context, attached };
   });
 
   if (verdict.inScope && verdict.topic) {
-    const job = streamReply(deps, identity, written.reply.id, { text: input.text, previous, userId: identity.userId, topic: verdict.topic, context: written.context });
+    const job = streamReply(deps, identity, written.reply.id, { text: input.text, previous, userId: identity.userId, topic: verdict.topic, context: written.context, attached: written.attached });
     deps.pending?.add(job);
     void job.finally(() => deps.pending?.delete(job));
   }

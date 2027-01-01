@@ -37,6 +37,7 @@ export type ResumeMenuHostProps = {
  */
 const DUPLICATED = 'Duplicated';
 const SET_AS_BASE = 'Set as your base resume';
+const DELETE_FAILED = 'Couldn’t delete that. Try again.';
 
 export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
   const { sizes } = useTheme();
@@ -94,7 +95,14 @@ export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
         renaming={rename.isPending}
         onRename={requestRename}
         onSubmitRename={(title) => {
-          rename.mutate({ id: resume.id, title }, { onSuccess: closeMenu });
+          // A failed rename keeps the sheet and what was typed, and says so (audit L10).
+          rename.mutate(
+            { id: resume.id, title },
+            {
+              onSuccess: closeMenu,
+              onError: () => showToast(ACTION_FAILED, menuSurface, 'error'),
+            },
+          );
         }}
         onCancelRename={cancelRename}
         onDuplicate={() => {
@@ -124,7 +132,10 @@ export function ResumeMenuHost({ surface = 'tabs' }: ResumeMenuHostProps) {
         )}
         onRequestDelete={requestDelete}
         onConfirmDelete={() => {
-          remove.mutate(resume.id, { onSettled: closeMenu });
+          remove.mutate(resume.id, {
+            onSuccess: closeMenu,
+            onError: () => showToast(DELETE_FAILED, menuSurface, 'error'),
+          });
         }}
         onCancelDelete={cancelDelete}
       />

@@ -78,6 +78,7 @@ export function ZeroRunView({ generation }: { generation: Generation }) {
             href={createHref('zero-resume', {
               role: generation.zero?.targetTitle,
               jobId: generation.jobId,
+              jdId: generation.jdId,
             })}
             className={buttonClass({ variant: 'secondary', size: 'md' })}
           >

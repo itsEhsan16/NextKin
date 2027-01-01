@@ -28,4 +28,5 @@ export const shareLinkSchema = z.object({ id: z.string(), url: z.string() });
 export const shareCreateSchema = z.object({ showEmployer: z.boolean().default(false) }).strict();
 
 export const sharedReportLinkSchema = z.object({ id: z.string(), resumeId: z.string().nullable(), title: z.string(), createdAt: z.string(), revokedAt: z.string().nullable() });
+export type SharedReportLink = z.infer<typeof sharedReportLinkSchema>;
 export const sharedReportLinkListSchema = z.object({ data: z.array(sharedReportLinkSchema) });

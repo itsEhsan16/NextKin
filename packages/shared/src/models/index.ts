@@ -11,6 +11,7 @@ export * from './adminPeople';
 export * from './adminContent';
 export * from './adminBusiness';
 export * from './adminJobBoards';
+export * from './adminSupport';
 export * from './adminTrust';
 export * from './interview';
 export * from './jd';

@@ -46,7 +46,7 @@ export function EditorCard({ detail }: { detail: PromptDetail }) {
   const [diffing, setDiffing] = useState(false);
   const save = useSavePromptDraft(detail.name);
   const start = useCreatePromptDraft();
-  const editable = detail.draft !== null;
+  const editable = detail.hasEval && detail.draft !== null;
   const dirty = text !== saved;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -165,7 +165,7 @@ export function EditorCard({ detail }: { detail: PromptDetail }) {
           >
             Save draft
           </ActionButton>
-        ) : (
+        ) : !detail.hasEval ? null : (
           <ActionButton
             variant="small"
             icon="Plus"

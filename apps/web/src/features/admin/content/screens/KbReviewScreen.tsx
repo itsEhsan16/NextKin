@@ -14,15 +14,14 @@ import { AdminPage } from '../../ui/AdminPage';
 import { ButtonGroup } from '../../ui/ButtonGroup';
 import { ReviewDetails } from '../technologies/ReviewDetails';
 import { QueueItem } from '../technologies/ReviewParts';
-import { ActionButton, TextAction } from '../ui/ContentBits';
+import { InfoAlert, TextAction } from '../ui/ContentBits';
 
 type Origin = 'all' | 'imports' | 'staff';
 const SHOWN = 8;
 
 /**
- * The KB review queue (Figma 410:1771): every change waiting, and the one in focus in full — its
- * facts, old and new values, the cited source and any user reports. Approving a release date needs
- * a cited source; the decision is written to the audit log with the change.
+ * Proposed KB changes (Figma 410:1771), read-only (audit M27): each one proposed, and the one in
+ * focus in full — its facts, old and new values and any user reports.
  */
 export function KbReviewScreen() {
   const queue = useKbQueue();
@@ -66,15 +65,14 @@ export function KbReviewScreen() {
       title="Review queue"
       subtitle={
         count === undefined
-          ? 'Approve, edit or reject each change waiting'
-          : `${count} ${count === 1 ? 'change' : 'changes'} waiting · approve, edit or reject each one`
-      }
-      actions={
-        <ActionButton icon="File06" href="/admin/audit">
-          Open import log
-        </ActionButton>
+          ? 'Changes proposed to the technology list'
+          : `${count} ${count === 1 ? 'change' : 'changes'} proposed to the technology list`
       }
     >
+      <InfoAlert title="Read-only">
+        These are notes for the next release: the technology data ships with NextKin, so nothing is
+        approved or rejected here.
+      </InfoAlert>
       {queue.isError ? (
         <StateView
           tone="danger"
@@ -86,7 +84,7 @@ export function KbReviewScreen() {
         <div className="grid items-start gap-6 @admin-xl/admin:grid-cols-[420px_minmax(0,1fr)]">
           <AdminCard
             icon="ClipboardCheck"
-            title="Changes waiting"
+            title="Proposed changes"
             trailing={count !== undefined && <AdminBadge tone="neutral">{count}</AdminBadge>}
             bodyClassName="gap-0.5 p-2"
           >
@@ -119,7 +117,9 @@ export function KbReviewScreen() {
               <CardEmpty
                 title="Nothing waiting"
                 message={
-                  changes.length === 0 ? 'The queue is empty.' : 'No change from here is waiting.'
+                  changes.length === 0
+                    ? 'No change has been proposed.'
+                    : 'No change came from here.'
                 }
               />
             ) : (
@@ -152,7 +152,6 @@ export function KbReviewScreen() {
               position={index + 1}
               total={listed.length}
               onStep={(step) => select(listed[index + step]?.id ?? selected.id)}
-              onDecided={() => select(listed[index + 1]?.id ?? listed[index - 1]?.id ?? null)}
             />
           ) : queue.isPending ? (
             <div aria-hidden className="flex flex-col gap-6">
@@ -162,15 +161,9 @@ export function KbReviewScreen() {
           ) : (
             <AdminCard icon="File06" title="Change details">
               {changes.length === 0 ? (
-                <CardEmpty
-                  title="Nothing to review"
-                  message="Every change has been decided. New imports and edits will show here."
-                />
+                <CardEmpty title="Nothing to review" message="No change has been proposed." />
               ) : (
-                <CardEmpty
-                  title="No change selected"
-                  message="Pick a change from the queue to review it."
-                />
+                <CardEmpty title="No change selected" message="Pick a change to see it." />
               )}
             </AdminCard>
           )}

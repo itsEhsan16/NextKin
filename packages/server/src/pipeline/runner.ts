@@ -4,6 +4,7 @@ import type { AiGateway } from '../ai/gateway';
 import type { LatexCompiler } from '../export/latex/compile';
 import { ContactDataError } from '../ai/pii';
 import { LlmError } from '../ai/types';
+import { AI_PAUSED_MESSAGE } from '../flags/flags';
 import type { Database, Tx } from '../db/database';
 import type { Logger } from '../observability/logger';
 import { activePrompt, promptVersion, type PromptVersion } from '../services/prompts';
@@ -85,6 +86,7 @@ export const FAILURE_MESSAGE = {
   invalid_output: 'The writing service returned something we couldn’t use. Try again.',
   too_large: 'This job or resume is too long to process. Shorten it and try again.',
   capped: 'The writing service has reached today’s limit. Try again tomorrow.',
+  paused: AI_PAUSED_MESSAGE,
   internal: 'Something went wrong on our side. Try again.',
 } as const;
 
@@ -101,6 +103,7 @@ export function failureOf(error: unknown, transient: boolean): readonly [string,
     if (error.failure === 'invalid_output') return ['invalid_output', FAILURE_MESSAGE.invalid_output];
     if (error.failure === 'bad_request') return ['too_large', FAILURE_MESSAGE.too_large];
     if (error.failure === 'capped') return ['capped', FAILURE_MESSAGE.capped];
+    if (error.failure === 'paused') return ['paused', FAILURE_MESSAGE.paused];
     return ['provider', FAILURE_MESSAGE.provider];
   }
   if (error instanceof ContactDataError) return ['invalid', FAILURE_MESSAGE.invalid];

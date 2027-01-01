@@ -29,8 +29,8 @@ const SKILL_CATEGORY_NAMES: Record<string, string> = {
 /** The seed's admin identity; also seeded as a real user by seedAccounts. */
 export const SEED_ADMIN_ID = stableId('account:admin');
 
-/** The rubric new reports are scored under (engines `CURRENT_RUBRIC_ID`, `rubric-2`). */
-export const CURRENT_RUBRIC_VERSION_ID = stableId('rubric:v2');
+/** The rubric new reports are scored under (engines `CURRENT_RUBRIC_ID`, `rubric-4`). */
+export const CURRENT_RUBRIC_VERSION_ID = stableId('rubric:v4');
 
 // Spec §13.2 indicative prices, in minor units. The mock's INR prices stay in the mock; the
 // currency question is backend plan §4.6 conflict 2 (toreview §105).
@@ -114,17 +114,33 @@ export async function seedReference(db: Database): Promise<{ rubricVersionId: st
       .execute();
 
     // Rubric v2 (engines `rubric-2`, toreview §129): v1's weights, bands and credit; a JD's years ask
-    // is measured against at most the technology's age. It is the current method.
-    await tx.updateTable('rubric_versions').set({ is_current: false }).where('version', '!=', 'v2').execute();
+    // is measured against at most the technology's age.
     await tx
       .insertInto('rubric_versions')
       .values({
-        id: CURRENT_RUBRIC_VERSION_ID,
+        id: stableId('rubric:v2'),
         version: 'v2',
         weights: JSON.stringify({ keywords: 4000, timeline: 2000, sections: 1500, formatting: 1500, achievements: 1000 }),
         bands: JSON.stringify({ strong: 8500, good: 7000, fair: 5500 }),
         definitions: JSON.stringify({ keywordCredit: 'D-14 evidence tiers', noTotalWithoutJd: 'D-15', yearsCappedAtTechAge: true }),
         rationale: 'v1 unchanged in weights, bands and credit. A JD asking more years of a technology than it has existed is measured against that ceiling.',
+        is_current: false,
+      })
+      .onConflict((oc) => oc.column('version').doNothing())
+      .execute();
+
+    // Rubric v4 (engines `rubric-4`, toreview §212; migration 0071 writes the same row): the method
+    // in use. rubric-3 was current for two days and no report is filed under it.
+    await tx.updateTable('rubric_versions').set({ is_current: false }).where('version', '!=', 'v4').execute();
+    await tx
+      .insertInto('rubric_versions')
+      .values({
+        id: CURRENT_RUBRIC_VERSION_ID,
+        version: 'v4',
+        weights: JSON.stringify({ keywords: 7500, timeline: 300, sections: 1000, formatting: 200, achievements: 1000 }),
+        bands: JSON.stringify({ strong: 8500, good: 7000, fair: 5500 }),
+        definitions: JSON.stringify({ engine: 'rubric-4', noTotalWithoutJd: 'D-15', yearsCappedAtTechAge: true, printedOnly: true }),
+        rationale: 'Keywords 75 (hard keywords 45, soft skills 10, repeated terms 10, job title 10), measured results 10, sections 10, timeline 3, formatting 2. The score should say what an outside checker says.',
         is_current: true,
       })
       .onConflict((oc) => oc.column('version').doUpdateSet({ is_current: true }))

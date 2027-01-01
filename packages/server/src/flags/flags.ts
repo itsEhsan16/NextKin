@@ -6,7 +6,22 @@ import type { Database } from '../db/database';
  * named degraded response. Values are cached in-process for a few seconds so a flag read never
  * costs a database round trip per request; `invalidate()` is the hook P12's admin writes call.
  */
-export type Feature = 'assistant' | 'teaser' | 'job_search';
+export type Feature = 'assistant' | 'teaser' | 'job_search' | 'ai';
+
+/** The emergency switch (audit M30): `false` stops every model call at the AI gateway. */
+export const AI_ENABLED_KEY = 'features.ai.enabled';
+export const AI_PAUSED_MESSAGE = 'NextKin’s AI features are paused for now. Your work is saved; please try again later.';
+
+/** Compares two dotted versions: negative when `a` is older, 0 when equal. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const pb = b.split('.').map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return Math.sign(diff);
+  }
+  return 0;
+}
 
 export interface Flags {
   get(key: string): Promise<unknown>;

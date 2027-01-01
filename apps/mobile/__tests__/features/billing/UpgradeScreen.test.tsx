@@ -97,7 +97,7 @@ describe('UpgradeScreen (BILLING 01 577:9155)', () => {
     ).toBeOnTheScreen();
     expect(
       screen.getByLabelText(
-        'DOCX export, Plus the full template library: Free not included, Pro included',
+        'DOCX export, Word files you can edit: Free not included, Pro included',
         HIDDEN,
       ),
     ).toBeOnTheScreen();

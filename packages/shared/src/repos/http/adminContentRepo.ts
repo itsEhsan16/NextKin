@@ -45,9 +45,16 @@ import { ApiError, type HttpClient } from './client';
 /** `POST /admin/prompts/{name}/versions` takes 1–20 paragraphs of 1–4,000 characters. */
 const MAX_PARAGRAPHS = 20;
 const MAX_PARAGRAPH = 4000;
-/** An eval runs on the worker; it's polled this often, this many times (30 s), before giving up. */
+/**
+ * An eval runs on the worker and can take minutes, so it's asked about until it finishes or fails:
+ * often at first, then every five seconds. An hour without an answer means the worker lost it.
+ */
 const EVAL_POLL_MS = 1500;
-const EVAL_POLLS = 20;
+const EVAL_POLL_SLOW_MS = 5000;
+const EVAL_FAST_POLLS = 20;
+const EVAL_GIVE_UP_MS = 60 * 60_000;
+/** One lost answer isn't the eval's: the asking goes on past a few failed requests in a row. */
+const EVAL_POLL_ERRORS = 3;
 
 const STATUS: Record<string, PromptVersionStatus> = {
   draft: 'draft',
@@ -107,6 +114,7 @@ const toStage = (p: PromptWire): PromptStage => {
     name: p.name,
     description: p.description ?? '',
     activeVersion: active?.version ?? 0,
+    hasEval: p.evaluated ?? false,
     draft: draft
       ? { version: draft.version, state: draft.evaluated ? 'ready' : 'awaiting_eval' }
       : null,
@@ -136,7 +144,8 @@ const toDetail = (p: PromptWire): PromptDetail => {
     activeVersion: active?.version ?? 0,
     // When a version went live isn't recorded; this is when it was written.
     activeSince: active?.createdAt ?? '',
-    draft: draft ? { version: draft.version, author: null } : null,
+    hasEval: p.evaluated ?? false,
+    draft: draft ? { version: draft.version, author: null, ready: draft.evaluated } : null,
     // The live version, the ones live before it and the open draft; superseded saves are left
     // out, so rolling back reaches the version that was live before.
     versions: p.versions
@@ -166,7 +175,7 @@ const toDetail = (p: PromptWire): PromptDetail => {
  */
 function toEval(version: number, run: EvaluationWire): PromptEval {
   if (run.status === 'running') {
-    throw new Error(`v${version}’s eval is still running. Check back in a minute.`);
+    throw new Error(`v${version}’s eval didn’t finish within an hour. Run it again.`);
   }
   const scope = scopeReportWire.safeParse(run.report);
   const finished = run.status === 'passed' || run.status === 'failed';
@@ -187,7 +196,18 @@ function toEval(version: number, run: EvaluationWire): PromptEval {
       ? ' on the reference model, which checks that it runs end to end, not how well it does'
       : '';
   if (run.status === 'passed') {
-    throw new Error(`v${version} passed its eval${reference}. There’s no single score to show.`);
+    // A pass with no single score: the golden-set gate, or the reference model (the note says so).
+    return {
+      version,
+      at: run.finishedAt ?? run.createdAt ?? new Date().toISOString(),
+      score: null,
+      threshold: null,
+      passed: true,
+      cases: null,
+      baseline: null,
+      checks: [],
+      ...(reference ? { note: `Passed${reference}.` } : {}),
+    };
   }
   const gate = gateReportWire.safeParse(run.report);
   const message = messageReportWire.safeParse(run.report);
@@ -379,11 +399,22 @@ export function createHttpAdminContentRepo(http: HttpClient): AdminContentRepo {
         await http.request(`${path}/evaluate`, { method: 'POST' }),
       );
       let run = started;
-      for (let polls = 0; run.status === 'running' && polls < EVAL_POLLS; polls += 1) {
-        await new Promise((resolve) => setTimeout(resolve, EVAL_POLL_MS));
-        run = evaluationWire.parse(
-          await http.request(`/admin/prompts/evaluations/${encodeURIComponent(started.id)}`),
-        );
+      let waited = 0;
+      let errors = 0;
+      for (let polls = 0; run.status === 'running'; polls += 1) {
+        if (waited >= EVAL_GIVE_UP_MS) break;
+        const pause = polls < EVAL_FAST_POLLS ? EVAL_POLL_MS : EVAL_POLL_SLOW_MS;
+        await new Promise((resolve) => setTimeout(resolve, pause));
+        waited += pause;
+        try {
+          run = evaluationWire.parse(
+            await http.request(`/admin/prompts/evaluations/${encodeURIComponent(started.id)}`),
+          );
+          errors = 0;
+        } catch (error) {
+          errors += 1;
+          if (errors >= EVAL_POLL_ERRORS) throw error;
+        }
       }
       return toEval(version, run);
     },

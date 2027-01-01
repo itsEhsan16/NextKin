@@ -24,18 +24,16 @@ const STATUS: Record<Technology['status'], { label: string; tone: AdminBadgeTone
 /**
  * The KB's entries (Figma 409:2118): the technology and its category, aliases, latest version and
  * release date, whether the date has a cited source, the dataset, who changed it last and where it
- * stands in review. A row's menu edits it, which sends the edit to the review queue.
+ * stands in review. A row with a proposed change opens it.
  */
 export function TechnologiesTable({
   rows,
   sort,
   onSort,
-  onEdit,
 }: {
   rows: Technology[];
   sort: 'asc' | 'desc' | null;
   onSort: () => void;
-  onEdit: (technology: Technology) => void;
 }) {
   const router = useRouter();
   return (
@@ -118,23 +116,20 @@ export function TechnologiesTable({
                 </AdminBadge>
               </td>
               <td className={adminTable.td}>
-                <RowMenu
-                  label={tech.name}
-                  actions={[
-                    { label: 'Edit', onSelect: () => onEdit(tech) },
-                    ...(tech.status === 'in_review' || tech.status === 'reported'
-                      ? [
-                          {
-                            label: 'Open in review queue',
-                            onSelect: () =>
-                              router.push(
-                                `/admin/technologies/review?tech=${encodeURIComponent(tech.name)}` as Route,
-                              ),
-                          },
-                        ]
-                      : []),
-                  ]}
-                />
+                {(tech.status === 'in_review' || tech.status === 'reported') && (
+                  <RowMenu
+                    label={tech.name}
+                    actions={[
+                      {
+                        label: 'See what was proposed',
+                        onSelect: () =>
+                          router.push(
+                            `/admin/technologies/review?tech=${encodeURIComponent(tech.name)}` as Route,
+                          ),
+                      },
+                    ]}
+                  />
+                )}
               </td>
             </tr>
           ))}

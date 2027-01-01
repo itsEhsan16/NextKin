@@ -71,6 +71,12 @@ const ACTION_LABEL: Record<string, string> = {
   'abuse_report.dismiss': 'Dismissed report',
   'abuse_report.disable_link': 'Disabled reported link',
   'abuse_report.suspend_owner': 'Suspended reported owner',
+  'support.reply': 'Replied to a ticket',
+  'support.close': 'Closed a ticket',
+  'support.reopen': 'Reopened a ticket',
+  'platform.ai_off': 'Turned AI off',
+  'platform.ai_on': 'Turned AI on',
+  'platform.app_versions': 'Changed app versions',
 };
 
 /** A label back to the code the API filters on; the refined labels share their code's. */
@@ -176,6 +182,10 @@ function targetOf(row: AuditRow): AuditEvent['target'] {
       return masked('user', 'run');
     case 'abuse_report':
       return { type: 'resume', label: `report ${id}` };
+    case 'support_ticket':
+      return masked('user', 'ticket');
+    case 'platform':
+      return { type: 'user', label: `platform ${id}` };
     default:
       return masked('user', row.targetType ?? 'target');
   }

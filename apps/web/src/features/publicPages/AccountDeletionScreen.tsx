@@ -31,8 +31,9 @@ export function AccountDeletionScreen() {
           <p className={body}>
             NextKin is an app by {LEGAL_ENTITY}, on the web, Android and iPhone. This page explains
             how to delete your NextKin account and the data in it, including if you no longer have
-            the app. Deleting can’t be undone, so export anything you want to keep first (Settings,
-            then <strong>Export my data</strong>).
+            the app. Deleting can’t be undone, so export anything you want to keep first: in the
+            app, Settings, then <strong>Export my data</strong>; on the web, Settings,{' '}
+            <strong>Privacy &amp; data</strong>, then <strong>Prepare my data</strong>.
           </p>
         </section>
 
@@ -47,8 +48,8 @@ export function AccountDeletionScreen() {
         <section className={card}>
           <h2 className="text-title-l font-semibold text-text-primary">On the web</h2>
           <p className={body}>
-            Sign in, open <strong>Settings</strong>, then <strong>Delete account</strong> and
-            confirm.
+            Sign in, open <strong>Settings</strong>, choose <strong>Delete account</strong>, then
+            press <strong>Delete my account</strong>.
           </p>
           <Link
             href={'/settings?tab=delete' as Route}

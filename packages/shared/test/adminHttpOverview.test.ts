@@ -141,27 +141,12 @@ describe('overview', () => {
 });
 
 describe('queues', () => {
-  // `technologies.reviewQueue`: the machine-seeded and pipeline-met candidates, and users' reports.
-  const kbQueue = {
-    candidates: [
-      { name: 'Bun', occurrences: 41, status: 'pending', technologyId: null },
-      {
-        name: 'Hono',
-        occurrences: 12,
-        status: 'seeded',
-        technologyId: 'f3e2d1c0-0000-4000-8000-000000000001',
-      },
-      { name: 'Valkey', occurrences: 3, status: 'pending', technologyId: null },
-    ],
-    reports: [
-      {
-        id: 'a1b2c3d4-0000-4000-8000-000000000002',
-        kind: 'claim_dispute',
-        subject: 'Next.js',
-        reason: 'Release year looks wrong',
-        createdAt: '2026-11-04T08:00:00.000Z',
-      },
-    ],
+  const tickets = {
+    rows: [],
+    page: 1,
+    pages: 1,
+    counts: { open: 3, closed: 1, all: 4 },
+    oldestOpenAt: new Date().toISOString(),
   };
   // `prompts.listPrompts`: per template, its versions newest first; `evaluated` on a version is
   // `eval_run_ref !== null`, a passing evaluation.
@@ -199,18 +184,18 @@ describe('queues', () => {
     ],
   };
 
-  it('counts the review queue and the drafts still waiting on an eval, as the Content pages do', async () => {
+  it('counts the open tickets and the drafts still waiting on an eval, as their own pages do', async () => {
     const { repo, requests } = server({
-      'GET /admin/kb/queue': () => json(200, kbQueue),
+      'GET /admin/support/tickets': () => json(200, tickets),
       'GET /admin/prompts': () => json(200, prompts),
     });
     await expect(repo.queues()).resolves.toEqual([
-      { key: 'kbReview', count: 3, detail: 'Diffs waiting for approve or reject' },
+      { key: 'supportTickets', count: 3, detail: 'Waiting for a reply or a close' },
       { key: 'promptDrafts', count: 2, detail: 'Need a passing eval to publish' },
     ]);
     expect(requests().map((r) => r.url)).toEqual(
       expect.arrayContaining([
-        'http://api.test/api/v1/admin/kb/queue',
+        'http://api.test/api/v1/admin/support/tickets?status=open&page=1',
         'http://api.test/api/v1/admin/prompts',
       ]),
     );
@@ -218,7 +203,7 @@ describe('queues', () => {
 
   it('adds the failure, deletion, report and provider queues from their areas', async () => {
     const { repo } = server({
-      'GET /admin/kb/queue': () => json(200, kbQueue),
+      'GET /admin/support/tickets': () => json(200, tickets),
       'GET /admin/prompts': () => json(200, prompts),
       'GET /admin/providers': () =>
         json(200, {
@@ -241,13 +226,13 @@ describe('queues', () => {
 
   it('shows a support agent no content queue, since both answer 403', async () => {
     const forbidden = () => failure(403, 'FORBIDDEN', 'You do not have access to this.');
-    const { repo } = server({ 'GET /admin/kb/queue': forbidden, 'GET /admin/prompts': forbidden });
+    const { repo } = server({ 'GET /admin/support/tickets': forbidden, 'GET /admin/prompts': forbidden });
     await expect(repo.queues()).resolves.toEqual([]);
   });
 
   it('fails when a queue fails, rather than reading as all clear', async () => {
     const { repo } = server({
-      'GET /admin/kb/queue': () => failure(500, 'INTERNAL', 'Something went wrong.'),
+      'GET /admin/support/tickets': () => failure(500, 'INTERNAL', 'Something went wrong.'),
       'GET /admin/prompts': () => json(200, prompts),
     });
     const error = await repo.queues().catch((e: unknown) => e);

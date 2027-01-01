@@ -23,6 +23,8 @@ import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
+import { ReportPageButton } from '../components/ReportPageButton';
+
 /**
  * A shared ATS report, public (ImBackendImplementationPlan P11-10; V2 §4.1; SYS 05, 871:600). It
  * shows what the snapshot carries and nothing else: the score out of 10 (only with a JD, D-15),
@@ -92,7 +94,12 @@ export function SharedReportScreen({ token }: { token: string }) {
               : { actionLabel: 'Try again', onAction: () => void report.refetch() })}
           />
         )}
-        {report.status === 'success' && <ReportBody report={report.data} reveal={reveal} />}
+        {report.status === 'success' && (
+          <>
+            <ReportBody report={report.data} reveal={reveal} />
+            <ReportPageButton token={token} />
+          </>
+        )}
       </main>
     </div>
   );

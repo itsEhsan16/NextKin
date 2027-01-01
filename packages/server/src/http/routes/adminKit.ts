@@ -26,6 +26,13 @@ export function admin<P extends Permission>(permission: P) {
   return { permission, describe: (s: string) => `${s} (needs ${permission}: ${PERMISSIONS[permission].join(', ')})` };
 }
 
+/**
+ * The technology, skill and template lists (audit M27) ship with the engines and the exports, in the
+ * code. Nothing in the product reads what these tables hold, so a write here would be saved and change
+ * nothing: the server refuses it and says why. Reads stay.
+ */
+export const shipsWithRelease = (what: string) => errors.conflict(`${what} ship with a release of NextKin, so they can’t be changed here.`);
+
 /** Staff only, before any request is validated: anonymous is 401 and a user session 403. */
 export const staffOnly: MiddlewareHandler<ApiEnv> = async (c, next) => {
   const auth = c.get('auth');

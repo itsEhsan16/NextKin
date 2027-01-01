@@ -1,9 +1,8 @@
-import Constants from 'expo-constants';
 import { View } from 'react-native';
 
 import { useSubscription } from '@/data/queries';
 import { gmailConfigured } from '@/features/mail';
-import { a11yButton } from '@/lib';
+import { a11yButton, appVersionLine } from '@/lib';
 import { scaledSheet, useTheme } from '@/theme';
 import { Card } from '@/ui/Card';
 import { Icon } from '@/ui/Icon';
@@ -16,8 +15,7 @@ import { useProfileActions } from '../hooks/useProfileActions';
 import { PROFILE_ROW_ART as ART } from '../profileRowArt';
 import { PlanRow } from './PlanRow';
 
-/** Real build metadata arrives with EAS (plan §Phase 7); the build number is the artboard's. */
-const VERSION_LINE = `NextKin ${Constants.expoConfig?.version ?? '1.0.0'} (build 128)`;
+const VERSION_LINE = appVersionLine();
 
 /**
  * Preferences, Support, Account, Sign out and the version line: the lower half of PROFILE 02
@@ -75,6 +73,7 @@ export function SettingsGroups() {
           label="Email & password"
           onPress={actions.openAccountEmail}
         />
+        <ListRow art={ART.terms} label="Shared links" onPress={actions.openSharedLinks} />
         <ListRow art={ART.exportData} label="Export my data" onPress={actions.openExportData} />
         <ListRow
           art={ART.deleteAccount}

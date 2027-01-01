@@ -39,10 +39,12 @@ import {
   INTERVIEW_START_FAILED,
   interviewAllowance,
   interviewSpentNote,
-} from '../interviewQuota';
+} from '@nextkin/shared/interview/interviewQuota';
 
 export type NewInterviewSetScreenProps = {
   resumeId?: string;
+  /** The job an application is for: the questions are written for it, whatever the resume's own. */
+  jobId?: string;
   /** Filled in for role mode when an application opens this: the job's own title. */
   roleTitle?: string;
 };
@@ -71,6 +73,7 @@ const SHEET_THUMB_RADIUS = 8;
  */
 export function NewInterviewSetScreen({
   resumeId,
+  jobId,
   roleTitle: givenRole,
 }: NewInterviewSetScreenProps) {
   const { colors, sizes, spacing, s } = useTheme();
@@ -139,14 +142,19 @@ export function NewInterviewSetScreen({
         ? {
             kind: 'interview',
             sourceResumeId: resume.id,
-            ...(resume.linkedJobId ? { jobId: resume.linkedJobId } : {}),
+            ...((jobId ?? resume.linkedJobId) ? { jobId: jobId ?? resume.linkedJobId } : {}),
           }
-        : { kind: 'interview', title: trimmedRole },
+        : {
+            kind: 'interview',
+            title: trimmedRole,
+            // A role typed over the job's own title is a different role.
+            ...(jobId && trimmedRole === givenRole?.trim() ? { jobId } : {}),
+          },
       // Navigate from onSuccess: the mock ticker only advances while the progress screen is
       // subscribed, and pushing first races the destination's own fetch.
       { onSuccess: (generation) => actions.openGeneration(generation.id) },
     );
-  }, [actions, ready, resume, resumeMode, start, trimmedRole]);
+  }, [actions, givenRole, jobId, ready, resume, resumeMode, start, trimmedRole]);
 
   // Sections fade up in turn only when loaded data replaces the skeleton; a screen that opens
   // with its data already here slides in whole with the push.
@@ -283,6 +291,7 @@ export function NewInterviewSetScreen({
           mode={mode}
           onChangeMode={setMode}
           resume={resumeMode ? resume : undefined}
+          forApplication={jobId !== undefined}
           onChooseResume={() => setSheetOpen(true)}
           roleTitle={roleTitle}
           onChangeRoleTitle={(value) => {

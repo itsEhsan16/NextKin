@@ -49,6 +49,7 @@ export const generationRunSchema = z.object({ generationId: z.uuid(), userId: z.
 export const maintenanceRunSchema = z.object({ job: z.enum(MAINTENANCE_JOBS), windowStart: z.iso.datetime() }).strict();
 // P7: an upload's scan, a resume parse, and the anonymous teaser.
 export const uploadScanSchema = z.object({ uploadId: z.uuid(), userId: z.uuid() }).strict();
+export const documentReadSchema = z.object({ documentId: z.uuid(), userId: z.uuid() }).strict();
 export const resumeParseSchema = z.object({ parseId: z.uuid(), userId: z.uuid() }).strict();
 export const teaserProcessSchema = z.object({ teaserId: z.uuid() }).strict();
 // P9: a job description's extraction, awaited by the client.
@@ -65,6 +66,9 @@ export const billingWebhookSchema = z.object({ webhookEventId: z.uuid() }).stric
 /** A billing email about one payment: its invoice, or why it was refunded. Ids only, never an address. */
 export const BILLING_EMAILS = ['invoice', 'refused_country', 'duplicate'] as const;
 export const billingEmailSchema = z.object({ paymentId: z.uuid(), userId: z.uuid(), notice: z.enum(BILLING_EMAILS) }).strict();
+/** A support email (audit A4): a staff reply, or the inbox's copy of a ticket that could not be sent at once. */
+export const SUPPORT_EMAILS = ['reply', 'ticket'] as const;
+export const supportEmailSchema = z.object({ kind: z.enum(SUPPORT_EMAILS), id: z.uuid() }).strict();
 export const accountExportSchema = z.object({ exportId: z.uuid(), userId: z.uuid() }).strict();
 export const promptEvaluateSchema = z.object({ evaluationId: z.uuid() }).strict();
 
@@ -77,6 +81,7 @@ export const envelopeSchema = z.discriminatedUnion('type', [
     payload: generationRunSchema,
   }),
   z.object({ type: z.literal('upload.scan'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: uploadScanSchema }),
+  z.object({ type: z.literal('document.read'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: documentReadSchema }),
   z.object({ type: z.literal('resume.parse'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: resumeParseSchema }),
   z.object({ type: z.literal('teaser.process'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: teaserProcessSchema }),
   z.object({ type: z.literal('jd.extract'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: jdExtractSchema }),
@@ -86,6 +91,7 @@ export const envelopeSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('billing.webhook'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: billingWebhookSchema }),
   z.object({ type: z.literal('billing.email'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: billingEmailSchema }),
   z.object({ type: z.literal('prompt.evaluate'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: promptEvaluateSchema }),
+  z.object({ type: z.literal('support.email'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: supportEmailSchema }),
   z.object({ type: z.literal('account.export'), schemaVersion: z.literal(1), id: z.string().min(1).max(80), correlationId: z.string().max(128).nullable(), payload: accountExportSchema }),
   z.object({
     type: z.literal('maintenance.run'),

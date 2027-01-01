@@ -70,7 +70,7 @@ export const rationaleSchema = z.object({ version: z.string().min(1).max(20), pa
 
 /**
  * The current version's rationale, with who last edited it. The weights and bands are the engines'
- * code (`rubric-2`) and are not edited here; publishing a new version ships with an engines release.
+ * code (`rubric-4`) and are not edited here; publishing a new version ships with an engines release.
  */
 export async function rubricRationale(db: Database, staff: Staff) {
   const row = await db.withUser(staffDb(staff), (tx) =>

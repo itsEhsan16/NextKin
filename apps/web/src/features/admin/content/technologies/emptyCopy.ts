@@ -22,5 +22,5 @@ export function emptyCopy({
   if (query) return { title: 'Nothing matches', message: 'Try another name or alias.' };
   if (tab !== 'all') return { title: 'Nothing here', message: TAB_EMPTY[tab] };
   if (dataset) return { title: 'Nothing here', message: `No entry is in dataset ${dataset}.` };
-  return { title: 'The KB is empty', message: 'Add a technology or import a file to start.' };
+  return { title: 'The KB is empty', message: 'No technology is on record.' };
 }

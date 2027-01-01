@@ -28,12 +28,11 @@ const QUEUE: Record<
     tone: 'danger',
     href: '/admin/failures',
   },
-  kbReview: {
-    title: 'Technology KB review',
-    icon: 'Database01',
+  supportTickets: {
+    title: 'Support tickets',
+    icon: 'Mail01',
     tone: 'brand',
-    // The diffs are decided on the review page (`toreview.md` §171.9), not in the KB table.
-    href: '/admin/technologies/review',
+    href: '/admin/support',
   },
   deletionRequests: {
     title: 'Deletion requests',

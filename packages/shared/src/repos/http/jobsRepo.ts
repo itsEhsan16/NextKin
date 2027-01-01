@@ -56,6 +56,7 @@ export function createHttpJobsRepo(http: HttpClient, mock: JobsRepo, jd?: Pick<J
     apply: async (id) => (isServerId(id) ? application(await http.request('/applications', { body: { jobId: id } })) : mock.apply(id)),
     updateApplicationStatus: async (id, status, interviewAt) => application(await http.request(`/applications/${id}`, { method: 'PATCH', body: { status, ...(interviewAt === undefined ? {} : { interviewAt }) } })),
     checkInApplication: async (id) => application(await http.request(`/applications/${id}/check-in`, { method: 'POST' })),
+    setApplicationResume: async (id, resumeId) => application(await http.request(`/applications/${id}/resume`, { method: 'PUT', body: { resumeId } })),
     // Only the address is read here: nothing leaves the phone until the candidate says to use it.
     async readLink(url) {
       const host = linkHost(url);

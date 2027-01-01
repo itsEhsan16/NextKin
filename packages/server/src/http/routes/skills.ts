@@ -9,7 +9,7 @@ import { commonErrors, notFoundError } from './common';
 /**
  * The Skills Explorer's public reads (spec §7.14; ImBackendImplementationPlan P11-07). No session:
  * published entries only, and anything else is a 404. Responses are cacheable at the edge for a
- * few minutes, the same cycle the pages' ISR will use. The sitemap lists published entries only.
+ * few minutes, the same cycle the pages' ISR will use.
  */
 
 const ok = <S extends z.ZodType>(description: string, schema: S) => ({ description, content: { 'application/json': { schema } } });
@@ -32,11 +32,8 @@ const skillPageSchema = z.object({ data: z.array(skillSchema), nextOffset: z.num
 const skillDetailSchema = skillSchema.extend({ related: z.array(z.object({ slug: z.string(), name: z.string(), kind: z.string() })) });
 const trendingSchema = z.object({ data: z.array(z.object({ slug: z.string(), name: z.string(), category: z.string(), rank: z.number(), computedAt: z.string() })) });
 
-const escapeXml = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c]!);
-
-export function skillRoutes(deps: { db: Database; appOrigin: string }): OpenAPIHono<ApiEnv> {
+export function skillRoutes({ db }: { db: Database }): OpenAPIHono<ApiEnv> {
   const app = new OpenAPIHono<ApiEnv>();
-  const { db } = deps;
 
   app.openapi(
     createRoute({
@@ -63,17 +60,6 @@ export function skillRoutes(deps: { db: Database; appOrigin: string }): OpenAPIH
     async (c) => {
       c.header('Cache-Control', PUBLIC_CACHE);
       return c.json(checked(skillDetailSchema, await skills.getSkill(db, c.req.valid('param').slug)), 200);
-    },
-  );
-
-  app.openapi(
-    createRoute({ method: 'get', path: '/public/sitemap.xml', tags: ['skills'], summary: 'The sitemap: the public pages and every published Skills Explorer entry (served at /sitemap.xml).', responses: { 200: { description: 'XML.', content: { 'application/xml': { schema: z.string() } } } } }),
-    async (c) => {
-      const origin = deps.appOrigin.replace(/\/$/, '');
-      const entries = await skills.publishedSlugs(db);
-      const urls = [`<url><loc>${escapeXml(`${origin}/skills`)}</loc></url>`, ...entries.map((e) => `<url><loc>${escapeXml(`${origin}/skills/${e.slug}`)}</loc><lastmod>${e.updatedAt.slice(0, 10)}</lastmod></url>`)];
-      c.header('Cache-Control', PUBLIC_CACHE);
-      return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`, 200, { 'Content-Type': 'application/xml; charset=utf-8' });
     },
   );
 

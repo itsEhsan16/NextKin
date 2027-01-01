@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runTemplateEval } from '../../evals/promptEval';
 import { createMemoryKv } from '../../src/cache/kv';
 import { createLocalSecrets } from '../../src/secrets/secrets';
-import { searchAudit, toCsv } from '../../src/services/admin/audit';
+import { exportAuditCsv, searchAudit } from '../../src/services/admin/audit';
 import * as catalog from '../../src/services/admin/catalog';
 import type { Staff } from '../../src/services/admin/permissions';
 import * as prompts from '../../src/services/admin/prompts';
@@ -64,7 +64,7 @@ describe('the admin API (P12-01…P12-05)', () => {
     const rows = await searchAudit(h.db, admin, { targetId: user.userId });
     expect(rows.map((r) => r.action)).toEqual(['user.reactivate', 'user.suspend']);
     expect(rows[1]).toMatchObject({ actorUserId: admin.identity.userId, actorRole: 'admin', reason: 'abuse: spam reports', requestId: 'req-admin-test', after: { status: 'suspended' } });
-    expect(toCsv(rows)).toContain('user.suspend');
+    expect(await new Response(await exportAuditCsv(h.db, admin, { targetId: rows[0]!.targetId! })).text()).toContain('user.suspend');
   });
 
   it('the audit log cannot be altered or deleted, by any role', async () => {
@@ -109,12 +109,11 @@ describe('the admin API (P12-01…P12-05)', () => {
     expect((await activeExtract()).id).toBe(before.id);
     expect((await searchAudit(h.db, await staffMember('admin'), { actor: curator.identity.userId })).map((r) => r.action)).toEqual(['prompt.rollback', 'prompt.publish', 'prompt.evaluate', 'prompt.stage', 'prompt.draft']);
 
-    // A template no eval covers cannot be published at all.
-    const uncovered = await prompts.draftPrompt(h.db, curator, 'interview.write', { system: ['Write interview questions.'] }, meta);
-    await prompts.stagePrompt(h.db, curator, uncovered.id, meta);
-    const ev = await prompts.evaluatePrompt(h.db, curator, uncovered.id, meta);
-    expect(await prompts.runPromptEvaluation({ db: h.db, log, gateway: null, run: runTemplateEval }, ev.id)).toBe('unsupported');
-    await expect(prompts.activatePrompt(h.db, curator, uncovered.id, meta)).rejects.toMatchObject({ code: 'CONFLICT' });
+    // A template no eval covers can never be published, so it takes no drafts and no evaluation.
+    await expect(prompts.draftPrompt(h.db, curator, 'interview.write', { system: ['Write interview questions.'] }, meta)).rejects.toMatchObject({ code: 'CONFLICT' });
+    const live = (await prompts.listPrompts(h.db, curator)).find((p) => p.name === 'interview.write')!;
+    expect(live.evaluated).toBe(false);
+    await expect(prompts.evaluatePrompt(h.db, curator, (live.versions[0] as { id: string }).id, meta)).rejects.toMatchObject({ code: 'CONFLICT' });
   }, 120_000);
 
   it('a mixed KB import imports the valid rows and lists the rest; a reviewed date needs a source', async () => {
@@ -144,15 +143,26 @@ describe('the admin API (P12-01…P12-05)', () => {
   it('a provider key is write-only; templates publish only when certified; prices get a new version', async () => {
     const superAdmin = await staffMember('super_admin');
     const secrets = createLocalSecrets(createMemoryKv());
-    const set = await catalog.setProviderKey(h.db, secrets, superAdmin, 'adzuna', 'adzuna-test-key-not-real', meta);
-    expect(set).toEqual({ provider: 'adzuna', keySet: true });
+    const set = await catalog.setProviderKey(h.db, secrets, superAdmin, 'fixture', 'provider-test-key-not-real', meta);
+    expect(set).toEqual({ provider: 'fixture', keySet: true });
     const listed = await catalog.listProviders(h.db, superAdmin);
-    const adzuna = listed.find((p) => p.provider === 'adzuna')!;
-    expect(adzuna.keySet).toBe(true);
-    expect(JSON.stringify(listed)).not.toContain('adzuna-test-key-not-real');
-    expect(JSON.stringify(await searchAudit(h.db, superAdmin, { action: 'provider.key' }))).not.toContain('adzuna-test-key-not-real');
-    const ref = await h.db.withSystem('test: read the stored reference', (tx) => tx.selectFrom('job_provider_configs').select('secret_ref').where('provider', '=', 'adzuna').executeTakeFirstOrThrow());
-    expect(await secrets.read(ref.secret_ref!)).toBe('adzuna-test-key-not-real');
+    const fixture = listed.find((p) => p.provider === 'fixture')!;
+    expect(fixture.keySet).toBe(true);
+    expect(JSON.stringify(listed)).not.toContain('provider-test-key-not-real');
+    expect(JSON.stringify(await searchAudit(h.db, superAdmin, { action: 'provider.key' }))).not.toContain('provider-test-key-not-real');
+    const ref = await h.db.withSystem('test: read the stored reference', (tx) => tx.selectFrom('job_provider_configs').select('secret_ref').where('provider', '=', 'fixture').executeTakeFirstOrThrow());
+    expect(await secrets.read(ref.secret_ref!)).toBe('provider-test-key-not-real');
+
+    await h.db.withUser(superAdmin.identity, (tx) => tx.updateTable('job_provider_configs').set({ secret_ref: null }).where('provider', '=', 'fixture').execute());
+
+    // A provider nothing connects to is not listed, can't be switched on and takes no key (audit A5).
+    for (const provider of ['adzuna', 'jsearch']) {
+      expect(listed.map((p) => p.provider)).not.toContain(provider);
+      await expect(catalog.updateProvider(h.db, superAdmin, provider, { enabled: true }, meta)).rejects.toMatchObject({ code: 'CONFLICT' });
+      await expect(catalog.updateProvider(h.db, superAdmin, provider, { priority: 1 }, meta)).rejects.toMatchObject({ code: 'CONFLICT' });
+      await expect(catalog.setProviderKey(h.db, secrets, superAdmin, provider, 'provider-test-key-not-real', meta)).rejects.toMatchObject({ code: 'CONFLICT' });
+      await expect(catalog.updateProvider(h.db, superAdmin, provider, { enabled: false }, meta)).resolves.toBeDefined();
+    }
 
     const slug = `admintest-${randomUUID().slice(0, 6)}`;
     await h.db.withUser(superAdmin.identity, (tx) => tx.insertInto('resume_templates').values({ slug, name: 'Admin test', ats_safe: true }).execute());

@@ -7,6 +7,7 @@ import {
   useAssistantThreads,
   useClearAssistant,
   useCurrentUser,
+  useJob,
   useResume,
   useOpenAssistantThread,
   useSendAssistantMessage,
@@ -25,13 +26,14 @@ import { CollapseFade } from '@/ui/CollapseFade';
 import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
-import { resumeAttachment } from '../assistantLibrary';
+import { jobAttachment, MAX_ATTACHMENTS, resumeAttachment } from '../assistantLibrary';
 import { DailyMessagesCard, ReadOnlyNote } from '../components/AssistantAsides';
 import { AssistantWelcome } from '../components/AssistantWelcome';
 import { Composer } from '../components/Composer';
 import { HistoryCard } from '../components/HistoryCard';
 import { PromptChips } from '../components/PromptChips';
 import { Transcript } from '../components/Transcript';
+import { useAttachFile } from '../useAttachFile';
 
 const sameAttachment = (a: AssistantAttachment, b: AssistantAttachment) =>
   a.kind === b.kind && a.id === b.id;
@@ -44,7 +46,7 @@ const sameAttachment = (a: AssistantAttachment, b: AssistantAttachment) =>
  * V2 §7.16 keeps it read-and-advise: nothing on this page writes to a resume, a document, a job
  * or the profile. Attaching reads; clearing touches only the chat.
  */
-export function AssistantScreen({ resumeId }: { resumeId?: string } = {}) {
+export function AssistantScreen({ jobId, resumeId }: { jobId?: string; resumeId?: string } = {}) {
   const user = useCurrentUser();
   const conversation = useAssistantConversation();
   const threads = useAssistantThreads();
@@ -59,10 +61,14 @@ export function AssistantScreen({ resumeId }: { resumeId?: string } = {}) {
   const meterArrived = useReveal(subscription.data != null);
   const [draft, setDraft] = useState('');
   // What the page was opened about is attached until the user changes the attachments; `null`
-  // means "still the arrival's", so it fills in once the resume has loaded.
+  // means "still the arrival's", so it fills in once the job or resume has loaded.
   const [picked, setPicked] = useState<AssistantAttachment[] | null>(null);
   const aboutResume = useResume(resumeId ?? '');
-  const arrival = aboutResume.data ? [resumeAttachment(aboutResume.data)] : [];
+  const aboutJob = useJob(jobId ?? '');
+  const arrival = [
+    ...(aboutJob.data ? [jobAttachment(aboutJob.data)] : []),
+    ...(aboutResume.data ? [resumeAttachment(aboutResume.data)] : []),
+  ];
   const attachments = picked ?? arrival;
   const setAttachments = (next: (current: AssistantAttachment[]) => AssistantAttachment[]) =>
     setPicked((current) => next(current ?? arrival));
@@ -80,7 +86,7 @@ export function AssistantScreen({ resumeId }: { resumeId?: string } = {}) {
 
   const ask = (text: string) => {
     const trimmed = text.trim();
-    if (trimmed.length === 0 || busy || spent) return;
+    if (trimmed.length === 0 || busy || spent || fileUpload.reading) return;
     const resume = attachments.find((attachment) => attachment.kind === 'resume');
     send.mutate(
       {
@@ -101,7 +107,16 @@ export function AssistantScreen({ resumeId }: { resumeId?: string } = {}) {
     );
   };
 
+  const full = attachments.length >= MAX_ATTACHMENTS;
+  const sayFull = () =>
+    showToast(`A message can carry ${MAX_ATTACHMENTS} things. Take one off to add another.`, {
+      tone: 'info',
+    });
   const toggleAttachment = (attachment: AssistantAttachment) => {
+    if (full && !attachments.some((item) => sameAttachment(item, attachment))) {
+      sayFull();
+      return;
+    }
     setAttachments((current) =>
       current.some((item) => sameAttachment(item, attachment))
         ? current.filter((item) => !sameAttachment(item, attachment))
@@ -109,6 +124,11 @@ export function AssistantScreen({ resumeId }: { resumeId?: string } = {}) {
     );
     focusComposer();
   };
+
+  const fileUpload = useAttachFile((attachment) => {
+    setAttachments((current) => [...current, attachment].slice(0, MAX_ATTACHMENTS));
+    focusComposer();
+  });
 
   if (queryPhase(conversation) === 'error' || queryPhase(subscription) === 'error') {
     return (
@@ -203,6 +223,8 @@ export function AssistantScreen({ resumeId }: { resumeId?: string } = {}) {
               attachments.some((item) => sameAttachment(item, attachment))
             }
             onToggleAttachment={toggleAttachment}
+            onAttachFile={(file) => (full ? sayFull() : fileUpload.attach(file))}
+            reading={fileUpload.reading}
             onSend={() => ask(draft)}
             busy={busy || loading}
             spent={spent}

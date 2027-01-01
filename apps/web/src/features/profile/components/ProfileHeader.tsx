@@ -23,11 +23,11 @@ import {
 } from '@/ui/icons';
 import { pressable } from '@/ui/pressable';
 import { Tag } from '@/ui/Tag';
-import { UserAvatar } from '@/ui/UserAvatar';
 
 import { sectionElementId } from '../profileLibrary';
 import { DetailsDialog } from './edit/DetailsDialog';
 import { LinksDialog } from './edit/LinksDialog';
+import { ProfilePhoto } from './ProfilePhoto';
 
 const isSite = (kind: LinkKind | undefined): boolean => kind === 'website' || kind === 'portfolio';
 
@@ -54,13 +54,7 @@ export function ProfileHeader({ user, profile }: { user: User; profile: Profile 
       className={cn(cardSurface, cardPad, 'scroll-mt-below-topbar')}
     >
       <div className="flex flex-wrap items-start gap-5">
-        <div className="shrink-0">
-          <UserAvatar
-            name={name}
-            avatarUrl={user.avatarUrl}
-            className="size-20 rounded-full bg-neutral-100 text-h2"
-          />
-        </div>
+        <ProfilePhoto name={name} {...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {})} />
 
         <div className="min-w-0 flex-1 basis-64">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

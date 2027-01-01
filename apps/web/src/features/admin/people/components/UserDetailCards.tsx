@@ -2,9 +2,7 @@
 
 import type { AdminUserDetail, AdminUserResume } from '@nextkin/shared/models';
 
-import { cn } from '@/lib/cn';
 import { AdminIcon, useIconHover } from '@/ui/animated/AdminIcon';
-import { Soon } from '@/ui/Soon';
 
 import { AdminBadge } from '../../ui/AdminBadge';
 import { AdminCard, CardEmpty, NotConnected } from '../../ui/AdminCard';
@@ -132,7 +130,7 @@ export function ResumesCard({
   onOpen,
 }: {
   user: AdminUserDetail;
-  /** The role has `users.content`; without it the buttons say why they can't be used. */
+  /** The role has `users.content`; without it there is no button. */
   canOpen: boolean;
   onOpen: (resume: AdminUserResume) => void;
 }) {
@@ -163,7 +161,7 @@ export function ResumesCard({
                   {formatShortDate(resume.createdAt)}
                 </span>
               </div>
-              <ViewContentButton enabled={canOpen} onOpen={() => onOpen(resume)} />
+              {canOpen && <ViewContentButton onOpen={() => onOpen(resume)} />}
             </li>
           ))}
         </ul>
@@ -176,22 +174,12 @@ export function ResumesCard({
   );
 }
 
-function ViewContentButton({ enabled, onOpen }: { enabled: boolean; onOpen: () => void }) {
+function ViewContentButton({ onOpen }: { onOpen: () => void }) {
   const { iconRef, hoverProps } = useIconHover();
-  const button = (
-    <button
-      type="button"
-      onClick={enabled ? onOpen : undefined}
-      aria-disabled={enabled ? undefined : true}
-      {...hoverProps}
-      className={cn(
-        adminButton.small,
-        !enabled && 'aria-disabled:cursor-default aria-disabled:opacity-60',
-      )}
-    >
+  return (
+    <button type="button" onClick={onOpen} {...hoverProps} className={adminButton.small}>
       <AdminIcon ref={iconRef} name="Lock01" />
       View content
     </button>
   );
-  return enabled ? button : <Soon label="Your role can't open resume content">{button}</Soon>;
 }

@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 
 import type { Database } from '../../db/database';
 import { AppError, errors } from '../../http/errors';
+import { UNCONNECTED_PROVIDERS } from '../../jobs/registry';
 import type { SecretsPort } from '../../secrets/secrets';
 import { writeAudit, type RequestMeta } from './audit';
 import { dbRole, type Staff } from './permissions';
@@ -72,14 +73,18 @@ export async function setPlanQuotas(db: Database, staff: Staff, planId: string, 
 
 // --- Job providers -------------------------------------------------------------------------
 
-/** Never returns a key or its reference; only whether one is set. */
+const notConnected = () => errors.conflict('This job provider isn’t connected to NextKin yet, so it can’t be switched on.');
+
+/** Only the providers something connects to. Never returns a key or its reference; only whether one is set. */
 export async function listProviders(db: Database, staff: Staff) {
-  const rows = await db.withUser(staffDb(staff), (tx) => tx.selectFrom('job_provider_configs').select(['provider', 'enabled', 'priority', 'countries', 'limits', 'secret_ref', 'updated_at']).orderBy('priority').execute());
+  const rows = await db.withUser(staffDb(staff), (tx) => tx.selectFrom('job_provider_configs').select(['provider', 'enabled', 'priority', 'countries', 'limits', 'secret_ref', 'updated_at']).where('provider', 'not in', UNCONNECTED_PROVIDERS).orderBy('priority').execute());
   return rows.map(({ secret_ref, ...r }) => ({ ...r, keySet: secret_ref !== null }));
 }
 
 /** Toggling a provider off removes it from search on the next registry refresh (30 s), no deployment. */
 export async function updateProvider(db: Database, staff: Staff, provider: string, patch: { enabled?: boolean; priority?: number; dailyCalls?: number | null }, meta: RequestMeta) {
+  // One left on from before can still be switched off.
+  if (UNCONNECTED_PROVIDERS.includes(provider) && patch.enabled !== false) throw notConnected();
   return db.withUser(staffDb(staff), async (tx) => {
     const before = await tx.selectFrom('job_provider_configs').select(['enabled', 'priority', 'limits']).where('provider', '=', provider).forUpdate().executeTakeFirst();
     if (!before) throw errors.notFound('provider');
@@ -97,6 +102,7 @@ export async function updateProvider(db: Database, staff: Staff, provider: strin
 
 /** Write-only (§7.17): stored through the secrets port; the response says only that a key is set. */
 export async function setProviderKey(db: Database, secrets: SecretsPort, staff: Staff, provider: string, key: string, meta: RequestMeta) {
+  if (UNCONNECTED_PROVIDERS.includes(provider)) throw notConnected();
   const exists = await db.withUser(staffDb(staff), (tx) => tx.selectFrom('job_provider_configs').select('provider').where('provider', '=', provider).executeTakeFirst());
   if (!exists) throw errors.notFound('provider');
   const ref = await secrets.put(`job-provider/${provider}`, key);

@@ -25,6 +25,10 @@ import { dbRole, type Staff } from './permissions';
 
 export const EVALUATED_TEMPLATES = ['jd.extract', 'resume.generate', 'resume.revise', 'assistant.classify'] as const;
 
+const isEvaluated = (name: string) => (EVALUATED_TEMPLATES as readonly string[]).includes(name);
+/** A prompt no evaluation covers can never be published from here (Q-07), so it takes no drafts either (audit M28). */
+const shipsWithRelease = (name: string) => errors.conflict(`No evaluation covers ${name}, so its changes ship with a release.`);
+
 const staffDb = (db: Database, staff: Staff) => ({ userId: staff.identity.userId, role: dbRole(staff) }) as const;
 
 export async function listPrompts(db: Database, staff: Staff) {
@@ -39,14 +43,18 @@ export async function listPrompts(db: Database, staff: Staff) {
   );
   const byName = new Map<string, { name: string; stage: string; description: string | null; evaluated: boolean; versions: unknown[] }>();
   for (const r of rows) {
-    const entry = byName.get(r.name) ?? { name: r.name, stage: r.stage, description: r.description, evaluated: (EVALUATED_TEMPLATES as readonly string[]).includes(r.name), versions: [] };
+    const entry = byName.get(r.name) ?? { name: r.name, stage: r.stage, description: r.description, evaluated: isEvaluated(r.name), versions: [] };
     entry.versions.push({ id: r.id, version: r.version, status: r.status, evaluated: r.eval_run_ref !== null, createdAt: new Date(r.created_at).toISOString(), body: r.body });
     byName.set(r.name, entry);
   }
   return [...byName.values()];
 }
 
+const promptExists = async (db: Database, staff: Staff, name: string) =>
+  (await db.withUser(staffDb(db, staff), (tx) => tx.selectFrom('prompt_templates').select('id').where('name', '=', name).executeTakeFirst())) !== undefined;
+
 export async function draftPrompt(db: Database, staff: Staff, name: string, body: PromptBody, meta: RequestMeta) {
+  if (!isEvaluated(name) && (await promptExists(db, staff, name))) throw shipsWithRelease(name);
   const version = await createPromptAdmin(db, staffDb(db, staff)).draft(name, body).catch((e: unknown) => {
     throw e instanceof Error && /no result/i.test(e.message) ? errors.notFound('prompt template') : e;
   });
@@ -66,6 +74,7 @@ export async function evaluatePrompt(db: Database, staff: Staff, versionId: stri
   return db.withUser(staffDb(db, staff), async (tx) => {
     const version = await tx.selectFrom('prompt_template_versions as v').innerJoin('prompt_templates as t', 't.id', 'v.prompt_template_id').select(['v.id', 't.name']).where('v.id', '=', versionId).executeTakeFirst();
     if (!version) throw errors.notFound('prompt version');
+    if (!isEvaluated(version.name)) throw shipsWithRelease(version.name);
     const row = await tx.insertInto('prompt_evaluations').values({ prompt_version_id: versionId, requested_by: staff.identity.userId }).returning(['id', 'status', 'created_at']).executeTakeFirstOrThrow();
     await enqueue(tx, { queue: 'maintenance', groupId: `prompt-eval:${version.name}`, type: 'prompt.evaluate', payload: { evaluationId: row.id }, correlationId: meta.requestId ?? null });
     await writeAudit(tx, staff, { action: 'prompt.evaluate', targetType: 'prompt', targetId: versionId, after: { evaluationId: row.id } }, meta);
@@ -116,7 +125,7 @@ export async function runPromptEvaluation(deps: EvalDeps, evaluationId: string):
       await tx.updateTable('prompt_evaluations').set({ status, mode: mode as never, report: JSON.stringify(report ?? null), finished_at: sql`now()` }).where('id', '=', evaluationId).execute();
       if (status === 'passed') await tx.updateTable('prompt_template_versions').set({ eval_run_ref: evaluationId }).where('id', '=', row.version_id).execute();
     });
-  if (!(EVALUATED_TEMPLATES as readonly string[]).includes(row.name)) {
+  if (!isEvaluated(row.name)) {
     await finish('unsupported', null, { message: `No evaluation covers ${row.name} yet, so it cannot be published.` });
     return 'unsupported';
   }

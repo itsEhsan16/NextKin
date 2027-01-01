@@ -8,6 +8,7 @@ import { createQueryClient } from '@/data/queries';
 import { mockStore, resetMockRepos } from '@/data/repos';
 import { OFFER_KEPT, OfferPopupHost } from '@/features/billing/OfferPopupHost';
 import { storage } from '@/lib';
+import { useTabPrompt } from '@/navigation';
 import { useAppToast } from '@/ui/Toast';
 
 /**
@@ -67,6 +68,16 @@ describe('OfferPopupHost', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Get Pro yearly' }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/upgrade' });
     expect(storage.get<{ keys: string[] }>(OFFER_STORAGE_KEY)?.keys).toEqual(['yearly']);
+  });
+
+  it('waits for another pop-up to close before taking its turn (audit L11)', async () => {
+    useTabPrompt.getState().claim('resume-sync');
+    await renderHost();
+    await settle();
+    expect(screen.queryByText(/with Pro yearly$/)).toBeNull();
+    await act(async () => useTabPrompt.getState().release('resume-sync'));
+    await settle();
+    expect(screen.getByText(/^Save \d+% with Pro yearly$/)).toBeOnTheScreen();
   });
 
   it('sends the limit popup to the plan with its reason', async () => {

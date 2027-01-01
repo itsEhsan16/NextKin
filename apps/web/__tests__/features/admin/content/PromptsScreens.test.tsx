@@ -101,6 +101,19 @@ describe('Prompt detail (Figma 407:3141)', () => {
     );
   }, 20_000);
 
+  it('says a prompt without an eval ships with a release, and offers no publish', async () => {
+    const detail = await repos.adminContent.getPrompt('tailor.rewrite');
+    const get = jest
+      .spyOn(repos.adminContent, 'getPrompt')
+      .mockResolvedValue({ ...detail, hasEval: false, draft: null, eval: null });
+    renderWithQuery(<PromptDetailScreen name="tailor.rewrite" />);
+    expect((await screen.findAllByText('Ships with a release', {}, wait))[0]).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Publish|Edit as draft|New draft|Run eval/ }),
+    ).not.toBeInTheDocument();
+    get.mockRestore();
+  });
+
   it('offers a retry when the prompt fails to load', async () => {
     renderWithQuery(<PromptDetailScreen name="tailor.rewrite" />, 'error');
     expect(

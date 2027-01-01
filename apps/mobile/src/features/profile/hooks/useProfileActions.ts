@@ -95,6 +95,7 @@ export function useProfileActions() {
       openAccountEmail: () => router.push('/account/email'),
       openGmail: () => router.push('/account/gmail'),
       openExportData: () => router.push('/account/export'),
+      openSharedLinks: () => router.push('/account/shared-links'),
     }),
     [openSheet, rate, router, sheet],
   );

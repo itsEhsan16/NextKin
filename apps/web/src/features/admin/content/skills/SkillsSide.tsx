@@ -3,19 +3,15 @@
 import { useState } from 'react';
 
 import type { SkillsOverview, UnmappedTerm } from '@nextkin/shared/models';
-import { useAddCategory } from '@nextkin/shared/queries';
 
 import { cn } from '@/lib/cn';
-import { showToast } from '@/lib/toast';
 import { AdminIcon } from '@/ui/animated/AdminIcon';
 
 import { AdminBadge } from '../../ui/AdminBadge';
 import { AdminCard, CardEmpty } from '../../ui/AdminCard';
 import { AdminDialog } from '../../ui/AdminDialog';
-import { TextField } from '../../ui/AdminForm';
-import { errorMessage, formatCount } from '../format';
-import { ActionButton, TextAction } from '../ui/ContentBits';
-import { MapDialog } from './MapDialog';
+import { formatCount } from '../format';
+import { TextAction } from '../ui/ContentBits';
 
 const UNMAPPED_SHOWN = 5;
 
@@ -29,9 +25,6 @@ export function TaxonomyCard({
   categoryId: string;
   onCategory: (id: string) => void;
 }) {
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
-  const add = useAddCategory();
   return (
     <AdminCard
       icon="LayoutAlt01"
@@ -65,56 +58,15 @@ export function TaxonomyCard({
           );
         })}
       </ul>
-      <div className="border-t border-neutral-100 px-3 pb-1 pt-2.5">
-        <TextAction
-          icon="Plus"
-          size="md"
-          onClick={() => setAdding(true)}
-          className="flex-row-reverse"
-        >
-          Add category
-        </TextAction>
-      </div>
-      <AdminDialog
-        open={adding}
-        onOpenChange={setAdding}
-        icon="Plus"
-        tone="brand"
-        title="Add a category"
-        description="Skills are grouped under categories; the change is audited."
-        confirm={{
-          label: 'Add category',
-          disabled: !name.trim(),
-          busy: add.isPending,
-          onConfirm: () =>
-            add.mutate(name.trim(), {
-              onSuccess: () => {
-                showToast(`${name.trim()} added`);
-                setName('');
-                setAdding(false);
-              },
-              onError: (error) => showToast(errorMessage(error), { tone: 'error' }),
-            }),
-        }}
-      >
-        <TextField
-          label="Name"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Security"
-        />
-      </AdminDialog>
     </AdminCard>
   );
 }
 
 /**
  * Terms resume parsing met this week and couldn't match to a skill (406:1829 "Unmapped this
- * week"). Map makes one an alias of an existing skill.
+ * week").
  */
 export function UnmappedCard({ overview }: { overview: SkillsOverview }) {
-  const [mapping, setMapping] = useState<UnmappedTerm | null>(null);
   const [all, setAll] = useState(false);
   const shown = overview.unmapped.slice(0, UNMAPPED_SHOWN);
   return (
@@ -130,7 +82,7 @@ export function UnmappedCard({ overview }: { overview: SkillsOverview }) {
         <>
           <ul>
             {shown.map((term) => (
-              <Term key={term.term} term={term} onMap={() => setMapping(term)} />
+              <Term key={term.term} term={term} />
             ))}
           </ul>
           <div className="py-3">
@@ -150,47 +102,21 @@ export function UnmappedCard({ overview }: { overview: SkillsOverview }) {
       >
         <ul className="max-h-[360px] overflow-y-auto">
           {overview.unmapped.map((term) => (
-            <Term
-              key={term.term}
-              term={term}
-              onMap={() => {
-                setAll(false);
-                setMapping(term);
-              }}
-            />
+            <Term key={term.term} term={term} />
           ))}
         </ul>
       </AdminDialog>
-      {mapping && <MapDialog key={mapping.term} term={mapping} onClose={() => setMapping(null)} />}
     </AdminCard>
   );
 }
 
-function Term({ term, onMap }: { term: UnmappedTerm; onMap: () => void }) {
+function Term({ term }: { term: UnmappedTerm }) {
   return (
     <li className="flex items-center gap-3 border-b border-neutral-100 py-2.5">
       <span className="flex min-w-0 flex-1 flex-col text-body-s">
         <span className="font-semibold text-text-primary">{term.term}</span>
         <span className="text-text-secondary">Seen in {formatCount(term.seenIn)} resumes</span>
       </span>
-      <ActionButton variant="small" onClick={onMap} label={`Map ${term.term}`}>
-        Map
-      </ActionButton>
     </li>
-  );
-}
-
-/** Who may change the taxonomy (406:1829 "Who can edit"). */
-export function WhoCanEditCard() {
-  return (
-    <AdminCard icon="ShieldTick" title="Who can edit" bodyClassName="gap-2">
-      <p className="text-body-s text-text-secondary">
-        Curators and Admins edit the taxonomy. Support can view it. Each change records who made it
-        and why.
-      </p>
-      <TextAction href="/admin/audit" icon="ArrowUpRight" size="md">
-        View in audit log
-      </TextAction>
-    </AdminCard>
   );
 }

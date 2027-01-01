@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Context, MiddlewareHandler } from 'hono';
 import type { IdempotencyStore, RateLimiter } from '../../cache/stores';
-import type { Feature, Flags } from '../../flags/flags';
+import { compareVersions, type Feature, type Flags } from '../../flags/flags';
 import type { Authenticated, ApiEnv } from '../env';
 import { errors } from '../errors';
 import type { OriginCheck } from '../origins';
@@ -11,16 +11,6 @@ import type { OriginCheck } from '../origins';
 // ---------------------------------------------------------------------------------------------
 // Client compatibility (P3-07). Store builds cannot be force-updated, so a client below the floor
 // gets 426 with the version it needs instead of a confusing failure later.
-function compareVersions(a: string, b: string): number {
-  const pa = a.split('.').map((n) => Number.parseInt(n, 10) || 0);
-  const pb = b.split('.').map((n) => Number.parseInt(n, 10) || 0);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (diff !== 0) return Math.sign(diff);
-  }
-  return 0;
-}
-
 export function clientVersionFloor(flags: Flags): MiddlewareHandler<ApiEnv> {
   return async (c, next) => {
     const client = c.get('client');

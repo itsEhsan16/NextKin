@@ -64,6 +64,22 @@ describe('applications', () => {
     expect(moved.status).toBe('interview');
   });
 
+  it('records which resume went with it, and only one of their own (audit M6)', async () => {
+    const owner = await backendUser(db, users);
+    const other = await backendUser(db, users);
+    const resumeOf = (userId: string) =>
+      db.withUser(as(userId), (tx) => tx.insertInto('resumes').values({ user_id: userId, title: 'For this job', doc_type: 'resume', source: 'uploaded' }).returning('id').executeTakeFirstOrThrow());
+    const job = await aListing(owner);
+    const application = await applications.recordApplied(db, as(owner), job.id);
+    expect(application.resumeId).toBeUndefined();
+    const mine = await resumeOf(owner);
+    expect((await applications.setResume(db, as(owner), application.id, mine.id)).resumeId).toBe(mine.id);
+    const theirs = await resumeOf(other);
+    await expect(applications.setResume(db, as(owner), application.id, theirs.id)).rejects.toThrow();
+    await expect(applications.setResume(db, as(other), application.id, theirs.id)).rejects.toThrow();
+    expect((await applications.setResume(db, as(owner), application.id, null)).resumeId).toBeUndefined();
+  });
+
   it("refuses another candidate's application", async () => {
     const owner = await backendUser(db, users);
     const other = await backendUser(db, users);

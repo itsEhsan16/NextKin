@@ -1,4 +1,4 @@
-import type { AssistantAttachment, Resume } from '@nextkin/shared/models';
+import type { AssistantAttachment, CareerDocument, Job, Resume } from '@nextkin/shared/models';
 import type { ComponentType, SVGProps } from 'react';
 
 import {
@@ -79,4 +79,34 @@ export const resumeAttachment = (resume: Resume): AssistantAttachment => ({
   id: resume.id,
   title: resume.title,
   detail: `Resume on NextKin · ${plural(resume.pageCount ?? 1, 'page')}`,
+});
+
+export const letterAttachment = (letter: Resume): AssistantAttachment => ({
+  kind: 'cover_letter',
+  id: letter.id,
+  title: letter.title,
+  detail: 'Cover letter on NextKin',
+});
+
+export const jobAttachment = (job: Job): AssistantAttachment => ({
+  kind: 'job',
+  id: job.id,
+  title: `${job.company} — ${job.title}`,
+  detail: 'Job on NextKin',
+});
+
+/** The most things one message can carry; the server takes no more. */
+export const MAX_ATTACHMENTS = 5;
+export const FILE_MAX_BYTES = 10 * 1024 * 1024;
+/** The file kinds the upload option takes (772:355). */
+export const FILE_ACCEPT =
+  '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+/** Whether a picked file is one the upload option takes. */
+export const isAcceptedFile = (file: File): boolean => /\.(pdf|docx)$/i.test(file.name);
+
+export const fileAttachment = (document: CareerDocument): AssistantAttachment => ({
+  kind: 'file',
+  id: document.id,
+  title: document.title,
+  detail: `${document.format === 'pdf' ? 'PDF' : 'DOCX'} from your computer`,
 });

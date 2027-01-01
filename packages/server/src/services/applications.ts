@@ -146,6 +146,23 @@ export async function setStatus(db: Database, identity: Identity, id: string, st
   });
 }
 
+/**
+ * Which resume went with it, as the candidate says (audit M6). NextKin never sends one, so nothing
+ * fills this in on its own; the web suggests the resume made for that job. It is not news from the
+ * employer, so it answers no follow-up.
+ */
+export async function setResume(db: Database, identity: Identity, id: string, resumeId: string | null): Promise<Application> {
+  return db.withUser(identity, async (tx) => {
+    if (resumeId) {
+      const resume = await tx.selectFrom('resumes').select('id').where('id', '=', resumeId).where('doc_type', '!=', 'cover_letter').where('trashed_at', 'is', null).executeTakeFirst();
+      if (!resume) throw errors.notFound('resume');
+    }
+    const row = await tx.updateTable('applications').set({ resume_id: resumeId }).where('id', '=', id).where('applied_at', 'is not', null).returning(ROW).executeTakeFirst();
+    if (!row) throw errors.notFound('application');
+    return toApplication(row as ApplicationRow);
+  });
+}
+
 /** "No news yet": a follow-up answered, with the application left where it was. */
 export async function checkIn(db: Database, identity: Identity, id: string): Promise<Application> {
   return db.withUser(identity, async (tx) => {

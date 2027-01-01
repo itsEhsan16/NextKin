@@ -48,10 +48,18 @@ export function EvalCard({ detail }: { detail: PromptDetail }) {
         >
           <AdminIcon name="Hourglass01" className="text-brand-600" />
           Running {detail.stage ? `the ${detail.stage.evalSet} set` : 'the eval'}…
+          <span className="text-caption-m font-normal text-text-tertiary">
+            It can take several minutes. Keep this page open to see the result.
+          </span>
         </div>
       ) : !result ? (
         <div className="flex flex-col items-center gap-3">
-          {detail.draft ? (
+          {detail.draft?.ready ? (
+            <CardEmpty
+              title={`v${version} passed its eval`}
+              message={evaluate.data?.note ?? 'It can be published.'}
+            />
+          ) : detail.draft ? (
             <CardEmpty
               title="Not evaluated yet"
               message={`v${version} needs a passing eval before it can be published.`}
@@ -73,9 +81,11 @@ export function EvalCard({ detail }: { detail: PromptDetail }) {
               evaluate.mutate(version, {
                 onSuccess: (r) =>
                   showToast(
-                    r.passed
-                      ? `v${version} passed · ${formatScore(r.score)}`
-                      : `v${version} scored ${formatScore(r.score)}, below ${formatScore(r.threshold)}`,
+                    r.score === null || r.threshold === null
+                      ? `v${version} ${r.passed ? 'passed' : 'didn’t pass'} its eval`
+                      : r.passed
+                        ? `v${version} passed · ${formatScore(r.score)}`
+                        : `v${version} scored ${formatScore(r.score)}, below ${formatScore(r.threshold)}`,
                     { tone: r.passed ? 'success' : 'error' },
                   ),
                 onError: (error) => showToast(errorMessage(error), { tone: 'error' }),
@@ -89,18 +99,21 @@ export function EvalCard({ detail }: { detail: PromptDetail }) {
         <>
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <p className="animate-reveal text-display-l font-semibold tracking-display tabular-nums text-text-primary">
-                {formatScore(result.score)}
-              </p>
+              {result.score !== null && (
+                <p className="animate-reveal text-display-l font-semibold tracking-display tabular-nums text-text-primary">
+                  {formatScore(result.score)}
+                </p>
+              )}
               <AdminBadge
                 tone={result.passed ? 'success' : 'danger'}
                 icon={<AdminIcon name={result.passed ? 'Check' : 'AlertTriangle'} size="xs" />}
               >
-                {result.passed ? 'Passed' : 'Below'} · threshold {formatScore(result.threshold)}
+                {result.passed ? 'Passed' : 'Below'}
+                {result.threshold !== null && ` · threshold ${formatScore(result.threshold)}`}
               </AdminBadge>
             </div>
             <p className="text-body-s text-text-secondary">
-              {result.cases} seeded cases
+              {result.cases !== null && `${result.cases} seeded cases`}
               {result.baseline &&
                 ` · v${result.baseline.version} scored ${formatScore(result.baseline.score)} on the same set`}
             </p>

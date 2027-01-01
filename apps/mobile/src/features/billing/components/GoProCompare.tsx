@@ -40,7 +40,7 @@ export const GO_PRO_ROWS: readonly Row[] = [
   {
     icon: 'Download01',
     title: 'DOCX export',
-    caption: 'Plus the full template library',
+    caption: 'Word files you can edit',
     free: { kind: 'no' },
     pro: { kind: 'yes' },
   },

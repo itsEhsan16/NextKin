@@ -1,4 +1,4 @@
-import type { InterviewSet, SubscriptionUsage } from '@/data/models';
+import type { InterviewSet, SubscriptionUsage } from '../models';
 
 /**
  * NextKin V2 spec §13.3 — "1 question set per generated resume" on Free — and §13.5, which wants

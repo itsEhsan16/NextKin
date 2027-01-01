@@ -10,18 +10,19 @@ import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
 import { useAdminCrumb } from '../../shell/adminCrumb';
-import { AdminCard, CardEmpty, NotConnected } from '../../ui/AdminCard';
+import { AdminCard, NotConnected } from '../../ui/AdminCard';
 import { AdminPage } from '../../ui/AdminPage';
 import { AccountCard, RetentionCard } from './AccessCards';
 import { NetworksCard } from './NetworksCard';
 import { MfaCard, SessionCard } from './SecurityCards';
+import { OperationsTab } from './OperationsTab';
 import { SETTINGS_TABS, SettingsTabs, type SettingsTab } from './SettingsTabs';
 
 /**
  * Admin settings (Figma 409:1500): security for every staff account. Security is the board's own
  * tab: MFA, the session, allowed networks on the left; your account and data retention on the
  * right (440px). The other tabs aren't drawn, so Sessions and Data retention show their cards from
- * Security on their own and Notifications says it is coming (`toreview.md` §171). Every change
+ * Security on their own; Operations holds the platform's own switches (audit M30). Every change
  * saves as it is made and is audited on the server.
  */
 export function AdminSettingsScreen() {
@@ -54,7 +55,9 @@ export function AdminSettingsScreen() {
       <SettingsTabs value={tab} onChange={setTab} />
 
       <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
-        {settings.isPending ? (
+        {tab === 'operations' ? (
+          <OperationsTab />
+        ) : settings.isPending ? (
           <div aria-hidden className="grid gap-6 @admin-xl/admin:grid-cols-[minmax(0,1fr)_440px]">
             <Skeleton className="h-[640px] rounded-lg" />
             <Skeleton className="h-[480px] rounded-lg" />
@@ -66,13 +69,6 @@ export function AdminSettingsScreen() {
             actionLabel="Try again"
             onAction={() => void settings.refetch()}
           />
-        ) : tab === 'notifications' ? (
-          <AdminCard icon="Bell01" title="Notifications">
-            <CardEmpty
-              title="Staff notifications are coming soon"
-              message="Choose which queues and alerts you hear about."
-            />
-          </AdminCard>
         ) : !data ? (
           <div className="grid items-start gap-6 @admin-xl/admin:grid-cols-[minmax(0,1fr)_440px]">
             <AdminCard icon="ShieldTick" title="Security">

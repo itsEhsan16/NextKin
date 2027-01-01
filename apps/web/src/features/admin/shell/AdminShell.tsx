@@ -53,8 +53,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Dialog.Overlay className="fixed inset-0 z-sidebar-scrim bg-neutral-900/30 data-[state=open]:animate-reveal data-[state=closed]:pointer-events-none data-[state=closed]:animate-fade-out lg:hidden" />
           <Dialog.Content
             aria-describedby={undefined}
-            // Focus lands on the current page's row, not the first focusable item: that is the
-            // "coming soon" search, whose tooltip would open and take the first Escape.
+            // Focus lands on the current page's row, not the first focusable item.
             ref={overlay}
             onOpenAutoFocus={(event) => {
               const row =

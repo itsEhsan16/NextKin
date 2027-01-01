@@ -1,3 +1,4 @@
+import type { SharedReportLink } from '../schemas/sharedReport';
 import type { ProductEvent } from '../schemas/events';
 import type { FigureDraft,
   KeywordQuestion,
@@ -23,6 +24,7 @@ import type { FigureDraft,
   ApplicationWithJob,
   AtsScore,
   CareerDocument,
+  CareerDocumentKind,
   CareerInsights,
   Certification,
   ConnectedAccount,
@@ -325,6 +327,10 @@ export type ResumesRepo = {
   export(id: string, format: ExportFormat): Promise<ResumeExport>;
   /** A view-only link to the current version (V2 §7.12). */
   shareLink(id: string): Promise<string>;
+  /** The report links already given out, newest first, stopped ones included. */
+  listShareLinks(): Promise<SharedReportLink[]>;
+  /** Stops a link: whoever opens it next finds nothing. */
+  revokeShareLink(linkId: string): Promise<void>;
   /**
    * The typeset pages of a version (default: the current one), compiled by LaTeX on the server
    * (toreview §111). `structured` means there are none to show and the screen draws its own preview;
@@ -363,6 +369,8 @@ export type JobsRepo = {
   updateApplicationStatus(id: string, status: ApplicationStatus, interviewAt?: string | null): Promise<Application>;
   /** "No news yet": answers a follow-up without moving the application. */
   checkInApplication(id: string): Promise<Application>;
+  /** Records which resume went with an application; null takes it back. */
+  setApplicationResume(id: string, resumeId: string | null): Promise<Application>;
   /** Home's "Top Job Matches": the open listings that best match the profile and fit. */
   listPicks(): Promise<Job[]>;
   /** What those picks left out for clashing with the candidate's preferences, and why. */
@@ -541,6 +549,13 @@ export type SupportRepo = {
 export type DocumentsRepo = {
   /** The whole library, newest first. Filtering and sorting are the screen's job. */
   list(): Promise<CareerDocument[]>;
+  /** Uploads a file and waits until it is checked and read. `inLibrary: false`: for one assistant message. */
+  add(file: JdFile, options?: { title?: string; kind?: CareerDocumentKind; inLibrary?: boolean }): Promise<CareerDocument>;
+  update(id: string, patch: { title?: string; kind?: CareerDocumentKind }): Promise<CareerDocument>;
+  /** Deletes the document and its file, for good. */
+  remove(id: string): Promise<void>;
+  /** A short-lived link to the file itself. */
+  fileUrl(id: string, options?: { download?: boolean }): Promise<string>;
 };
 
 /** The web Insights page (461:14): read-only analytics over a window of the user's activity. */
@@ -566,6 +581,7 @@ import type { AdminContentRepo } from './adminContentRepo';
 import type { AdminBusinessRepo } from './adminBusinessRepo';
 import type { AdminTrustRepo } from './adminTrustRepo';
 import type { AdminJobBoardsRepo } from './adminJobBoardsRepo';
+import type { AdminSupportRepo } from './adminSupportRepo';
 
 export type Repos = {
   user: UserRepo;
@@ -587,4 +603,5 @@ export type Repos = {
   adminBusiness: AdminBusinessRepo;
   adminTrust: AdminTrustRepo;
   adminJobBoards: AdminJobBoardsRepo;
+  adminSupport: AdminSupportRepo;
 };

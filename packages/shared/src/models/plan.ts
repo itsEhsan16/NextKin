@@ -52,7 +52,7 @@ export const PLAN_FEATURES: readonly PlanFeature[] = [
   { key: 'atsReport', label: 'ATS score & report', free: 'Included', pro: 'Re-score on edit' },
   { key: 'atsChecks', label: 'Standalone ATS checks', free: '3 / month', pro: '30 / month' },
   { key: 'zeroResume', label: 'Zero Resume drafts', free: '1 / month', pro: 'Within quota' },
-  { key: 'templates', label: 'Templates', free: '3 starter, ATS-safe', pro: 'Full library' },
+  { key: 'templates', label: 'Templates', free: '3, ATS-safe', pro: '3, ATS-safe' },
   { key: 'exportPdf', label: 'PDF export', free: 'Clean, unlimited', pro: 'Clean, unlimited' },
   { key: 'exportTxt', label: 'TXT export', free: 'Included', pro: 'Included' },
   {

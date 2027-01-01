@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Database } from '../db/database';
+import { AI_ENABLED_KEY } from '../flags/flags';
 import type { LlmUsage } from './types';
 
 /**
@@ -59,21 +60,23 @@ export function costMicros(prices: Prices, model: string, usage: LlmUsage): numb
 export interface AiSettings {
   routeFor(stage: string): Promise<RouteStep[]>;
   prices(): Promise<Prices>;
+  /** True while staff have AI switched off (audit M30). Absent means never. */
+  paused?(): Promise<boolean>;
 }
 
 /** Reads both settings, cached for `ttlMs` so a change lands within that window everywhere. */
 export function createAiSettings(db: Database, ttlMs = 30_000): AiSettings {
-  let cached: { at: number; routing: Routing; prices: Prices } | null = null;
+  let cached: { at: number; routing: Routing; prices: Prices; paused: boolean } | null = null;
   async function load() {
     if (cached && Date.now() - cached.at < ttlMs) return cached;
     const rows = await db.withSystem('ai: read routing and prices', (tx) =>
-      tx.selectFrom('app_settings').select(['key', 'value']).where('key', 'in', [ROUTING_KEY, PRICES_KEY]).execute(),
+      tx.selectFrom('app_settings').select(['key', 'value']).where('key', 'in', [ROUTING_KEY, PRICES_KEY, AI_ENABLED_KEY]).execute(),
     );
     const value = (key: string) => rows.find((row) => row.key === key)?.value;
     const routing = routingSchema.safeParse(value(ROUTING_KEY));
     const prices = pricesSchema.safeParse(value(PRICES_KEY));
     if (!routing.success) throw new Error(`app_settings ${ROUTING_KEY} is missing or invalid; run pnpm seed`);
-    cached = { at: Date.now(), routing: routing.data, prices: prices.success ? prices.data : { version: 1, models: {} } };
+    cached = { at: Date.now(), routing: routing.data, prices: prices.success ? prices.data : { version: 1, models: {} }, paused: value(AI_ENABLED_KEY) === false };
     return cached;
   }
   return {
@@ -83,6 +86,9 @@ export function createAiSettings(db: Database, ttlMs = 30_000): AiSettings {
     },
     async prices() {
       return (await load()).prices;
+    },
+    async paused() {
+      return (await load()).paused;
     },
   };
 }

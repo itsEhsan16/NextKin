@@ -2,6 +2,7 @@ import { sql } from 'kysely';
 
 import type { Database, Tx } from '../../db/database';
 import { errors } from '../../http/errors';
+import { UNCONNECTED_PROVIDERS } from '../../jobs/registry';
 import { notEndedGrant } from '../plan';
 import { writeAudit, type RequestMeta } from './audit';
 import { dbRole, type Staff } from './permissions';
@@ -170,7 +171,7 @@ export async function providerStats(db: Database) {
       FROM app.audit_logs a LEFT JOIN app.users u ON u.id = a.actor_user_id
       WHERE a.target_type = 'job_provider' AND a.action IN ('provider.key', 'provider.update')
       ORDER BY a.target_id, a.action, a.created_at DESC`.execute(tx);
-    const providers = new Set([...rows.map((row) => row.provider), ...audit.rows.map((row) => row.target_id)]);
+    const providers = new Set([...rows.map((row) => row.provider), ...audit.rows.map((row) => row.target_id)].filter((name) => !UNCONNECTED_PROVIDERS.includes(name)));
     return Object.fromEntries(
       [...providers].map((provider) => {
         const days = rows.filter((row) => row.provider === provider && Number(row.calls) > 0);

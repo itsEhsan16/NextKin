@@ -32,10 +32,3 @@ export const adminButton = {
     'h-[38px] border border-neutral-300 bg-surface-card px-3 text-body-s text-neutral-700 shadow-button-xs not-disabled:not-aria-disabled:hover:bg-neutral-50',
   ),
 };
-
-/**
- * A control the board draws whose feature isn't built yet (search, the bell, Filters). It keeps
- * the board's full-strength look, unlike the user app's dimmed `soonControl`, and says "coming
- * soon" in its tooltip; it never presses or tints (`toreview.md` §171.3).
- */
-export const adminSoon = 'aria-disabled:cursor-default aria-disabled:active:scale-100';

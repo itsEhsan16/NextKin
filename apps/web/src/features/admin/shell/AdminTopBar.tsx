@@ -31,7 +31,7 @@ export type AdminTopBarProps = {
 
 /**
  * The admin top bar (Figma 401:1530): where the page sits (Home › group › page), whether the
- * platform is healthy, help and the staff avatar. The status pill reads the same
+ * platform is healthy, and the staff avatar. The status pill reads the same
  * `/health/features` the user app's degraded banner does; the mock has no outages to report.
  */
 export function AdminTopBar({ onOpenNav }: AdminTopBarProps) {
@@ -125,24 +125,8 @@ export function AdminTopBar({ onOpenNav }: AdminTopBarProps) {
         ) : null}
       </span>
 
-      <HelpLink />
-
       {me.data && <StaffAvatar name={me.data.name} />}
     </header>
-  );
-}
-
-function HelpLink() {
-  const { iconRef, hoverProps } = useIconHover();
-  return (
-    <Link
-      href={'/admin/help' as Route}
-      aria-label="Help and runbooks"
-      {...hoverProps}
-      className={iconButton}
-    >
-      <AdminIcon ref={iconRef} name="HelpCircle" />
-    </Link>
   );
 }
 

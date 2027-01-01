@@ -32,9 +32,11 @@ export function PromptsScreen() {
   const [creating, setCreating] = useState(false);
 
   const stages = prompts.data?.stages ?? [];
-  const drafts = stages.filter((s) => s.draft);
+  // A prompt no eval covers can't be published here, so it takes no drafts either (audit M28).
+  const editable = stages.filter((s) => s.hasEval);
+  const drafts = editable.filter((s) => s.draft);
   const failing = stages.filter((s) => s.lastEval && !s.lastEval.passed);
-  const awaiting = stages.filter((s) => s.draft?.state === 'awaiting_eval');
+  const awaiting = editable.filter((s) => s.draft?.state === 'awaiting_eval');
   const shown = (filter === 'draft' ? drafts : filter === 'failing' ? failing : stages).filter(
     (s) => !needle || `${s.name} ${s.description}`.toLowerCase().includes(needle),
   );
@@ -50,7 +52,7 @@ export function PromptsScreen() {
           variant="primary"
           icon="Plus"
           onClick={() => setCreating(true)}
-          disabled={!data || data.stages.length === 0}
+          disabled={editable.length === 0}
         >
           New draft
         </ActionButton>
@@ -188,14 +190,14 @@ export function PromptsScreen() {
           </AdminCard>
 
           <InfoAlert title="How prompt changes ship">
-            A draft moves draft → sandbox test → eval → publish. Publishing is blocked until the
-            draft passes its eval threshold, and rolling back to any earlier version is instant.
-            Every publish and rollback is written to the audit log.
+            A draft is published once it passes its eval, and rolling back to an earlier version is
+            instant. Prompts without an eval ship with a release, so they are read-only here. Every
+            publish and rollback is written to the audit log.
           </InfoAlert>
         </>
       )}
 
-      {data && <NewDraftDialog open={creating} onOpenChange={setCreating} stages={stages} />}
+      {data && <NewDraftDialog open={creating} onOpenChange={setCreating} stages={editable} />}
     </AdminPage>
   );
 }

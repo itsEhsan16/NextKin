@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { JdFile, Resume } from '../models';
 import { type ExportFormat, repos } from '../repos';
@@ -56,12 +56,32 @@ export function useConfirmAccuracy(id: string) {
 }
 
 /**
- * A view-only link to the current version (V2 §7.12). Nothing is cached and nothing invalidates:
- * the URL goes straight to the share sheet, and the document it points at has not changed.
+ * A view-only link to the current version (V2 §7.12). The URL is not cached:
+ * goes straight to the share sheet; only the list of links given out is read again.
  */
 export function useShareLink(id: string) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => repos.resumes.shareLink(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.resumes.shareLinks() }),
+  });
+}
+
+/** The report links that still open, newest first (audit M16). */
+export function useShareLinks() {
+  return useQuery({
+    queryKey: qk.resumes.shareLinks(),
+    queryFn: () => repos.resumes.listShareLinks(),
+    select: (links) => links.filter((link) => !link.revokedAt),
+  });
+}
+
+/** "Stop sharing": the link finds nothing from then on. */
+export function useRevokeShareLink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (linkId: string) => repos.resumes.revokeShareLink(linkId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: qk.resumes.shareLinks() }),
   });
 }
 

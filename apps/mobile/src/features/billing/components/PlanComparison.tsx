@@ -89,6 +89,12 @@ function FeatureRow({ feature }: { feature: PlanFeature }) {
 }
 
 /**
+ * Every plan has the same three templates, so they are no reason to pick one: the row is left out,
+ * as on the web (toreview §321, audit M20).
+ */
+const ROWS = PLAN_FEATURES.filter((feature) => feature.key !== 'templates');
+
+/**
  * The V2 §13.3 gating table, drawn as BILLING 01's "What you get" card (577:9276): the Pro column
  * set on a lavender band, one hairline between rows. Rendered from `PLAN_FEATURES` rather than
  * retyped: the caps are published copy, and a second hand-written copy of them is how an app ends
@@ -127,7 +133,7 @@ export function PlanComparison() {
         </View>
       </View>
 
-      {PLAN_FEATURES.map((feature, index) => (
+      {ROWS.map((feature, index) => (
         <Fragment key={feature.key}>
           {index > 0 ? <View style={[styles.rule, { backgroundColor: colors.divider }]} /> : null}
           <FeatureRow feature={feature} />

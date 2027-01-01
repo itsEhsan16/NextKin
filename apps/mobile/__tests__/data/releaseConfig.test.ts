@@ -11,7 +11,11 @@ type Profile = { env?: Record<string, string>; android?: { buildType?: string } 
 type AppConfig = {
   name: string;
   version: string;
-  android: { blockedPermissions?: string[] };
+  ios: { associatedDomains?: string[] };
+  android: {
+    blockedPermissions?: string[];
+    intentFilters?: { autoVerify?: boolean; data: Record<string, string>[] }[];
+  };
   plugins: (string | [string, Record<string, unknown>])[];
 };
 const pluginNames = (config: AppConfig) =>
@@ -25,6 +29,7 @@ const appConfig = (env: Record<string, string | undefined>) => {
     NEXTKIN_REQUIRE_BACKEND: undefined,
     EXPO_PUBLIC_DATA_SOURCE: undefined,
     EXPO_PUBLIC_API_BASE_URL: undefined,
+    EXPO_PUBLIC_WEB_URL: undefined,
     SENTRY_AUTH_TOKEN: undefined,
     ...env,
   })) {
@@ -99,6 +104,27 @@ describe('a release build', () => {
     // Without it the legal and billing links fall back to the API host (src/lib/webUrl.ts).
     expect(production?.env?.EXPO_PUBLIC_WEB_URL).toMatch(/^https:\/\//);
     expect(appConfig({}).version).toMatch(/^[1-9]\d*\.\d+\.\d+$/);
+  });
+
+  it('opens links to its own site, for the pages it has screens for (audit M17)', () => {
+    const config = appConfig(eas.build.production?.env ?? {});
+    expect(config.ios.associatedDomains).toEqual(['applinks:app.nextkin.ai']);
+    const filter = config.android.intentFilters?.[0];
+    expect(filter?.autoVerify).toBe(true);
+    const opens = (url: string) =>
+      (filter?.data ?? []).some(
+        ({ host, path, pathPrefix }) =>
+          new URL(url).hostname === host &&
+          (path ? new URL(url).pathname === path : new URL(url).pathname.startsWith(pathPrefix!)),
+      );
+    expect(opens('https://app.nextkin.ai/jobs/abc')).toBe(true);
+    expect(opens('https://app.nextkin.ai/resumes')).toBe(true);
+    // The app sends people to these on the web: a link that came back would go round in circles.
+    for (const path of ['/', '/sign-in', '/settings', '/upgrade', '/legal/terms'])
+      expect(opens(`https://app.nextkin.ai${path}`)).toBe(false);
+    // Nothing to claim without a site: Expo Go and the preview build.
+    expect(appConfig({}).ios.associatedDomains).toBeUndefined();
+    expect(appConfig({}).android.intentFilters).toBeUndefined();
   });
 
   it('asks Android for no permission it never uses', () => {

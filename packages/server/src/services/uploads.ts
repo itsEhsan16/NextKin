@@ -8,6 +8,7 @@ import { sniff } from '../parsing/analyzer';
 import type { FileKind } from '../parsing/types';
 import { generationGroup } from '../queue/envelope';
 import type { ScanPort } from '../scan/scan';
+import { releaseDocument } from './files';
 import { quarantineKey, userUploadKey, type StoragePort } from '../storage/storage';
 
 /**
@@ -32,6 +33,7 @@ export const PURPOSE_KINDS: Record<UploadPurpose, readonly FileKind[]> = {
   resume: ['pdf', 'docx', 'txt'],
   jd: ['pdf', 'docx', 'doc', 'txt'],
   avatar: ['png', 'jpeg', 'webp'],
+  document: ['pdf', 'docx', 'txt', 'png', 'jpeg'],
 };
 
 const MESSAGES = {
@@ -160,6 +162,7 @@ export async function scanUpload(deps: UploadDeps & { scanner: ScanPort }, messa
           .execute();
       }
     }
+    if (status === 'clean') await releaseDocument(tx, message.userId, row.id);
     return updated;
   });
 }

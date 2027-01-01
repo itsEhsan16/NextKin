@@ -108,7 +108,7 @@ describe('sharing a job in (toreview §147.4)', () => {
       .mockResolvedValue(DRAFT);
     await mount('https://jobs.lever.co/acme/1');
     await settle();
-    expect(screen.getByText("Couldn’t read that job")).toBeOnTheScreen();
+    expect(screen.getByText('Couldn’t read that job')).toBeOnTheScreen();
     await act(async () => fireEvent.press(screen.getByLabelText('Try again', shown)));
     await settle();
     expect(extract).toHaveBeenCalledTimes(2);
@@ -140,7 +140,17 @@ describe('sharing a job in (toreview §147.4)', () => {
   it('lands a share’s system URL on Home, and leaves other links alone', () => {
     const system = 'nextkin://expo-sharing?dataUrl=1';
     expect(redirectSystemPath({ path: system, initial: true })).toBe('/');
-    expect(redirectSystemPath({ path: 'nextkin://jobs/1', initial: false })).toBe('nextkin://jobs/1');
+    expect(redirectSystemPath({ path: 'nextkin://jobs/1', initial: false })).toBe(
+      'nextkin://jobs/1',
+    );
     expect(redirectSystemPath({ path: '/applications/1', initial: false })).toBe('/applications/1');
+  });
+
+  it('opens a website link on the app’s own screen for that page (audit M17)', () => {
+    const opened = (page: string) =>
+      redirectSystemPath({ path: `https://app.nextkin.ai${page}`, initial: true });
+    expect(opened('/jobs/j1')).toBe('https://app.nextkin.ai/jobs/j1');
+    expect(opened('/jobs/j1/tailor')).toBe('/create/tailor?jobId=j1');
+    expect(opened('/resumes/r1/edit')).toBe('/resumes/r1');
   });
 });

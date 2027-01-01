@@ -11,7 +11,7 @@ import { Pill } from '@/ui/Pill';
 import { Pressable } from '@/ui/Pressable';
 import { Text } from '@/ui/Text';
 
-import { marksLine } from '../practiceRows';
+import { marksLine } from '@nextkin/shared/interview/practiceRows';
 import { MarkSummary } from './MarkSummary';
 import { Icon } from '@/ui/Icon';
 

@@ -5,32 +5,26 @@ import { useDeferredValue, useState } from 'react';
 import type { SkillsAliasFilter } from '@nextkin/shared/models';
 import { useSkills, useSkillsOverview } from '@nextkin/shared/queries';
 
-import { cn } from '@/lib/cn';
-import { AdminIcon } from '@/ui/animated/AdminIcon';
 import { Skeleton } from '@/ui/Skeleton';
-import { Soon } from '@/ui/Soon';
 import { StateView } from '@/ui/StateView';
 
 import { downloadCsv } from '../../exportCsv';
 import { TrendBadge } from '../../ui/AdminBadge';
 import { AdminCard, CardEmpty, NotConnected } from '../../ui/AdminCard';
-import { adminButton, adminSoon } from '../../ui/adminButton';
 import { AdminPage } from '../../ui/AdminPage';
 import { Pager, TableToolbar } from '../../ui/AdminTable';
 import { ButtonGroup } from '../../ui/ButtonGroup';
 import { SearchField } from '../../ui/SearchField';
 import { StatCard } from '../../ui/StatCard';
 import { formatCount } from '../format';
-import { AddSkillDialog } from '../skills/AddSkillDialog';
-import { TaxonomyCard, UnmappedCard, WhoCanEditCard } from '../skills/SkillsSide';
+import { TaxonomyCard, UnmappedCard } from '../skills/SkillsSide';
 import { MergesCard, SkillsTable } from '../skills/SkillsTable';
-import { ActionButton } from '../ui/ContentBits';
+import { ActionButton, InfoAlert } from '../ui/ContentBits';
 
 /**
- * Skills & aliases (Figma 406:1829): the taxonomy resume parsing and the ATS check map skills to.
- * Pick a category to see its skills; map this week's unmatched terms, and merge or dismiss the
- * aliases parsing suggests. Every edit and merge is audited. Not served by the backend yet, so on
- * the real API the page says so.
+ * Skills & aliases (Figma 406:1829), read-only (audit M27): parsing and the ATS check read the
+ * taxonomy that ships in the code, not these tables, so an edit here would change nothing. Pick a
+ * category to see its skills, this week's unmatched terms and the aliases parsing suggests.
  */
 export function SkillsScreen() {
   const overview = useSkillsOverview();
@@ -43,7 +37,6 @@ export function SkillsScreen() {
   const deferred = useDeferredValue(query);
   // The repo sorts before it pages, so the order holds across all 52 pages.
   const skills = useSkills({ categoryId, filter, query: deferred, page, sort });
-  const [adding, setAdding] = useState(false);
 
   const data = overview.data;
   const category = data?.categories.find((c) => c.id === categoryId);
@@ -54,29 +47,9 @@ export function SkillsScreen() {
     setPage(1);
   };
 
-  const header = (
-    <div className="flex gap-3">
-      {/* Bulk skills import has no route yet (the KB's import is technologies only). */}
-      <Soon label="Importing skills is coming soon">
-        <button type="button" aria-disabled="true" className={cn(adminButton.secondary, adminSoon)}>
-          <AdminIcon name="UploadCloud02" />
-          Import
-        </button>
-      </Soon>
-      <ActionButton
-        variant="primary"
-        icon="Plus"
-        onClick={() => setAdding(true)}
-        disabled={!data?.categories.length}
-      >
-        Add skill
-      </ActionButton>
-    </div>
-  );
-
   if (overview.isError) {
     return (
-      <AdminPage title="Skills & aliases" actions={header}>
+      <AdminPage title="Skills & aliases">
         <StateView
           tone="danger"
           title="Couldn’t load the taxonomy"
@@ -90,8 +63,7 @@ export function SkillsScreen() {
   return (
     <AdminPage
       title="Skills & aliases"
-      subtitle="The taxonomy that resume parsing and the ATS check map skills to. Every edit and merge is audited."
-      actions={header}
+      subtitle="The skills and aliases on record, and the terms parsing has met."
     >
       {overview.isSuccess && data === null ? (
         <AdminCard icon="Tag01" title="Skills & aliases">
@@ -99,6 +71,10 @@ export function SkillsScreen() {
         </AdminCard>
       ) : (
         <>
+          <InfoAlert title="Read-only">
+            Resume parsing and the ATS check use the skills list that ships with each release of
+            NextKin. This page shows what is on record; to add a skill or an alias, ask engineering.
+          </InfoAlert>
           <div className="grid grid-cols-2 gap-4 @admin-lg/admin:grid-cols-4">
             <StatCard
               icon="Tag01"
@@ -141,7 +117,6 @@ export function SkillsScreen() {
               ) : (
                 <Skeleton className="h-[445px] rounded-lg" />
               )}
-              <WhoCanEditCard />
             </div>
 
             <div className="flex min-w-0 flex-col gap-6">
@@ -185,16 +160,6 @@ export function SkillsScreen() {
                       { id: 'none', label: 'No aliases' },
                     ]}
                   />
-                  <Soon label="More filters are coming soon">
-                    <button
-                      type="button"
-                      aria-disabled="true"
-                      className={cn(adminButton.secondary, adminSoon)}
-                    >
-                      <AdminIcon name="FilterLines" />
-                      Filters
-                    </button>
-                  </Soon>
                 </TableToolbar>
                 {skills.isPending ? (
                   <div aria-hidden className="flex flex-col gap-3 p-6">
@@ -218,8 +183,8 @@ export function SkillsScreen() {
                         : deferred
                           ? 'Try another skill or alias.'
                           : category
-                            ? 'Add a skill to this category.'
-                            : 'Add a category to start the taxonomy.'
+                            ? 'This category has no skills.'
+                            : 'No categories are on record.'
                     }
                   />
                 ) : (
@@ -237,14 +202,6 @@ export function SkillsScreen() {
             </div>
           </div>
         </>
-      )}
-      {data && (
-        <AddSkillDialog
-          open={adding}
-          onOpenChange={setAdding}
-          categories={data.categories}
-          categoryId={categoryId}
-        />
       )}
     </AdminPage>
   );

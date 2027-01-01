@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { ADMIN_ROLE_PERMISSIONS, type AdminPermission } from '../models/admin';
+
 /**
  * The admin routes' responses, as `packages/server/src/http/routes/admin.ts` returns them. The
  * server declares them loosely (`z.unknown()`, "until the admin UI plan pins them"), so these are
@@ -9,22 +11,14 @@ import { z } from 'zod';
 
 const role = z.enum(['support', 'curator', 'admin', 'super_admin']);
 
+const PERMISSIONS = new Set<string>(Object.values(ADMIN_ROLE_PERMISSIONS).flat());
+
 export const adminMeSchema = z.object({
   role,
-  permissions: z.array(
-    z.enum([
-      'users.read',
-      'users.manage',
-      'users.content',
-      'roles.assign',
-      'audit.read',
-      'content.manage',
-      'plans.manage',
-      'providers.manage',
-      'providers.keys',
-      'analytics.read',
-    ]),
-  ),
+  // A permission this build doesn't know (added on a newer server) opens nothing here, and is dropped.
+  permissions: z
+    .array(z.string())
+    .transform((list) => list.filter((p): p is AdminPermission => PERMISSIONS.has(p))),
 });
 
 /** Just the naming fields of `/me`, for the staff card. */
@@ -70,11 +64,6 @@ export const adminAuditSchema = z.object({
       .passthrough(),
   ),
 });
-
-/** `GET /admin/kb/queue`: what curators review. */
-export const adminKbQueueSchema = z
-  .object({ candidates: z.array(z.unknown()), reports: z.array(z.unknown()) })
-  .passthrough();
 
 /** `GET /admin/prompts`: each prompt and its versions, newest first. */
 export const adminPromptsSchema = z.object({

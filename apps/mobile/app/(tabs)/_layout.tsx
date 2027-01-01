@@ -11,7 +11,12 @@ import {
   LocationSheetHost,
   useJobsStore,
 } from '@/features/jobs';
-import { ProfileSheetsHost, ProfileToastHost, useProfileStore } from '@/features/profile';
+import {
+  ProfileSheetsHost,
+  ProfileToastHost,
+  ResumeSyncHost,
+  useProfileStore,
+} from '@/features/profile';
 import {
   ResumeExportHost,
   ResumeMenuHost,
@@ -27,6 +32,7 @@ import {
   TabSceneFade,
   TabWarmup,
   useCreateSheet,
+  useTabPrompt,
 } from '@/navigation';
 import { useTheme } from '@/theme';
 import { sheetBackgroundA11yProps } from '@/ui/Sheet';
@@ -46,6 +52,7 @@ function useChromeSheetOpen(): boolean {
   const exportOpen = useResumesStore((state) => state.exportOpen);
   const profileSheetOpen = useProfileStore((state) => state.sheetOpen);
   const copiedLinkOpen = useHomeStore((state) => state.copiedLinkPhase === 'open');
+  const resumeSyncOpen = useTabPrompt((state) => state.showing === 'resume-sync');
   return (
     createOpen ||
     filtersOpen ||
@@ -55,7 +62,8 @@ function useChromeSheetOpen(): boolean {
     resumeSortOpen ||
     exportOpen ||
     profileSheetOpen ||
-    copiedLinkOpen
+    copiedLinkOpen ||
+    resumeSyncOpen
   );
 }
 
@@ -152,6 +160,11 @@ function ChromeLayer({ children }: PropsWithChildren) {
   );
 }
 
+/** Asks nothing while another of the tabs' sheets is up. */
+function ResumeSync() {
+  return <ResumeSyncHost hold={useChromeSheetOpen()} />;
+}
+
 /**
  * Tab shell. Z-order (bottom → top): tab screens → bottom scrim → floating pill → FAB → every
  * hosted sheet (create, filters, menus) with its scrim, which dims the chrome as JOBS 04 draws it
@@ -193,6 +206,8 @@ export default function TabsLayout() {
       <CopiedLinkHost />
       {/* One offer popup a session at most (toreview §301): over the bar, like the dialog above. */}
       <OfferPopupHost />
+      {/* “Add your resume updates to your profile?” (audit L11). */}
+      <ResumeSync />
       {/* Raised from the same menu, so it shares that z-order; it also owns the library’s
           toast, which has to sit above the sheets rather than behind them. */}
       <ResumeExportHost />

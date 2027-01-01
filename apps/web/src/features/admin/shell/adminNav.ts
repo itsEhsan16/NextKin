@@ -15,8 +15,6 @@ export type AdminNavItem = {
   permission: AdminPermission | null;
   /** The queue whose count sits on the row, and the badge's tone. */
   badge?: { queue: AdminQueueKey; tone: AdminBadgeTone };
-  /** Built in this slice; the rest open "coming soon" until their boards are built. */
-  built?: boolean;
 };
 
 export type AdminNavGroup = { label: string | null; items: AdminNavItem[] };
@@ -42,7 +40,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         href: route('/admin'),
         icon: 'HomeLine',
         permission: null,
-        built: true,
       },
     ],
   },
@@ -90,7 +87,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         href: route('/admin/technologies'),
         icon: 'Database01',
         permission: 'content.manage',
-        badge: { queue: 'kbReview', tone: 'brand' },
       },
       {
         key: 'skills',
@@ -152,6 +148,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: 'Trust & safety',
     items: [
       {
+        key: 'support',
+        label: 'Support',
+        href: route('/admin/support'),
+        icon: 'Mail01',
+        permission: 'support.manage',
+        badge: { queue: 'supportTickets', tone: 'brand' },
+      },
+      {
         key: 'failures',
         label: 'Generation failures',
         href: route('/admin/failures'),
@@ -187,13 +191,6 @@ export const ADMIN_NAV_FOOTER: AdminNavItem[] = [
     icon: 'Settings01',
     permission: 'roles.assign',
   },
-  {
-    key: 'help',
-    label: 'Help & runbooks',
-    href: route('/admin/help'),
-    icon: 'HelpCircle',
-    permission: null,
-  },
 ];
 
 const ALL = [...ADMIN_NAV.flatMap((group) => group.items), ...ADMIN_NAV_FOOTER];
@@ -225,9 +222,4 @@ export function footerFor(permissions: readonly AdminPermission[]): AdminNavItem
 export function crumbFor(item: AdminNavItem | undefined): string {
   if (!item) return 'Admin';
   return ADMIN_NAV.find((group) => group.items.includes(item))?.label ?? 'Admin';
-}
-
-/** Finds an unbuilt section's row by its path segment, for its "coming soon" page. */
-export function adminItemBySegment(segment: string): AdminNavItem | undefined {
-  return ALL.find((item) => item.href === `/admin/${segment}`);
 }

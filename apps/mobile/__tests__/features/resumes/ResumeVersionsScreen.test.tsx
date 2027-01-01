@@ -6,8 +6,9 @@ import { SafeAreaProvider, type Metrics } from 'react-native-safe-area-context';
 import { useMockModeStore } from '@/data/mock';
 import type { ResumeContent } from '@/data/models';
 import { createQueryClient } from '@/data/queries';
-import { mockStore, resetMockRepos } from '@/data/repos';
+import { mockStore, repos, resetMockRepos } from '@/data/repos';
 import { ResumeVersionsScreen } from '@/features/resumes';
+import { useAppToast } from '@/ui/Toast';
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn() }),
@@ -109,5 +110,60 @@ describe('ResumeVersionsScreen (what changed and why)', () => {
     await renderScreen();
     await settle(8000);
     expect(screen.getByText('Couldn’t load your versions')).toBeOnTheScreen();
+  });
+
+  const resume = () => mockStore.state.resumes.find((item) => item.id === ID)!;
+  const press = (label: string | RegExp) =>
+    act(async () => fireEvent.press(screen.getByLabelText(label)));
+
+  it('restores an older version as a new one on top (audit M20)', async () => {
+    seedTwoVersions();
+    Object.assign(resume(), { currentVersionId: 'v_new', versionCount: 2 });
+    await renderScreen();
+    await settle();
+    // Nothing to restore on the version already in use.
+    expect(screen.queryByLabelText('Restore this version')).toBeNull();
+
+    await press(/^Version 1 ·/);
+    await press('Restore this version');
+    expect(screen.getByRole('header', { name: 'Restore version 1?' })).toBeOnTheScreen();
+    expect(
+      screen.getByText('It becomes version 3. Nothing is lost: every version stays here.'),
+    ).toBeOnTheScreen();
+    await press('Restore');
+    await settle();
+
+    expect(mockStore.state.contents[ID]).toMatchObject({
+      summary: (mockStore.state.contentVersions.v_old as ResumeContent).summary,
+    });
+    expect(mockStore.state.resumeVersions.filter((v) => v.resumeId === ID)).toHaveLength(3);
+    expect(useAppToast.getState().message).toBe('Restored as version 3');
+    expect(screen.getByLabelText(/^Version 3 ·/)).toBeOnTheScreen();
+  });
+
+  it('says when a restore failed, and offers none for a version past the plan', async () => {
+    seedTwoVersions();
+    resume().currentVersionId = 'v_new';
+    await renderScreen();
+    await settle();
+    await press(/^Version 1 ·/);
+    const restore = jest.spyOn(repos.resumes, 'restoreVersion').mockRejectedValue(new Error('no'));
+    await press('Restore this version');
+    await press('Restore');
+    await settle();
+    expect(useAppToast.getState()).toMatchObject({
+      message: 'Couldn’t restore that version. Try again.',
+      tone: 'error',
+    });
+    restore.mockRestore();
+    await cleanup();
+
+    const [old] = mockStore.state.resumeVersions;
+    old!.locked = true;
+    await renderScreen();
+    await settle();
+    await press(/^Version 1 ·/);
+    expect(screen.getByText(/older than your plan can open/)).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Restore this version')).toBeNull();
   });
 });

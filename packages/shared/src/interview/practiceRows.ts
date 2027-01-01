@@ -6,7 +6,7 @@ import {
   type InterviewPracticeFilter,
   type InterviewQuestion,
   type InterviewSet,
-} from '@/data/models';
+} from '../models';
 
 /**
  * NextKin V2 spec §7.15 — which question the practice screen shows, and why the filter is applied

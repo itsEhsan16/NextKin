@@ -7,7 +7,7 @@
 export type CareerDocumentKind = 'certificate' | 'cover_letter' | 'id_proof' | 'resume' | 'other';
 
 /** The file's format, which its tile names ("PDF", "DOCX"…). */
-export type CareerDocumentFormat = 'pdf' | 'docx' | 'xlsx' | 'jpg';
+export type CareerDocumentFormat = 'pdf' | 'docx' | 'xlsx' | 'jpg' | 'png' | 'txt';
 
 /** What a certificate says, so the detail card can draw it (286:2251) instead of an opaque file. */
 export type CertificateDetails = {
@@ -54,6 +54,12 @@ export type CareerDocument = {
   createdAt: string;
   /** ISO-8601 */
   updatedAt: string;
+  /** `checking` while a new file is scanned and read; absent means ready. */
+  status?: 'checking' | 'ready' | 'failed';
+  /** Why a file was refused, in plain words. */
+  error?: string;
+  /** The assistant can read its text; false for a photo or a scan with nothing on it. */
+  readable?: boolean;
   certificate?: CertificateDetails;
   coverLetter?: CoverLetterDetails;
   /** An image file's own picture, an `asset:` key or URL, so the card can show it. */

@@ -37,6 +37,12 @@ export interface ProviderRegistry {
 }
 
 /**
+ * Providers with a settings row but no live adapter yet (X-12; audit A5). The portal does not list
+ * them and the server refuses to switch one on or take its key. Remove one here when its adapter lands.
+ */
+export const UNCONNECTED_PROVIDERS: readonly string[] = ['adzuna', 'jsearch'];
+
+/**
  * The providers each adapter can build. Real Adzuna and JSearch adapters arrive with X-12. `boards`
  * (toreview §288) reads our own store, so every adapter has it once a database is given; whether it
  * serves is `job_provider_configs`, like the rest.

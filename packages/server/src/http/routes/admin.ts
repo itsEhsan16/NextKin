@@ -9,7 +9,7 @@ import type { Database } from '../../db/database';
 import type { Logger } from '../../observability/logger';
 import type { PaymentProvider } from '../../payments/types';
 import type { SecretsPort } from '../../secrets/secrets';
-import { searchAudit, toCsv } from '../../services/admin/audit';
+import { exportAuditCsv, searchAudit } from '../../services/admin/audit';
 import * as catalog from '../../services/admin/catalog';
 import { PERMISSIONS, levelOf, requireStaff, type Permission } from '../../services/admin/permissions';
 import * as prompts from '../../services/admin/prompts';
@@ -18,6 +18,7 @@ import * as kb from '../../services/admin/technologies';
 import * as users from '../../services/admin/users';
 import type { ApiEnv } from '../env';
 import { errors } from '../errors';
+import { shipsWithRelease } from './adminKit';
 import { commonErrors, notFoundError } from './common';
 
 /**
@@ -131,9 +132,9 @@ export function adminRoutes(deps: AdminRouteDeps): OpenAPIHono<ApiEnv> {
   app.openapi(createRoute({ method: 'get', path: '/admin/audit', tags: ['admin'], summary: audit.describe('Search the audit log, newest first'), request: { query: auditQuery }, responses: { 200: ok('Rows.'), ...errs } }), async (c) =>
     c.json({ data: await searchAudit(db, requireStaff(c, 'audit.read'), c.req.valid('query')) }, 200),
   );
-  app.openapi(createRoute({ method: 'get', path: '/admin/audit/export', tags: ['admin'], summary: audit.describe('Export the audit log as CSV'), request: { query: auditQuery }, responses: { 200: { description: 'CSV.', content: { 'text/csv': { schema: z.string() } } }, ...errs } }), async (c) => {
-    const rows = await searchAudit(db, requireStaff(c, 'audit.read'), { ...c.req.valid('query'), limit: 500 });
-    return c.body(toCsv(rows), 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="nextkin-audit.csv"' });
+  app.openapi(createRoute({ method: 'get', path: '/admin/audit/export', tags: ['admin'], summary: audit.describe('Export everything the search matches as CSV, streamed'), request: { query: auditQuery }, responses: { 200: { description: 'CSV.', content: { 'text/csv': { schema: z.string() } } }, ...errs } }), async (c) => {
+    const csv = await exportAuditCsv(db, requireStaff(c, 'audit.read'), c.req.valid('query'));
+    return c.body(csv, 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="nextkin-audit.csv"' });
   });
 
   // --- Prompts -------------------------------------------------------------------------------
@@ -164,26 +165,35 @@ export function adminRoutes(deps: AdminRouteDeps): OpenAPIHono<ApiEnv> {
   app.openapi(createRoute({ method: 'get', path: '/admin/technologies', tags: ['admin'], summary: cm.describe('KB entries'), request: { query: z.object({ status: z.enum(['llm_seeded', 'admin_reviewed', 'published']).optional(), q: z.string().max(80).optional() }) }, responses: { 200: ok('Entries.'), ...errs } }), async (c) =>
     c.json({ data: await kb.listTechnologies(db, requireStaff(c, 'content.manage'), c.req.valid('query')) }, 200),
   );
-  app.openapi(createRoute({ method: 'post', path: '/admin/technologies', tags: ['admin'], summary: cm.describe('Create an entry'), request: { body: json(z.record(z.string(), z.unknown())) }, responses: { 201: ok('The entry.'), ...errs } }), async (c) =>
-    c.json(await kb.createTechnology(db, requireStaff(c, 'content.manage'), c.req.valid('json') as kb.TechnologyInput, meta(c)), 201),
-  );
-  app.openapi(createRoute({ method: 'patch', path: '/admin/technologies/{id}', tags: ['admin'], summary: cm.describe('Edit an entry (audited as a diff)'), request: { params: id, body: json(z.record(z.string(), z.unknown())) }, responses: { 200: ok('The entry.'), ...errs } }), async (c) =>
-    c.json(await kb.updateTechnology(db, requireStaff(c, 'content.manage'), c.req.valid('param').id, c.req.valid('json') as Partial<kb.TechnologyInput>, meta(c)), 200),
-  );
+  app.openapi(createRoute({ method: 'post', path: '/admin/technologies', tags: ['admin'], summary: cm.describe('Create an entry'), request: { body: json(z.record(z.string(), z.unknown())) }, responses: { 201: ok('The entry.'), ...errs } }), async (c) => {
+    requireStaff(c, 'content.manage');
+    throw shipsWithRelease('Technologies');
+  });
+  app.openapi(createRoute({ method: 'patch', path: '/admin/technologies/{id}', tags: ['admin'], summary: cm.describe('Edit an entry (audited as a diff)'), request: { params: id, body: json(z.record(z.string(), z.unknown())) }, responses: { 200: ok('The entry.'), ...errs } }), async (c) => {
+    requireStaff(c, 'content.manage');
+    throw shipsWithRelease('Technologies');
+  });
   app.openapi(
     createRoute({ method: 'post', path: '/admin/technologies/{id}/review', tags: ['admin'], summary: cm.describe('Approve, publish or reject an entry'), request: { params: id, body: json(z.object({ decision: z.enum(['approve', 'publish', 'reject']) }).strict()) }, responses: { 200: ok('The entry, or null when rejected.'), ...errs } }),
-    async (c) => c.json(await kb.reviewTechnology(db, requireStaff(c, 'content.manage'), c.req.valid('param').id, c.req.valid('json').decision, meta(c)), 200),
+    async (c) => {
+      requireStaff(c, 'content.manage');
+      throw shipsWithRelease('Technologies');
+    },
   );
   app.openapi(
     createRoute({ method: 'post', path: '/admin/technologies/import', tags: ['admin'], summary: cm.describe('Bulk import CSV or JSON: valid rows import, invalid rows are listed'), request: { body: json(z.object({ format: z.enum(['csv', 'json']), content: z.string().max(2_000_000) }).strict()) }, responses: { 200: ok('Imported and failed rows.'), ...errs } }),
-    async (c) => c.json(await kb.importTechnologies(db, requireStaff(c, 'content.manage'), c.req.valid('json'), meta(c)), 200),
+    async (c) => {
+      requireStaff(c, 'content.manage');
+      throw shipsWithRelease('Technologies');
+    },
   );
   app.openapi(createRoute({ method: 'get', path: '/admin/kb/queue', tags: ['admin'], summary: cm.describe('The review queue and users’ reports'), responses: { 200: ok('The queue.'), ...errs } }), async (c) =>
     c.json(await kb.reviewQueue(db, requireStaff(c, 'content.manage')), 200),
   );
-  app.openapi(createRoute({ method: 'post', path: '/admin/kb/datasets', tags: ['admin'], summary: cm.describe('Close a dataset version'), request: { body: json(z.object({ notes: z.string().min(1).max(500) }).strict()) }, responses: { 201: ok('The version.'), ...errs } }), async (c) =>
-    c.json(await kb.publishDataset(db, requireStaff(c, 'content.manage'), c.req.valid('json').notes, meta(c)), 201),
-  );
+  app.openapi(createRoute({ method: 'post', path: '/admin/kb/datasets', tags: ['admin'], summary: cm.describe('Close a dataset version'), request: { body: json(z.object({ notes: z.string().min(1).max(500) }).strict()) }, responses: { 201: ok('The version.'), ...errs } }), async (c) => {
+    requireStaff(c, 'content.manage');
+    throw shipsWithRelease('Technologies');
+  });
 
   // --- Templates -------------------------------------------------------------------------------
   app.openapi(createRoute({ method: 'get', path: '/admin/templates', tags: ['admin'], summary: cm.describe('Resume templates'), responses: { 200: ok('Templates.'), ...errs } }), async (c) =>
@@ -191,7 +201,10 @@ export function adminRoutes(deps: AdminRouteDeps): OpenAPIHono<ApiEnv> {
   );
   app.openapi(
     createRoute({ method: 'post', path: '/admin/templates/{slug}/status', tags: ['admin'], summary: cm.describe('Publish (certified only, Q-06), unpublish or archive'), request: { params: z.object({ slug: z.string().max(120) }), body: json(z.object({ status: z.enum(['published', 'draft', 'archived']) }).strict()) }, responses: { 200: ok('The status.'), 409: { description: 'Not certified (CONFLICT).' }, ...errs } }),
-    async (c) => c.json(await catalog.setTemplateStatus(db, requireStaff(c, 'content.manage'), c.req.valid('param').slug, c.req.valid('json').status, meta(c)), 200),
+    async (c) => {
+      requireStaff(c, 'content.manage');
+      throw shipsWithRelease('Templates');
+    },
   );
 
   // --- Plans -----------------------------------------------------------------------------------

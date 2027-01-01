@@ -7,7 +7,7 @@ import { profileDraftSchema } from './profile';
  * confirm → scan; nothing reads it until the scan is clean.
  */
 
-export const UPLOAD_PURPOSES = ['resume', 'jd', 'avatar'] as const;
+export const UPLOAD_PURPOSES = ['resume', 'jd', 'avatar', 'document'] as const;
 export type UploadPurpose = (typeof UPLOAD_PURPOSES)[number];
 
 /** What each purpose accepts, by declared type. The bytes are checked again after upload. */
@@ -16,6 +16,8 @@ export const UPLOAD_TYPES: Record<UploadPurpose, readonly string[]> = {
   // A job description may also be a legacy Word file (toreview §154).
   jd: ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword', 'text/plain'],
   avatar: ['image/jpeg', 'image/png', 'image/webp'],
+  // A file the person keeps, or attaches to an assistant message (audit H10, M1).
+  document: ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain', 'image/jpeg', 'image/png'],
 };
 
 export const presignRequestSchema = z

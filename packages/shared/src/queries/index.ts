@@ -32,7 +32,7 @@ export {
   useUpdateName,
 } from './useAccount';
 export { useActiveGeneration } from './useActiveGeneration';
-export { SharedReportMissingError, useSharedReport } from './useSharedReport';
+export { SharedReportMissingError, useReportSharedReport, useSharedReport } from './useSharedReport';
 export type { SharedReport } from '../schemas/sharedReport';
 export { useAppSettings, useUpdateAppSettings } from './useAppSettings';
 export {
@@ -51,6 +51,7 @@ export * from './useAdminPeople';
 export * from './useAdminContent';
 export * from './useAdminBusiness';
 export * from './useAdminJobBoards';
+export * from './useAdminSupport';
 export * from './useAdminTrust';
 export {
   useBilling,
@@ -69,7 +70,13 @@ export {
   useConnectedAccounts,
   useDisconnectAccount,
 } from './useConnectedAccounts';
-export { useDocuments } from './useDocuments';
+export {
+  useAddDocument,
+  useDocumentImage,
+  useDocuments,
+  useEditDocument,
+  useRemoveDocument,
+} from './useDocuments';
 export { STALL_FAIL_MS, STALL_SLOW_MS, useStall, type Stall } from './useStall';
 export {
   restartGenerationWatch,
@@ -120,6 +127,7 @@ export {
   useSavedJobs,
   useSimilarJobs,
   useTodaysPicks,
+  useSetApplicationResume,
   useUpdateApplicationStatus,
 } from './useJobs';
 export {
@@ -175,7 +183,9 @@ export {
   useConfirmAccuracy,
   useExportResume,
   useImportResume,
+  useRevokeShareLink,
   useShareLink,
+  useShareLinks,
 } from './useResumeExports';
 export { useResumePreview } from './useResumePreview';
 export { useFetchLatestResumeDocument, useResumeDocument, useSaveResumeDocument, useSetResumeTemplate } from './useResumeDocument';

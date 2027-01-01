@@ -18,4 +18,5 @@ export { scrollTabToTop, useTabScrollToTop, type TabName } from './tabScroll';
 export { TabBarScrim } from './TabBarScrim';
 export { TabSceneFade } from './TabSceneFade';
 export { TabWarmup } from './TabWarmup';
+export { TAB_PATHS, useTabPrompt, type TabPrompt } from './tabPrompt';
 export { useUnsavedGuard, type UnsavedGuard } from './useUnsavedGuard';

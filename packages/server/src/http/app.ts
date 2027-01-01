@@ -4,13 +4,13 @@ import { HTTPException } from 'hono/http-exception';
 import { createAuthenticator } from '../auth/authenticator';
 import { createMemoryStores, type IdempotencyStore, type RateLimiter } from '../cache/stores';
 import type { Database } from '../db/database';
-import { createStaticFlags, type Flags } from '../flags/flags';
+import { AI_PAUSED_MESSAGE, createStaticFlags, type Flags } from '../flags/flags';
 import type { DependencyChecks } from '../health/checks';
 import { createLogger, type Logger } from '../observability/logger';
 import type { ApiEnv } from './env';
 import { AppError, envelope, errors } from './errors';
 import { requestContext, securityHeaders, type InFlight } from './middleware/context';
-import { authenticate, clientVersionFloor, csrf, rateLimit, type Authenticator } from './middleware/guards';
+import { authenticate, clientVersionFloor, csrf, feature, rateLimit, type Authenticator } from './middleware/guards';
 import { setResponseValidation } from './respond';
 import { trustedOrigins } from './origins';
 import { authRoutes, type AuthRouteDeps } from './routes/auth';
@@ -39,7 +39,9 @@ import { adminBusinessRoutes } from './routes/adminBusiness';
 import { adminJobBoardRoutes } from './routes/adminJobBoards';
 import { adminContentRoutes } from './routes/adminContent';
 import { adminPeopleRoutes } from './routes/adminPeople';
+import { adminOperationsRoutes } from './routes/adminOperations';
 import { adminStaffRoutes } from './routes/adminStaff';
+import { adminSupportRoutes } from './routes/adminSupport';
 import { adminTrustRoutes } from './routes/adminTrust';
 import { createLocalSecrets, type SecretsPort } from '../secrets/secrets';
 import { supportRoutes } from './routes/support';
@@ -64,6 +66,7 @@ import { tailorRoutes } from './routes/tailor';
 import { resumeRoutes } from './routes/resumes';
 import { resumeDocumentRoutes } from './routes/resumeDocument';
 import type { StoragePort } from '../storage/storage';
+import { documentRoutes } from './routes/documents';
 import { uploadRoutes, type UploadRouteDeps } from './routes/uploads';
 import { reportError } from '../observability/errors';
 
@@ -195,6 +198,11 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
   app.use(csrf(trustedOrigins(config.appOrigin, writeOrigins)));
   app.use(rateLimit(deps.rateLimiter ?? memory.rateLimiter));
 
+  // The emergency AI switch (audit M30): refused here with its message, before a run is made or a
+  // credit spent. The gateway refuses every model call as well, whatever asked for it.
+  const aiOn = feature(flags, 'ai', AI_PAUSED_MESSAGE);
+  for (const path of ['/generations', '/generations/:id/retry', '/resumes/:id/sections/:section/regenerate', '/assistant/messages']) app.on('POST', path, aiOn);
+
   const signal = deps.degraded ?? NO_SIGNAL;
   app.route('/', healthRoutes(deps.checks, signal));
   app.route('/', appVersionRoutes(flags));
@@ -249,6 +257,7 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
         signAvatar,
       }),
     );
+    if (files) app.route('/', documentRoutes({ db: deps.db, storage: files.uploads.storage }));
     if (files && signAvatar) app.route('/', uploadRoutes({ ...files, db: deps.db, signAvatar }));
     app.route('/', profileRoutes({ db: deps.db, idempotency }));
     app.route('/', jdRoutes(deps.db));
@@ -326,7 +335,7 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
       };
       app.route('/', adminRoutes(adminDeps));
       // The admin portal's areas (toreview §171.13), one routes file each.
-      for (const area of [adminPeopleRoutes, adminContentRoutes, adminBusinessRoutes, adminJobBoardRoutes, adminTrustRoutes, adminStaffRoutes]) app.route('/', area(adminDeps));
+      for (const area of [adminPeopleRoutes, adminContentRoutes, adminBusinessRoutes, adminJobBoardRoutes, adminTrustRoutes, adminStaffRoutes, adminSupportRoutes, adminOperationsRoutes]) app.route('/', area(adminDeps));
       app.route(
         '/',
         supportRoutes({
@@ -356,7 +365,7 @@ export function createApi(deps: ApiDeps): OpenAPIHono<ApiEnv> {
       );
     }
     app.route('/', sharedReportRoutes({ db: deps.db, appOrigin: config.appOrigin }));
-    app.route('/', skillRoutes({ db: deps.db, appOrigin: config.appOrigin }));
+    app.route('/', skillRoutes({ db: deps.db }));
     app.route(
       '/',
       assistantRoutes({

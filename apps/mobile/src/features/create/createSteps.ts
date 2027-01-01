@@ -31,7 +31,6 @@ export type CreateAction =
   | 'cover-letter'
   | 'ats-check'
   | 'upload-resume'
-  | 'import-linkedin'
   | 'start-from-scratch';
 
 export type CreateRow = {
@@ -80,7 +79,7 @@ export const CREATE_ROOT_ROWS: readonly CreateRow[] = [
 ];
 
 /** CREATE 02 — the "New resume" trio, pushed inside the same sheet. */
-// No LinkedIn row until import exists (UX audit C4); its route stays for old links.
+// No LinkedIn row: LinkedIn has no import (UX audit C4).
 export const CREATE_RESUME_ROWS: readonly CreateRow[] = [
   {
     key: 'upload-resume',
@@ -96,5 +95,9 @@ export const CREATE_RESUME_ROWS: readonly CreateRow[] = [
   },
 ];
 
-/** Footnote under the CREATE 02 rows (Figma 1:1351). */
-export const CREATE_RESUME_FOOTNOTE = 'Pick a template once your resume has content.';
+/**
+ * Under the new resume's name. The app has no template picker, so it says what the resume starts in
+ * and where that can change (audit M20).
+ */
+export const CREATE_RESUME_FOOTNOTE =
+  'Starts in the Classic template. You can change it on the NextKin website.';

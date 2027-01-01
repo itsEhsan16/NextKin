@@ -2,15 +2,27 @@
 
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import type { AssistantAttachment } from '@nextkin/shared/models';
-import { queryPhase, useJobCatalogue, useResumes } from '@nextkin/shared/queries';
+import { queryPhase, useJobCatalogue, useResumes, useSavedJobs } from '@nextkin/shared/queries';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 import { cn } from '@/lib/cn';
-import { AttachIcon, CheckCircleIcon, ChevronRightIcon, DocumentIcon, LockIcon } from '@/ui/icons';
-import { AssistantTermsIllustration } from '@/ui/illustrations';
+import {
+  AttachIcon,
+  CheckCircleIcon,
+  ChevronRightIcon,
+  DocumentIcon,
+  LockIcon,
+  UploadIcon,
+} from '@/ui/icons';
+import {
+  AssistantBookmarkIllustration,
+  AssistantTermsIllustration,
+  JdArtUploadFileIllustration,
+  NavDocumentsIllustration,
+} from '@/ui/illustrations';
 import { menuSurfaceMotion } from '@/ui/menuMotion';
 
-import { resumeAttachment, resumeLine } from '../assistantLibrary';
+import { jobAttachment, letterAttachment, resumeAttachment, resumeLine } from '../assistantLibrary';
 import { iconButton } from '@/ui/iconButton';
 
 type Art = ComponentType<SVGProps<SVGSVGElement>>;
@@ -141,9 +153,8 @@ const andMore = (first: string | undefined, count: number, none: string) =>
   !first ? none : count > 1 ? `${first} and ${count - 1} more` : first;
 
 /**
- * The composer's paperclip and what it opens (772:329): the user's resumes, in their own list
- * (772:418). The board's file, cover letter and saved job aren't offered, since the assistant
- * can't read them yet (`toreview.md` §321). Picking something attaches it; picking it again takes it off. Everything here is
+ * The composer's paperclip and what it opens (772:329): a file from the computer, one of the
+ * user's resumes, a cover letter, or a saved job, each opening its own list (772:418). Picking something attaches it; picking it again takes it off. Everything here is
  * read, never changed, as the menu's foot says.
  */
 export function AttachMenu({
@@ -151,16 +162,20 @@ export function AttachMenu({
   onOpenChange,
   isAttached,
   onToggle,
+  onUploadFile,
   disabled,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isAttached: (attachment: AssistantAttachment) => boolean;
   onToggle: (attachment: AssistantAttachment) => void;
+  onUploadFile: () => void;
   disabled: boolean;
 }) {
   const resumes = useResumes();
   const catalogue = useJobCatalogue();
+  // Read when the menu opens: most messages carry nothing.
+  const saved = useSavedJobs({ enabled: open });
 
   const companyOf = (jobId: string | undefined) =>
     jobId ? catalogue.data?.find((job) => job.id === jobId)?.company : undefined;
@@ -173,6 +188,23 @@ export function AttachMenu({
       line: resumeLine(resume, resume.targetCompany ?? companyOf(resume.linkedJobId)),
       attachment: resumeAttachment(resume),
     }));
+  const letterPicks: Pick[] = (resumes.data ?? [])
+    .filter((resume) => !resume.archived && resume.docType === 'cover_letter')
+    .map((letter) => ({
+      key: letter.id,
+      title: letter.title,
+      line: letter.targetCompany ? `For ${letter.targetCompany}` : 'Cover letter',
+      attachment: letterAttachment(letter),
+    }));
+  const jobPicks: Pick[] = (saved.data ?? [])
+    .filter((job) => job.isSaved)
+    .map((job) => ({
+      key: job.id,
+      title: `${job.company} — ${job.title}`,
+      line: job.location,
+      attachment: jobAttachment(job),
+    }));
+
   return (
     <Dropdown.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <Dropdown.Trigger
@@ -195,6 +227,14 @@ export function AttachMenu({
           className={cn(SURFACE, 'w-[340px]')}
         >
           <Head>Add to your message</Head>
+          <Dropdown.Item className={ROW} onSelect={onUploadFile}>
+            <OptionBody
+              Art={JdArtUploadFileIllustration}
+              title="Upload a file"
+              detail="PDF or DOCX from your computer"
+            />
+            <UploadIcon aria-hidden className="size-3.5 shrink-0 text-neutral-400" />
+          </Dropdown.Item>
           <PickerOption
             Art={AssistantTermsIllustration}
             title="A resume on NextKin"
@@ -207,6 +247,32 @@ export function AttachMenu({
             picks={resumePicks}
             empty="You have no resumes yet."
             status={queryPhase(resumes)}
+            isAttached={isAttached}
+            onPick={onToggle}
+          />
+          <PickerOption
+            Art={NavDocumentsIllustration}
+            title="A cover letter"
+            detail={
+              resumes.isPending
+                ? 'Loading…'
+                : andMore(letterPicks[0]?.title, letterPicks.length, 'None yet')
+            }
+            heading="Your cover letters"
+            picks={letterPicks}
+            empty="You have no cover letters yet."
+            status={queryPhase(resumes)}
+            isAttached={isAttached}
+            onPick={onToggle}
+          />
+          <PickerOption
+            Art={AssistantBookmarkIllustration}
+            title="A saved job"
+            detail="Ask about a specific listing"
+            heading="Your saved jobs"
+            picks={jobPicks}
+            empty="Save a job on the Jobs page to ask about it here."
+            status={queryPhase(saved)}
             isAttached={isAttached}
             onPick={onToggle}
           />

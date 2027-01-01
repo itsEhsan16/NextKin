@@ -6,7 +6,7 @@ import { atsFixResultSchema, documentContentSchema, lineSourceListSchema, versio
 import { resumeDocumentSchema } from '../../schemas/resumeDocument';
 import { resumeFitSchema } from '../../schemas/resumeFit';
 import { resumePreviewSchema } from '../../schemas/resumePreview';
-import { shareLinkSchema } from '../../schemas/sharedReport';
+import { shareLinkSchema, sharedReportLinkListSchema } from '../../schemas/sharedReport';
 import { seededResumeIds } from '../state';
 import type { ResumeExport, ResumesRepo } from '../types';
 import { ApiError, newIdempotencyKey, type HttpClient } from './client';
@@ -164,6 +164,10 @@ export function createHttpResumesRepo(http: HttpClient, uploader: FileUploader, 
     async shareLink(id) {
       if (!isServerId(id)) return mock.shareLink(id);
       return shareLinkSchema.parse(await http.request(`/resumes/${id}/share`, { body: {} })).url;
+    },
+    listShareLinks: async () => sharedReportLinkListSchema.parse(await http.request('/shared-reports')).data,
+    async revokeShareLink(linkId) {
+      await http.request(`/shared-reports/${linkId}`, { method: 'DELETE' });
     },
     async remove(id) {
       if (!isServerId(id)) return mock.remove(id);
