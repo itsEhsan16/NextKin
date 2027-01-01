@@ -47,10 +47,11 @@ export interface StoredPreferences extends Partial<ProfilePreferences> {
 }
 
 export function jobPreferences(stored: unknown): ProfilePreferences {
-  const job: Partial<ProfilePreferences> & { notifications?: unknown; gapAnswers?: unknown; resumeSync?: unknown } = { ...((stored ?? {}) as StoredPreferences) };
+  const job: Partial<ProfilePreferences> & { notifications?: unknown; gapAnswers?: unknown; resumeSync?: unknown; setupOfferedAt?: unknown } = { ...((stored ?? {}) as StoredPreferences) };
   delete job.notifications;
   delete job.gapAnswers;
   delete job.resumeSync;
+  delete job.setupOfferedAt;
   return { ...DEFAULT_JOB_PREFERENCES, ...job };
 }
 

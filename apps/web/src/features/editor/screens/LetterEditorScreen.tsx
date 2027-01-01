@@ -10,6 +10,7 @@ import {
 } from '@nextkin/shared/queries';
 import type { Route } from 'next';
 
+import { DownloadFormats } from '@/features/resumes/components/DownloadFormats';
 import { DownloadPrompts } from '@/features/resumes/components/DownloadPrompts';
 import { useConfirmedDownload } from '@/features/resumes/useConfirmedDownload';
 import { primaryButton } from '@/features/create/jobFlow/FlowChrome';
@@ -135,6 +136,11 @@ export function LetterEditorScreen({ id }: { id: string }) {
               busy={download.busy}
             />
           </button>
+          <DownloadFormats
+            size="lg"
+            disabled={download.busy || unsaved || draft.status === 'saving'}
+            onSelect={(format) => download.start(undefined, format)}
+          />
         </div>
       </div>
       {download.blocked && <Callout tone="warning">{download.blocked}</Callout>}

@@ -5,6 +5,7 @@ import { clerkMiddleware } from '@clerk/nextjs/server';
 import { adminHostRedirect, requestHost } from '@/lib/adminHost';
 import { CLERK_ENABLED, CLERK_PUBLISHABLE_KEY } from '@/lib/clerk';
 import { landingHostRoute, parseHosts } from '@/lib/landingHost';
+import { signInHref } from '@/lib/returnTo';
 import { pageSecurityHeaders } from '@/lib/securityHeaders';
 
 // Page security headers (src/lib/securityHeaders.ts). A proxy rather than next.config `headers()`
@@ -46,6 +47,7 @@ const APP_ROUTES = [
   'interview',
   'jd',
   'jobs',
+  'onboarding',
   'profile',
   'resumes',
   'settings',
@@ -114,8 +116,13 @@ function pages(request: NextRequest) {
     !request.cookies.has(SESSION_COOKIE)
   ) {
     const signIn = request.nextUrl.clone();
-    signIn.pathname = request.nextUrl.pathname.startsWith('/admin') ? ADMIN_SIGN_IN : '/sign-in';
-    signIn.search = '';
+    const { pathname, search } = request.nextUrl;
+    // The page asked for comes along, so signing in leads back to it (audit M7).
+    const [path, query] = pathname.startsWith('/admin')
+      ? [ADMIN_SIGN_IN]
+      : signInHref(`${pathname}${search}`).split('?');
+    signIn.pathname = path ?? '/sign-in';
+    signIn.search = query ?? '';
     return withHeaders(NextResponse.redirect(signIn));
   }
   return withHeaders(NextResponse.next());

@@ -232,6 +232,10 @@ async function storeBoard(tx: Tx, companyId: string, matched: BoardRow[], candid
           posted_at: eb.ref('excluded.posted_at'),
           last_seen_at: now,
           closed_at: null,
+          // A posting its employer changed is read again; until then its last reading still finds it.
+          search_version: sql<number | null>`case when (board_jobs.title, board_jobs.location, board_jobs.country, board_jobs.remote, board_jobs.employment_type, board_jobs.description, board_jobs.categories)
+            is distinct from (excluded.title, excluded.location, excluded.country, excluded.remote, excluded.employment_type, excluded.description, excluded.categories)
+            and board_jobs.search_version is not null then 0 else board_jobs.search_version end`,
         })),
       )
       .execute();

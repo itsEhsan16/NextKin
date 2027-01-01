@@ -6,6 +6,7 @@ import { formatPostedAge } from '@/lib/format';
 import { CompanyLogo } from '@/ui/CompanyLogo';
 import { JobAiSparkleIllustration } from '@/ui/illustrations';
 import { MATCH_BAND_LABEL } from '@nextkin/shared/models';
+import { Tag } from '@/ui/Tag';
 import { cardFaceHover, cardFaceMotion } from '@/ui/pressable';
 
 import { JobFactPills } from './JobFactPills';
@@ -57,6 +58,7 @@ export function JobCard({ job, selected, onSelect, onToggleSave, savePending }: 
     `${job.title} at ${job.company}, ${job.location}`,
     job.matchBand && MATCH_BAND_LABEL[job.matchBand],
     job.isSaved && 'saved',
+    job.unavailable && 'closed',
   ]
     .filter(Boolean)
     .join(', ');
@@ -89,7 +91,13 @@ export function JobCard({ job, selected, onSelect, onToggleSave, savePending }: 
             {job.company}
           </p>
           {/* The band alone, as the board draws it; "N of M required" stays on the detail card. */}
-          <MatchPill band={job.matchBand} />
+          {job.unavailable ? (
+            <Tag tone="neutral" shape="pill">
+              Closed
+            </Tag>
+          ) : (
+            <MatchPill band={job.matchBand} />
+          )}
         </div>
 
         <h3 className="truncate text-h2 text-text-primary">{job.title}</h3>

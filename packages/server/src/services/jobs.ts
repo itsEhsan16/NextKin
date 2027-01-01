@@ -12,6 +12,7 @@ import { AppError, errors } from '../http/errors';
 import { mergedListings, type AggregateDeps, type CachedListing } from '../jobs/aggregate';
 import { applyUrlHashOf } from '../jobs/ids';
 import { matchCategories, type Category } from '../jobs/boards/rules';
+import { boardJobsAt, boardSearchReady, countBoardJobs, searchBoardJobs, type BoardSearch } from '../jobs/boards/search';
 import { enabledCategories } from '../jobs/boards/settings';
 import { capPerCompany, categoriesFor, dedupeBy } from '../jobs/matching/candidates';
 import { boardListingById, storedBoardMatches } from '../jobs/matching/serve';
@@ -132,7 +133,30 @@ async function searched(deps: JobsDeps, filters: JobFilters) {
   return merged.listings.map(toListed).filter((l) => matchesFilters(toClientJob(l.normalized, l.rank), filters, now));
 }
 
+/**
+ * Our own job boards are the only source: the whole store is searched in the database (audit H11).
+ * With another provider on, or while the worker still reads older jobs, search merges what each
+ * source returned, as below. Null: that path.
+ */
+async function boardSearch(deps: JobsDeps, tx: Tx, userId: string, filters: JobFilters): Promise<BoardSearch | null> {
+  const { providers } = await deps.aggregate.registry.active();
+  if (providers.length !== 1 || providers[0]!.provider.name !== 'boards' || !(await boardSearchReady(tx))) return null;
+  const wanted = filters.query?.trim() ? null : await wantedOf(tx, userId);
+  return { userId, filters, categories: wanted ? [...wanted.slugs] : null };
+}
+
 export async function searchJobs(deps: JobsDeps, identity: Identity, filters: JobFilters, sort: JobSort, cursor?: string): Promise<Page<Job>> {
+  const stored = await deps.db.withUser(identity, async (tx): Promise<Page<Job> | null> => {
+    const search = await boardSearch(deps, tx, identity.userId, filters);
+    if (!search) return null;
+    const offset = offsetOf(cursor, deps.cursorSecret);
+    // One more than the page says whether another follows.
+    const rows = await searchBoardJobs(tx, search, sort, offset, JOBS_PAGE_SIZE + 1);
+    const page = rows.slice(0, JOBS_PAGE_SIZE).map((normalized) => ({ normalized, rank: normalized.rank }));
+    const items = (await decorate(tx, identity.userId, page)).map((d) => d.job);
+    return { items, ...(rows.length > JOBS_PAGE_SIZE ? { nextCursor: encodeCursor({ k: String(offset + JOBS_PAGE_SIZE), i: 'jobs' }, deps.cursorSecret) } : {}) };
+  });
+  if (stored) return stored;
   const found = await searched(deps, filters);
   const matching = await deps.db.withUser(identity, (tx) => scoped(tx, identity.userId, filters, found));
   matching.sort((a, b) => JOB_COMPARATORS[sort](toClientJob(a.normalized, a.rank), toClientJob(b.normalized, b.rank)));
@@ -144,6 +168,11 @@ export async function searchJobs(deps: JobsDeps, identity: Identity, filters: Jo
 }
 
 export async function countJobs(deps: JobsDeps, identity: Identity, filters: JobFilters): Promise<number> {
+  const stored = await deps.db.withUser(identity, async (tx) => {
+    const search = await boardSearch(deps, tx, identity.userId, filters);
+    return search ? await countBoardJobs(tx, search) : null;
+  });
+  if (stored !== null) return stored;
   const found = await searched(deps, filters);
   return (await deps.db.withUser(identity, (tx) => scoped(tx, identity.userId, filters, found))).length;
 }
@@ -240,7 +269,7 @@ export async function listSimilar(deps: JobsDeps, identity: Identity, id: string
   return similarJobs(target, decorated.map((d) => d.job), Math.min(10, Math.max(1, limit)));
 }
 
-/** Every open role at one employer the cache holds, newest first. */
+/** Every open role at one employer, newest first: our own boards' and what the cache holds. */
 export async function listByCompany(deps: JobsDeps, identity: Identity, company: string): Promise<Job[]> {
   return deps.db.withUser(identity, async (tx) => {
     const rows = await tx
@@ -250,7 +279,8 @@ export async function listByCompany(deps: JobsDeps, identity: Identity, company:
       .where('expires_at', '>', new Date())
       .limit(100)
       .execute();
-    const listed = rows.map((r) => normalizedJobSchema.safeParse(r.normalized)).filter((p) => p.success).map((p, rank) => ({ normalized: p.data!, rank }));
+    const cached = rows.map((r) => normalizedJobSchema.safeParse(r.normalized)).filter((p) => p.success).map((p) => p.data!);
+    const listed = dedupeBy([await boardJobsAt(tx, company, 100), cached], (n) => n.applyUrlHash).map((normalized, rank) => ({ normalized, rank }));
     return (await decorate(tx, identity.userId, listed)).map((d) => d.job).sort((a, b) => b.postedAt.localeCompare(a.postedAt));
   });
 }

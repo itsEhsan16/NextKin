@@ -6,6 +6,7 @@ import type { Logger } from '../../observability/logger';
 import { loadFacts } from '../../pipeline/facts';
 import { jobPreferences } from '../../services/profileRead';
 import { toNormalizedJob, type StoredBoardJob } from '../boards/listing';
+import { SEARCH_VERSION, searchFacts } from '../boards/search';
 import type { Category } from '../boards/rules';
 import { enabledCategories } from '../boards/settings';
 import { contextFromFacts, matchRequirements, MATCH_REQUIREMENTS_VERSION, scoreFromRequirements } from '../matchScore';
@@ -70,7 +71,7 @@ const BOARD_COLUMNS = [
   'c.token',
 ] as const;
 
-/** Step 1: what each open job asks for, read once and kept (redone when the reading's version moves). */
+/** Step 1: what each open job asks for and says to a search, read once and kept (redone when a reading's version moves). */
 export async function readJobRequirements(db: Database, limit = READ_BATCH): Promise<number> {
   return db.withSystem('job matching: read what board jobs ask for', async (tx) => {
     const rows = await tx
@@ -78,15 +79,16 @@ export async function readJobRequirements(db: Database, limit = READ_BATCH): Pro
       .innerJoin('job_board_companies as c', 'c.id', 'j.company_id')
       .select(BOARD_COLUMNS)
       .where('j.closed_at', 'is', null)
-      .where((eb) => eb.or([eb('j.match_requirements', 'is', null), eb('j.match_requirements_version', '<>', MATCH_REQUIREMENTS_VERSION)]))
+      .where((eb) => eb.or([eb('j.match_requirements', 'is', null), eb('j.match_requirements_version', '<>', MATCH_REQUIREMENTS_VERSION), eb('j.search_version', 'is', null), eb('j.search_version', '<>', SEARCH_VERSION)]))
       .orderBy('j.added_at')
       .limit(limit)
       .execute();
     for (const row of rows) {
-      const requirements = matchRequirements(toNormalizedJob(row as StoredBoardJob, 0));
+      const listing = toNormalizedJob(row as StoredBoardJob, 0);
+      const requirements = matchRequirements(listing);
       await tx
         .updateTable('board_jobs')
-        .set({ match_requirements: JSON.stringify(requirements), match_requirements_version: MATCH_REQUIREMENTS_VERSION })
+        .set({ match_requirements: JSON.stringify(requirements), match_requirements_version: MATCH_REQUIREMENTS_VERSION, ...searchFacts(listing, row.categories) })
         .where('id', '=', row.id)
         .execute();
     }

@@ -1,5 +1,7 @@
 'use client';
 
+import { DownloadFormats } from '@/features/resumes/components/DownloadFormats';
+import type { ExportFormat } from '@nextkin/shared/queries';
 import { cn } from '@/lib/cn';
 import { buttonClass } from '@/ui/Button';
 import { HistoryIcon, RedoIcon, UndoIcon } from '@/ui/icons';
@@ -39,7 +41,7 @@ export function EditorTopBar(props: {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  onDownload: () => void;
+  onDownload: (format?: ExportFormat) => void;
   downloading: boolean;
 }) {
   const mod = useModKey();
@@ -93,7 +95,7 @@ export function EditorTopBar(props: {
         </button>
         <button
           type="button"
-          onClick={props.onDownload}
+          onClick={() => props.onDownload()}
           disabled={props.downloading}
           title={`Download PDF · ${mod}+S saves first`}
           className={cn(buttonClass({ size: 'md' }), 'ml-2')}
@@ -101,6 +103,7 @@ export function EditorTopBar(props: {
           <Download01 aria-hidden className="size-4" />
           <StableLabel label="Download PDF" busyLabel="Preparing PDF…" busy={props.downloading} />
         </button>
+        <DownloadFormats disabled={props.downloading} onSelect={props.onDownload} />
       </div>
     </div>
   );

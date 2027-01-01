@@ -81,7 +81,7 @@ export function ReviewStep({
         apply={apply}
         applyLabel={apply ? siteLabel(apply) : ''}
         downloading={download.busy}
-        onDownload={() => download.start(file || undefined)}
+        onDownload={(format) => download.start(file || undefined, format)}
       />
       {download.blocked && (
         <p role="status" className="text-body-s text-text-secondary">

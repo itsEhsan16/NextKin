@@ -326,7 +326,7 @@ export function Integrations() {
         <Reveal as="p" delay={0.1} className="mt-[18px] max-w-[680px] text-lp-body text-[#475569]">
           Paste the link to a posting and NextKin reads the real job description. Some sites, like
           LinkedIn and Indeed, don’t let us read their pages: paste the job’s text instead. Bring
-          your resume in as a PDF, DOCX or plain text, and take it out as a PDF.
+          your resume in as a PDF, DOCX or plain text, and take it out as a PDF, Word or plain text.
         </Reveal>
 
         <MagneticButton

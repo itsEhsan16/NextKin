@@ -3,6 +3,7 @@
 import {
   EXPORT_BLOCK_MESSAGE,
   ExportBlockedError,
+  type ExportFormat,
   useConfirmAccuracy,
   useExportResume,
 } from '@nextkin/shared/queries';
@@ -12,7 +13,7 @@ import { deliverExport } from '@/lib/deliverExport';
 import { showToast } from '@/lib/toast';
 
 /**
- * The web's PDF download, with V2 §15 risk 2's accuracy confirmation: before a version's first
+ * The web's download (PDF, or Word and plain text from `DownloadFormats`), with V2 §15 risk 2's accuracy confirmation: before a version's first
  * export the repo refuses (`ExportBlockedError`, reason `accuracy`), the screen shows
  * `AccuracyPrompt` (a dialog over the page), and a "yes" records the confirmation and downloads.
  * An unverified email opens `VerifyEmailDialog` (SYS 03); the other refusals come back as a
@@ -26,14 +27,17 @@ export function useConfirmedDownload(id: string) {
   const [blocked, setBlocked] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
   const fileName = useRef<string | undefined>(undefined);
+  // Kept too, so a confirmation or Try again goes on with the format that was asked for.
+  const wanted = useRef<ExportFormat>('pdf');
   // The failure toast's Try again: the latest `start`, kept here since `start` makes the toast.
   const retry = useRef<() => void>(() => undefined);
 
   const start = useCallback(
-    (name?: string) => {
-      fileName.current = name;
+    (name?: string, format: ExportFormat = 'pdf') => {
+      fileName.current = name?.replace(/\.pdf$/i, `.${format}`);
+      wanted.current = format;
       setBlocked(null);
-      exportResume.mutate('pdf', {
+      exportResume.mutate(format, {
         onSuccess: (result) => deliverExport(result, fileName.current || result.fileName),
         onError: (error) => {
           if (!(error instanceof ExportBlockedError)) {
@@ -63,7 +67,7 @@ export function useConfirmedDownload(id: string) {
     [exportResume],
   );
   useEffect(() => {
-    retry.current = () => start(fileName.current);
+    retry.current = () => start(fileName.current, wanted.current);
   }, [start]);
 
   const answer = useCallback(
@@ -71,7 +75,7 @@ export function useConfirmedDownload(id: string) {
       setAsking(false);
       if (!confirmed) return;
       confirm.mutate(undefined, {
-        onSuccess: () => start(fileName.current),
+        onSuccess: () => start(fileName.current, wanted.current),
         // A confirmation that didn't save says so, with the way back (redesign R6b, RS-56).
         onError: () =>
           showToast('Couldn’t save your confirmation.', {
@@ -91,6 +95,8 @@ export function useConfirmedDownload(id: string) {
   return {
     id,
     start,
+    /** Again, after something was put right: the same file and format. */
+    resume: () => start(fileName.current, wanted.current),
     asking,
     answer,
     blocked,

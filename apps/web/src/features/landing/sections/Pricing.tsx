@@ -243,7 +243,7 @@ export function Pricing() {
             </p>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full load: on nextkin.ai the proxy sends /sign-up to the app host */}
             <a
-              href="/sign-up"
+              href={PRO_ON_SALE ? '/sign-up?next=%2Fupgrade' : '/sign-up'}
               className="mt-[26px] flex w-full items-center justify-center rounded-[14px] bg-lp-white px-6 py-[15px] text-[17px] font-semibold text-[#0f172a] shadow-[0_4px_10px_0_rgba(15,23,41,0.12)] transition-colors hover:bg-[#f5f3ff]"
             >
               {PRO_ON_SALE ? 'Upgrade to Pro' : 'Start free'}

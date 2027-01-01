@@ -1,3 +1,4 @@
+import { searchWords } from '@nextkin/shared/jobs/filters';
 import { sql } from 'kysely';
 
 import type { Database } from '../../db/database';
@@ -8,7 +9,7 @@ import { toNormalizedJob, type StoredBoardJob } from './listing';
 /**
  * The `boards` job provider (toreview §288): our own store of open board jobs, fetched from public
  * company boards by the worker. It needs no key and makes no outbound call, so it can run in every
- * adapter. It filters on its side: each query word must be in the title or a category, and a
+ * adapter. It filters on its side: each query word must be in the title, the company or a category, and a
  * location matches the location text, the country it names, or "remote".
  */
 
@@ -17,7 +18,6 @@ import { toNormalizedJob, type StoredBoardJob } from './listing';
  * itself, so a page of 20 capped every search at the 20 newest jobs (toreview §296).
  */
 const PAGE = 200;
-const MAX_WORDS = 6;
 
 export function createBoardsProvider(db: Database): JobProvider {
   return {
@@ -25,11 +25,7 @@ export function createBoardsProvider(db: Database): JobProvider {
     capabilities: { fullDescription: true, salary: false, directApply: true, filters: ['query', 'location'] },
     ttlHours: 24,
     async search(query: ProviderQuery) {
-      const words = (query.query ?? '')
-        .toLowerCase()
-        .split(/[^a-z0-9+#.]+/)
-        .filter((w) => w.length >= 2)
-        .slice(0, MAX_WORDS);
+      const words = searchWords(query.query ?? '');
       const location = query.location?.trim().toLowerCase();
       const country = location ? countryOf(location) : null;
       const rows = await db.withAnonymous((tx) => {
@@ -57,7 +53,7 @@ export function createBoardsProvider(db: Database): JobProvider {
           .where('j.closed_at', 'is', null);
         for (const word of words) {
           const like = `%${word.replace(/[%_\\]/g, (m) => `\\${m}`)}%`;
-          q = q.where((eb) => eb.or([eb(sql`lower(j.title)`, 'like', like), eb(sql`array_to_string(j.categories, ' ')`, 'like', like)]));
+          q = q.where((eb) => eb.or([eb(sql`lower(j.title)`, 'like', like), eb(sql`lower(c.name)`, 'like', like), eb(sql`array_to_string(j.categories, ' ')`, 'like', like)]));
         }
         if (location) {
           const like = `%${location.replace(/[%_\\]/g, (m) => `\\${m}`)}%`;

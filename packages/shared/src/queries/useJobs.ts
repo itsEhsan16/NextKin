@@ -124,8 +124,9 @@ export function useJobsByCompany(company: string) {
   });
 }
 
-export function useSavedJobs() {
+export function useSavedJobs({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled,
     queryKey: qk.jobs.saved(),
     queryFn: () => repos.jobs.listSaved(),
   });

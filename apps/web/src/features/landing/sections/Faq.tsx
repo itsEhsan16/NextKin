@@ -36,7 +36,7 @@ const ITEMS = [
   },
   {
     q: 'Which files can I upload and export?',
-    a: 'Upload your resume as PDF, DOCX or TXT. Download it as a clean PDF on every plan.',
+    a: 'Upload your resume as PDF, DOCX or TXT. Download it as a clean PDF or plain text on every plan, or as Word on Pro.',
   },
   {
     q: 'Is my resume data kept private?',

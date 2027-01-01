@@ -172,7 +172,12 @@ function JobDetailBody({
         <JobMetaRow job={job} fields={PANEL_FACTS} className="mt-3" />
 
         <div className="mt-5">
-          <JobDetailActions onApply={onApply} applied={applied} jobId={job.id} />
+          <JobDetailActions
+            onApply={onApply}
+            applied={applied}
+            closed={job.unavailable}
+            jobId={job.id}
+          />
         </div>
 
         {job.tags.length > 0 && <JobTagPills tags={job.tags} max={4} size="md" className="mt-4" />}

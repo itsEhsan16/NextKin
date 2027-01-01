@@ -12,6 +12,7 @@ import {
 import type { Route } from 'next';
 import Link from 'next/link';
 
+import { DownloadFormats } from '@/features/resumes/components/DownloadFormats';
 import { LetterPage } from '@/features/editor/preview/LetterPage';
 import { DownloadPrompts } from '@/features/resumes/components/DownloadPrompts';
 import { resumeEditorHref } from '@/features/resumes/resumeHref';
@@ -124,6 +125,11 @@ export function CoverReady({
           <Download01 aria-hidden className="size-4" />
           <StableLabel label="Download PDF" busyLabel="Preparing PDF…" busy={download.busy} />
         </button>
+        <DownloadFormats
+          size="lg"
+          disabled={!letter || download.busy}
+          onSelect={(format) => download.start(undefined, format)}
+        />
       </header>
       {download.blocked && (
         <p role="status" className="text-body-m text-text-secondary">

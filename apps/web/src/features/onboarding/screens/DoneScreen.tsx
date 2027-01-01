@@ -1,5 +1,8 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
+
+import { peekReturnTo, takeReturnTo } from '@/lib/returnTo';
 import { useGuardedRouter } from '@/navigation/guardedRouter';
 import { Skeleton } from '@/ui/Skeleton';
 
@@ -9,6 +12,8 @@ import { StartingPointCard } from '../components/StartingPointCard';
 import { ONBOARDING_EXIT } from '../onboardingSteps';
 import { useStartingPoint } from '../useStartingPoint';
 
+const never = () => () => {};
+
 /**
  * ONB 08 · Your starting point (808:348), where both ways through end. The card is built only
  * from the answers (and the saved profile behind them after a reload), is marked a draft, and
@@ -17,6 +22,12 @@ import { useStartingPoint } from '../useStartingPoint';
 export function DoneScreen() {
   const router = useGuardedRouter();
   const point = useStartingPoint();
+  // A page asked for before signing in comes first, and the button says so (audit M7).
+  const waiting = useSyncExternalStore(
+    never,
+    () => peekReturnTo() !== null,
+    () => false,
+  );
 
   return (
     <QuestionLayout
@@ -27,9 +38,9 @@ export function DoneScreen() {
           : 'Here’s your starting point'
       }
       help="Built only from your answers. Check the summary, then make your first resume for a job."
-      onContinue={() => router.push(ONBOARDING_EXIT)}
+      onContinue={() => router.push(takeReturnTo() ?? ONBOARDING_EXIT)}
       canContinue
-      continueLabel="Go to my dashboard"
+      continueLabel={waiting ? 'Continue' : 'Go to my dashboard'}
       hint={false}
       layout="inline"
     >

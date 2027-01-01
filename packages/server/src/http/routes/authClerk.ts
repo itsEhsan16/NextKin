@@ -1,12 +1,13 @@
 import { verifyWebhook } from '@clerk/backend/webhooks';
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
-import { clerkExchangeSchema, sessionSchema } from '@nextkin/shared/schemas/auth';
+import { clerkExchangeSchema, clerkSessionSchema, sessionSchema } from '@nextkin/shared/schemas/auth';
 import type { ClerkIdentityProvider } from '../../auth/adapters/clerk/provider';
 import { AuthError } from '../../auth/ports/identity';
 import { authErrorToApp, type AuthService } from '../../auth/service';
 import { syncEmail } from '../../auth/users';
 import type { Database } from '../../db/database';
 import { getUser } from '../../services/account';
+import { offerSetup } from '../../services/setup';
 import type { ApiEnv } from '../env';
 import { errors } from '../errors';
 import { requireAuth } from '../middleware/guards';
@@ -45,7 +46,7 @@ export function clerkAuthRoutes(deps: ClerkRouteDeps): OpenAPIHono<ApiEnv> {
       summary: 'Exchange a Clerk session token for a server session (a cookie on web).',
       request: { body: { required: true, content: { 'application/json': { schema: clerkExchangeSchema } } } },
       responses: {
-        200: { description: 'Signed in.', content: { 'application/json': { schema: sessionSchema } } },
+        200: { description: 'Signed in.', content: { 'application/json': { schema: clerkSessionSchema } } },
         ...authErrors,
         ...commonErrors,
       },
@@ -65,7 +66,12 @@ export function clerkAuthRoutes(deps: ClerkRouteDeps): OpenAPIHono<ApiEnv> {
       // so there is no cookie and no token of ours to hand back.
       const signedIn = await deps.auth.complete(result, client, requestMeta(c)).catch(authErrorToApp);
       if (signedIn.cookie) c.header('Set-Cookie', signedIn.cookie);
-      return c.json(checked(sessionSchema, { user: signedIn.user }), 200);
+      // Signing in never waits on this: on an error the app opens as usual.
+      const needsSetup = client === 'web' && (await offerSetup(deps.db, signedIn.user.id).catch((error: unknown) => {
+        c.get('log').warn({ event: 'auth.setup_check_failed', errorName: error instanceof Error ? error.name : typeof error }, 'could not tell whether setup is needed');
+        return false;
+      }));
+      return c.json(checked(clerkSessionSchema, { user: signedIn.user, ...(needsSetup ? { needsSetup } : {}) }), 200);
     },
   );
 

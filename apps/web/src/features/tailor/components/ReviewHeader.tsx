@@ -5,6 +5,8 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { DownloadFormats } from '@/features/resumes/components/DownloadFormats';
+import type { ExportFormat } from '@nextkin/shared/queries';
 import { resumeHref } from '@/features/resumes/resumeHref';
 import { cn } from '@/lib/cn';
 import { showToast } from '@/lib/toast';
@@ -46,7 +48,7 @@ export function ReviewHeader({
   apply: string | null;
   applyLabel: string;
   downloading: boolean;
-  onDownload: () => void;
+  onDownload: (format?: ExportFormat) => void;
 }) {
   const router = useRouter();
   const fit = useFitToOnePage(resumeId);
@@ -140,12 +142,13 @@ export function ReviewHeader({
       <button
         type="button"
         disabled={downloading || !resumeId}
-        onClick={onDownload}
+        onClick={() => onDownload()}
         className={cn(BUTTON_VARIANT.primary, BUTTON)}
       >
         <Download01 aria-hidden className="size-4" />
         <StableLabel label="Download PDF" busyLabel="Preparing PDF…" busy={downloading} />
       </button>
+      <DownloadFormats size="lg" disabled={downloading || !resumeId} onSelect={onDownload} />
     </header>
   );
 }

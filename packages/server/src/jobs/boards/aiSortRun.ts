@@ -54,7 +54,7 @@ async function apply(tx: Tx, outcomes: readonly SortOutcome[], categories: reado
     // Already stored under the broad category by the rules: add the AI's categories to it (§291).
     const merged = await tx
       .updateTable('board_jobs')
-      .set({ categories: sql<string[]>`(select array(select distinct c from unnest(categories || ${sql.val(slugs)}::text[]) as c order by c))[1:20]` })
+      .set({ search_version: sql<number | null>`case when search_version is null then null else 0 end`, categories: sql<string[]>`(select array(select distinct c from unnest(categories || ${sql.val(slugs)}::text[]) as c order by c))[1:20]` })
       .where('company_id', '=', row.company_id)
       .where('source_job_id', '=', row.source_job_id)
       .where('apply_url_hash', '=', row.apply_url_hash)

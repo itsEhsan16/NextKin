@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 
-import { auth, SIGN_IN, USES_BACKEND } from '@/lib/dataSource';
+import { auth, USES_BACKEND } from '@/lib/dataSource';
+import { signInHref } from '@/lib/returnTo';
 
 /**
  * The `(app)` shell's session guard (ImBackendImplementationPlan P5-07), behind the data-source
@@ -15,7 +16,8 @@ export function SessionGate() {
     if (!USES_BACKEND) return;
     let active = true;
     auth.hasSession().then((live) => {
-      if (active && !live) window.location.assign(SIGN_IN);
+      const { pathname, search } = window.location;
+      if (active && !live) window.location.assign(signInHref(`${pathname}${search}`));
     });
     return () => {
       active = false;

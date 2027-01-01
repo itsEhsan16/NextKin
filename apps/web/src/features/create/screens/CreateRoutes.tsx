@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 
+import { JobFlowScreen } from '../jobFlow/JobFlowScreen';
 import { AtsCheckScreen } from './AtsCheckScreen';
 import { CoverLetterScreen } from './CoverLetterScreen';
 import { ZeroResumeScreen } from './ZeroResumeScreen';
@@ -20,6 +21,10 @@ const runOf = (params: Params) => {
   const run = params.get('run');
   return run ? { runId: run } : {};
 };
+export function BuildRoute() {
+  return <JobFlowScreen flow="build" {...read(useSearchParams(), 'link')} />;
+}
+
 export function ZeroResumeRoute() {
   const params = useSearchParams();
   return (

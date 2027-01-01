@@ -8,6 +8,8 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 
 import { cn } from '@/lib/cn';
+import { takeReturnTo } from '@/lib/returnTo';
+import { useGuardedRouter } from '@/navigation/guardedRouter';
 
 import { useOnboardingStore } from '../onboardingStore';
 import { OnboardingLogoIllustration } from '@/ui/illustrations';
@@ -29,6 +31,7 @@ import { ProfileSoFar } from './ProfileSoFar';
  */
 export function OnboardingFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useGuardedRouter();
   const page = pageFor(pathname);
   const { art, aspect, left, top, size } = artLayout(page);
   const rows = useProfileSoFar(page);
@@ -50,6 +53,13 @@ export function OnboardingFrame({ children }: { children: ReactNode }) {
         {(page.flow === 'build' || (page.flow === 'questions' && page.step > 1)) && (
           <Link
             href={ONBOARDING_EXIT}
+            // On to the page they asked for before signing in, when there is one (audit M7).
+            onClick={(event) => {
+              const target = takeReturnTo();
+              if (!target) return;
+              event.preventDefault();
+              router.push(target);
+            }}
             className={cn(
               pressable,
               'flex h-control-sm items-center whitespace-nowrap rounded-sm px-1.5 text-body-m font-semibold text-text-tertiary hover:text-text-primary sm:order-last',

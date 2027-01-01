@@ -6,6 +6,7 @@ import {
   parseDataSources,
 } from '@nextkin/shared/repos';
 
+import { signInHref } from './returnTo';
 import { browserStorageUrl } from './storageUrl';
 
 /**
@@ -56,8 +57,9 @@ const goToSignIn = () => {
     if (window.location.pathname !== '/admin/sign-in') window.location.assign('/admin/sign-in');
     return;
   }
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  if (!isAuthPage(window.location.pathname) && !onPublicPage()) window.location.assign(SIGN_IN);
+  const { pathname, search } = window.location;
+  if (!isAuthPage(pathname) && !onPublicPage())
+    window.location.assign(signInHref(`${pathname}${search}`));
 };
 
 export const http = createHttpClient({

@@ -1,9 +1,11 @@
 'use client';
 
 import { SignIn, SignUp } from '@clerk/nextjs';
+import { useEffect } from 'react';
 
 import { SESSION_BRIDGE, SIGN_UP } from '@/lib/clerk';
 import { SIGN_IN } from '@/lib/dataSource';
+import { rememberReturnTo } from '@/lib/returnTo';
 import { LogoMarkIllustration } from '@/ui/illustrations';
 import { Spinner } from '@/ui/Spinner';
 
@@ -30,6 +32,8 @@ const COPY = {
  */
 export function ClerkAuthScreen({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const copy = COPY[mode];
+  // The page or job link that led here, kept until the session bridge (audit M7).
+  useEffect(() => rememberReturnTo(window.location.search), []);
   // Shown until Clerk's script has loaded and drawn the form.
   const fallback = (
     <div role="status" className="flex justify-center py-10 text-text-tertiary">

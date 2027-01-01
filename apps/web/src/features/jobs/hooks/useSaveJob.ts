@@ -24,6 +24,14 @@ export function useSaveJob() {
           onError: (error) => {
             if (error instanceof PlanLockedError)
               showToast(SAVED_JOBS_CAP_MESSAGE, { tone: 'info' });
+            // The bookmark flips back; without a word it looked like a missed click (audit L5).
+            else
+              showToast(
+                job.isSaved
+                  ? 'We couldn’t remove that job. Try again.'
+                  : 'We couldn’t save that job. Try again.',
+                { tone: 'error' },
+              );
           },
         },
       ),

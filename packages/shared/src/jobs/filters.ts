@@ -10,7 +10,7 @@ import type { SalaryCurrency, SalaryRange } from '../models/salary';
 export const JOBS_PAGE_SIZE = 20;
 
 const HOUR = 60 * 60 * 1000;
-const POSTED_WITHIN_MS: Record<PostedWithin, number> = {
+export const POSTED_WITHIN_MS: Record<PostedWithin, number> = {
   '24h': 24 * HOUR,
   '7d': 7 * 24 * HOUR,
   '30d': 30 * 24 * HOUR,
@@ -72,6 +72,23 @@ export const SAVED_JOB_COMPARATORS: Record<SavedJobsSort, (a: Job, b: Job) => nu
 
 const normalise = (value: string): string => value.trim().toLowerCase();
 
+/** Words people type around what they want; they name no job by themselves. */
+const FILLER = new Set(['a', 'an', 'and', 'at', 'for', 'in', 'job', 'jobs', 'near', 'of', 'or', 'position', 'positions', 'role', 'roles', 'the']);
+const MAX_WORDS = 8;
+
+/**
+ * The words of a search, or with `all` of a job: letters and digits of any script, keeping "c++",
+ * "c#" and "node.js" whole. A search of nothing but filler keeps its words.
+ */
+export function searchWords(text: string, { all = false }: { all?: boolean } = {}): string[] {
+  const words = (text.toLowerCase().match(/[\p{L}\p{M}\p{N}+#.]+/gu) ?? [])
+    .map((word) => word.replace(/^[.+#]+(?=[\p{L}\p{N}])|\.+$/gu, '').slice(0, 60))
+    .filter((word) => /[\p{L}\p{N}]/u.test(word));
+  if (all) return words;
+  const wanted = words.filter((word) => !FILLER.has(word));
+  return [...new Set(wanted.length ? wanted : words)].slice(0, MAX_WORDS);
+}
+
 export function matchesFilters(job: Job, filters: JobFilters, now = Date.now()): boolean {
   // A job the user added from a link is theirs, not a listing: Saved holds it, search never does.
   if (job.sourceUrl) return false;
@@ -80,8 +97,10 @@ export function matchesFilters(job: Job, filters: JobFilters, now = Date.now()):
   if (job.closingAt && new Date(job.closingAt).getTime() < now) return false;
   const query = normalise(filters.query ?? '');
   if (query) {
+    // Each word on its own, in any order: "Google designer" finds a designer job at Google.
     const haystack = [job.title, job.company, job.location, ...job.tags].map(normalise);
-    if (!haystack.some((field) => field.includes(query))) return false;
+    const words = searchWords(query);
+    if (!words.length || !words.every((word) => haystack.some((field) => field.includes(word)))) return false;
   }
   if (filters.locations.length > 0) {
     const location = normalise(job.location);

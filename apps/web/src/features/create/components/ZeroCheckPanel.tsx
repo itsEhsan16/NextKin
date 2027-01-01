@@ -14,6 +14,7 @@ import { useResolveZeroCheck } from '@nextkin/shared/queries';
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { DownloadFormats } from '@/features/resumes/components/DownloadFormats';
 import { primaryButton, backButton, stepCard } from '@/features/create/jobFlow/FlowChrome';
 import { DownloadPrompts } from '@/features/resumes/components/DownloadPrompts';
 import { resumeEditorHref } from '@/features/resumes/resumeHref';
@@ -194,6 +195,11 @@ export function ZeroCheckPanel({
               <Download01 aria-hidden className="size-4" />
               <StableLabel label="Download PDF" busyLabel="Preparing PDF…" busy={download.busy} />
             </button>
+            <DownloadFormats
+              size="lg"
+              disabled={download.busy}
+              onSelect={(format) => download.start(undefined, format)}
+            />
             <Link href={resumeEditorHref(resumeId)} className={backButton}>
               <Edit03 aria-hidden className="mr-2 size-4" />
               Edit resume

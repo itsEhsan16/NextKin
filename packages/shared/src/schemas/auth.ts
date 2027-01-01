@@ -47,6 +47,8 @@ export const tokenSetSchema = z.object({
 });
 
 export const sessionSchema = z.object({ user: sessionUserSchema });
+/** `needsSetup`: a first web sign-in with nothing to work from yet, so the web opens setup, once. */
+export const clerkSessionSchema = sessionSchema.extend({ needsSetup: z.boolean().optional() });
 /** What a staff sign-in step answers: the next step, or the session. */
 export const adminSignInStepSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('mfa_required') }),

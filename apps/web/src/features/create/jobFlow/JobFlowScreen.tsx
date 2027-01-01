@@ -14,7 +14,14 @@ import { JobStep } from './JobStep';
  * Build Resume and Tailor to a Job (toreview §126): step 1, the job, then on to the comparison and
  * the choices for it. The page sits in the app's frame, full width, as the tailor boards do.
  */
-export function JobFlowScreen({ flow }: { flow: 'build' | 'tailor' }) {
+export function JobFlowScreen({
+  flow,
+  link,
+}: {
+  flow: 'build' | 'tailor';
+  /** `?link=`: a job link typed on the landing page, waiting in the box (audit M7). */
+  link?: string;
+}) {
   const router = useGuardedRouter();
   const copy = JOB_FLOWS[flow];
   return (
@@ -27,7 +34,11 @@ export function JobFlowScreen({ flow }: { flow: 'build' | 'tailor' }) {
         steps={copy.steps}
         step={0}
       />
-      <JobStep flow={flow} onPicked={(job) => router.push(afterJob(flow, job))} />
+      <JobStep
+        flow={flow}
+        initialLink={link}
+        onPicked={(job) => router.push(afterJob(flow, job))}
+      />
     </div>
   );
 }

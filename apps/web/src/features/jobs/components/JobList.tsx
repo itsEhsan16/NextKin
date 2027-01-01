@@ -30,6 +30,8 @@ export type JobListProps = {
   onReset: () => void;
   /** Whether a search or filter is set, so an empty list can say which kind of empty it is. */
   narrowed?: boolean;
+  /** The list is the jobs they saved, so an empty one says how to save (audit H14). */
+  saved?: boolean;
 };
 
 /** A card with a match reason, as most are (`JobCard`). */
@@ -57,6 +59,7 @@ export function JobList({
   onRetry,
   onReset,
   narrowed = true,
+  saved = false,
 }: JobListProps) {
   // Whatever replaces the skeleton fades in; a list already cached on arrival shows at once.
   const reveal = useReveal(status !== 'pending');
@@ -91,7 +94,15 @@ export function JobList({
     return (
       // The list keeps its place as one outline, with the way on, as on the other lists (§254).
       <div className={cn(emptyList, reveal && 'animate-reveal')}>
-        {narrowed ? (
+        {saved ? (
+          <StateView
+            art={<EmptyStateArt object="monitor" />}
+            title="No saved jobs yet"
+            message="Save a job with its bookmark and it stays here, even after the listing closes."
+            actionLabel="Browse jobs"
+            onAction={onReset}
+          />
+        ) : narrowed ? (
           <StateView
             art={<EmptyStateArt object="monitor" />}
             title="No jobs match your filters"

@@ -24,7 +24,7 @@ export function DownloadPrompts({
       <VerifyEmailDialog
         open={download.verifying}
         onClose={download.closeVerify}
-        onRetry={() => download.start()}
+        onRetry={download.resume}
       />
     </>
   );

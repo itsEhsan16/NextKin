@@ -9,7 +9,7 @@ import type { FaqItem, FaqTopic } from '@nextkin/shared/models';
 /** The board's web wordings, by FAQ id. */
 const WEB_ANSWER: Partial<Record<string, string>> = {
   faq_export:
-    'PDF on every plan, always clean and never watermarked. Plain text and DOCX aren’t available on the web yet.',
+    'PDF and plain text on every plan, always clean and never watermarked. Word (DOCX) is part of Pro.',
   faq_score_move:
     'Open the score and work down the quick wins: each one names the section it changes. Closing a required-skill gap moves the number more than anything else on the page. We suggest what the job asks for, and nothing is added unless you accept it.',
   faq_quota:

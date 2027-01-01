@@ -12,6 +12,7 @@ import { Download01, Edit03, Send01 } from '@/ui/lineIcons';
 
 import { resumeEditorHref } from '../resumeHref';
 import { useConfirmedDownload } from '../useConfirmedDownload';
+import { DownloadFormats } from './DownloadFormats';
 import { DownloadPrompts } from './DownloadPrompts';
 
 // Edit leads as the one primary, Download and Use for Job beside it, the three sharing the row
@@ -58,6 +59,11 @@ export function ResumeActions({ resume, className }: { resume: Resume; className
         >
           Download
         </Button>
+        <DownloadFormats
+          size="lg"
+          disabled={download.busy}
+          onSelect={(format) => download.start(undefined, format)}
+        />
         <Link
           href={resume.linkedJobId ? jobHref(resume.linkedJobId) : ('/jobs' as Route)}
           title="Use for Job"

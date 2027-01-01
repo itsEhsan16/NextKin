@@ -9,6 +9,7 @@ import {
   useJobCount,
   useJobs,
   useJob,
+  useSavedJobs,
 } from '@nextkin/shared/queries';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +19,8 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { PageHeader } from '@/navigation/PageHeader';
 import { pageFillInBar, pageFillMin, pageFrameInBar } from '@/ui/pageFrame';
 import { ResultsBar } from '@/ui/ResultsBar';
+import { SegmentedControl, type Segment } from '@/ui/SegmentedControl';
+import { Skeleton } from '@/ui/Skeleton';
 import { StateView } from '@/ui/StateView';
 
 import { JobDetailPanel } from '../components/JobDetailPanel';
@@ -31,6 +34,12 @@ import { openApplyPage } from '../openApplyPage';
 
 const NO_JOBS: Job[] = [];
 
+type JobsView = 'all' | 'saved';
+const VIEWS: readonly Segment<JobsView>[] = [
+  { id: 'all', label: 'All jobs' },
+  { id: 'saved', label: 'Saved' },
+];
+
 export type JobsScreenProps = {
   /**
    * A job to open on arrival: `/jobs?job=<id>`, which is how an application's "View Job" lands
@@ -40,6 +49,8 @@ export type JobsScreenProps = {
   initialJobId?: string;
   /** Words to search on arrival: `/jobs?q=…`, from the top bar's search (redesign R4). */
   initialQuery?: string;
+  /** The jobs they saved instead of the search: `/jobs?view=saved` (audit H14). */
+  initialView?: JobsView;
 };
 
 /**
@@ -56,8 +67,10 @@ export type JobsScreenProps = {
  * Selection lives in local `useState`, not a URL param — see `toreview.md` §15.1 for why. The
  * one way in from a URL is `?job=`, which `JobsRoute` reads and hands over as `initialJobId`.
  */
-export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
+export function JobsScreen({ initialJobId, initialQuery, initialView = 'all' }: JobsScreenProps) {
   const router = useRouter();
+  const [view, setView] = useState<JobsView>(initialView);
+  const showsSaved = view === 'saved';
   const [searchInput, setSearchInput] = useState(initialQuery ?? '');
   const [filters, setFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS);
   const [sort, setSort] = useState<JobSort>('relevance');
@@ -84,7 +97,7 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (scroller) scroller.scrollTop = 0;
-  }, [effectiveFilters, sort]);
+  }, [effectiveFilters, sort, view]);
 
   // Anything narrowed, so the filter row offers Reset (toreview §254).
   const narrowed =
@@ -105,12 +118,19 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
 
   const jobsQuery = useJobs(effectiveFilters, sort);
   const countQuery = useJobCount(effectiveFilters);
-  const jobs = useMemo(
+  const found = useMemo(
     () => jobsQuery.data?.pages.flatMap((page) => page.items) ?? [],
     [jobsQuery.data],
   );
+  // Closed listings included: the bookmark is how one is removed.
+  const savedQuery = useSavedJobs({ enabled: showsSaved });
+  const kept = useMemo(
+    () => savedQuery.data?.filter((job) => job.isSaved) ?? [],
+    [savedQuery.data],
+  );
+  const jobs = showsSaved ? kept : found;
   // Data first: a failed background refresh leaves the list on screen (`toreview.md` §84).
-  const listStatus = queryPhase(jobsQuery);
+  const listStatus = queryPhase(showsSaved ? savedQuery : jobsQuery);
 
   // Options for the Location/Company chips need the *whole* catalogue, not the filtered result —
   // the fixture set is small (two pages over `JOBS_PAGE_SIZE`), so reading it up front is cheap
@@ -163,43 +183,70 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
   return (
     <div className={cn(pageFrameInBar, pageFillInBar, 'flex flex-col')}>
       {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
-      <PageHeader title="Jobs" />
+      <PageHeader
+        title="Jobs"
+        aside={
+          <SegmentedControl
+            segments={VIEWS}
+            value={view}
+            onChange={(next) => {
+              unpin();
+              setView(next);
+            }}
+            label="Which jobs to show"
+          />
+        }
+      />
 
       {/* Two columns from 1024; below, the list is the page and a card opens the job's own page
           (redesign R5a, audit JB-01: two ~110px columns at 390). */}
       <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-[56fr_44fr]">
         <div className="relative flex min-h-0 min-w-0 flex-col gap-4">
-          <JobsSearchBar
-            value={searchInput}
-            onChange={(value) => {
-              unpin();
-              setSearchInput(value);
-            }}
-            onSubmit={() => setSubmitted(searchInput)}
-          />
-          <JobFilterChipsRow
-            filters={filters}
-            onChange={(patch) => {
-              unpin();
-              setFilters((current) => ({ ...current, ...patch }));
-            }}
-            allJobs={allJobs}
-            shownJobs={jobs}
-            active={narrowed}
-            onReset={resetJobs}
-          />
-          <ResultsBar
-            count={countQuery.data}
-            loading={countQuery.isPending}
-            noun={{ one: 'job', other: 'jobs' }}
-            sort={sort}
-            sortOptions={WEB_JOB_SORT_LABEL}
-            sortLabel={`Sort by: ${WEB_JOB_SORT_LABEL[sort]}`}
-            onSortChange={(next) => {
-              unpin();
-              setSort(next);
-            }}
-          />
+          {showsSaved ? (
+            <div className="pt-1">
+              {listStatus === 'success' ? (
+                <p aria-live="polite" className="text-body-l font-bold text-text-primary">
+                  {jobs.length} saved {jobs.length === 1 ? 'job' : 'jobs'}
+                </p>
+              ) : (
+                <Skeleton className="h-5 w-24" />
+              )}
+            </div>
+          ) : (
+            <>
+              <JobsSearchBar
+                value={searchInput}
+                onChange={(value) => {
+                  unpin();
+                  setSearchInput(value);
+                }}
+                onSubmit={() => setSubmitted(searchInput)}
+              />
+              <JobFilterChipsRow
+                filters={filters}
+                onChange={(patch) => {
+                  unpin();
+                  setFilters((current) => ({ ...current, ...patch }));
+                }}
+                allJobs={allJobs}
+                shownJobs={jobs}
+                active={narrowed}
+                onReset={resetJobs}
+              />
+              <ResultsBar
+                count={countQuery.data}
+                loading={countQuery.isPending}
+                noun={{ one: 'job', other: 'jobs' }}
+                sort={sort}
+                sortOptions={WEB_JOB_SORT_LABEL}
+                sortLabel={`Sort by: ${WEB_JOB_SORT_LABEL[sort]}`}
+                onSortChange={(next) => {
+                  unpin();
+                  setSort(next);
+                }}
+              />
+            </>
+          )}
 
           {/* The page's one scroller, 8px wider than the column either side so the selected
               card's ring and shadow aren't clipped. */}
@@ -224,13 +271,14 @@ export function JobsScreen({ initialJobId, initialQuery }: JobsScreenProps) {
                 if (job) save.toggle(job);
               }}
               savingId={save.savingId}
-              canLoadMore={jobsQuery.hasNextPage && !jobsQuery.isFetching}
-              loadMoreFailed={jobsQuery.isFetchNextPageError}
-              isFetchingNextPage={jobsQuery.isFetchingNextPage}
+              canLoadMore={!showsSaved && jobsQuery.hasNextPage && !jobsQuery.isFetching}
+              loadMoreFailed={!showsSaved && jobsQuery.isFetchNextPageError}
+              isFetchingNextPage={!showsSaved && jobsQuery.isFetchingNextPage}
               onLoadMore={() => void jobsQuery.fetchNextPage()}
-              onRetry={() => void jobsQuery.refetch()}
-              onReset={resetJobs}
+              onRetry={() => void (showsSaved ? savedQuery : jobsQuery).refetch()}
+              onReset={showsSaved ? () => setView('all') : resetJobs}
               narrowed={narrowed}
+              saved={showsSaved}
             />
           </div>
         </div>

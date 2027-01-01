@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 import { auth, SIGN_IN } from '@/lib/dataSource';
+import { takeReturnTo } from '@/lib/returnTo';
 import { Button } from '@/ui/Button';
 import { Spinner } from '@/ui/Spinner';
 
@@ -31,9 +32,10 @@ export function SessionBridgeScreen() {
       if (!token) throw new Error('no Clerk session token');
       return auth.clerkExchange(token);
     },
-    onSuccess: () => {
+    onSuccess: ({ needsSetup }) => {
       queryClient.clear();
-      router.replace('/');
+      // Setup first, for someone with nothing to work from; it ends on the page they asked for.
+      router.replace(needsSetup ? '/onboarding' : (takeReturnTo() ?? '/'));
     },
   });
   const { mutate } = exchange;

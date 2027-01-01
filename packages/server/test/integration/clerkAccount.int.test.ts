@@ -76,6 +76,33 @@ function webhook(event: unknown, secret = KEY) {
   return clerkApi.app.request('/api/v1/auth/clerk/webhook', { method: 'POST', body, headers: { 'content-type': 'application/json', 'svix-id': id, 'svix-timestamp': at, 'svix-signature': `v1,${signature}` } });
 }
 
+describe('setup for a first web sign-in (audit H13)', () => {
+  const exchange = async (id: string, client: 'web' | 'mobile' = 'web') => {
+    const res = await call(clerkApi, '/auth/clerk/exchange', { body: { token: `${id}:${'t'.repeat(30)}`, client }, headers: { origin: ORIGIN } });
+    return (await res.json()) as { user: { id: string }; needsSetup?: boolean };
+  };
+
+  it('is offered once to someone with nothing to work from, and only on the web', async () => {
+    const id = `user_${address()}`;
+    person(id, address());
+    expect((await exchange(id, 'mobile')).needsSetup).toBeUndefined();
+    expect((await exchange(id)).needsSetup).toBe(true);
+    expect((await exchange(id)).needsSetup).toBeUndefined();
+  });
+
+  it('is not offered to someone with a resume or a role they want', async () => {
+    const [role, resume] = [`user_${address()}`, `user_${address()}`];
+    person(role, address());
+    person(resume, address());
+    const a = (await exchange(role, 'mobile')).user.id;
+    const b = (await exchange(resume, 'mobile')).user.id;
+    await h.db.withUser({ userId: a, role: 'user' }, (tx) => tx.updateTable('profiles').set({ preferences: JSON.stringify({ desiredRoles: ['Nurse'] }) }).where('user_id', '=', a).execute());
+    await h.db.withUser({ userId: b, role: 'user' }, (tx) => tx.insertInto('resumes').values({ user_id: b, title: 'CV', doc_type: 'resume', source: 'uploaded' }).execute());
+    expect((await exchange(role)).needsSetup).toBeUndefined();
+    expect((await exchange(resume)).needsSetup).toBeUndefined();
+  });
+});
+
 describe('the account on Clerk', () => {
   it('takes a changed email from the signed webhook, and refuses a forged one', async () => {
     const id = `user_${address()}`;

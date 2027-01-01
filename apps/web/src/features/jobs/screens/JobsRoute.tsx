@@ -17,9 +17,16 @@ export function JobsRoute() {
   const job = params.get('job');
   // `?q=` is the top bar's search (redesign R4). A new search starts the page afresh.
   const q = params.get('q') ?? '';
+  // `?view=saved` opens the saved jobs (audit H14).
+  const view = params.get('view') === 'saved' ? 'saved' : 'all';
   return (
     <>
-      <JobsScreen key={q} initialJobId={job ?? undefined} initialQuery={q || undefined} />
+      <JobsScreen
+        key={`${view}:${q}`}
+        initialJobId={job ?? undefined}
+        initialQuery={q || undefined}
+        initialView={view}
+      />
       {/* `?tailor=<id>`: "Tailor with AI" in a drawer over the list (owner, 2026-12-13). */}
       <TailorJobDrawer />
     </>

@@ -49,6 +49,7 @@ export function JobStep({
   busyLabel,
   spent = false,
   pickFailed = false,
+  initialLink,
 }: {
   flow: JobFlow;
   onPicked: (job: PickedJob) => void;
@@ -64,14 +65,18 @@ export function JobStep({
    * so Continue and the box come back instead of staying locked until a reload (toreview §260).
    */
   pickFailed?: boolean;
+  /** A job link brought from elsewhere: it starts in the box, chosen, and is read on Continue. */
+  initialLink?: string | undefined;
 }) {
   const copy = JOB_FLOWS[flow];
   const saved = useSavedJobs();
   const extract = useExtractJd();
   const jobs = saved.data ?? [];
   const [savedId, setSavedId] = useState<string | null>(null);
-  const [other, setOther] = useState<OtherJob>(emptyOtherJob);
-  const [source, setSource] = useState<'saved' | 'other' | null>(null);
+  const [other, setOther] = useState<OtherJob>(() =>
+    initialLink ? { ...emptyOtherJob, text: initialLink } : emptyOtherJob,
+  );
+  const [source, setSource] = useState<'saved' | 'other' | null>(initialLink ? 'other' : null);
   const [problem, setProblem] = useState<string | null>(null);
   // A posting that was read but has closed (toreview §206): said here, before anything is built.
   const [closedId, setClosedId] = useState<string | null>(null);

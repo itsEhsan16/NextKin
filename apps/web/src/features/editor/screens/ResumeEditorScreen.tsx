@@ -209,7 +209,7 @@ export function ResumeEditorScreen({ id }: { id: string }) {
         canRedo={editor.canRedo}
         onUndo={editor.undo}
         onRedo={editor.redo}
-        onDownload={() => void actions.startDownload()}
+        onDownload={(format) => void actions.startDownload(format)}
         downloading={actions.downloading}
       />
 

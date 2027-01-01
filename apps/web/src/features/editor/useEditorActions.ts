@@ -3,6 +3,7 @@
 import { documentProblems } from '@nextkin/shared/scoring/resumeDocumentCheck';
 import { useMemo, useState } from 'react';
 
+import type { ExportFormat } from '@nextkin/shared/queries';
 import { useConfirmedDownload } from '@/features/resumes/useConfirmedDownload';
 import { showToast } from '@/lib/toast';
 
@@ -26,7 +27,7 @@ export function useEditorActions(id: string, editor: ResumeEditor) {
   const [preparing, setPreparing] = useState(false);
   const problems = useMemo(() => (editor.doc ? documentProblems(editor.doc) : []), [editor.doc]);
 
-  const startDownload = async () => {
+  const startDownload = async (format: ExportFormat = 'pdf') => {
     if (problems.length) {
       setChecking(true);
       return;
@@ -54,12 +55,12 @@ export function useEditorActions(id: string, editor: ResumeEditor) {
     setPreparing(false);
     if (!saved) {
       showToast(
-        'Your latest change hasn’t saved yet, so the PDF would be out of date. Try again in a moment.',
+        'Your latest change hasn’t saved yet, so the file would be out of date. Try again in a moment.',
         { tone: 'error' },
       );
       return;
     }
-    download.start();
+    download.start(undefined, format);
   };
 
   return {

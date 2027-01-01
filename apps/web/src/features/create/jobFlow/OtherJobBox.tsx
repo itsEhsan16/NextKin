@@ -111,7 +111,9 @@ export function OtherJobBox({
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [tab, setTab] = useState<Tab>(value.file ? 'file' : 'paste');
+  const [tab, setTab] = useState<Tab>(
+    value.file ? 'file' : looksLikeLink(value.text.trim()) ? 'link' : 'paste',
+  );
 
   const pick = (file: File) => {
     if (busy) return;

@@ -1,4 +1,4 @@
-import { mobileSessionSchema, sessionSchema, type SessionUser } from '../schemas/auth';
+import { clerkSessionSchema, mobileSessionSchema, sessionSchema, type SessionUser } from '../schemas/auth';
 import { createHttpClient, type HttpClient, type HttpClientOptions } from '../repos/http/client';
 
 /**
@@ -44,7 +44,7 @@ export function createAuthClient(options: AuthClientOptions) {
      * cookie; mobile keeps no token of ours, its token store hands out Clerk's (§173).
      */
     clerkExchange: async (token: string) =>
-      sessionSchema.parse(await authCall('/auth/clerk/exchange', { token, client: http.client })).user,
+      clerkSessionSchema.parse(await authCall('/auth/clerk/exchange', { token, client: http.client })),
     /** After the email changed in Clerk: the server reads it again now, ahead of Clerk's webhook. */
     clerkSync: async () =>
       sessionSchema.parse(await http.request('/auth/clerk/sync', { method: 'POST' })).user,

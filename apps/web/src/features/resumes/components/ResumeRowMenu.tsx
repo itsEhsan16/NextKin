@@ -1,7 +1,12 @@
 'use client';
 
 import type { Resume } from '@nextkin/shared/models';
-import { useDeleteResume, useDuplicateResume, useRenameResume } from '@nextkin/shared/queries';
+import {
+  useDeleteResume,
+  useDuplicateResume,
+  useRenameResume,
+  useSetResumeAsBase,
+} from '@nextkin/shared/queries';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
@@ -13,11 +18,12 @@ import { MenuItem } from '@/ui/FilterDropdown';
 import { fieldBox } from '@/ui/fieldBox';
 import { iconButton } from '@/ui/iconButton';
 import { CopyIcon, RenameIcon, TrashIcon } from '@/ui/icons';
-import { DotsVertical, Download01, Edit03 } from '@/ui/lineIcons';
+import { DotsVertical, Download01, Edit03, Star01 } from '@/ui/lineIcons';
 import { menuSurfaceMotion } from '@/ui/menuMotion';
 
 import { resumeEditorHref } from '../resumeHref';
 import { useConfirmedDownload } from '../useConfirmedDownload';
+import { DownloadFormatItems } from './DownloadFormats';
 import { DownloadPrompts } from './DownloadPrompts';
 
 /**
@@ -46,6 +52,7 @@ export function ResumeRowMenu({
   const router = useRouter();
   const duplicate = useDuplicateResume();
   const remove = useDeleteResume();
+  const setAsBase = useSetResumeAsBase();
   const download = useConfirmedDownload(resume.id);
   const [confirming, setConfirming] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -117,11 +124,36 @@ export function ResumeRowMenu({
               <CopyIcon aria-hidden className={glyph} />
               Duplicate
             </MenuItem>
-            {context === 'row' && (
-              <MenuItem disabled={download.busy} onSelect={() => download.start()}>
-                <Download01 aria-hidden className={glyph} />
-                Download PDF
+            {/* The resume every tailored copy starts from, as on the phone (audit M3). */}
+            {!letter && !resume.isBase && (
+              <MenuItem
+                disabled={setAsBase.isPending}
+                onSelect={() =>
+                  setAsBase.mutate(resume.id, {
+                    onSuccess: () =>
+                      showToast(`“${resume.title}” is now your base resume.`, { tone: 'success' }),
+                    onError: () =>
+                      showToast('We couldn’t change your base resume. Try again.', {
+                        tone: 'error',
+                      }),
+                  })
+                }
+              >
+                <Star01 aria-hidden className={glyph} />
+                Use as base resume
               </MenuItem>
+            )}
+            {context === 'row' && (
+              <>
+                <MenuItem disabled={download.busy} onSelect={() => download.start()}>
+                  <Download01 aria-hidden className={glyph} />
+                  Download PDF
+                </MenuItem>
+                <DownloadFormatItems
+                  disabled={download.busy}
+                  onSelect={(format) => download.start(undefined, format)}
+                />
+              </>
             )}
             <Dropdown.Separator className="my-1 h-px bg-border-subtle" />
             <MenuItem tone="danger" onSelect={() => setConfirming(true)}>

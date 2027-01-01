@@ -83,7 +83,14 @@ export function useLetterDraft(id: string, letter: CoverLetterContent | null) {
       () => setFuture((f) => f.slice(0, -1)),
     );
 
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  // Leaving the page inside the typing pause saves what was typed rather than dropping it (M2).
+  const flush = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    flush.current = () => {
+      if (timer.current && draft && status === 'unsaved') save(draft);
+    };
+  });
+  useEffect(() => () => flush.current(), []);
   useEffect(() => {
     if (status === 'saved') return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();

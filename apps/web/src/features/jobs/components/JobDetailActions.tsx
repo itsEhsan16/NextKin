@@ -10,6 +10,8 @@ import { MarkAppliedButton } from './MarkAppliedButton';
 export type JobDetailActionsProps = {
   onApply: () => void;
   applied: boolean;
+  /** The listing has closed: there is nothing to apply to (audit JB-26). */
+  closed?: boolean;
   /** The job whose full page "View Job" opens (724:2). */
   jobId: string;
 };
@@ -22,17 +24,22 @@ const half = 'w-full';
  * the list card's bookmark. NextKin submits nothing: Apply opens the employer's page, and "Mark as
  * applied" under it is how the candidate says they did (toreview §319).
  */
-export function JobDetailActions({ onApply, applied, jobId }: JobDetailActionsProps) {
+export function JobDetailActions({
+  onApply,
+  applied,
+  closed = false,
+  jobId,
+}: JobDetailActionsProps) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <button
         type="button"
         onClick={onApply}
-        disabled={applied}
+        disabled={applied || closed}
         className={cn(buttonClass({ size: 'lg' }), half)}
       >
-        {applied ? 'Applied' : 'Apply Now'}
-        {!applied && <ExternalLinkIcon aria-hidden className="size-4" />}
+        {applied ? 'Applied' : closed ? 'Listing closed' : 'Apply Now'}
+        {!applied && !closed && <ExternalLinkIcon aria-hidden className="size-4" />}
       </button>
       <Link
         href={jobPageHref(jobId)}
