@@ -171,6 +171,7 @@ export async function createUserGraph(db: Database, label: string, rubricVersion
       .returning('id')
       .executeTakeFirstOrThrow();
     await tx.insertInto('resume_parses').values({ user_id: userId, upload_id: upload.id, status: 'queued' }).execute();
+    await tx.insertInto('documents').values({ user_id: userId, upload_id: upload.id, title: 'CV' }).execute();
     await tx
       .insertInto('quality_flags')
       .values({ user_id: userId, kind: 'claim_dispute', subject: JSON.stringify({ claim: 'c1' }) })

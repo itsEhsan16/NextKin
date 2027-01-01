@@ -244,16 +244,23 @@ export interface BoardJobs {
   department: string | null;
   description: string;
   employment_type: Generated<string>;
+  experience_level: string | null;
   first_seen_at: Generated<Timestamp>;
   id: Generated<string>;
   last_seen_at: Generated<Timestamp>;
   location: Generated<string>;
   match_requirements: Json | null;
   match_requirements_version: number | null;
+  pay_max_usd: Int8 | null;
+  pay_min_usd: Int8 | null;
   posted_at: Timestamp | null;
   remote: boolean | null;
+  search: string | null;
+  search_version: number | null;
+  skills: string[] | null;
   source_job_id: string;
   title: string;
+  workplace: string | null;
 }
 
 export interface BoardSortRuns {
@@ -353,6 +360,19 @@ export interface DataExports {
   requested_at: Generated<Timestamp>;
   size_bytes: Int8 | null;
   status: Generated<string>;
+  user_id: string;
+}
+
+export interface Documents {
+  content: string | null;
+  created_at: Generated<Timestamp>;
+  id: Generated<string>;
+  in_library: Generated<boolean>;
+  kind: Generated<string>;
+  read_status: Generated<string>;
+  title: string;
+  updated_at: Generated<Timestamp>;
+  upload_id: string;
   user_id: string;
 }
 
@@ -1206,6 +1226,7 @@ export interface DB {
   content_documents: ContentDocuments;
   cover_letters: CoverLetters;
   data_exports: DataExports;
+  documents: Documents;
   education: Education;
   experience: Experience;
   experience_skills: ExperienceSkills;
