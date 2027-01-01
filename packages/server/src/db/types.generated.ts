@@ -1047,6 +1047,7 @@ export interface Subscriptions {
   pause_starts_at: Timestamp | null;
   paused_until: Timestamp | null;
   plan_id: string;
+  refused: string | null;
   status: string;
   updated_at: Generated<Timestamp>;
   user_id: string;

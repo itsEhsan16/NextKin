@@ -2,6 +2,7 @@
 -- - a `billing` queue, so a payment event never waits behind a nightly job;
 -- - when each subscription's state was last read from the gateway, so older news never overwrites newer;
 -- - the checkout an account has open, so a second tab gets the same page and deletion can close it;
+-- - why a subscription was given back (sold outside our countries, or a second one);
 -- - a pause that starts at the end of the paid period;
 -- - the gateway's invoice (its PDF is fetched fresh), what was refunded, and whether the invoice went out;
 -- - events parked until the one they depend on arrives;
@@ -17,7 +18,8 @@ ALTER TABLE app.outbox ADD CONSTRAINT outbox_queue_check CHECK (queue IN ('gener
 
 ALTER TABLE app.subscriptions
   ADD COLUMN gateway_updated_at timestamptz,
-  ADD COLUMN pause_starts_at timestamptz;
+  ADD COLUMN pause_starts_at timestamptz,
+  ADD COLUMN refused text CHECK (refused IN ('country', 'duplicate'));
 
 ALTER TABLE app.payments
   ADD COLUMN gateway_invoice_id text,
