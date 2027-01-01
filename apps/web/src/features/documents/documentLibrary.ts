@@ -34,6 +34,8 @@ export const FORMAT_LABEL: Record<CareerDocumentFormat, string> = {
   docx: 'DOCX',
   xlsx: 'XLSX',
   jpg: 'JPG',
+  png: 'PNG',
+  txt: 'TXT',
 };
 
 /**

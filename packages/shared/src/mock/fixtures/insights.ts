@@ -1,94 +1,73 @@
-import type { CareerInsights, InsightsRange, InsightsShare } from '../../models/insights';
+import type { CareerInsights, InsightsRange } from '../../models/insights';
 
 import { daysAgo } from './time';
 
-/** A cumulative series ending today: `totals[i]` is the count by the i-th of the last n days. */
+/** A running count ending today: `totals[i]` is the count by the i-th of the last n days. */
 const series = (totals: number[]) =>
   totals.map((total, index) => ({ date: daysAgo(totals.length - 1 - index), total }));
 
-/** The board's curve (462:23): a quick start, a long plateau, then a climb in the last week. */
 const MONTH = [
-  0, 2, 4, 6, 7, 8, 8, 9, 9, 9, 10, 10, 10, 10, 11, 11, 12, 13, 13, 13, 14, 14, 15, 17, 17, 17, 19,
-  21, 22, 24,
+  0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7, 9, 9, 9, 10, 11, 11, 12,
+];
+const QUARTER = Array.from({ length: 90 }, (_, day) => Math.round(31 * (day / 89) ** 1.15));
+
+const SKILLS: CareerInsights['skills'] = [
+  { label: 'Figma', jobs: 22, onProfile: true },
+  { label: 'User Research', jobs: 18, onProfile: true },
+  { label: 'Design Systems', jobs: 15, onProfile: false },
+  { label: 'Interaction Design', jobs: 13, onProfile: true },
+  { label: 'Usability Testing', jobs: 11, onProfile: false },
 ];
 
-const QUARTER = Array.from({ length: 90 }, (_, day) => Math.round(58 * (day / 89) ** 1.15));
-
-const AI_INSIGHTS: CareerInsights['aiInsights'] = [
-  {
-    kind: 'match',
-    text: "You're 40% more likely to get an interview when your resume matches 80%+ of JD skills.",
-  },
-  {
-    kind: 'title',
-    text: 'Roles with “UX Research” in the title have the highest response rate for you.',
-  },
-  { kind: 'skills', text: 'You often miss key skills like “user testing” and “design systems”.' },
-  { kind: 'pace', text: 'Your application rate is above average! Keep it up!' },
-];
-
-const TOP_SKILLS: InsightsShare[] = [
-  { label: 'Figma', pct: 92 },
-  { label: 'User Research', pct: 76 },
-  { label: 'Interaction Design', pct: 68 },
-  { label: 'Wireframing', pct: 64 },
-  { label: 'Design Systems', pct: 60 },
-];
-
-const TARGET_ROLES: InsightsShare[] = [
-  { label: 'Product Designer', pct: 42 },
-  { label: 'UX Designer', pct: 28 },
-  { label: 'UI Designer', pct: 18 },
-  { label: 'Product Researcher', pct: 8 },
-  { label: 'Other', pct: 4 },
-];
-
-const RECOMMENDATION: CareerInsights['recommendation'] = {
-  role: 'Product Designer',
-  reason:
-    'Based on your skills, recent activity, and market trends, Product Designer roles have the highest match potential for you.',
-};
-
-const shared = {
-  aiInsights: AI_INSIGHTS,
-  topSkills: TOP_SKILLS,
-  targetRoles: TARGET_ROLES,
-  recommendation: RECOMMENDATION,
-};
-
-/**
- * Insights for each window (461:14). The 30-day one is the board's, figure for figure; the 7- and
- * 90-day ones are the same account seen over a shorter and a longer stretch.
- */
+/** Insights for each window: one account seen over a shorter and a longer stretch. */
 export const insightsFixture: Record<InsightsRange, CareerInsights> = {
   '7d': {
     range: '7d',
-    jobsAnalyzed: { value: 7, changePct: 17 },
-    applicationsSent: { value: 3, changePct: 50 },
-    interviews: { value: 1, changePct: 0 },
-    resumeScore: { value: 78, changePct: 4, basedOn: 4 },
-    progress: series(MONTH.slice(-7).map((total) => total - 17)),
-    funnel: { applications: 3, shortlisted: 2, interviews: 1, offers: 0 },
-    ...shared,
+    jobsAnalyzed: { value: 7, previous: 6 },
+    applicationsSent: { value: 3, previous: 2 },
+    interviewsNow: 3,
+    atsScore: { average: 81, basedOn: 4 },
+    progress: series([0, 0, 0, 1, 2, 2, 3]),
+    stages: { waiting: 2, inReview: 1, interview: 0, offer: 0, closed: 0 },
+    skills: SKILLS.map((skill) => ({ ...skill, jobs: Math.max(1, Math.round(skill.jobs / 3.5)) })),
+    skillJobs: 7,
+    roles: [
+      { label: 'Product Designer', applications: 2 },
+      { label: 'UX Designer', applications: 1 },
+    ],
   },
   '30d': {
     range: '30d',
-    jobsAnalyzed: { value: 24, changePct: 20 },
-    applicationsSent: { value: 12, changePct: 33 },
-    interviews: { value: 3, changePct: 200 },
-    resumeScore: { value: 78, changePct: 12, basedOn: 10 },
+    jobsAnalyzed: { value: 24, previous: 20 },
+    applicationsSent: { value: 12, previous: 9 },
+    interviewsNow: 3,
+    atsScore: { average: 78, basedOn: 10 },
     progress: series(MONTH),
-    funnel: { applications: 12, shortlisted: 6, interviews: 3, offers: 1 },
-    ...shared,
+    stages: { waiting: 5, inReview: 2, interview: 2, offer: 1, closed: 2 },
+    skills: SKILLS,
+    skillJobs: 24,
+    roles: [
+      { label: 'Product Designer', applications: 5 },
+      { label: 'UX Designer', applications: 4 },
+      { label: 'UI Designer', applications: 2 },
+      { label: 'Product Researcher', applications: 1 },
+    ],
   },
   '90d': {
     range: '90d',
-    jobsAnalyzed: { value: 58, changePct: 45 },
-    applicationsSent: { value: 31, changePct: 29 },
-    interviews: { value: 6, changePct: 100 },
-    resumeScore: { value: 76, changePct: 9, basedOn: 26 },
+    jobsAnalyzed: { value: 58, previous: 40 },
+    applicationsSent: { value: 31, previous: 24 },
+    interviewsNow: 3,
+    atsScore: { average: 76, basedOn: 26 },
     progress: series(QUARTER),
-    funnel: { applications: 31, shortlisted: 14, interviews: 6, offers: 2 },
-    ...shared,
+    stages: { waiting: 12, inReview: 5, interview: 3, offer: 2, closed: 9 },
+    skills: SKILLS.map((skill) => ({ ...skill, jobs: Math.round(skill.jobs * 2.3) })),
+    skillJobs: 58,
+    roles: [
+      { label: 'Product Designer', applications: 13 },
+      { label: 'UX Designer', applications: 10 },
+      { label: 'UI Designer', applications: 5 },
+      { label: 'Product Researcher', applications: 3 },
+    ],
   },
 };

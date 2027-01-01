@@ -1,39 +1,30 @@
-import type { InsightKind, InsightsRange } from '@nextkin/shared/models';
-import type { ComponentType, SVGProps } from 'react';
-
-import {
-  ProfileGoalsIllustration,
-  ProfileInsightsIllustration,
-  ProfileTermsIllustration,
-  SettingsLightbulbIllustration,
-} from '@/ui/illustrations';
+import type { InsightsRange, InsightsStat } from '@nextkin/shared/models';
 
 export const RANGES: readonly InsightsRange[] = ['7d', '30d', '90d'];
 
-/** The line under each stat (461:111): "vs previous 30 days". */
-export const PREVIOUS_LABEL: Record<InsightsRange, string> = {
-  '7d': 'vs previous 7 days',
-  '30d': 'vs previous 30 days',
-  '90d': 'vs previous 90 days',
+const PREVIOUS: Record<InsightsRange, string> = {
+  '7d': 'the 7 days before',
+  '30d': 'the 30 days before',
+  '90d': 'the 90 days before',
 };
+
+/** "4 more than the 30 days before": a plain count, since a percentage of a few means little. */
+export function comparedLine({ value, previous }: InsightsStat, range: InsightsRange): string {
+  const change = value - previous;
+  if (change === 0) return `Same as ${PREVIOUS[range]}`;
+  return `${Math.abs(change)} ${change > 0 ? 'more' : 'fewer'} than ${PREVIOUS[range]}`;
+}
 
 /** The chart tooltip's caption (462:28) for the window's total. */
-export const TOTAL_CAPTION: Record<InsightsRange, string> = {
-  '7d': 'Jobs analyzed this week',
-  '30d': 'Jobs analyzed this month',
-  '90d': 'Jobs analyzed this quarter',
-};
+export const TOTAL_CAPTION = 'Applications sent';
 
-/** Each AI insight's glyph (462:64-113), by what the insight is about. */
-export const INSIGHT_ART: Record<InsightKind, ComponentType<SVGProps<SVGSVGElement>>> = {
-  match: ProfileInsightsIllustration,
-  title: ProfileTermsIllustration,
-  skills: SettingsLightbulbIllustration,
-  pace: ProfileGoalsIllustration,
-};
+const STEPS = [1, 2, 3, 4, 5, 10, 15, 20, 25, 50, 100, 200, 250, 500, 1000];
 
-/** The chart's ceiling: the next ten above the highest point, so the top gridline is a round 30. */
-export const chartCeiling = (max: number): number => Math.max(10, Math.ceil(max / 10) * 10);
+/** The chart's ceiling: three even steps, so every gridline is a whole, round number. */
+export function chartCeiling(max: number): number {
+  const needed = max / 3;
+  return 3 * (STEPS.find((step) => step >= needed) ?? Math.ceil(needed / 1000) * 1000);
+}
 
 /**
  * A smooth path through the points (462:23), as a monotone cubic so the curve never overshoots a

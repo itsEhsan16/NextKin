@@ -27,20 +27,19 @@ import {
 
 import { CareerProgressChart } from '../components/CareerProgressChart';
 import {
-  AiInsightsCard,
   CardHead,
-  FunnelCard,
   insightPanel,
-  SharesCard,
+  RolesCard,
+  SkillsCard,
+  StagesCard,
   StatCard,
   InsightsSweep,
 } from '../components/InsightsCards';
-import { RecommendationCard } from '../components/RecommendationCard';
-import { PREVIOUS_LABEL, RANGES, TOTAL_CAPTION } from '../insightsLibrary';
+import { comparedLine, RANGES, TOTAL_CAPTION } from '../insightsLibrary';
 
 const rangeLabel = (range: InsightsRange) => INSIGHTS_RANGE_LABEL[range];
 
-/** "Career Progress" (462:2), with its own window: it can look further back than the page. */
+/** The applications chart (462:2), with its own window: it can look further back than the page. */
 function ProgressCard({ pageRange }: { pageRange: InsightsRange }) {
   const [range, setRange] = useState<InsightsRange | null>(null);
   const shown = range ?? pageRange;
@@ -50,11 +49,11 @@ function ProgressCard({ pageRange }: { pageRange: InsightsRange }) {
     <section aria-labelledby="insights-progress" className={insightPanel}>
       <CardHead
         id="insights-progress"
-        title="Career Progress"
-        subtitle="Your job search activity over time."
+        title="Applications over time"
+        subtitle="How many you had sent by each day."
         aside={
           <SelectField
-            label="Career Progress window"
+            label="Chart window"
             value={shown}
             options={RANGES}
             labelOf={rangeLabel}
@@ -66,10 +65,7 @@ function ProgressCard({ pageRange }: { pageRange: InsightsRange }) {
       <div className="mt-6">
         {insights.data ? (
           <div className={cn(chartLoaded && 'animate-reveal')}>
-            <CareerProgressChart
-              progress={insights.data.progress}
-              caption={TOTAL_CAPTION[insights.data.range]}
-            />
+            <CareerProgressChart progress={insights.data.progress} caption={TOTAL_CAPTION} />
           </div>
         ) : insights.isError ? (
           <StateView
@@ -91,7 +87,6 @@ function ProgressCard({ pageRange }: { pageRange: InsightsRange }) {
 const ENOUGH = 3;
 
 function Dashboard({ data, range }: { data: CareerInsights; range: InsightsRange }) {
-  const previous = PREVIOUS_LABEL[data.range];
   if (data.jobsAnalyzed.value < ENOUGH && data.applicationsSent.value === 0)
     return (
       <StateView
@@ -103,72 +98,59 @@ function Dashboard({ data, range }: { data: CareerInsights; range: InsightsRange
         className="py-16"
       />
     );
+  const scored = data.atsScore.basedOn;
   return (
     <>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           Art={ProfileTermsIllustration}
-          label="Jobs Analyzed"
-          stat={data.jobsAnalyzed}
-          footnote={previous}
+          label="Jobs analyzed"
+          value={data.jobsAnalyzed.value}
+          footnote={comparedLine(data.jobsAnalyzed, data.range)}
         />
         <StatCard
           Art={ProfilePaperPlaneIllustration}
-          label="Applications Sent"
-          stat={data.applicationsSent}
-          footnote={previous}
+          label="Applications sent"
+          value={data.applicationsSent.value}
+          footnote={comparedLine(data.applicationsSent, data.range)}
         />
         <StatCard
           Art={NavInterviewPrepIllustration}
-          label="Interviews"
-          stat={data.interviews}
-          footnote={previous}
+          label="At interview now"
+          value={data.interviewsNow}
+          footnote="From all your applications"
         />
         <StatCard
           Art={InsightsStarIllustration}
-          label="Resume Score"
-          stat={data.resumeScore}
+          label="Average ATS score"
+          value={data.atsScore.average}
           outOf={100}
-          // Says what it averages (IN-02): resume-to-job matches, each against a job (D-15).
-          footnote={`Average of ${data.resumeScore.basedOn} resume-to-job ${
-            data.resumeScore.basedOn === 1 ? 'match' : 'matches'
-          }`}
+          // Says what it averages (IN-02): resumes, each scored against a job (D-15).
+          footnote={
+            scored === 0
+              ? 'Score a resume against a job'
+              : `Across ${scored} ${scored === 1 ? 'resume' : 'resumes'} scored`
+          }
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,560fr)_minmax(0,290fr)_minmax(0,298fr)]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <ProgressCard pageRange={range} />
-        <FunnelCard funnel={data.funnel} />
-        <AiInsightsCard
-          insights={data.aiInsights}
-          basis={`From your jobs and applications in the ${rangeLabel(data.range).toLowerCase()}.`}
-        />
+        <StagesCard stages={data.stages} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,350fr)_minmax(0,340fr)_minmax(0,458fr)]">
-        <SharesCard
-          id="insights-skills"
-          title="Top Skills in Demand"
-          subtitle="Skills most commonly found in your target jobs."
-          shares={data.topSkills}
-          link={{ href: '/profile?tab=skills' as Route, label: 'Your skills' }}
-        />
-        <SharesCard
-          id="insights-roles"
-          title="Target Roles"
-          subtitle="Roles you're most likely to land."
-          shares={data.targetRoles}
-        />
-        <RecommendationCard recommendation={data.recommendation} />
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <SkillsCard skills={data.skills} jobs={data.skillJobs} />
+        <RolesCard roles={data.roles} />
       </div>
     </>
   );
 }
 
 /**
- * Insights (461:14), which replaced its coming-soon page: four stats against the window before,
- * the progress chart, the funnel and AI observations, then the skills and roles the target jobs
- * ask for and the role to aim at. One window picker drives the page; the chart has its own.
+ * Insights (461:14), which replaced its coming-soon page: four counts, the applications over
+ * time and where they stand, then the skills the jobs ask for and the roles applied to. Everything
+ * is counted from the account's own activity (`toreview.md` §324). One window picker drives the page; the chart has its own.
  */
 export function InsightsScreen() {
   const [range, setRange] = useState<InsightsRange>('30d');
@@ -221,13 +203,13 @@ export function InsightsScreen() {
               <Skeleton key={card} className="h-28 rounded-lg" />
             ))}
           </div>
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,560fr)_minmax(0,290fr)_minmax(0,298fr)]">
-            {[0, 1, 2].map((card) => (
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            {[0, 1].map((card) => (
               <Skeleton key={card} className="h-[310px] rounded-lg" />
             ))}
           </div>
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,350fr)_minmax(0,340fr)_minmax(0,458fr)]">
-            {[0, 1, 2].map((card) => (
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            {[0, 1].map((card) => (
               <Skeleton key={card} className="h-[320px] rounded-lg" />
             ))}
           </div>

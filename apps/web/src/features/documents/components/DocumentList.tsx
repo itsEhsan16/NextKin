@@ -1,5 +1,4 @@
 import type { CareerDocument } from '@nextkin/shared/models';
-import type { Route } from 'next';
 
 import { cn } from '@/lib/cn';
 import { useReveal } from '@/lib/useReveal';
@@ -21,6 +20,7 @@ export type DocumentListProps = {
   onSelect: (id: string) => void;
   onRetry: () => void;
   onReset: () => void;
+  onUpload: () => void;
 };
 
 /** The list, 16px between rows (gap-4), or a two-up grid; `DocumentsScreen` puts it in the one scroller. */
@@ -33,6 +33,7 @@ export function DocumentList({
   onSelect,
   onRetry,
   onReset,
+  onUpload,
 }: DocumentListProps) {
   // Whatever replaces the skeleton fades in; a list already cached on arrival shows at once.
   const reveal = useReveal(status !== 'pending');
@@ -69,9 +70,9 @@ export function DocumentList({
         <StateView
           art={<EmptyStateArt object="notes" />}
           title="No documents yet"
-          message="Uploading certificates and ID proofs is coming soon. Letters you write are in Resumes."
-          actionLabel="Open Resumes"
-          actionHref={'/resumes' as Route}
+          message="Keep your certificates, letters and ID proofs here, ready when a job asks for them."
+          actionLabel="Upload a document"
+          onAction={onUpload}
         />
       </div>
     );

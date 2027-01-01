@@ -59,7 +59,7 @@ describe('Sidebar', () => {
     resetMockRepos();
   });
 
-  it('pitches nothing while Pro can’t be bought, and leads to no page that isn’t built', async () => {
+  it('pitches nothing while Pro can’t be bought, and leads to the three pages now built', async () => {
     mockSales.on = false;
     resetMockRepos();
     renderWithQuery(<Sidebar />);
@@ -67,7 +67,7 @@ describe('Sidebar', () => {
     expect(await screen.findByRole('link', { name: /Applications.*\d/ })).toBeInTheDocument();
     expect(screen.queryByText('Upgrade to Pro')).toBeNull();
     for (const name of [/Insights/, /Documents/, /Interview/]) {
-      expect(screen.queryByRole('link', { name })).toBeNull();
+      expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
   });
 

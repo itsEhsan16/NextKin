@@ -1,4 +1,4 @@
-import type { CareerInsights, InsightsShare, InsightsStat } from '@nextkin/shared/models';
+import type { CareerInsights } from '@nextkin/shared/models';
 import type { Route } from 'next';
 import Link from 'next/link';
 import {
@@ -10,9 +10,7 @@ import {
 } from 'react';
 
 import { cn } from '@/lib/cn';
-import { NavAiAssistantIllustration } from '@/ui/illustrations';
-
-import { INSIGHT_ART } from '../insightsLibrary';
+import { Check } from '@/ui/lineIcons';
 import { cardPad, cardSurface } from '@/ui/Card';
 import { ProgressBar } from '@/ui/ProgressBar';
 
@@ -56,39 +54,19 @@ export function CardLink({ href, children }: { href: Route; children: ReactNode 
   );
 }
 
-/** The green change pill (461:108); a fall reads in red, no change in grey. */
-function Change({ pct }: { pct: number }) {
-  const tone =
-    pct > 0
-      ? 'bg-success-surface text-success-text'
-      : pct < 0
-        ? 'bg-danger-50 text-danger-text'
-        : 'bg-surface-muted text-text-tertiary';
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption-m font-semibold',
-        tone,
-      )}
-    >
-      <span aria-hidden>{pct > 0 ? '↑' : pct < 0 ? '↓' : '→'}</span>
-      <span className="sr-only">{pct > 0 ? 'up' : pct < 0 ? 'down' : 'no change'}</span>
-      {Math.abs(pct)}%
-    </span>
-  );
-}
-
-/** One of the four stats (461:88): the board's art, the name, the figure and its change. */
+/** One of the four stats (461:88): the board's art, the name, the figure and the line that
+ * says what it counts. */
 export function StatCard({
   Art,
   label,
-  stat,
+  value,
   outOf,
   footnote,
 }: {
   Art: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
-  stat: InsightsStat;
+  /** A dash where there is nothing to average yet. */
+  value: number | null;
   outOf?: number;
   footnote: string;
 }) {
@@ -99,12 +77,11 @@ export function StatCard({
         <p className="text-body-m font-medium text-text-secondary">{label}</p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className="text-display-l text-text-primary">
-            {stat.value}
-            {outOf != null && (
+            {value ?? '–'}
+            {outOf != null && value != null && (
               <span className="ml-1 text-title-l font-medium text-neutral-400">/ {outOf}</span>
             )}
           </span>
-          <Change pct={stat.changePct} />
         </p>
         <p className="mt-0.5 text-body-s font-medium text-text-tertiary">{footnote}</p>
       </div>
@@ -132,124 +109,123 @@ function Bar({ pct, label, strong }: { pct: number; label: string; strong?: bool
   );
 }
 
-/** "Application Funnel" (462:29): each stage's count and its share of the applications. */
-export function FunnelCard({ funnel }: { funnel: CareerInsights['funnel'] }) {
-  const base = Math.max(funnel.applications, 1);
-  const stages: [string, number][] = [
-    ['Applications', funnel.applications],
-    // The app's own stage word (IN-07): Applications says In Review, not "Shortlisted".
-    ['In review', funnel.shortlisted],
-    ['Interviews', funnel.interviews],
-    ['Offers', funnel.offers],
+/** Where the window's applications stand today: each stage's count beside its share of them. */
+export function StagesCard({ stages }: { stages: CareerInsights['stages'] }) {
+  const rows: [string, number][] = [
+    ['Waiting', stages.waiting],
+    ['In review', stages.inReview],
+    ['Interview', stages.interview],
+    ['Offer', stages.offer],
+    ['Closed', stages.closed],
   ];
+  const sent = rows.reduce((sum, [, count]) => sum + count, 0);
   return (
-    <section aria-labelledby="insights-funnel" className={insightPanel}>
+    <section aria-labelledby="insights-stages" className={insightPanel}>
       <CardHead
-        id="insights-funnel"
-        title="Application Funnel"
-        subtitle="From application to offer."
+        id="insights-stages"
+        title="Where they stand"
+        subtitle="The applications you sent, as they are today."
       />
-      <dl className="mt-8 flex flex-col gap-[30px]">
-        {stages.map(([stage, count]) => {
-          const pct = Math.round((count / base) * 100);
-          return (
-            <div key={stage} className="flex items-center gap-2">
-              <dt className="w-[84px] shrink-0 text-body-m font-medium text-text-primary">
-                {stage}
-              </dt>
-              <dd className="flex flex-1 items-center gap-2">
-                <span className="w-6 text-right text-body-l font-bold text-text-primary">
-                  {count}
-                </span>
-                <Bar pct={pct} label={`${stage}: ${pct}% of applications`} />
-                <span className="w-10 text-right text-body-m font-medium text-text-secondary">
-                  {pct}%
-                </span>
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-    </section>
-  );
-}
-
-/** "AI Insights" (462:52): four observations, each under the board's glyph for its subject. */
-export function AiInsightsCard({
-  insights,
-  basis,
-}: {
-  insights: CareerInsights['aiInsights'];
-  /** What the observations are drawn from, said under them (IN-10, "show the source"). */
-  basis: string;
-}) {
-  return (
-    <section aria-labelledby="insights-ai" className={insightPanel}>
-      <div className="flex items-center gap-3">
-        <NavAiAssistantIllustration aria-hidden className="h-auto w-[30px] shrink-0" />
-        <h2 id="insights-ai" className="flex-1 text-title-l text-text-primary">
-          AI Insights
-        </h2>
-        <span className="rounded-full bg-surface-brand-strong px-2.5 py-1 text-micro font-semibold text-text-brand">
-          Powered by AI
-        </span>
-      </div>
-      <ul className="mt-5 flex flex-col gap-4">
-        {insights.map(({ kind, text }) => {
-          const Art = INSIGHT_ART[kind];
-          return (
-            <li key={kind} className="flex items-start gap-3">
-              <span aria-hidden className="flex w-9 shrink-0 justify-center pt-0.5">
-                <Art className="h-auto w-9" />
-              </span>
-              <p className="text-body-m font-medium leading-[19px] text-text-primary">{text}</p>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-4 text-caption-m text-text-tertiary">{basis}</p>
-    </section>
-  );
-}
-
-/** "Top Skills in Demand" and "Target Roles" (463:2, 463:25): five shares as bars. */
-export function SharesCard({
-  id,
-  title,
-  subtitle,
-  shares,
-  link,
-}: {
-  id: string;
-  title: string;
-  subtitle: string;
-  shares: InsightsShare[];
-  /** Where the card leads: Top Skills to the profile's skills (`toreview.md` §102). */
-  link?: { href: Route; label: string };
-}) {
-  return (
-    <section aria-labelledby={id} className={insightPanel}>
-      <CardHead
-        id={id}
-        title={title}
-        subtitle={subtitle}
-        aside={link && <CardLink href={link.href}>{link.label}</CardLink>}
-      />
-      <dl className="mt-8 flex flex-col gap-[26px]">
-        {shares.map(({ label, pct }, index) => (
-          <div key={label} className="flex items-center gap-3">
-            <dt className="w-[132px] shrink-0 truncate text-body-m font-medium text-text-primary">
-              {label}
-            </dt>
+      <dl className="mt-8 flex flex-col gap-6">
+        {rows.map(([stage, count]) => (
+          <div key={stage} className="flex items-center gap-3">
+            <dt className="w-[72px] shrink-0 text-body-m font-medium text-text-primary">{stage}</dt>
             <dd className="flex flex-1 items-center gap-3">
-              <Bar pct={pct} label={`${label}: ${pct}%`} strong={index === 0} />
-              <span className="w-9 text-right text-body-m font-medium text-text-secondary">
-                {pct}%
+              <Bar
+                pct={sent === 0 ? 0 : (count / sent) * 100}
+                label={`${stage}: ${count} of ${sent}`}
+                strong={stage === 'Interview' || stage === 'Offer'}
+              />
+              <span className="w-6 text-right text-body-l font-bold text-text-primary">
+                {count}
               </span>
             </dd>
           </div>
         ))}
       </dl>
+    </section>
+  );
+}
+
+/** The skills the jobs read in the window ask for, and whether the profile has each. */
+export function SkillsCard({ skills, jobs }: { skills: CareerInsights['skills']; jobs: number }) {
+  return (
+    <section aria-labelledby="insights-skills" className={insightPanel}>
+      <CardHead
+        id="insights-skills"
+        title="Skills your jobs ask for"
+        subtitle={`From the ${jobs} ${jobs === 1 ? 'job' : 'jobs'} you analyzed.`}
+        aside={<CardLink href={'/profile#skills' as Route}>Your skills</CardLink>}
+      />
+      <dl className="mt-7 flex flex-col gap-5">
+        {skills.map(({ label, jobs: asking, onProfile }) => (
+          <div key={label} className="flex items-center gap-4">
+            <dt className="w-[150px] shrink-0 truncate text-body-m font-medium text-text-primary">
+              {label}
+            </dt>
+            <dd className="flex min-w-0 flex-1 items-center gap-4">
+              <Bar
+                pct={jobs === 0 ? 0 : (asking / jobs) * 100}
+                label={`${label}: ${asking} of ${jobs} jobs`}
+                strong={onProfile}
+              />
+              <span className="w-[74px] shrink-0 text-right text-body-s text-text-secondary">
+                {asking} of {jobs}
+              </span>
+              <span className="w-[118px] shrink-0 text-body-s">
+                {onProfile ? (
+                  <span className="inline-flex items-center gap-1.5 font-medium text-success-text">
+                    <Check aria-hidden className="size-3.5" />
+                    On your profile
+                  </span>
+                ) : (
+                  <span className="text-text-tertiary">Not on your profile</span>
+                )}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** The titles applied to in the window, by how often. */
+export function RolesCard({ roles }: { roles: CareerInsights['roles'] }) {
+  const most = Math.max(...roles.map((role) => role.applications), 1);
+  return (
+    <section aria-labelledby="insights-roles" className={insightPanel}>
+      <CardHead
+        id="insights-roles"
+        title="Roles you applied for"
+        subtitle="By job title, most often first."
+        aside={<CardLink href={'/applications' as Route}>View all</CardLink>}
+      />
+      {roles.length === 0 ? (
+        <p className="mt-7 text-body-m text-text-secondary">
+          Mark a job as applied and its title shows here.
+        </p>
+      ) : (
+        <dl className="mt-7 flex flex-col gap-5">
+          {roles.map(({ label, applications }, index) => (
+            <div key={label} className="flex items-center gap-3">
+              <dt className="w-[140px] shrink-0 truncate text-body-m font-medium text-text-primary">
+                {label}
+              </dt>
+              <dd className="flex flex-1 items-center gap-3">
+                <Bar
+                  pct={(applications / most) * 100}
+                  label={`${label}: ${applications}`}
+                  strong={index === 0}
+                />
+                <span className="w-6 text-right text-body-l font-bold text-text-primary">
+                  {applications}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   );
 }

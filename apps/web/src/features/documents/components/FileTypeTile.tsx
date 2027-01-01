@@ -10,6 +10,8 @@ const INK: Record<CareerDocumentFormat, string> = {
   docx: 'bg-file-docx',
   xlsx: 'bg-file-xlsx',
   jpg: 'bg-file-jpg',
+  png: 'bg-file-jpg',
+  txt: 'bg-file-docx',
 };
 
 const GROUND: Record<CareerDocumentFormat, string> = {
@@ -17,6 +19,8 @@ const GROUND: Record<CareerDocumentFormat, string> = {
   docx: 'bg-brand-50',
   xlsx: 'bg-neutral-100',
   jpg: 'bg-neutral-50',
+  png: 'bg-neutral-50',
+  txt: 'bg-brand-50',
 };
 
 /**

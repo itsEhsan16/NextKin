@@ -15,7 +15,7 @@ import { pressable } from '@/ui/pressable';
 import { AccountMenu } from './AccountMenu';
 import { NotificationsPanel } from '@/features/notifications/components/NotificationsPanel';
 
-import { CREATE_RESUME_EVENT } from './topBarEvents';
+import { CREATE_RESUME_EVENT, UPLOAD_DOCUMENT_EVENT } from './topBarEvents';
 import { OPEN_SIDEBAR_EVENT } from './useSidebarRail';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
@@ -46,6 +46,12 @@ const BY_PATH: Record<string, { upload?: UploadAction; inBar?: boolean }> = {
     upload: { label: 'Create New Resume', href: null, event: CREATE_RESUME_EVENT },
     inBar: true,
   },
+  '/documents': {
+    upload: { label: 'Upload document', href: null, event: UPLOAD_DOCUMENT_EVENT },
+    inBar: true,
+  },
+  '/insights': { inBar: true },
+  '/interview': { inBar: true },
   '/profile': { inBar: true },
   '/help': { inBar: true },
   '/assistant': { inBar: true },

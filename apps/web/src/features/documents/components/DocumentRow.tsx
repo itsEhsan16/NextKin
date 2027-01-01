@@ -3,14 +3,12 @@ import type { CareerDocument } from '@nextkin/shared/models';
 import { useId } from 'react';
 
 import { cn } from '@/lib/cn';
-import { iconButton } from '@/ui/iconButton';
-import { MoreVerticalIcon } from '@/ui/icons';
 import { Tag } from '@/ui/Tag';
 import { cardFaceHover, cardFaceMotion } from '@/ui/pressable';
 
 import { documentMeta, KIND_LABEL, KIND_TONE, type DocumentView } from '../documentLibrary';
+import { DocumentMenu } from './DocumentMenu';
 import { FileTypeTile } from './FileTypeTile';
-import { Soon, soonControl } from '@/ui/Soon';
 
 export type DocumentRowProps = {
   document: CareerDocument;
@@ -28,23 +26,7 @@ export type DocumentRowProps = {
  */
 export function DocumentRow({ document, selected, onSelect, view }: DocumentRowProps) {
   const metaId = useId();
-  const kebab = (
-    // Drawn on every row (286:2130) with no menu behind it; inert, like the other lists' kebabs.
-    <Soon>
-      <button
-        aria-disabled="true"
-        type="button"
-        aria-label="More options"
-        className={cn(
-          iconButton,
-          'pointer-events-auto -mr-2 -mt-1.5 text-text-tertiary hover:text-text-primary',
-          soonControl,
-        )}
-      >
-        <MoreVerticalIcon className="size-4" />
-      </button>
-    </Soon>
-  );
+  const kebab = <DocumentMenu document={document} />;
 
   return (
     <div className="group/card relative h-full">

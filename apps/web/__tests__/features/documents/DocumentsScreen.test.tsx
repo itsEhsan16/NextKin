@@ -20,7 +20,7 @@ const BOARD_ROWS = [
 /** Every row's select button, in list order. The kebabs are the list's only other buttons. */
 const rowNames = () =>
   within(screen.getByRole('list', { name: 'Documents' }))
-    .getAllByRole('button', { name: (name) => name !== 'More options' })
+    .getAllByRole('button', { name: (name) => !name.startsWith('More options') })
     .map((button) => button.getAttribute('aria-label'));
 
 const row = (name: string) => {
@@ -64,7 +64,7 @@ describe('DocumentsScreen', () => {
     expect(screen.getByRole('tab', { name: 'All Documents', selected: true })).toBeInTheDocument();
   });
 
-  it("lists the board's seven rows first and opens the certificate", async () => {
+  it("lists the board's seven rows first and opens the newest", async () => {
     renderWithQuery(<DocumentsScreen />);
     await settle();
 
@@ -95,29 +95,10 @@ describe('DocumentsScreen', () => {
     expect(
       within(panel).getByText('Certificate • 2.4 MB • Updated 2 days ago'),
     ).toBeInTheDocument();
-    expect(within(panel).getByRole('link', { name: 'Open' })).toHaveAttribute(
-      'href',
-      '/documents/doc_swe_certificate',
-    );
-    for (const name of ['Download', 'Share', 'More actions']) {
-      expect(within(panel).getByRole('button', { name })).toBeInTheDocument();
-    }
-
-    // The certificate, as 286:2251 draws it.
-    for (const text of [
-      'Google Career Certificates',
-      'Software Engineering',
-      'George Smith',
-      'Mar 15, 2024',
-      'Date of completion',
-      'Thomas Kurian',
-      'CEO, Google Cloud',
-    ]) {
-      expect(within(panel).getByText(text)).toBeInTheDocument();
-    }
-    expect(
-      within(panel).getByText(/^has successfully completed the Google Software Engineering/),
-    ).toBeInTheDocument();
+    for (const name of ['Open', 'Download'])
+      expect(within(panel).getByRole('button', { name })).toBeEnabled();
+    // A file like an ID is not for a public link, and nothing here says "Coming soon".
+    expect(within(panel).queryByRole('button', { name: 'Share' })).toBeNull();
 
     // No attach exists: applying is on the employer's site (DC-13).
     expect(screen.getByRole('link', { name: /Find a job to send it with/ })).toHaveAttribute(
@@ -136,7 +117,7 @@ describe('DocumentsScreen', () => {
     expect(rowNames()).toEqual(['Passport', 'Aadhaar Card']);
     // The card follows the list, and says when it can't draw the file.
     const panel = await panelFor('Passport');
-    expect(within(panel).getByText('No preview for this file')).toBeInTheDocument();
+    expect(within(panel).getByText('PDF file')).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Other (3)' }));
     expect(rowNames()).toEqual(['Portfolio Links', 'Resume - Product Designer', 'Profile Photo']);
@@ -200,7 +181,30 @@ describe('DocumentsScreen', () => {
 
     await user.click(screen.getByRole('button', { name: 'Profile Photo' }));
     const panel = await panelFor('Profile Photo');
-    expect(within(panel).getByRole('img', { name: 'Profile Photo' })).toBeInTheDocument();
+    expect(
+      await within(panel).findByRole('img', { name: 'Profile Photo' }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+  });
+
+  it('adds a file, opens it, and deletes it after asking', async () => {
+    const user = userEvent.setup();
+    URL.createObjectURL = jest.fn(() => 'blob:licence');
+    URL.revokeObjectURL = jest.fn();
+    renderWithQuery(<DocumentsScreen />);
+    await settle();
+
+    const file = new File(['%PDF-1.4'], 'Driving licence.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByLabelText('Upload a document'), file);
+    await panelFor('Driving licence');
+    expect(screen.getByText('13 documents')).toBeInTheDocument();
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'More options for Driving licence' })[0]!,
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete document' }));
+    expect(await screen.findByText('12 documents', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.queryByText('Driving licence')).toBeNull();
   });
 
   it('shows an empty state when there are no documents at all', async () => {

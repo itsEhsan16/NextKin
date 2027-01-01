@@ -1,13 +1,11 @@
 import type { CareerDocument } from '@nextkin/shared/models';
 import type { Route } from 'next';
-import Link from 'next/link';
 
 import { cn } from '@/lib/cn';
-import { ArrowRight } from '@/ui/lineIcons';
+import { LinkExternal01 } from '@/ui/lineIcons';
 import { useReveal } from '@/lib/useReveal';
 import { AiCallout } from '@/ui/AiCallout';
-import { DownloadIcon, EllipsisIcon, LinkIcon, MoreVerticalIcon, SendIcon } from '@/ui/icons';
-import { iconButton } from '@/ui/iconButton';
+import { DownloadIcon, SendIcon } from '@/ui/icons';
 import { Skeleton } from '@/ui/Skeleton';
 import { emptyDetail } from '@/ui/EmptyPanel';
 import { PickHint } from '@/ui/PickHint';
@@ -16,9 +14,9 @@ import { StateView } from '@/ui/StateView';
 import { documentMeta } from '../documentLibrary';
 import { DocumentPreview } from './DocumentPreview';
 import { FileTypeTile } from './FileTypeTile';
-import { applyCopy, useLetterJob } from '../useLetterJob';
+import { useDocumentFile } from '../useDocumentFiles';
+import { DocumentMenu } from './DocumentMenu';
 import { cardSurface, cardSurfaceLoading } from '@/ui/Card';
-import { Soon, soonControl } from '@/ui/Soon';
 import { BUTTON_VARIANT } from '@/ui/buttonStyles';
 
 export type DocumentDetailPanelProps = {
@@ -47,8 +45,6 @@ export function DocumentDetailPanel({
   className,
 }: DocumentDetailPanelProps) {
   const reveal = useReveal(status === 'success', document?.id);
-  const applyHref = useLetterJob(document);
-  const apply = document ? applyCopy(document, applyHref) : undefined;
 
   return (
     <div
@@ -117,9 +113,9 @@ export function DocumentDetailPanel({
           <div className="mt-4">
             <AiCallout
               tone="muted"
-              title={apply?.title ?? ''}
-              message={apply?.message ?? ''}
-              href={applyHref}
+              title="Find a job to send it with"
+              message="You apply on the employer’s site. Open a job to see where."
+              href={'/jobs' as Route}
               icon={<SendIcon className="size-5 shrink-0 text-brand-600" />}
             />
           </div>
@@ -130,11 +126,12 @@ export function DocumentDetailPanel({
 }
 
 /**
- * The open document (286:2218): tile, name and meta line, the four actions, then the document
- * itself. Open goes to the document viewer (563:1377). Download and Share need the file, which the
- * mock doesn't hold, so they say "Coming soon", like the kebabs (`toreview.md` §102).
+ * The open document (286:2218): tile, name, meta line and menu, then Open, which shows the file in
+ * its own tab, and Download. The board's Share is left out: a certificate or an ID is not something
+ * to hand a public link to (`toreview.md` §324).
  */
 function DocumentDetailCard({ document, reveal }: { document: CareerDocument; reveal: boolean }) {
+  const file = useDocumentFile(document);
   return (
     <section
       aria-label={document.title}
@@ -147,69 +144,28 @@ function DocumentDetailCard({ document, reveal }: { document: CareerDocument; re
           <h2 className="text-h2 text-text-primary">{document.title}</h2>
           <p className="mt-1 text-body-m text-text-tertiary">{documentMeta(document)}</p>
         </div>
-        <Soon>
-          <button
-            aria-disabled="true"
-            type="button"
-            aria-label="More options"
-            className={cn(
-              iconButton,
-              '-mr-2 -mt-1 self-start text-text-tertiary hover:text-text-primary',
-              soonControl,
-            )}
-          >
-            <MoreVerticalIcon className="size-4" />
-          </button>
-        </Soon>
+        <DocumentMenu document={document} />
       </div>
 
-      {/* One row from 1024: below 1280 Download and Share drop their icons, and a narrower card wraps (DC-16). Open stays in this tab, so its arrow says so
-          (DC-15); Download and Share read as unavailable, not just say it on hover. */}
       <div className="mt-5 flex flex-wrap gap-2.5">
-        <Link
-          href={`/documents/${document.id}` as Route}
+        <button
+          type="button"
+          disabled={file.busy}
+          onClick={file.open}
           className={cn(BUTTON_VARIANT.primary, ACTION)}
         >
           Open
-          <ArrowRight aria-hidden className="size-4 shrink-0" />
-        </Link>
-        <Soon>
-          <button
-            aria-disabled="true"
-            type="button"
-            className={cn(BUTTON_VARIANT.secondary, ACTION, soonControl)}
-          >
-            <DownloadIcon
-              aria-hidden
-              className="size-4 shrink-0 text-text-secondary max-xl:hidden"
-            />
-            Download
-          </button>
-        </Soon>
-        <Soon>
-          <button
-            aria-disabled="true"
-            type="button"
-            className={cn(BUTTON_VARIANT.secondary, ACTION, soonControl)}
-          >
-            <LinkIcon aria-hidden className="size-4 shrink-0 text-text-secondary max-xl:hidden" />
-            Share
-          </button>
-        </Soon>
-        <Soon>
-          <button
-            aria-disabled="true"
-            type="button"
-            aria-label="More actions"
-            className={cn(
-              soonControl,
-              BUTTON_VARIANT.secondary,
-              'size-control-lg shrink-0 rounded-full',
-            )}
-          >
-            <EllipsisIcon className="size-4 text-text-secondary" />
-          </button>
-        </Soon>
+          <LinkExternal01 aria-hidden className="size-4 shrink-0" />
+        </button>
+        <button
+          type="button"
+          disabled={file.busy}
+          onClick={file.download}
+          className={cn(BUTTON_VARIANT.secondary, ACTION)}
+        >
+          <DownloadIcon aria-hidden className="size-4 shrink-0 text-text-secondary" />
+          Download
+        </button>
       </div>
 
       <div className="mt-5">

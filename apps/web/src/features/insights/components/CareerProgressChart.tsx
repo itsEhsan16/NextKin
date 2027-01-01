@@ -13,7 +13,7 @@ const H = 170;
 const TICKS = 5;
 
 /**
- * Jobs analyzed over the window (462:8): gridlines at quarters of a round ceiling, the curve over
+ * Applications so far in the window (462:8): gridlines at quarters of a round ceiling, the curve over
  * a fading fill, five dates under it, and a tooltip on the latest day — or on whichever day the
  * pointer is over.
  */

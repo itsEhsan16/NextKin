@@ -2,13 +2,15 @@
 
 import type { CareerDocument } from '@nextkin/shared/models';
 import { queryPhase, useDocuments } from '@nextkin/shared/queries';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 import { cn } from '@/lib/cn';
+import { UPLOAD_DOCUMENT_EVENT } from '@/navigation/topBarEvents';
 import { PageHeader } from '@/navigation/PageHeader';
 import { pageFillInBar, pageFrameInBar } from '@/ui/pageFrame';
 import { PillTabs } from '@/ui/PillTabs';
 import { ResultsBar } from '@/ui/ResultsBar';
+import { Spinner } from '@/ui/Spinner';
 import { StateView } from '@/ui/StateView';
 
 import { DocumentDetailPanel } from '../components/DocumentDetailPanel';
@@ -25,6 +27,7 @@ import {
   type DocumentTab,
   type DocumentView,
 } from '../documentLibrary';
+import { DOCUMENT_ACCEPT, useUploadDocument } from '../useDocumentFiles';
 
 const NONE: CareerDocument[] = [];
 
@@ -46,6 +49,21 @@ export function DocumentsScreen() {
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
 
   const documents = useDocuments();
+
+  // A file just added opens, whatever the list was narrowed to.
+  const picker = useRef<HTMLInputElement>(null);
+  const { upload, uploading } = useUploadDocument((added) => {
+    setTab('all');
+    setSearch('');
+    setSort('updated');
+    setSelectedId(added.id);
+  });
+  const pick = () => picker.current?.click();
+  useEffect(() => {
+    const open = () => picker.current?.click();
+    window.addEventListener(UPLOAD_DOCUMENT_EVENT, open);
+    return () => window.removeEventListener(UPLOAD_DOCUMENT_EVENT, open);
+  }, []);
 
   const all = documents.data ?? NONE;
   // The field echoes every keystroke at once; the list follows at a lower priority, so typing
@@ -75,6 +93,18 @@ export function DocumentsScreen() {
     <div className={cn(pageFrameInBar, pageFillInBar, 'flex flex-col')}>
       {/* The page's plain name; the work starts under it (owner, 2026-12-14: headers said the same thing three times). */}
       <PageHeader title="Documents" />
+      <input
+        ref={picker}
+        type="file"
+        accept={DOCUMENT_ACCEPT}
+        aria-label="Upload a document"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file && !uploading) upload(file);
+        }}
+      />
 
       {/* A list that never loaded is one error with one retry, not one per column; the user query
           no longer gates the page (redesign R6d). */}
@@ -103,6 +133,7 @@ export function DocumentsScreen() {
               counts={listStatus === 'success' ? counts : undefined}
               onChange={setTab}
               label="Document types"
+              compact
             />
             <ResultsBar
               count={listStatus === 'success' ? visible.length : undefined}
@@ -117,6 +148,18 @@ export function DocumentsScreen() {
             {/* The page's one scroller, 8px wider than the column either side so the selected
               row's ring and shadow aren't clipped. */}
             <div className="-mx-2 -mt-1 min-h-0 flex-1 overflow-y-auto px-2 pb-5 pt-1">
+              {uploading && (
+                <p
+                  role="status"
+                  className="mb-4 flex items-center gap-3 rounded-lg border border-border-brand bg-surface-brand px-5 py-4 text-body-m text-text-secondary"
+                >
+                  <Spinner />
+                  <span className="min-w-0 truncate">
+                    Uploading and checking{' '}
+                    <span className="font-semibold text-text-primary">{uploading}</span>
+                  </span>
+                </p>
+              )}
               <DocumentList
                 documents={visible}
                 status={listStatus}
@@ -126,6 +169,7 @@ export function DocumentsScreen() {
                 onSelect={setSelectedId}
                 onRetry={() => void documents.refetch()}
                 onReset={reset}
+                onUpload={pick}
               />
             </div>
           </div>

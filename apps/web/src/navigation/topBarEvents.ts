@@ -5,3 +5,6 @@
  * action lives).
  */
 export const CREATE_RESUME_EVENT = 'nextkin:create-resume';
+
+/** Opens the file picker on the Documents page. */
+export const UPLOAD_DOCUMENT_EVENT = 'nextkin:upload-document';

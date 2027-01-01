@@ -3,60 +3,45 @@ import userEvent from '@testing-library/user-event';
 
 import { resetMockRepos } from '@nextkin/shared/repos';
 
+import { chartCeiling, comparedLine } from '@/features/insights/insightsLibrary';
 import { InsightsScreen } from '@/features/insights/screens/InsightsScreen';
 import { renderWithQuery, SETTLE_MS } from '../../../testSupport/render';
 
 const wait = { timeout: SETTLE_MS.normal * 3 };
+const card = (name: string) => within(screen.getByRole('region', { name }));
 
 describe('InsightsScreen (461:14)', () => {
   beforeEach(() => {
     resetMockRepos();
   });
 
-  it('draws the board’s thirty days', async () => {
+  it('counts what the account did, and claims nothing else', async () => {
     renderWithQuery(<InsightsScreen />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Insights' })).toBeInTheDocument();
+    await screen.findByRole('region', { name: 'Jobs analyzed' }, wait);
 
-    const jobs = await screen.findByRole('region', { name: 'Jobs Analyzed' }, wait);
-    expect(within(jobs).getByText('24')).toBeInTheDocument();
-    expect(within(jobs).getByText('vs previous 30 days')).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: 'Interviews' })).getByText(/200%/),
-    ).toBeInTheDocument();
-    expect(
-      // Says what it averages (redesign R7a, IN-02), not a vague "10+".
-      within(screen.getByRole('region', { name: 'Resume Score' })).getByText(
-        /^Average of \d+ resume-to-job match/,
-      ),
-    ).toBeInTheDocument();
-
-    const funnel = screen.getByRole('region', { name: 'Application Funnel' });
-    expect(within(funnel).getByText('Offers')).toBeInTheDocument();
-    expect(within(funnel).getByText('8%')).toBeInTheDocument();
-
-    expect(screen.getByText(/You often miss key skills/)).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: 'Top Skills in Demand' })).getByText('92%'),
-    ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('region', { name: 'Target Roles' })).getByText('Product Researcher'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /View Matched Jobs/ })).toHaveAttribute(
-      'href',
-      '/jobs',
-    );
+    expect(card('Jobs analyzed').getByText('24')).toBeInTheDocument();
+    expect(card('Jobs analyzed').getByText('4 more than the 30 days before')).toBeInTheDocument();
+    expect(card('Average ATS score').getByText('Across 10 resumes scored')).toBeInTheDocument();
+    expect(card('Where they stand').getByLabelText('Offer: 1 of 12')).toBeInTheDocument();
+    expect(card('Skills your jobs ask for').getByText('22 of 24')).toBeInTheDocument();
+    expect(card('Roles you applied for').getByText('Product Researcher')).toBeInTheDocument();
+    // The old page's invented claims (audit C2).
+    expect(screen.queryByText(/%|more likely|average!|match your profile best/)).toBeNull();
   });
 
   it('switches the window', async () => {
     const user = userEvent.setup();
     renderWithQuery(<InsightsScreen />);
-    await screen.findByRole('region', { name: 'Jobs Analyzed' }, wait);
+    await screen.findByRole('region', { name: 'Jobs analyzed' }, wait);
 
     await user.click(screen.getByRole('button', { name: 'Insights window: Last 30 days' }));
     await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Last 90 days' }));
+    expect(await card('Jobs analyzed').findByText('58', {}, wait)).toBeInTheDocument();
+  });
 
-    const jobs = screen.getByRole('region', { name: 'Jobs Analyzed' });
-    expect(await within(jobs).findByText('58', {}, wait)).toBeInTheDocument();
-    expect(within(jobs).getByText('vs previous 90 days')).toBeInTheDocument();
+  it('compares in plain counts and draws whole-number gridlines', () => {
+    expect(comparedLine({ value: 2, previous: 5 }, '7d')).toBe('3 fewer than the 7 days before');
+    expect(comparedLine({ value: 5, previous: 5 }, '90d')).toBe('Same as the 90 days before');
+    expect([0, 1, 12, 31, 5000].map(chartCeiling)).toEqual([3, 3, 12, 45, 6000]);
   });
 });

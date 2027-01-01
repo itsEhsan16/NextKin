@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation';
+import { DocumentsScreen } from '@/features/documents/screens/DocumentsScreen';
 
-/** Documents is off the menu until files can be stored (`toreview.md` §321). Old links land on Home. */
 export default function DocumentsPage() {
-  redirect('/');
+  return <DocumentsScreen />;
 }
