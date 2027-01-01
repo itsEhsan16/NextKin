@@ -21362,7 +21362,7 @@ Merged to main and deployed 2027-01-01 (`8a19f758`, with Phase 0; 477 s, images 
 
 
 ## §322 — Phase 2 of the audit fixes: privacy, access and AI limits (built and deployed 2027-01-01)
-Merged to main and deployed (`2875e0c9`, 537 s), then migration `0065`. Deep health 200, all six services rolled out, 23 alarms OK, no errors logged. The signed-in pages were not checked live. The landing's job-link fix shipped with it. **No alarm email is set** (`AlarmEmail` is empty), so alarms reach nobody until it is.
+Merged to main and deployed (`2875e0c9`, 537 s), then migration `0065`. Deep health 200, all six services rolled out, 23 alarms OK, no errors logged. The signed-in pages were not checked live. The landing's job-link fix shipped with it. The alarm email was set the same day (`AlarmEmail`, kept by later deploys); AWS sends nothing until its confirmation link is clicked.
 - **Free grants end on their date (A1).** Only a grant with no Stripe subscription ends this way, so a late Stripe event never drops someone who pays.
 - **The seed (A2)** adds plans but never overwrites them. The full seed is refused on the live stack; `--reference-only` and `--staff-create` still run.
 - **Staff access (A3, L19)** can be turned off and on. You can't turn off yourself or the last super admin. A failed invite email is now said to have failed.
