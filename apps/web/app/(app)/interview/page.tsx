@@ -1,6 +1,11 @@
-import { redirect } from 'next/navigation';
+import { InterviewListScreen } from '@/features/interview/screens/InterviewListScreen';
+import { PageTransition } from '@/ui/PageTransition';
 
-/** Interview Prep is in the phone app; the web version is not built yet (`toreview.md` §321). Old links land on Home. */
+/** Interview Prep: the practice sets (V2 §7.15). */
 export default function InterviewPage() {
-  redirect('/');
+  return (
+    <PageTransition>
+      <InterviewListScreen />
+    </PageTransition>
+  );
 }

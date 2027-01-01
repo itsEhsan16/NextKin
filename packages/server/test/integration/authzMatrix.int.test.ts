@@ -57,6 +57,7 @@ const MATRIX: Record<string, Entry> = {
   'POST /api/v1/me/email/confirm': { access: 'user', body: { code: '000000' } },
   'GET /api/v1/me/security': { access: 'user' },
   'GET /api/v1/me/dashboard': { access: 'user' },
+  'GET /api/v1/me/insights': { access: 'user' },
   'GET /api/v1/me/activity': { access: 'user' },
   'GET /api/v1/me/connected-accounts': { access: 'user' },
   'DELETE /api/v1/me/connected-accounts/{provider}': { access: 'user' },

@@ -1,4 +1,5 @@
 import { InterviewPracticeScreen } from '@/features/interview/screens/InterviewPracticeScreen';
+import { PageTransition } from '@/ui/PageTransition';
 
 export default async function InterviewPracticePage({
   params,
@@ -6,5 +7,9 @@ export default async function InterviewPracticePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <InterviewPracticeScreen id={decodeURIComponent(id)} />;
+  return (
+    <PageTransition>
+      <InterviewPracticeScreen id={decodeURIComponent(id)} />
+    </PageTransition>
+  );
 }

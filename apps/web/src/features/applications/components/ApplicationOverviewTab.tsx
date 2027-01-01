@@ -2,6 +2,7 @@ import type { ApplicationWithJob, Job } from '@nextkin/shared/models';
 import { EMPLOYMENT_TYPE_LABEL, REMOTE_TYPE_LABEL } from '@nextkin/shared/models';
 import Link from 'next/link';
 
+import { ApplicationPractice } from '@/features/interview/components/ApplicationPractice';
 import { jobHref } from '@/features/jobs/jobHref';
 import { formatCoarseAge, formatSalaryBand, formatShortDate } from '@/lib/format';
 import { DetailRow } from '@/ui/DetailRow';
@@ -68,6 +69,12 @@ export function ApplicationOverviewTab({ row, stage }: ApplicationOverviewTabPro
           </DetailRow>
         )}
       </dl>
+
+      {stage === 'interview' && (
+        <div className="mt-5">
+          <ApplicationPractice row={row} />
+        </div>
+      )}
 
       <h3 className="mt-6 text-title-l font-semibold text-neutral-800">Job description</h3>
       <p className="mt-2 text-prose text-text-secondary">{job.description}</p>

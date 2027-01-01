@@ -13,11 +13,13 @@ import {
   userSchema,
 } from '@nextkin/shared/schemas/account';
 import { acceptedSchema } from '@nextkin/shared/schemas/auth';
+import { careerInsightsSchema, insightsQuerySchema } from '@nextkin/shared/schemas/insights';
 import { pageQuerySchema, pageSchema } from '@nextkin/shared/schemas/page';
 import type { IdentityProvider } from '../../auth/ports/identity';
 import { authErrorToApp } from '../../auth/service';
 import type { Database } from '../../db/database';
 import * as account from '../../services/account';
+import { getInsights } from '../../services/insights';
 import type { ApiEnv } from '../env';
 import { errors } from '../errors';
 import { requireAuth } from '../middleware/guards';
@@ -117,6 +119,11 @@ export function accountRoutes(deps: AccountDeps): OpenAPIHono<ApiEnv> {
       const signIn = user ? await deps.idp?.signInState?.(user).catch(() => undefined) : undefined;
       return c.json(checked(accountSecuritySchema, await account.getSecurity(db, identity, sessionId ?? null, signIn)), 200);
     },
+  );
+
+  app.openapi(
+    createRoute({ method: 'get', path: '/me/insights', tags: ['account'], summary: 'Counts of the account’s own activity over a window.', request: { query: insightsQuerySchema }, responses: { 200: ok('The counts.', careerInsightsSchema), ...authErrors, ...commonErrors } }),
+    async (c) => c.json(checked(careerInsightsSchema, await getInsights(db, requireAuth(c).identity, c.req.valid('query').range)), 200),
   );
 
   app.openapi(

@@ -43,10 +43,16 @@ export const INTERVIEW_COST_NOTE = 'Writes a fresh set of questions. Earlier set
  * §13.5 asks the upsell to show a reset date. There is none to show: this cap is per resume,
  * not per period, so it states the cap and what Pro does instead. It never says "resets".
  */
-export const interviewSpentNote = (perTarget: number, target: 'resume' | 'standalone'): string =>
-  target === 'resume'
-    ? `Free includes ${perTarget === 1 ? 'one question set' : `${perTarget} question sets`} per resume. Pro regenerates as often as you like.`
-    : `Free includes ${perTarget === 1 ? 'one generic set' : `${perTarget} generic sets`}. Pro regenerates as often as you like.`;
+export const interviewSpentNote = (
+  perTarget: number,
+  target: 'resume' | 'standalone',
+  /** False where Pro can’t be bought yet (the web, `toreview.md` §321): the cap is said alone. */
+  proOnSale = true,
+): string =>
+  (target === 'resume'
+    ? `Free includes ${perTarget === 1 ? 'one question set' : `${perTarget} question sets`} per resume.`
+    : `Free includes ${perTarget === 1 ? 'one generic set' : `${perTarget} generic sets`}.`) +
+  (proOnSale ? ' Pro regenerates as often as you like.' : '');
 
 export const INTERVIEW_START_FAILED =
   'We couldn’t start writing the questions. Check your connection and try again.';

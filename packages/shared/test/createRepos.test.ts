@@ -15,11 +15,11 @@ describe('parseDataSources', () => {
     expect(parseDataSources('mock')).toEqual({});
   });
   it('http flips every repository that has an HTTP implementation; a list flips those only', () => {
-    expect(parseDataSources('http')).toEqual({ user: 'http', events: 'http', resumes: 'http', profile: 'http', notifications: 'http', jd: 'http', generations: 'http', jobs: 'http', interview: 'http', documents: 'http', assistant: 'http', support: 'http', admin: 'http' });
+    expect(parseDataSources('http')).toEqual({ user: 'http', events: 'http', resumes: 'http', profile: 'http', notifications: 'http', jd: 'http', generations: 'http', jobs: 'http', interview: 'http', documents: 'http', assistant: 'http', support: 'http', insights: 'http', admin: 'http' });
     expect(parseDataSources('profile, user')).toEqual({ profile: 'http', user: 'http' });
   });
   it('naming a repository with no HTTP implementation is an error, not a silent mock', () => {
-    expect(() => parseDataSources('insights')).toThrow(/insights/);
+    expect(() => parseDataSources('nothing')).toThrow(/nothing/);
   });
 });
 
@@ -62,9 +62,11 @@ describe('createRepos', () => {
     await expect(repos.jd.compare('res_mock', 'job_mock')).rejects.toMatchObject({ code: 'UNAVAILABLE' });
   });
 
-  it('on the full backend a page with no server refuses, instead of showing sample data as the user’s own', async () => {
-    const config = { sources: parseDataSources('http'), http, uploader: async () => {}, adopt: () => {}, adoptJob: () => {} };
+  it('on the full backend Insights come from the server, never the sample numbers', async () => {
+    const request = vi.fn().mockRejectedValue(new Error('offline'));
+    const config = { sources: parseDataSources('http'), http: { ...http, request }, uploader: async () => {}, adopt: () => {}, adoptJob: () => {} };
     const { repos } = createRepos(config, mock());
-    await expect(repos.insights.get('30d')).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+    await expect(repos.insights.get('30d')).rejects.toThrow('offline');
+    expect(request).toHaveBeenCalledWith('/me/insights?range=30d');
   });
 });

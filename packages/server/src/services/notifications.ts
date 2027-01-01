@@ -118,11 +118,13 @@ const kindLabel = (kind: string): string | null => GENERATION_KIND_LABEL[kind as
 export async function notifyRunReady(tx: Tx, run: FinishedRun): Promise<void> {
   const label = kindLabel(run.kind);
   if (!label) return;
+  // Practice questions open as their own set, on the web as on the phone; the rest open their run.
+  const set = run.kind === 'interview' ? await tx.selectFrom('interview_question_sets').select('id').where('user_id', '=', run.user_id).where('generation_id', '=', run.id).executeTakeFirst() : undefined;
   await notify(tx, run.user_id, {
     category: 'ai',
-    body: `**${label}${await runTarget(tx, run.resume_id)}** is ready`,
-    description: 'Open it to review and download.',
-    deepLink: `/generations/${run.id}`,
+    body: `**${label}${await runTarget(tx, run.resume_id)}** ${run.kind === 'interview' ? 'are' : 'is'} ready`,
+    description: run.kind === 'interview' ? 'Open them to start practicing.' : 'Open it to review and download.',
+    deepLink: set ? `/interview/${set.id}` : `/generations/${run.id}`,
     visual: { kind: 'glyph', icon: 'check-circle', tone: 'success' },
     dedupeKey: `run:${run.id}:ready`,
   });

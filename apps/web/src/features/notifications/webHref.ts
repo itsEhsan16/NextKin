@@ -10,6 +10,7 @@ export function webHrefOf(deepLink: string | undefined): Route | null {
   if (!deepLink) return null;
   const application = /^\/applications\/([^/?#]+)$/.exec(deepLink);
   if (application?.[1]) return applicationHref(decodeURIComponent(application[1]));
+  if (/^\/interview\/[^/?#]+$/.test(deepLink)) return deepLink as Route;
   // A run's own page is the phone's; on the web a finished run is found in the library.
   if (/^\/generations\/[^/?#]+$/.test(deepLink)) return '/resumes' as Route;
   if (/^\/jobs(\/[^/?#]+)?$/.test(deepLink)) return deepLink as Route;

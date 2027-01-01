@@ -58,6 +58,20 @@ export function coverLines(generation: Generation): RunLine[] {
   );
 }
 
+export function interviewLines(generation: Generation): RunLine[] {
+  const fromResume = generation.sourceResumeId != null;
+  return linesAt(
+    generation,
+    [
+      fromResume ? 'Reading your resume' : 'Looking at the role',
+      'Writing questions you may be asked',
+      'Adding model answers and talking points',
+      fromResume ? 'Checking the answers against your resume' : 'Checking the set',
+    ],
+    [0.15, 0.45, 0.8],
+  );
+}
+
 export function atsLines(generation: Generation): RunLine[] {
   return linesAt(
     generation,

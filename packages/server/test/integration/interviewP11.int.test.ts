@@ -65,6 +65,9 @@ describe('interview sets (P11-08)', () => {
     const activity = await db.withUser({ userId, role: 'user' }, (tx) => tx.selectFrom('activity').selectAll().where('kind', '=', 'interview').execute());
     expect(activity).toHaveLength(1);
     expect(activity[0]!.deep_link).toBe(`/interview/${set.id}`);
+    // The notice opens the set itself, which both apps have a page for; a run's page is the phone's.
+    const notice = await db.withUser({ userId, role: 'user' }, (tx) => tx.selectFrom('notifications').select(['deep_link', 'body']).where('dedupe_key', '=', `run:${run.generationId}:ready`).executeTakeFirstOrThrow());
+    expect(notice).toEqual({ deep_link: `/interview/${set.id}`, body: '**Interview questions** are ready' });
     await expect(generationResult(db, { userId, role: 'user' }, run.generationId)).rejects.toMatchObject({ code: 'CONFLICT' });
   }, 60_000);
 

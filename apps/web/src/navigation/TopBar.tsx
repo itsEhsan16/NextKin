@@ -51,7 +51,10 @@ const BY_PATH: Record<string, { upload?: UploadAction; inBar?: boolean }> = {
     inBar: true,
   },
   '/insights': { inBar: true },
-  '/interview': { inBar: true },
+  '/interview': {
+    upload: { label: 'New question set', href: '/interview/new' as Route },
+    inBar: true,
+  },
   '/profile': { inBar: true },
   '/help': { inBar: true },
   '/assistant': { inBar: true },
@@ -82,7 +85,7 @@ const uploadAction = cn(
  * sidebar stays, so the way out is always there. Below 768 the bar stays: it holds the menu button.
  */
 const FOCUS_FLOW =
-  /^\/(?:create\/(?:build|ats-check|cover-letter|zero-resume)|(?:jobs|jd)\/[^/]+\/tailor)(?:\/|$)/;
+  /^\/(?:create\/(?:build|ats-check|cover-letter|zero-resume)|interview\/new|(?:jobs|jd)\/[^/]+\/tailor)(?:\/|$)/;
 
 export function TopBar() {
   const pathname = usePathname();

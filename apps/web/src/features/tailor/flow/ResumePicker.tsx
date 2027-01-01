@@ -25,6 +25,8 @@ type Tab = 'yours' | 'all';
 type Sort = 'updated' | 'name';
 const SORT_LABEL: Record<Sort, string> = { updated: 'Recently updated', name: 'Name A–Z' };
 
+const byUpdated = (a: Resume, b: Resume) => b.updatedAt.localeCompare(a.updatedAt);
+
 /** "Your resumes" are the ones you start from: not a copy already tailored for a job. */
 const isYours = (resume: Resume) => resume.isBase || !resume.targetCompany;
 
@@ -118,6 +120,7 @@ export function ResumePicker({
   onRetry,
   value,
   onPick,
+  startTab = 'yours',
 }: {
   resumes: readonly Resume[];
   loading: boolean;
@@ -125,19 +128,23 @@ export function ResumePicker({
   onRetry: () => void;
   value: string | undefined;
   onPick: (resumeId: string) => void;
+  /** `all` where a copy tailored for a job is as likely a pick; it opens on the chosen one's page. */
+  startTab?: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>('yours');
+  const [tab, setTab] = useState<Tab>(startTab);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>('updated');
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => {
+    if (startTab !== 'all') return 1;
+    const at = [...resumes].sort(byUpdated).findIndex((r) => r.id === value);
+    return at < 0 ? 1 : Math.floor(at / PAGE) + 1;
+  });
   const yours = resumes.filter(isYours);
   const q = query.trim().toLowerCase();
   const listed = (tab === 'yours' ? yours : resumes)
     .filter((r) => !q || `${r.title} ${r.targetRole ?? ''}`.toLowerCase().includes(q))
     .slice()
-    .sort((a, b) =>
-      sort === 'name' ? a.title.localeCompare(b.title) : b.updatedAt.localeCompare(a.updatedAt),
-    );
+    .sort((a, b) => (sort === 'name' ? a.title.localeCompare(b.title) : byUpdated(a, b)));
   const paged = pageOf(listed, page, PAGE);
   const reset = () => setPage(1);
 
